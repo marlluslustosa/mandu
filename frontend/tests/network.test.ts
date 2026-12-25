@@ -4,7 +4,7 @@ import { ebicGlasso, influence, pathCentrality, predictability, strength, walktr
 import { polychoricMatrix } from '../src/core/polychoric.ts'
 import { isingFit } from '../src/core/ising.ts'
 import { correlations } from '../src/stats/factor.ts'
-import { network, networks } from '../src/stats/network.ts'
+import { joined, network, networks } from '../src/stats/network.ts'
 import { ranks } from '../src/stats/ranks.ts'
 
 const g = JSON.parse(readFileSync(new URL('./golden/_redes.json', import.meta.url), 'utf8'))
@@ -77,4 +77,9 @@ describe('redes de correlações parciais, contra glasso, qgraph e igraph', () =
     // Sorteios diferentes: compara dentro de três erros-padrão de cada lado.
     for (const [a, b] of [[v.structure.p, g.nct.pM], [v.overall.p, g.nct.pS]]) expect(Math.abs(a - b)).toBeLessThan(3 * Math.sqrt(b * (1 - b) * (1 / 400 + 1 / 500)))
   })
+})
+it('um nó sozinho não conta como comunidade, e as de fato vêm primeiro na numeração', () => {
+  expect(joined([0, 0, 1, 2, 2, 0])).toEqual([0, 0, 2, 1, 1, 0])
+  expect(joined([3, 1, 1, 0])).toEqual([1, 0, 0, 2])
+  expect(joined([0, 1, 2])).toEqual([0, 1, 2])
 })

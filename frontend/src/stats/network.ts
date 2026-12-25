@@ -30,14 +30,20 @@ export interface Net {
   /** Nós que não se distinguem do mais forte. */
   tied: number[]
   /** Retirada de casos: maior parte que se pode tirar com correlação acima de 0,7 em 95% das vezes. */
-  cs: { strength: number; influence: number; edges: number }
-  drops: { drop: number; strength: number; influence: number; edges: number }[]
+  cs: { strength: number; influence: number; edges: number; closeness?: number; betweenness?: number }
+  drops: { drop: number; strength: number; influence: number; edges: number; closeness?: number; betweenness?: number }[]
+  /**
+   * Testes de diferença por reamostragem, em triângulo: o caractere `j` da linha `i` é `1` quando os dois diferem
+   * (IC de 95% da diferença sem o zero). `edges` segue a ordem das ligações que não são zero. Ausente em projetos antigos.
+   */
+  tests?: { edges: string[]; strength: string[]; influence: string[] }
   groups: number[]; modularity: number; stable: number[]
   /** Quantas vezes cada número de comunidades apareceu. */
   counts: { k: number; share: number }[]
   blocks?: string[]
   place: [number, number][]
 }
+type Index = 'strength' | 'influence' | 'edges' | 'closeness' | 'betweenness'
 export const LEVELS = Array.from({ length: 10 }, (_, i) => 0.05 + (0.7 * i) / 9)
 const GAMMA = { usual: 0.5, strict: 0.5, explore: 0 }
 
@@ -77,6 +83,36 @@ const cor = (a: ArrayLike<number>, b: ArrayLike<number>) => {
   return aa && bb ? ab / Math.sqrt(aa * bb) : NaN
 }
 export const quantile = (sorted: ArrayLike<number>, q: number) => { const h = (sorted.length - 1) * q; const f = Math.floor(h); return sorted[f] + (h - f) * ((sorted[f + 1] ?? sorted[f]) - sorted[f]) }
+
+/** Quantil do tipo 6, o do pacote bootnet nos intervalos das ligações e das diferenças. */
+export const quantile6 = (sorted: ArrayLike<number>, q: number) => {
+  const h = Math.min(sorted.length, Math.max(1, (sorted.length + 1) * q))
+  const f = Math.floor(h)
+  return sorted[f - 1] + (h - f) * ((sorted[f] ?? sorted[f - 1]) - sorted[f - 1])
+}
+/** O IC de 95% da diferença deixa o zero de fora? Sem ordenar tudo: só os vizinhos do zero importam. */
+export function differ(a: ArrayLike<number>, b: ArrayLike<number>): boolean {
+  const n = a.length
+  if (n < 2) return false
+  const h = Math.max(1, (n + 1) * 0.025)
+  const f = Math.floor(h)
+  for (const sign of [1, -1]) {
+    let [below, near, next] = [0, -Infinity, Infinity]
+    for (let i = 0; i < n; i++) { const d = sign * (a[i] - b[i]); if (d <= 0) { below++; if (d > near) near = d } else if (d < next) next = d }
+    if (below < f || (below === f && near + (h - f) * (next - near) > 0)) return true
+  }
+  return false
+}
+const triangleOf = (v: ArrayLike<number>[]) => v.map((x, i) => Array.from({ length: i }, (_, j) => (differ(x, v[j]) ? '1' : '0')).join(''))
+
+/** Comunidades com ao menos dois nós: um nó sozinho não forma comunidade. */
+const teamsOf = (groups: number[]) => [...new Set(groups)].filter((g) => groups.filter((x) => x === g).length > 1)
+/** Numera primeiro as comunidades de fato e depois os nós que ficaram sozinhos. */
+export function joined(groups: number[]): number[] {
+  const teams = teamsOf(groups)
+  const order = [...teams, ...[...new Set(groups)].filter((g) => !teams.includes(g))]
+  return groups.map((g) => order.indexOf(g))
+}
 
 /** Desenho por molas (Fruchterman e Reingold), sempre igual para a mesma rede. */
 export function layout(net: Float64Array, p: number): [number, number][] {
@@ -142,39 +178,44 @@ export const network = {
     const width = own.length
     const [force, reach] = [strength(net, p), influence(net, p)]
     const path = pathCentrality(net, p)
-    const { groups, modularity } = walktrap(net, p)
+    const { groups: raw, modularity } = walktrap(net, p)
+    const groups = joined(raw)
     const good = Array.from({ length: o.samples }, (_, s) => s).filter((s) => Number.isFinite(rows[s * width]))
-    const forces = good.map((s) => { const m = square(rows, s * width, p); return { force: strength(m, p), groups: walktrap(m, p).groups } })
+    const forces = good.map((s) => { const m = square(rows, s * width, p); return { force: strength(m, p), reach: influence(m, p), groups: walktrap(m, p).groups } })
     const edges: Edge[] = []
     let k = 0
     for (let a = 0; a < p; a++) for (let b = a + 1; b < p; b++, k++) {
       const v = Float64Array.from(good, (s) => rows[s * width + k]).sort()
-      edges.push({ a, b, v: own[k], low: v.length ? quantile(v, 0.025) : NaN, high: v.length ? quantile(v, 0.975) : NaN, kept: v.length ? v.reduce((s, x) => s + (x ? 1 : 0), 0) / v.length : NaN })
+      edges.push({ a, b, v: own[k], low: v.length ? quantile6(v, 0.025) : NaN, high: v.length ? quantile6(v, 0.975) : NaN, kept: v.length ? v.reduce((s, x) => s + (x ? 1 : 0), 0) / v.length : NaN })
     }
     const top = force.indexOf(Math.max(...force))
-    const tied = force.map((_, i) => i).filter((i) => {
-      if (i === top || !forces.length) return false
-      const d = Float64Array.from(forces, (f) => f.force[top] - f.force[i]).sort()
-      return quantile(d, 0.025) <= 0
-    })
+    const drawn = Array.from({ length: width }, (_, i) => i).filter((i) => own[i])
+    const tests = {
+      edges: triangleOf(drawn.map((i) => Float64Array.from(good, (s) => rows[s * width + i]))),
+      strength: triangleOf(items.map((_, i) => Float64Array.from(forces, (x) => x.force[i]))),
+      influence: triangleOf(items.map((_, i) => Float64Array.from(forces, (x) => x.reach[i]))),
+    }
+    const tied = !forces.length ? [] : force.flatMap((_, i) => (i !== top && tests.strength[Math.max(i, top)][Math.min(i, top)] === '0' ? [i] : []))
     const drops = LEVELS.map((drop, l) => {
       const some = Array.from({ length: o.samples }, (_, s) => o.samples + s).filter((s) => s % LEVELS.length === l && Number.isFinite(rows[s * width])).map((s) => {
         const m = square(rows, s * width, p)
-        return { strength: cor(strength(m, p), force), influence: cor(influence(m, p), reach), edges: cor(rows.subarray(s * width, (s + 1) * width), own) }
+        const way = pathCentrality(m, p)
+        return { closeness: cor(way.closeness, path.closeness), betweenness: cor(way.betweenness, path.betweenness), strength: cor(strength(m, p), force), influence: cor(influence(m, p), reach), edges: cor(rows.subarray(s * width, (s + 1) * width), own) }
       })
-      const sum = (key: 'strength' | 'influence' | 'edges') => { const v = some.map((x) => x[key]).filter(Number.isFinite); return { mean: v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN, pass: some.length ? v.filter((x) => x > 0.7).length / some.length > 0.95 : false } }
-      return { drop, strength: sum('strength'), influence: sum('influence'), edges: sum('edges') }
+      const sum = (key: Index) => { const v = some.map((x) => x[key]).filter(Number.isFinite); return { mean: v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN, pass: some.length ? v.filter((x) => x > 0.7).length / some.length > 0.95 : false } }
+      return { drop, strength: sum('strength'), influence: sum('influence'), edges: sum('edges'), closeness: sum('closeness'), betweenness: sum('betweenness') }
     })
-    const cs = (key: 'strength' | 'influence' | 'edges') => Math.max(0, ...drops.filter((d) => d[key].pass).map((d) => d.drop))
+    const cs = (key: Index) => Math.max(0, ...drops.filter((d) => d[key].pass).map((d) => d.drop))
     const names = forces.map((f) => matched(f.groups, groups))
     const sizes = new Map<number, number>()
-    for (const f of forces) { const c = new Set(f.groups).size; sizes.set(c, (sizes.get(c) ?? 0) + 1) }
+    for (const f of forces) { const c = teamsOf(f.groups).length; sizes.set(c, (sizes.get(c) ?? 0) + 1) }
     const blocks = o.blocks && items.every((i) => o.blocks![i]) ? items.map((i) => o.blocks![i]) : undefined
     return {
       items, n: at.length, excluded: data[0].length - at.length, kind, search: o.search, samples: o.samples, failed: o.samples - good.length,
       ...(main.lambda === undefined ? {} : { lambda: main.lambda, dense: main.dense }), edges, strength: force, influence: reach, ...path,
       ...(main.K && main.R ? { r2: predictability(main.K, main.R, p) } : {}), tied,
-      cs: { strength: cs('strength'), influence: cs('influence'), edges: cs('edges') }, drops: drops.map((d) => ({ drop: d.drop, strength: d.strength.mean, influence: d.influence.mean, edges: d.edges.mean })),
+      cs: { strength: cs('strength'), influence: cs('influence'), edges: cs('edges'), closeness: cs('closeness'), betweenness: cs('betweenness') }, tests,
+      drops: drops.map((d) => ({ drop: d.drop, strength: d.strength.mean, influence: d.influence.mean, edges: d.edges.mean, closeness: d.closeness.mean, betweenness: d.betweenness.mean })),
       groups, modularity, stable: items.map((_, i) => (names.length ? names.filter((g) => g[i] === groups[i]).length / names.length : NaN)),
       counts: [...sizes].map(([c, v]) => ({ k: c, share: v / forces.length })).sort((a, b) => b.share - a.share), ...(blocks ? { blocks } : {}), place: layout(net, p),
     }
