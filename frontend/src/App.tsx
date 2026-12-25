@@ -10,11 +10,12 @@ import { RightPanel } from './editor/RightPanel.tsx'
 import { Toolbar } from './editor/Toolbar.tsx'
 import { GuideCard } from './guide/Guide.tsx'
 import { Tutorial } from './help/Tutorial.tsx'
-import { translator, useLangStore } from './i18n.ts'
+import { translator, useLangStore, useT } from './i18n.ts'
 import { runEstimate } from './state/analysis.ts'
 import { currentModel, redo, undo, useProject } from './state/project.ts'
 import { useUi, type Tool } from './state/ui.ts'
 import { exportProject } from './report/export.tsx'
+import { Guarded } from './ui/Crash.tsx'
 import { Footer, JobBar, Toasts } from './ui/Footer.tsx'
 import { MenuBar } from './ui/MenuBar.tsx'
 import { DataView } from './views/DataView.tsx'
@@ -24,6 +25,8 @@ import { Start } from './views/Start.tsx'
 const TOOL_KEYS: Record<string, Tool> = { v: 'select', n: 'construct', c: 'connect', t: 'note' }
 
 function onKey(e: KeyboardEvent) {
+  // O preenchimento automático do navegador dispara este evento sem tecla.
+  if (!e.key) return
   const t = translator(useLangStore.getState().lang)
   const ui = useUi.getState()
   const { project } = useProject.getState()
@@ -93,6 +96,7 @@ function onKey(e: KeyboardEvent) {
 export function App() {
   const open = useProject((s) => !!s.project)
   const view = useUi((s) => s.view)
+  const { t } = useT()
   useEffect(() => {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -113,7 +117,7 @@ export function App() {
             <Footer />
           </>
         )}
-        <Dialogs />
+        <Guarded dialog t={t}><Dialogs /></Guarded>
         <Tutorial />
         <GuideCard />
         <Toasts />

@@ -9,6 +9,8 @@ type Body<R> = R extends { id: number } ? Omit<R, 'id'> : never
 class CoreWorker {
   private w = new Worker(new URL('./core.worker.ts', import.meta.url), { type: 'module' })
   private next = 1
+  /** Encerrado: não responde mais. */
+  dead = false
   private waiting = new Map<number, { ok: (v: unknown) => void; fail: (e: Error) => void; progress?: Progress }>()
 
   constructor() {
@@ -21,7 +23,8 @@ class CoreWorker {
       if (r.ok) job.ok(r.result)
       else job.fail(new EngineError(r.code, r.message))
     }
-    this.w.onerror = (e) => this.stop(new EngineError('unexpected', e.message))
+    // O arquivo do cálculo não carregou: sem internet ou porque o site mudou de versão com a página aberta.
+    this.w.onerror = () => this.stop(new EngineError('worker', 'o cálculo não iniciou'))
   }
 
   ask<R>(body: Body<CoreRequest>, progress?: Progress): Promise<R> {
@@ -33,6 +36,7 @@ class CoreWorker {
   }
 
   stop(reason: Error = new DOMException('cancelado', 'AbortError')) {
+    this.dead = true
     this.w.terminate()
     for (const j of this.waiting.values()) j.fail(reason)
     this.waiting.clear()
@@ -127,7 +131,7 @@ export class LiveEstimator {
   run(spec: EngineSpec, data: EngineData, done: (r: Estimate | EngineError) => void): void {
     const start = async () => {
       this.busy = true
-      this.w ??= new CoreWorker()
+      if (!this.w || this.w.dead) this.w = new CoreWorker()
       try {
         await this.w.ask({ action: 'load', spec, data })
         done(await this.w.ask<Estimate>({ action: 'estimate' }))

@@ -10,6 +10,7 @@ import type { DataAnalysisId } from '../stats/compute.ts'
 import { dataDefinition, fits, runSection, type Choice, type Role } from '../stats/index.ts'
 import type { DataOptions } from '../stats/types.ts'
 import { Modal } from '../ui/Modal.tsx'
+import { NumberInput } from '../ui/NumberInput.tsx'
 import { goTo } from '../ui/recipes.ts'
 import { Catalog } from './Catalog.tsx'
 import { dataTopics, describe } from './topics.ts'
@@ -148,7 +149,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
           ) : null}
           {d.fields.map((f) => (
             <label key={f.key} className="field">{f.label}
-              <input type="number" value={Number(o[f.key])} min={f.min} max={f.max} step={f.step} onChange={(e) => setO({ ...o, [f.key]: Number(e.target.value) })} />
+              <NumberInput value={Number(o[f.key])} min={f.min} max={f.max} step={f.step} onChange={(v) => setO((x) => ({ ...x, [f.key]: v }))} />
               <span className="hint">{f.hint}</span>
             </label>
           ))}

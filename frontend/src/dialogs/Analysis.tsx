@@ -11,6 +11,7 @@ import { currentResults, runAnalysis, useAnalysis, WEIGHTED } from '../state/ana
 import { useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { Modal } from '../ui/Modal.tsx'
+import { NumberInput } from '../ui/NumberInput.tsx'
 import { Catalog } from './Catalog.tsx'
 import { refill } from '../guide/start.ts'
 import type { GuideForm } from '../guide/steps.ts'
@@ -207,7 +208,7 @@ export function AnalysisDialog({ id }: { id: AnalysisId }) {
   const fields = d.fields.filter((f) => f.key !== 'strength' || !input || canWeaken(input.spec))
   const inputs = (list: typeof fields) => list.map((f) => (
     <label key={f.key} className="field">{f.label}
-      <input type="number" value={Number(options[f.key])} min={f.min} max={f.max} step={f.step} onChange={(e) => setOptions({ ...options, [f.key]: Number(e.target.value) })} />
+      <NumberInput value={Number(options[f.key])} min={f.min} max={f.max} step={f.step} onChange={(v) => setOptions((x) => ({ ...x, [f.key]: v }))} />
       <span className="hint">{f.hint}</span>
     </label>
   ))

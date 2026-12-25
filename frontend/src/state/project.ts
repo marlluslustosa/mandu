@@ -360,8 +360,8 @@ export interface Step {
   models?: Model[]
   dataset?: Dataset | null
 }
-/** Diz a quem observa o projeto que a mudança veio de Desfazer ou Refazer. */
-export const travelling: { via?: 'undo' | 'redo' } = {}
+/** Diz a quem observa o projeto que a mudança veio de Desfazer, de Refazer ou de outra aba. */
+export const travelling: { via?: 'undo' | 'redo' | 'tab' } = {}
 
 /**
  * O histórico guarda só `Step`; aplicar um passo exige recolocá-los no projeto

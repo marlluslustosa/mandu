@@ -10,6 +10,7 @@ import { useUi } from '../state/ui.ts'
 import type { Interval } from '../core/bootstrap.ts'
 import { engineLabel as engineName } from '../report/names.ts'
 import { Modal } from '../ui/Modal.tsx'
+import { NumberInput } from '../ui/NumberInput.tsx'
 
 export function duration(ms: number, t: T): string {
   const s = ms / 1000
@@ -67,7 +68,7 @@ function SeedField({ value, onChange }: { value: number; onChange: (v: number) =
   const { t } = useT()
   return (
     <label className="field">{t('Semente aleatória', 'Random seed')}
-      <input type="number" value={value} min={1} max={2000000000} onChange={(e) => onChange(Number(e.target.value))} />
+      <NumberInput value={value} min={1} max={2000000000} onChange={onChange} />
       <span className="hint">{t('A mesma semente repete exatamente o mesmo resultado.', 'The same seed reproduces exactly the same result.')}</span>
     </label>
   )
@@ -101,7 +102,7 @@ export function BootstrapDialog() {
     >
       <div className="fields">
         <label className="field">{t('Subamostras', 'Subsamples')}
-          <input type="number" value={samples} min={20} max={50000} step={100} onChange={(e) => setSamples(Number(e.target.value))} list="samples" />
+          <NumberInput value={samples} min={20} max={50000} step={100} onChange={setSamples} list="samples" />
           <datalist id="samples"><option value="1000" /><option value="5000" /><option value="10000" /></datalist>
           <span className="hint">{t('O livro recomenda 10.000 para o resultado final.', 'The book recommends 10,000 for the final result.')}</span>
         </label>
@@ -166,11 +167,11 @@ export function PredictDialog() {
       <div className="fields">
         <div className="columns">
           <label className="field">{t('Grupos (folds)', 'Folds')}
-            <input type="number" value={folds} min={2} max={20} onChange={(e) => setFolds(Number(e.target.value))} />
+            <NumberInput value={folds} min={2} max={20} onChange={setFolds} />
             <span className="hint">{t(`Cerca de ${Math.floor(n / int(String(folds), 2, 20))} casos por grupo.`, `About ${Math.floor(n / int(String(folds), 2, 20))} cases per fold.`)}</span>
           </label>
           <label className="field">{t('Repetições', 'Repetitions')}
-            <input type="number" value={reps} min={1} max={50} onChange={(e) => setReps(Number(e.target.value))} />
+            <NumberInput value={reps} min={1} max={50} onChange={setReps} />
             <span className="hint">{t('Cada uma sorteia uma nova divisão.', 'Each one draws a new split.')}</span>
           </label>
         </div>
@@ -202,6 +203,7 @@ function WeightsField({ value, change }: { value?: string; change(v: string | un
     <label className="field">{t('Pesos amostrais', 'Sampling weights')}
       <select value={value ?? ''} onChange={(e) => change(e.target.value || undefined)}>
         <option value="">{t('Nenhum: todos os casos valem o mesmo', 'None: all cases count the same')}</option>
+        {value && !columns.includes(value) ? <option value={value}>{dataset?.columns.some((c) => c.name === value) ? value : t(`${value} (não está nos dados)`, `${value} (not in the data)`)}</option> : null}
         {columns.map((c) => <option key={c} value={c}>{c}</option>)}
       </select>
       <span className="hint">
@@ -262,7 +264,7 @@ export function SettingsDialog() {
         <WeightsField value={settings.weights} change={(weights) => setSettings({ weights })} />
         <div className="columns">
           <label className="field">{t('Máximo de iterações', 'Maximum iterations')}
-            <input type="number" min={1} max={5000} value={settings.maxIterations} onChange={(e) => setSettings({ maxIterations: int(e.target.value, 1, 5000) })} />
+            <NumberInput min={1} max={5000} value={settings.maxIterations} onChange={(maxIterations) => setSettings({ maxIterations })} />
           </label>
           <label className="field">{t('Critério de parada', 'Stop criterion')}
             <select value={settings.stopCriterion} onChange={(e) => setSettings({ stopCriterion: Number(e.target.value) })}>

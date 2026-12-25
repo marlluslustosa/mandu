@@ -1,17 +1,15 @@
 import { motorEngine, type ConsoleReply } from './webr.ts'
 import { EngineError } from './types.ts'
+import { sessionStore } from '../state/browserStore.ts'
 
 /**
  * R instalado no computador, aberto por `plsweb::abrir()`. A página e a API
  * vêm do mesmo endereço (127.0.0.1), e a chave da sessão chega na URL.
  */
 const params = typeof location === 'undefined' ? new URLSearchParams() : new URLSearchParams(location.search)
-const key = params.get('chave') ?? (typeof sessionStorage === 'undefined' ? null : sessionStorage.getItem('plsweb.chave'))
-if (key && typeof sessionStorage !== 'undefined') {
-  sessionStorage.setItem('plsweb.chave', key)
-  // A chave não precisa ficar visível nem ir para o histórico.
-  if (params.has('chave')) history.replaceState(null, '', location.pathname)
-}
+const key = params.get('chave') ?? sessionStore.get('plsweb.chave')
+// A chave não precisa ficar visível nem ir para o histórico. Sem onde guardá-la, ela continua no endereço: recarregar ainda funciona.
+if (key && sessionStore.set('plsweb.chave', key) && params.has('chave')) history.replaceState(null, '', location.pathname)
 
 /** Página aberta pelo pacote plsweb: tem o R local à mão e não traz o R do navegador. */
 export const openedByR = !!key

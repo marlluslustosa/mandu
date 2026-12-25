@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { toolName } from './document/tool.ts'
+import { localStore } from './state/browserStore.ts'
 
 export type Lang = 'pt' | 'en'
 /** Texto nos dois idiomas. Usado em conteúdo declarado fora de componentes. */
@@ -10,13 +11,13 @@ export interface Text {
 /** Escolhe o texto no idioma atual: `t('Dados', 'Data')`. */
 export type T = (pt: string, en: string) => string
 
-const saved = typeof localStorage === 'undefined' ? null : localStorage.getItem('plsweb.lang')
+const saved = localStore.get('plsweb.lang')
 const browser = typeof navigator === 'undefined' ? 'pt' : navigator.language
 
 export const useLangStore = create<{ lang: Lang; setLang: (l: Lang) => void }>((set) => ({
   lang: saved === 'pt' || saved === 'en' ? saved : browser.toLowerCase().startsWith('pt') ? 'pt' : 'en',
   setLang: (lang) => {
-    localStorage.setItem('plsweb.lang', lang)
+    localStore.set('plsweb.lang', lang)
     set({ lang })
     labelPage()
   },

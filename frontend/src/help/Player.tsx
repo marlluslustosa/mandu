@@ -1,6 +1,7 @@
 import { Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '../i18n.ts'
+import { localStore } from '../state/browserStore.ts'
 import { source, useVideo } from './videos.ts'
 
 /** Vídeo da tela: um cartão que, ao clicar, dá lugar ao player. Lembra onde a pessoa parou. */
@@ -21,16 +22,11 @@ export function Player({ screen }: { screen: string }) {
     let live = true
     let player: { destroy: () => void } | null = null
     el.addEventListener('loadedmetadata', () => {
-      const from = Number(localStorage.getItem(spot))
+      const from = Number(localStore.get(spot))
       if (from > 5 && from < el.duration - 5) el.currentTime = from
     }, { once: true })
     el.addEventListener('timeupdate', () => {
-      if (!live) return
-      try {
-        localStorage.setItem(spot, String(el.ended ? 0 : Math.floor(el.currentTime)))
-      } catch {
-        // Sem espaço no navegador: o vídeo só não lembra onde parou.
-      }
+      if (live) localStore.set(spot, String(el.ended ? 0 : Math.floor(el.currentTime)))
     })
     el.addEventListener('error', () => live && setState('failed'))
     host.append(el)

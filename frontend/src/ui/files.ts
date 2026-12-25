@@ -26,7 +26,8 @@ export function openProjectFile(t: T): void {
     if (!f) return
     try {
       const p = parseProjectFile(await f.text())
-      const here = await loadProject(p.id)
+      // Sem acesso ao banco do navegador, o arquivo ainda abre.
+      const here = await loadProject(p.id).catch(() => null)
       // O projeto deste navegador seguiu adiante: o arquivo abre como cópia, sem apagar nada.
       const copy = here && here.updatedAt !== p.updatedAt
       openProject(copy ? { ...p, id: uid('p'), name: `${p.name} (${t('importado', 'imported')})` } : p, copy ? 'copy' : 'file')

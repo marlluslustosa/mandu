@@ -19,6 +19,7 @@ import type { Model } from '../model/types.ts'
 import { validate } from '../model/validate.ts'
 import { isDataAnalysis, type DataAnalysisId } from '../stats/compute.ts'
 import type { DataOptions } from '../stats/types.ts'
+import { sessionStore } from './browserStore.ts'
 import { currentModel, useProject, type BootstrapSummary, type Project, type SavedResult } from './project.ts'
 import { useUi } from './ui.ts'
 
@@ -50,7 +51,7 @@ export const useAnalysis = create<AnalysisState>((set) => ({
   job: null,
   setEngine: (engine) => {
     // Lembrado só nesta aba, para recarregar a página não trocar o motor em silêncio.
-    sessionStorage.setItem('plsweb.motor', engine)
+    sessionStore.set('plsweb.motor', engine)
     record({ kind: 'engine', engine })
     set({ engine })
   },
@@ -72,7 +73,7 @@ let abort: AbortController | null = null
 
 /** Volta ao motor que estava em uso antes de recarregar. */
 async function restoreEngine(): Promise<void> {
-  const saved = sessionStorage.getItem('plsweb.motor')
+  const saved = sessionStore.get('plsweb.motor')
   if (saved === 'webr' && !openedByR) useAnalysis.setState({ engine: 'webr' })
   if (saved !== 'local' || !openedByR) return
   const r = await localInfo()
@@ -192,6 +193,8 @@ export function explain(e: unknown, t: T): string {
   if (code === 'levels') return t('O resultado tem categorias demais.', 'The outcome has too many categories.')
   if (code === 'counts') return t('Uma contagem só tem números inteiros a partir de zero.', 'A count only has whole numbers from zero up.')
   if (code === 'variables') return t('Faltam colunas para esta análise.', 'Columns are missing for this analysis.')
+  if (code === 'worker')
+    return t('O cálculo não pôde começar. Verifique a internet e recarregue a página; o projeto está salvo.', 'The calculation could not start. Check the internet and reload the page; the project is saved.')
   if (code === 'offline')
     return t('O R local não respondeu. Verifique se a janela do R continua aberta.', 'Local R did not respond. Check that the R window is still open.')
   const detail = e instanceof Error ? e.message : String(e)
@@ -212,17 +215,14 @@ type Pending = { project: string; model: string } & (
 type Task = Pending extends infer P ? (P extends Pending ? Omit<P, 'project' | 'model'> : never) : never
 function keepJob(task: Task) {
   const { project } = useProject.getState()
-  try {
-    if (project) sessionStorage.setItem(JOB, JSON.stringify({ ...task, project: project.id, model: project.activeModel }))
-  } catch {
-    // Sem armazenamento, um cálculo cortado precisa ser pedido de novo.
-  }
+  // Sem armazenamento, um cálculo cortado precisa ser pedido de novo.
+  if (project) sessionStore.set(JOB, JSON.stringify({ ...task, project: project.id, model: project.activeModel }))
 }
 
 /** Refaz, com as mesmas opções, o cálculo que a recarga interrompeu. */
 export async function resumeJob(): Promise<void> {
-  const raw = sessionStorage.getItem(JOB)
-  sessionStorage.removeItem(JOB)
+  const raw = sessionStore.get(JOB)
+  sessionStore.drop(JOB)
   if (!raw) return
   const j = JSON.parse(raw) as Pending
   const { project } = useProject.getState()
@@ -242,7 +242,9 @@ export async function resumeJob(): Promise<void> {
 /** Conduz um cálculo demorado. As análises só com os dados não precisam de modelo e rodam sempre no núcleo próprio. */
 export async function run<R>(task: Task, f: (e: Engine, input: EngineInput, signal: AbortSignal, step: (d: number, t: number) => void) => Promise<R>): Promise<R | null> {
   const { input, job } = useAnalysis.getState()
+  const t = translator(useLangStore.getState().lang)
   const free = isDataAnalysis(task.kind)
+  if (job) useUi.getState().toast(t('Já há um cálculo em andamento. Espere terminar ou cancele-o, e peça este de novo.', 'A calculation is already running. Wait for it to finish or cancel it, and ask for this one again.'))
   if (job || (!input && !free)) return null
   const engine = free ? 'core' : engineFor(input!)
   abort = new AbortController()
@@ -250,7 +252,6 @@ export async function run<R>(task: Task, f: (e: Engine, input: EngineInput, sign
   const { kind } = task
   keepJob(task)
   useAnalysis.setState({ job: { kind, engine, done: 0, total: 1, left: null } })
-  const t = translator(useLangStore.getState().lang)
   try {
     return await f(engines[engine], input!, abort.signal, (done, total) => {
       const part = done / total
@@ -266,7 +267,7 @@ export async function run<R>(task: Task, f: (e: Engine, input: EngineInput, sign
     return null
   } finally {
     abort = null
-    sessionStorage.removeItem(JOB)
+    sessionStore.drop(JOB)
     useAnalysis.setState({ job: null })
   }
 }
@@ -293,6 +294,8 @@ export async function runEstimate(): Promise<boolean> {
   // O ajuste e o HTMT2 são sempre do núcleo próprio: o seminr não os calcula.
   const own = await coreEngine.estimate(input.spec, input.data, new AbortController().signal).catch(() => null)
   Object.assign(value, own && { fit: own.fit, htmt2: own.htmt2, ipma: own.ipma, q2: own.q2, bias: own.bias })
+  // Se o desenho mudou durante o cálculo, valem os números do desenho novo, que já estão na tela.
+  if (useAnalysis.getState().input?.key !== input.key) return false
   useAnalysis.setState({ estimate: { key: input.key, value }, failure: null })
   recordEstimate()
   return true

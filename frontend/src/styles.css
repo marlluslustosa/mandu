@@ -573,3 +573,9 @@ dl.legend dd { margin: 0; }
 .options-row .link { align-self: start; font-size: 13px; }
 .figure-preview { display: block; max-width: 100%; max-height: 46vh; margin: 0 auto; border: 1px solid var(--line); background: #fff; }
 .chart > svg { display: block; max-width: 100%; height: auto; }
+
+/* Tela de erro */
+.crash { max-width: 68ch; margin: 10vh auto; padding: 0 20px; display: grid; gap: 14px; }
+.crash h1 { font: 600 26px/1.25 var(--display); }
+.crash-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.crash pre { max-height: 32vh; overflow: auto; padding: 10px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 5px; font: 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }

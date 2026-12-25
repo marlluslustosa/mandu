@@ -15,9 +15,15 @@ import { startPlace } from './state/screen.ts'
 import { restoreLast, startAutosave } from './state/storage.ts'
 import { keepOffline } from './ui/install.ts'
 import { useUi } from './state/ui.ts'
+import { Crashed, Guarded, wentWrong } from './ui/Crash.tsx'
 
 labelPage()
 keepOffline()
+
+const words = () => translator(useLangStore.getState().lang)
+const root = createRoot(document.getElementById('root')!)
+// Uma ação que falha sem ninguém tratar, como exportar sem internet, avisa em vez de não fazer nada.
+addEventListener('unhandledrejection', (e) => useUi.getState().toast(wentWrong(e.reason, words()), 'error'))
 
 async function start() {
   // Um navegador sem armazenamento (modo privado) ainda deve abrir a ferramenta.
@@ -31,9 +37,10 @@ async function start() {
   startAutosave(() => {
     if (warned) return
     warned = true
-    const t = translator(useLangStore.getState().lang)
+    const t = words()
     useUi.getState().toast(t('O navegador não permitiu salvar o projeto. Use Exportar, Projeto completo.', 'The browser did not allow saving the project. Use Export, Whole project.'), 'error')
   })
-  createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
+  root.render(<StrictMode><Guarded t={words()}><App /></Guarded></StrictMode>)
 }
-void start()
+// Antes da primeira tela também: um projeto que não abre não deixa a página em branco.
+start().catch((e: unknown) => root.render(<Crashed error={e} />))

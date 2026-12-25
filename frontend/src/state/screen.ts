@@ -1,3 +1,4 @@
+import { localStore, sessionStore } from './browserStore.ts'
 import { useProject } from './project.ts'
 import { currentScreen, screenSchema, useUi, type Screen } from './ui.ts'
 
@@ -14,10 +15,10 @@ interface Place {
 
 export function readPlace(): Place | null {
   try {
-    const raw = JSON.parse(sessionStorage.getItem(KEY) ?? localStorage.getItem(KEY) ?? 'null') as Place | null
+    const raw = JSON.parse(sessionStore.get(KEY) ?? localStore.get(KEY) ?? 'null') as Place | null
     if (raw) return { project: raw.project ?? null, screen: screenSchema.parse(raw.screen) }
   } catch {
-    // Sem acesso ou de outra versão: abre como na primeira vez.
+    // De outra versão: abre como na primeira vez.
   }
   return null
 }
@@ -29,12 +30,8 @@ export function startPlace(): void {
     const text = JSON.stringify({ project: useProject.getState().project?.id ?? null, screen: currentScreen() } satisfies Place)
     if (text === last) return
     last = text
-    try {
-      sessionStorage.setItem(KEY, text)
-      localStorage.setItem(KEY, text)
-    } catch {
-      // Sem armazenamento, recarregar volta à tela inicial.
-    }
+    sessionStore.set(KEY, text)
+    localStore.set(KEY, text)
   }
   useUi.subscribe(save)
   useProject.subscribe(save)

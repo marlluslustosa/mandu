@@ -148,11 +148,13 @@ export function startRecorder(): () => void {
     const before = last
     // Antes de gravar: a própria gravação chama esta função de novo.
     last = now
-    if (!before || !now || before === now || before.id !== now.id) return
+    // O que foi feito em outra aba já veio no registro dela.
+    const { via } = travelling
+    if (!before || !now || before === now || before.id !== now.id || via === 'tab') return
     const actions = diffProject(before, now)
     if (!actions.length) return
     const at = Date.now()
-    useProject.getState().log(actions.map((a): Entry => ({ ...a, at, ...(travelling.via ? { via: travelling.via } : {}) })))
+    useProject.getState().log(actions.map((a): Entry => ({ ...a, at, ...(via ? { via } : {}) })))
   })
   document.addEventListener('click', onClick, true)
   document.addEventListener('change', onChange, true)

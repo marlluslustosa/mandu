@@ -25,7 +25,7 @@ export function createsCycle(model: Model, source: string, target: string): bool
 }
 
 /** Problemas do modelo em linguagem comum. Só `error` impede o cálculo. */
-export function validate(model: Model, dataset: Dataset | null, t: T, settings?: Pick<Settings, 'estimation'>): Issue[] {
+export function validate(model: Model, dataset: Dataset | null, t: T, settings?: Pick<Settings, 'estimation' | 'weights'>): Issue[] {
   const out: Issue[] = []
   const add = (level: Issue['level'], message: string, target?: string) => out.push({ level, message, target })
   if (!dataset) {
@@ -112,12 +112,16 @@ export function validate(model: Model, dataset: Dataset | null, t: T, settings?:
   if (settings?.estimation === 'ordinal') {
     if (model.moderations.length)
       add('error', t('A estimação para itens ordinais não calcula moderação. Nas opções do algoritmo, escolha o PLS padrão.', 'The estimation for ordinal items does not calculate moderation. In the algorithm options, choose standard PLS.'))
-    const many = model.constructs.flatMap((c) => c.items).filter((n) => new Set<unknown>(dataset.columns.find((c) => c.name === n)?.values).size > 12)
+    const answers = (n: string) => { const c = columns.get(n); return c?.kind === 'number' ? new Set(c.values.filter((v) => !isMissing(v, dataset.missingCodes))).size : 0 }
+    const many = model.constructs.flatMap((c) => c.items).filter((n) => answers(n) > 12)
     if (many.length)
       add('error', t(`A estimação para itens ordinais espera poucas categorias, como numa escala de 1 a 7. Têm valores demais: ${many.join(', ')}.`, `The estimation for ordinal items expects few categories, as in a 1-to-7 scale. Too many values: ${many.join(', ')}.`))
   }
   if (owner.size && (settings?.estimation === 'plsc' || settings?.estimation === 'ordinal'))
     add('error', t('O PLS consistente não calcula constructos de ordem superior. Em Calcular, escolha o PLS padrão.', 'Consistent PLS does not estimate higher-order constructs. Under Calculate, choose standard PLS.'))
+  // Sem a coluna, o cálculo ignoraria os pesos em silêncio.
+  if (settings?.weights && columns.get(settings.weights)?.kind !== 'number')
+    add('error', t(`A coluna de pesos amostrais ${settings.weights} não está nos dados atuais. Em Opções do algoritmo, escolha outra ou nenhuma.`, `The column of sampling weights ${settings.weights} is not in the current data. Under Algorithm options, choose another one or none.`))
   // Regra das dez vezes não entra: o livro recomenda análise de poder. Avisa só o que inviabiliza.
   const used = model.constructs.flatMap((c) => c.items).length
   if (dataset.rows <= used)
