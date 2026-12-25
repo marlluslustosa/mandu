@@ -326,6 +326,17 @@ export function dataIntro(id: DataAnalysisId, lang: Lang, c: Cite): Intro {
       R`It uses the actor-partner interdependence model ${c(['cook2005'])}, by maximum likelihood with robust standard errors. A test compares the two roles or, for interchangeable pairs, checks this assumption.`,
       R`In the paper, it respects the link between the answers of the pair, which ordinary regression ignores.`,
     ]),
+    describe: () => intro(lang, () => [
+      'Descritivas',
+      R`Este passo resume cada coluna: o valor típico, a variação e a forma da distribuição.`,
+      R`Foram calculados média, desvio-padrão, mediana e quartis, estes pelo tipo 7 ${c(['hyndman1996'])}. As distribuições aparecem em barras ou em raincloud, que junta a densidade, a caixa e os casos ${c(['allen2021'])}. Assimetria e curtose além de ±2 foram marcadas ${c(['hair2022'])}.`,
+      R`No trabalho, abre a seção de resultados e apresenta a amostra a quem lê.`,
+    ], () => [
+      'Descriptives',
+      R`This step summarizes each column: the typical value, the variation and the shape of the distribution.`,
+      R`The mean, standard deviation, median and quartiles were calculated, the latter by type 7 ${c(['hyndman1996'])}. The distributions appear as bars or as a raincloud, which joins the density, the box and the cases ${c(['allen2021'])}. Skewness and kurtosis beyond ±2 were flagged ${c(['hair2022'])}.`,
+      R`In the paper, it opens the results section and presents the sample to the reader.`,
+    ]),
     regression: () => intro(lang, () => [
       'Regressão',
       R`Este passo mede quanto cada variável explica um resultado, com o efeito das outras já descontado.`,

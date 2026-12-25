@@ -401,3 +401,21 @@ test('rede psicológica: do exemplo ao desenho, com as comunidades', async ({ ap
   await app.getByRole('button', { name: 'Voltar ao desenho original' }).click()
   await expect(node.locator('circle')).not.toHaveAttribute('cx', cx!)
 })
+
+test('descritivas: por grupo, com raincloud e histograma, e imagem salva', async ({ app }) => {
+  await app.getByRole('button', { name: /Personalidade em 25 perguntas/ }).click()
+  await ask(app, /Como as respostas se distribuem/)
+  const box = app.getByRole('dialog').locator('fieldset').first()
+  while (await box.locator('input:checked').count()) await box.locator('input:checked').first().uncheck()
+  await box.getByLabel('age', { exact: true }).check()
+  await app.getByLabel(/^Separar por grupo/).selectOption('gender')
+  await app.getByRole('dialog').getByRole('button', { name: 'Iniciar' }).click()
+  await expect(app.locator('.report h1')).toHaveText('Descritivas: age, por gender')
+  // describe() do R: média 28,78 e mediana 26 nos 2.800 casos.
+  await expect(app.getByRole('row', { name: /age: todos/ }).first()).toContainText('28,78')
+  await expect(app.locator('.shapes svg[role=img] text', { hasText: /^n = |1n = / })).toHaveCount(2)
+  await app.getByLabel('Histograma').check()
+  await app.locator('.shapes').getByRole('button', { name: 'Salvar imagem' }).click()
+  const [d] = await Promise.all([app.waitForEvent('download'), app.getByRole('menuitem', { name: /^PNG/ }).click()])
+  expect(d.suggestedFilename()).toBe('Distribuição de age por gender.png')
+})

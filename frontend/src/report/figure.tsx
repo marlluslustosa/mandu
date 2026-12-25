@@ -7,6 +7,7 @@ import type { EngineInput } from '../model/toEngine.ts'
 import { translator, type Lang } from '../i18n.ts'
 import { barSvg } from './BarChart.tsx'
 import { graphSvg } from './GraphChart.tsx'
+import { shapeFigures } from './ShapeChart.tsx'
 import { scatterSvg } from './ScatterChart.tsx'
 import { SLOPE_SIZE, SlopeLines } from './SlopeChart.tsx'
 import type { Section, SlopePlot } from './types.ts'
@@ -92,6 +93,7 @@ export function sectionFigures(s: Section, lang: Lang): SectionFigure[] {
     ...(s.plots ?? []).map((k) => ({ title: t(`Efeito de ${k.x} em ${k.y} conforme ${k.moderator}`, `Effect of ${k.x} on ${k.y} by ${k.moderator}`), ...slopeSvg(k, lang) })),
     ...(s.graphs ?? []).map((k) => ({ title: k.title, ...graphSvg(k, lang) })),
     ...(s.bars ?? []).map((k) => ({ title: k.title, ...barSvg(k, lang) })),
+    ...shapeFigures(s, lang),
     ...(s.scatters ?? []).map((k) => ({ title: k.title, ...scatterSvg(k, lang) })),
   ]
 }

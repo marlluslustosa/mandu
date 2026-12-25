@@ -685,6 +685,16 @@ const list = {
     full: 'ZOU, Hui. The adaptive lasso and its oracle properties. **Journal of the American Statistical Association**, v. 101, n. 476, p. 1418-1429, 2006. DOI: 10.1198/016214506000000735.',
     link: 'https://doi.org/10.1198/016214506000000735',
   },
+  allen2021: {
+    names: ['Allen', 'Poggiali', 'Whitaker', 'Marshall', 'van Langen', 'Kievit'], year: 2021,
+    full: 'ALLEN, Micah; POGGIALI, Davide; WHITAKER, Kirstie; MARSHALL, Tom Rhys; VAN LANGEN, Jordy; KIEVIT, Rogier A. Raincloud plots: a multi-platform tool for robust data visualization. **Wellcome Open Research**, v. 4, art. 63, 2021. DOI: 10.12688/wellcomeopenres.15191.2.',
+    link: 'https://doi.org/10.12688/wellcomeopenres.15191.2',
+  },
+  hyndman1996: {
+    names: ['Hyndman', 'Fan'], year: 1996,
+    full: 'HYNDMAN, Rob J.; FAN, Yanan. Sample quantiles in statistical packages. **The American Statistician**, v. 50, n. 4, p. 361-365, 1996. DOI: 10.1080/00031305.1996.10473566.',
+    link: 'https://doi.org/10.1080/00031305.1996.10473566',
+  },
   cook1977: {
     names: ['Cook'], year: 1977,
     full: 'COOK, R. Dennis. Detection of influential observation in linear regression. **Technometrics**, v. 19, n. 1, p. 15-18, 1977. DOI: 10.1080/00401706.1977.10489493.',

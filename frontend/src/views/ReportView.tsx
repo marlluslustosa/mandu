@@ -13,6 +13,7 @@ import { BarChart } from '../report/BarChart.tsx'
 import { DistributionChart } from '../report/DistributionChart.tsx'
 import { GraphChart } from '../report/GraphChart.tsx'
 import { ScatterChart } from '../report/ScatterChart.tsx'
+import { ShapeChart, StackChart } from '../report/ShapeChart.tsx'
 import { SlopeChart } from '../report/SlopeChart.tsx'
 import type { Cell, Criterion, GroupId, Missing, Section, Table } from '../report/types.ts'
 import { saveSegments, useAnalysis, useResults } from '../state/analysis.ts'
@@ -159,6 +160,8 @@ function SectionView({ s }: { s: Section }) {
       {s.text ? <WriteUp parts={s.text} /> : null}
       {s.plots?.map((p) => <SlopeChart key={`${p.title}${p.moderator}`} plot={p} />)}
       {s.graphs?.map((p) => <GraphChart key={p.title} plot={p} run={s.run} />)}
+      {s.stacks?.map((p) => <StackChart key={p.title} plot={p} />)}
+      {s.shapes?.length ? <ShapeChart list={s.shapes} /> : null}
       {s.tables.map((tb, i) =>
         tb.detail ? (
           <details key={i} className="more"><summary>{tb.title}</summary><TableView tb={{ ...tb, title: undefined }} title={tb.title ?? s.title} /></details>

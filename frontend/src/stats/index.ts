@@ -5,6 +5,7 @@ import type { Dataset } from '../model/types.ts'
 import type { Missing, Section } from '../report/types.ts'
 import { dataKey, levelsOf } from './columns.ts'
 import { isDataAnalysis, type DataAnalysisId, type DataOptionsOf, type DataResultOf, type DataRun } from './compute.ts'
+import { describeScript, describeSection } from './describe.report.ts'
 import { general } from './general.ts'
 import { inspectScript, inspectSection } from './inspect.report.ts'
 import { processName, processScript, processSection } from './process.report.ts'
@@ -60,6 +61,23 @@ const seed = (t: T): NumberField => ({ key: 'seed', label: t('Semente aleatória
 export function describeData(t: T): { [K in DataAnalysisId]: Definition<DataOptionsOf<K>, DataResultOf<K>> } {
   return {
     ...general(t),
+    describe: {
+      theme: 'prepare',
+      name: t('Descritivas', 'Descriptives'),
+      question: t('Como as respostas se distribuem?', 'How are the answers distributed?'),
+      lead: t('Média, mediana, desvio-padrão e quartis, com um gráfico da distribuição de cada coluna.', 'Mean, median, standard deviation and quartiles, with a chart of the distribution of each column.'),
+      roles: [
+        { key: 'columns', label: t('Colunas a descrever', 'Columns to describe'), hint: t('Números ou categorias, como idade e curso.', 'Numbers or categories, such as age and course.'), kind: 'any', min: 1, max: 60 },
+        { key: 'group', label: t('Separar por grupo (opcional)', 'Separate by group (optional)'), hint: '', kind: 'category', min: 0, max: 1 },
+      ],
+      defaults: { roles: {} },
+      categories: ['columns'],
+      start: (items) => ({ columns: items }),
+      fields: [],
+      title: (o) => { const c = o.roles.columns ?? []; return t(`Descritivas: ${c.length === 1 ? c[0] : `${c.length} colunas`}`, `Descriptives: ${c.length === 1 ? c[0] : `${c.length} columns`}`) },
+      sections: (r) => [describeSection(r, t)],
+      script: (r, _o, all) => describeScript(r, t, all),
+    },
     inspect: {
       theme: 'prepare',
       name: t('Exame dos dados', 'Data check'),

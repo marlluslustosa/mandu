@@ -489,6 +489,16 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Leia primeiro o efeito do parceiro: ele mostra se uma pessoa pesa na outra.', en: 'Read the partner effect first: it shows whether one person weighs on the other.' },
     ],
   },
+  describe: {
+    title: { pt: 'Ver médias e distribuições', en: 'See means and distributions' },
+    intro: { pt: 'As descritivas apresentam os seus dados: o valor típico, o quanto as respostas variam e a forma da distribuição.', en: 'The descriptives present your data: the typical value, how much the answers vary and the shape of the distribution.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “Como as respostas se distribuem?”.', en: 'In Data, click Other analyses and choose “How are the answers distributed?”.' },
+      { pt: 'Marque as colunas. Se quiser ver homens e mulheres, ou turmas, em separado, escolha a coluna do grupo.', en: 'Check the columns. If you want to see men and women, or classes, separately, choose the group column.' },
+      { pt: 'No raincloud, a nuvem mostra onde as respostas se concentram, a caixa guarda a metade do meio e cada ponto é um caso.', en: 'In the raincloud, the cloud shows where the answers concentrate, the box holds the middle half and each dot is a case.' },
+      { pt: 'Se a média ficar longe da mediana, relate as duas.', en: 'If the mean is far from the median, report both.' },
+    ],
+  },
   regression: {
     title: { pt: 'Fazer uma regressão, sem modelo', en: 'Run a regression, without a model' },
     intro: { pt: 'Para saber o que explica um resultado usando só as colunas dos dados.', en: 'To find out what explains an outcome using only the columns of the data.' },

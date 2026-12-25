@@ -1,5 +1,6 @@
 import type { AnalysisId } from '../analyses/compute.ts'
 import type { DataAnalysisId } from '../stats/compute.ts'
+import type { Part } from '../stats/describe.ts'
 import type { Rich } from '../document/blocks.ts'
 import type { RefKey, Via } from './references.ts'
 
@@ -107,6 +108,22 @@ export interface Distribution {
   low: number
   high: number
 }
+/** Distribuição de uma coluna, inteira ou por grupo. */
+export interface ShapePlot {
+  name: string
+  as: 'category' | 'scale' | 'number'
+  /** Coluna que separa os grupos. */
+  by?: string
+  rows: { name: string; part: Part }[]
+  levels?: string[]
+  bins?: { from: number; width: number }
+}
+/** Várias perguntas com as mesmas respostas, em barras de 100%. */
+export interface StackPlot {
+  title: string
+  levels: string[]
+  rows: { name: string; counts: number[] }[]
+}
 export interface Section {
   /** Análise que aprofunda esta parte, oferecida no fim dela. */
   next?: { analysis: AnalysisId; question: string }
@@ -131,6 +148,8 @@ export interface Section {
   scatters?: ScatterPlot[]
   bars?: BarPlot[]
   distributions?: Distribution[]
+  shapes?: ShapePlot[]
+  stacks?: StackPlot[]
 }
 export interface Missing {
   id: string

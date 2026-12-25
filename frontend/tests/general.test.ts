@@ -57,6 +57,7 @@ const cases: [DataAnalysisId, Record<string, string[]>, object?][] = [
   ['compare', { outcomes: ['cusa'], group: ['trio'] }, { order: 'up' }], ['compare', { outcomes: ['par 2 r'], group: ['trio'] }, { order: 'down' }],
   ['surface', { outcome: ['cusa'], first: ['comp_1'], second: ['like_1'], covariates: ['sexo'] }], ['surface', { outcome: ['par 7'], first: ['onda 1'], second: ['onda 2'] }],
   ['dyads', { outcomeA: ['par 2'], outcomeB: ['onda 2'], predictorA: ['par 1'], predictorB: ['onda 1'] }], ['dyads', { outcomeA: ['par 2'], outcomeB: ['par 4'], predictorA: ['onda 2'], predictorB: ['onda 4'] }, { roles2: 'same' }],
+  ['describe', { columns: ['cusa', 'comp_1', 'qual_1', 'cidade "A"', 'idade'], group: [] }], ['describe', { columns: ['cusa', 'comp_1', 'comp_2', 'cidade "A"', 'ar'], group: ['sexo'] }], ['describe', { columns: ['sexo'], group: [] }],
   ['causal', { outcome: ['cusa'], treatment: ['sexo'], covariates: ['comp_1', 'cidade "A"', 'like_1'] }], ['causal', { outcome: ['like_1'], treatment: ['genero'], covariates: ['idade'] }, { target: 'first' }],
   ['did', { treatment: ['sexo'], before: ['onda 1', 'onda 2'], after: ['onda 4', 'onda 7'], covariates: ['cidade "A"'] }], ['did', { treatment: ['sexo'], before: ['onda 1'], after: ['onda 2'], covariates: [] }],
   ['canonical', { first: ['csor_1', 'csor_2'], second: ['qual_1', 'qual_2', 'qual_3'] }],
