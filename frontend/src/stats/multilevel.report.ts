@@ -2,7 +2,7 @@ import type { T } from '../i18n.ts'
 import type { Cell, Criterion, Section } from '../report/types.ts'
 import { list2r, text2r, tick } from './columns.ts'
 import type { Multilevel, MultilevelTerm } from './multilevel.ts'
-import { cases, from, num, percent, pvalue, range95 } from './text.ts'
+import { cases, coef, from, num, percent, pvalue, range95 } from './text.ts'
 
 /** Critérios comuns às análises com pessoas dentro de grupos. */
 export const nestedRules = (t: T): Criterion[] => [
@@ -41,7 +41,7 @@ export function multilevelSection(r: Multilevel, t: T): Section {
       },
       {
         title: t('Efeito de cada variável', 'Effect of each variable'), corner: t('Variável', 'Variable'), columns: [t('Coeficiente', 'Coefficient'), t('Erro-padrão', 'Standard error'), pvalue(t), ...range95(t), t('Erro-padrão sem os grupos', 'Standard error without the groups')],
-        rows: r.terms.map((x, i) => ({ head: name(x), cells: [{ v: x.b, strong: !!x.variable && x.p < 0.05 }, { v: x.se }, { v: x.p, p: true }, { v: x.low }, { v: x.high }, { v: r.plain[i] }] })),
+        rows: r.terms.map((x, i) => ({ head: name(x), cells: [{ ...coef(x.b), strong: !!x.variable && x.p < 0.05 }, coef(x.se), { v: x.p, p: true }, coef(x.low), { v: x.high }, { v: r.plain[i] }] })),
         note: t(`Coeficiente: quanto ${r.outcome} muda quando a variável sobe uma unidade, com as outras paradas. A última coluna mostra o erro-padrão de uma regressão comum, só para comparar.`, `Coefficient: how much ${r.outcome} changes when the variable goes up one unit, with the others held still. The last column shows the standard error of an ordinary regression, for comparison only.`),
       },
       ...(r.varying.length ? [{

@@ -2,9 +2,10 @@ import type { T } from '../i18n.ts'
 import type { Section } from '../report/types.ts'
 import type { Roc, Survival } from './clinic.ts'
 import { list2r, text2r, tick } from './columns.ts'
-import { cases, from, mark, num, percent, pvalue, range95 } from './text.ts'
+import { cases, from, mark, named, num, percent, pvalue, range95 } from './text.ts'
 
-export function rocSection(r: Roc, t: T): Section {
+export function rocSection(of: Roc, t: T): Section {
+  const r = { ...of, positive: named(of.outcome, of.positive), negative: named(of.outcome, of.negative) }
   const best = [...r.curves].sort((a, b) => b.auc - a.auc)[0]
   const one = r.curves.length === 1
   return {

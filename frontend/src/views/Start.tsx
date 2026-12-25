@@ -1,11 +1,13 @@
 import { FolderOpen } from 'lucide-react'
 import { examples } from '../data/examples.ts'
-import { ExampleList, ProjectList, startExample } from '../dialogs/InfoDialogs.tsx'
+import { Gallery } from '../dialogs/Gallery.tsx'
+import { ExampleList, ProjectList } from '../dialogs/InfoDialogs.tsx'
 import { CreditLine } from '../help/Credits.tsx'
 import { startTutorial } from '../help/startTutorial.ts'
 import { useT } from '../i18n.ts'
 import { useUi } from '../state/ui.ts'
 import { openProjectFile } from '../ui/files.ts'
+import { startExample } from '../ui/recipes.ts'
 import { LiveModel } from './LiveModel.tsx'
 
 export function Start() {
@@ -38,6 +40,11 @@ export function Start() {
           <ExampleList />
         </section>
       </div>
+      <section className="start-gallery">
+        <h2>{t('Um exemplo pronto para cada análise', 'A ready example for each analysis')}</h2>
+        <p>{t('Escolha uma pergunta: os dados abrem com a análise preenchida, e é só apertar Iniciar.', 'Choose a question: the data open with the analysis filled in, and you just press Start.')}</p>
+        <Gallery />
+      </section>
       <CreditLine />
     </main>
   )

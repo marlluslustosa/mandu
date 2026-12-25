@@ -1,15 +1,18 @@
 import { useMemo, useState } from 'react'
+import { prefill, readyFor } from '../data/prefill.ts'
 import { useT } from '../i18n.ts'
-import type { Column, Dataset } from '../model/types.ts'
+import type { Dataset } from '../model/types.ts'
 import { useModel, useProject } from '../state/project.ts'
 import { runData } from '../state/dataRuns.ts'
 import { useUi } from '../state/ui.ts'
 import { levelsOf } from '../stats/columns.ts'
-import { dataAnalysisIds, type DataAnalysisId } from '../stats/compute.ts'
-import { dataDefinition, runSection, type Choice, type Role, type Theme } from '../stats/index.ts'
+import type { DataAnalysisId } from '../stats/compute.ts'
+import { dataDefinition, fits, runSection, type Choice, type Role } from '../stats/index.ts'
 import type { DataOptions } from '../stats/types.ts'
 import { Modal } from '../ui/Modal.tsx'
+import { goTo } from '../ui/recipes.ts'
 import { Catalog } from './Catalog.tsx'
+import { dataTopics, describe } from './topics.ts'
 
 /** Escolha de várias colunas, com busca quando a lista é longa. */
 export function Checks({ role, columns, chosen, onChange }: { role: Role; columns: string[]; chosen: string[]; onChange(v: string[]): void }) {
@@ -31,9 +34,6 @@ export function Checks({ role, columns, chosen, onChange }: { role: Role; column
   )
 }
 
-/** Colunas que cabem em um papel: categorias precisam de poucos valores. */
-const fits = (role: Role, c: Column, levels: number) => levels > 1 && (role.kind === 'cluster' ? levels >= 5 && levels <= c.values.length / 2 : role.kind === 'any' || (role.kind === 'number' ? c.kind === 'number' : levels <= 12))
-
 function useColumns(dataset: Dataset) {
   return useMemo(() => dataset.columns.map((c) => ({ c, levels: levelsOf(dataset, c).length })), [dataset])
 }
@@ -49,7 +49,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
   const items = constructs.flatMap((c) => c.items)
   const d = dataDefinition(id, t)
   const [o, setO] = useState<DataOptions>(() => {
-    const start = before?.options ?? { ...d.defaults, roles: d.start?.(items) ?? d.defaults.roles }
+    const start = before?.options ?? { ...d.defaults, roles: d.start?.(items) ?? d.defaults.roles, ...prefill(`data:${id}`, useProject.getState().project) }
     // Uma coluna pode ter saído dos dados desde a última vez.
     const there = new Set(dataset.columns.map((c) => c.name))
     return { ...start, roles: Object.fromEntries(d.roles.map((r) => [r.key, (start.roles[r.key] ?? []).filter((n) => there.has(n))])) }
@@ -133,20 +133,15 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
 
 /** Todas as análises que só precisam dos dados, cada uma pela pergunta que responde. */
 export function OtherAnalyses() {
-  const { t } = useT()
+  const { t, x } = useT()
   const set = useUi((s) => s.set)
-  const themes: { id: Theme; name: string }[] = [
-    { id: 'prepare', name: t('As perguntas e as respostas estão boas?', 'Are the questions and the answers good?') },
-    { id: 'groups', name: t('Há diferença entre grupos?', 'Is there a difference between groups?') },
-    { id: 'relations', name: t('O que se relaciona com o quê?', 'What is related to what?') },
-    { id: 'network', name: t('Como as perguntas se ligam umas às outras?', 'How do the questions link to each other?') },
-    { id: 'time', name: t('O que muda com o tempo?', 'What changes over time?') },
-    { id: 'measure', name: t('Avaliadores, testes e outros estudos', 'Raters, tests and other studies') },
-  ]
+  const project = useProject((s) => s.project)
+  // Com um exemplo aberto, as análises já preenchidas para aqueles dados vêm primeiro.
+  const ready = useMemo(() => (project ? readyFor(project).filter((r) => r.key.startsWith('data:')) : []), [project])
   return (
     <Catalog
       folded title={t('Outras análises', 'Other analyses')} lead={t('Só com as colunas dos seus dados, sem desenhar um modelo. O que você quer saber?', 'With the columns of your data only, without drawing a model. What do you want to know?')}
-      themes={themes.map((theme) => ({ title: theme.name, items: dataAnalysisIds.map((id) => ({ id, d: dataDefinition(id, t) })).filter((x) => x.d.theme === theme.id).map(({ id, d }) => ({ id, question: d.question, lead: d.lead, name: d.name, open: () => set({ dialog: { id: 'data-analysis', analysis: id } }) })) }))}
+      themes={[{ title: t('Prontas para estes dados', 'Ready for these data'), open: true, items: ready.map(({ key, recipe }) => { const d = describe(key, t); return { id: key, question: x(recipe.ask), lead: d.question, name: d.name, open: () => goTo(key) } }) }, ...dataTopics(t).map(({ title, ids }) => ({ title, items: ids.map((id) => ({ id, ...describe(`data:${id}`, t), open: () => set({ dialog: { id: 'data-analysis', analysis: id } }) })) }))]}
     />
   )
 }

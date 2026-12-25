@@ -2,9 +2,8 @@ import { useMemo } from 'react'
 import { create } from 'zustand'
 import type { AnalysisId } from '../analyses/compute.ts'
 import type { Models } from '../analyses/models.ts'
-import { rivalsOf, stillCompared } from '../analyses/rivals.ts'
-import { clusterOf, descriptors, membership } from '../analyses/groupings.ts'
-import type { GroupsOptions } from '../analyses/groups.ts'
+import { completeOptions } from '../analyses/options.ts'
+import { stillCompared } from '../analyses/rivals.ts'
 import type { JobName } from '../audit/log.ts'
 import { keepResult, record, snapshot, type StoredResult } from '../audit/record.ts'
 import type { Estimate, Prediction, Technique } from '../contract/engine.ts'
@@ -15,7 +14,7 @@ import { localEngine, localInfo, openedByR, setLocalCores } from '../engines/loc
 import { EngineError, type Engine, type EngineId } from '../engines/types.ts'
 import { webrEngine } from '../engines/webr.ts'
 import { translator, useLangStore, type T } from '../i18n.ts'
-import { numericColumn, toEngine, type EngineInput } from '../model/toEngine.ts'
+import { toEngine, type EngineInput } from '../model/toEngine.ts'
 import type { Model } from '../model/types.ts'
 import { validate } from '../model/validate.ts'
 import { isDataAnalysis, type DataAnalysisId } from '../stats/compute.ts'
@@ -376,13 +375,7 @@ export async function runAnalysis(id: AnalysisId, o: Record<string, unknown>): P
   const from = origin()
   const { dataset, models, settings } = useProject.getState().project ?? {}
   const model = currentModel()
-  // O grupo de cada linha só viaja para o cálculo: as opções guardadas trazem a coluna.
-  const full = (id === 'groups' || id === 'invariance') && dataset ? { ...o, member: membership(dataset, o as unknown as GroupsOptions) }
-    : (id === 'fimix' || id === 'pos' || id === 'tree') && dataset && model ? { ...o, columns: descriptors(dataset, new Set(model.constructs.flatMap((c) => c.items))) }
-    : id === 'nested' && dataset ? { ...o, member: clusterOf(dataset, String(o.column)) }
-    : id === 'redundancy' && dataset ? { ...o, values: numericColumn(dataset, String(o.column)) }
-    : id === 'models' && dataset && model ? { ...o, name: model.name, rivals: rivalsOf(model, models!, dataset, settings!) }
-    : o
+  const full = dataset && model ? completeOptions(id, o, dataset, model, models!, settings!) : o
   const value = await run({ kind: id, options: o }, (_e, i, signal, step) => analyze(id, ...unweighted(id, i), full, step, signal))
   return from.finish(id, value as object | null)
 }

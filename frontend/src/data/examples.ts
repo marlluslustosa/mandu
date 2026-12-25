@@ -2,6 +2,7 @@ import { emptyAudit } from '../audit/log.ts'
 import type { Text } from '../i18n.ts'
 import { defaultSettings, uid, type Column, type Construct, type Model, type Side } from '../model/types.ts'
 import type { Project } from '../state/project.ts'
+import { answers, samples } from './samples.ts'
 
 const seq = (prefix: string, n: number) => Array.from({ length: n }, (_, i) => `${prefix}${i + 1}`)
 
@@ -27,6 +28,8 @@ export interface Example {
   active?: number
   /** Abre nos dados: o exemplo é para as análises sem modelo. */
   onData?: boolean
+  /** Nomes de colunas e constructos na tela, quando o arquivo traz só identificadores. */
+  labels?: Record<string, Text>
 }
 
 const simple: ModelSpec = {
@@ -71,9 +74,41 @@ const higher: ModelSpec = {
   paths: [['REPU', 'CUSA'], ['REPU', 'CUSL'], ['CUSA', 'CUSL']],
 }
 
+/** A moderação do capítulo 8 do livro, sobre o modelo simples: o custo de trocar (SC) muda o caminho da satisfação para a lealdade. */
+const moderated: ModelSpec = {
+  name: { pt: 'Moderação', en: 'Moderation' },
+  constructs: [...simple.constructs, ['SC', 'A', seq('switch_', 4), 540, 380, 'bottom']],
+  paths: [...simple.paths, ['SC', 'CUSL']],
+  moderations: [['SC', 'CUSA', 'CUSL']],
+}
+
 const corporate = {
   source: { pt: 'Hair et al., A Primer on PLS-SEM. n = 344, 41 colunas.', en: 'Hair et al., A Primer on PLS-SEM. n = 344, 41 columns.' },
-  file: 'corp_rep_data.json', dataName: 'Corporate reputation', missingCodes: [-99], models: [simple, extended, higher],
+  file: 'corp_rep_data.json', dataName: 'Corporate reputation', missingCodes: [-99], models: [simple, extended, higher, moderated],
+}
+
+const ecsi: ModelSpec = {
+  name: { pt: 'ECSI', en: 'ECSI' },
+  constructs: [
+    ['Image', 'A', seq('IMAG', 5), 0, 0, 'left'],
+    ['Expectation', 'A', seq('CUEX', 3), 0, 380, 'left'],
+    ['Quality', 'A', seq('PERQ', 7), 280, 520, 'bottom'],
+    ['Value', 'A', seq('PERV', 2), 480, 400, 'right'],
+    ['Satisfaction', 'A', seq('CUSA', 3), 430, 190, 'top'],
+    ['Complaints', 'A', ['CUSCO'], 770, 250, 'right'],
+    ['Loyalty', 'A', seq('CUSL', 3), 770, 0, 'right'],
+  ],
+  paths: [
+    ['Image', 'Expectation'], ['Image', 'Satisfaction'], ['Image', 'Loyalty'], ['Expectation', 'Quality'],
+    ['Expectation', 'Value'], ['Expectation', 'Satisfaction'], ['Quality', 'Value'], ['Quality', 'Satisfaction'],
+    ['Value', 'Satisfaction'], ['Satisfaction', 'Complaints'], ['Satisfaction', 'Loyalty'], ['Complaints', 'Loyalty'],
+  ],
+}
+/** O mesmo modelo sem as reclamações, para comparar os dois. */
+const uncomplaining: ModelSpec = {
+  name: { pt: 'Sem reclamações', en: 'Without complaints' },
+  constructs: ecsi.constructs.filter(([name]) => name !== 'Complaints'),
+  paths: ecsi.paths.filter((p) => !p.includes('Complaints')),
 }
 
 export const examples: Example[] = [
@@ -127,25 +162,7 @@ export const examples: Example[] = [
     },
     source: { pt: 'Tenenhaus et al. (2005). n = 250, 24 colunas.', en: 'Tenenhaus et al. (2005). n = 250, 24 columns.' },
     file: 'mobi.json', dataName: 'Mobi', missingCodes: [],
-    models: [
-      {
-        name: { pt: 'ECSI', en: 'ECSI' },
-        constructs: [
-          ['Image', 'A', seq('IMAG', 5), 0, 0, 'left'],
-          ['Expectation', 'A', seq('CUEX', 3), 0, 380, 'left'],
-          ['Quality', 'A', seq('PERQ', 7), 280, 520, 'bottom'],
-          ['Value', 'A', seq('PERV', 2), 480, 400, 'right'],
-          ['Satisfaction', 'A', seq('CUSA', 3), 430, 190, 'top'],
-          ['Complaints', 'A', ['CUSCO'], 770, 250, 'right'],
-          ['Loyalty', 'A', seq('CUSL', 3), 770, 0, 'right'],
-        ],
-        paths: [
-          ['Image', 'Expectation'], ['Image', 'Satisfaction'], ['Image', 'Loyalty'], ['Expectation', 'Quality'],
-          ['Expectation', 'Value'], ['Expectation', 'Satisfaction'], ['Quality', 'Value'], ['Quality', 'Satisfaction'],
-          ['Value', 'Satisfaction'], ['Satisfaction', 'Complaints'], ['Satisfaction', 'Loyalty'], ['Complaints', 'Loyalty'],
-        ],
-      },
-    ],
+    models: [ecsi, uncomplaining],
   },
   {
     id: 'bfi', onData: true,
@@ -170,12 +187,13 @@ export const examples: Example[] = [
       },
     ],
   },
+  ...samples,
 ]
 
-function build(s: ModelSpec, lang: 'pt' | 'en'): Model {
-  const constructs: Construct[] = s.constructs.map(([name, mode, items, x, y, side]) => ({ id: uid('c'), name, mode, items, x, y, side }))
-  const id = new Map(constructs.map((c) => [c.name, c.id]))
-  for (const c of constructs) if (s.dimensions?.[c.name]) c.dimensions = s.dimensions[c.name].map((d) => id.get(d)!)
+function build(s: ModelSpec, lang: 'pt' | 'en', name: (id: string) => string): Model {
+  const constructs: Construct[] = s.constructs.map(([id, mode, items, x, y, side]) => ({ id: uid('c'), name: name(id), mode, items: items.map(name), x, y, side }))
+  const id = new Map(s.constructs.map(([key], i) => [key, constructs[i].id]))
+  s.constructs.forEach(([key], i) => { if (s.dimensions?.[key]) constructs[i].dimensions = s.dimensions[key].map((d) => id.get(d)!) })
   const paths = s.paths.map(([a, b]) => ({ id: uid('r'), source: id.get(a)!, target: id.get(b)! }))
   const moderations = (s.moderations ?? []).map(([m, iv, to]) => ({
     id: uid('w'),
@@ -185,20 +203,27 @@ function build(s: ModelSpec, lang: 'pt' | 'en'): Model {
   return { id: uid('m'), name: s.name[lang], constructs, paths, moderations, notes: [] }
 }
 
-/** `models` vazio abre só os dados, para o tutorial. */
-export async function openExample(e: Example, lang: 'pt' | 'en', withModels = true): Promise<Project> {
+type Stored = { name: string; values: (number | null)[]; levels?: string[] } | { name: string; text: (string | null)[] }
+/** `models` vazio abre só os dados, para o tutorial. `model` diz qual modelo abre ativo. */
+export async function openExample(e: Example, lang: 'pt' | 'en', withModels = true, model = e.active ?? 0): Promise<Project> {
   const res = await fetch(new URL(`examples/${e.file}`, document.baseURI))
   if (!res.ok) throw new Error(`${e.file}: ${res.status}`)
-  const { columns } = (await res.json()) as { columns: { name: string; values: (number | null)[] }[] }
-  const models = withModels
-    ? e.models.map((m) => build(m, lang))
+  const { columns } = (await res.json()) as { columns: Stored[] }
+  const name = (id: string) => e.labels?.[id]?.[lang] ?? id
+  const models = withModels && e.models.length
+    ? e.models.map((m) => build(m, lang, name))
     : [{ id: uid('m'), name: lang === 'pt' ? 'Meu primeiro modelo' : 'My first model', constructs: [], paths: [], moderations: [], notes: [] }]
+  const read = (c: Stored): Column => {
+    if ('text' in c) return { name: name(c.name), kind: 'text', values: c.text }
+    if (!c.levels) return { name: name(c.name), kind: 'number', values: c.values }
+    const levels = c.levels.map((v) => answers[v]?.[lang] ?? v)
+    return { name: name(c.name), kind: 'text', values: c.values.map((v) => (v === null ? null : levels[v])) }
+  }
+  const data = columns.map(read)
   return {
     format: 'plsweb', version: 1, id: uid('p'), name: withModels ? e.title[lang].split(':')[0] : 'Tutorial', updatedAt: Date.now(),
-    dataset: {
-      revision: uid('d'), name: e.dataName, rows: columns[0].values.length, missingCodes: e.missingCodes,
-      columns: columns.map((c): Column => ({ name: c.name, kind: 'number', values: c.values })),
-    },
-    models, activeModel: models[withModels ? (e.active ?? 0) : 0].id, settings: defaultSettings, results: {}, audit: emptyAudit(),
+    dataset: { revision: uid('d'), name: e.labels ? e.title[lang] : e.dataName, rows: data[0].values.length, missingCodes: e.missingCodes, columns: data },
+    models, activeModel: (models[withModels ? model : 0] ?? models[0]).id, settings: defaultSettings, results: {}, audit: emptyAudit(),
+    ...(withModels ? { example: e.id } : {}),
   }
 }

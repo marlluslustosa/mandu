@@ -2,7 +2,7 @@ import type { T } from '../i18n.ts'
 import type { Section, Table } from '../report/types.ts'
 import { list2r, text2r, tick } from './columns.ts'
 import type { Compare, Compared, Pair, Repeated } from './compare.ts'
-import { bayesCell, bayesRule, bayesSays, cases, freedom, from, num, pvalue, range95, sizeOf } from './text.ts'
+import { bayesCell, bayesRule, bayesSays, cases, freedom, from, named, num, pvalue, range95, sizeOf } from './text.ts'
 
 const pairsTable = (pairs: Pair[], t: T, title: string): Table => ({
   title, corner: t('Par', 'Pair'), columns: [t('Diferença', 'Difference'), ...range95(t), t('Valor-p ajustado', 'Adjusted p-value'), t('d de Cohen', "Cohen's d")],
@@ -13,7 +13,7 @@ const pairsTable = (pairs: Pair[], t: T, title: string): Table => ({
 const chain = (x: Compared) => (x.ordered!.order === 'up' ? x.groups : [...x.groups].reverse()).map((g) => g.name).join(' ≤ ')
 function one(r: Compare, x: Compared, t: T): Section {
   const two = x.groups.length === 2
-  const named = (n: string) => (n === `${r.group} × ${r.second}` ? t(`${n} (a diferença muda de um para outro?)`, `${n} (does the difference change from one to another?)`) : n)
+  const effectName = (n: string) => (n === `${r.group} × ${r.second}` ? t(`${n} (a diferença muda de um para outro?)`, `${n} (does the difference change from one to another?)`) : n)
   const effects = x.terms
   const own = effects?.[0]
   const cross = r.second ? effects?.at(-1) : undefined
@@ -52,7 +52,7 @@ function one(r: Compare, x: Compared, t: T): Section {
         note: two ? t(`Tamanho do efeito: g de Hedges, com faixa de 95% de ${num(m.effectLow!, t)} a ${num(m.effectHigh!, t)}. Na segunda linha, correlação bisserial de postos.`, `Effect size: Hedges' g, with a 95% range from ${num(m.effectLow!, t)} to ${num(m.effectHigh!, t)}. In the second row, rank-biserial correlation.`) : t('Tamanho do efeito: ômega ao quadrado e, na segunda linha, épsilon ao quadrado.', 'Effect size: omega squared and, in the second row, epsilon squared.'),
       }] : [{
         title: t('O que faz diferença?', 'What makes a difference?'), corner: t('Fonte', 'Source'), columns: ['F', t('Graus de liberdade', 'Degrees of freedom'), pvalue(t), t('Tamanho do efeito', 'Effect size')],
-        rows: effects!.map((e) => ({ head: named(e.name), cells: [{ v: e.stat, digits: 2 }, { v: `${e.df1}; ${e.df2}` }, { v: e.p, p: true, strong: e.p < 0.05 }, { v: e.effect }] })),
+        rows: effects!.map((e) => ({ head: effectName(e.name), cells: [{ v: e.stat, digits: 2 }, { v: `${e.df1}; ${e.df2}` }, { v: e.p, p: true, strong: e.p < 0.05 }, { v: e.effect }] })),
         note: t(`Cada linha desconta o efeito das outras (soma de quadrados do tipo II). Tamanho do efeito: eta ao quadrado parcial. R² do conjunto: ${num(x.r2!, t, 3)}.`, `Each row discounts the effect of the others (type II sums of squares). Effect size: partial eta squared. R² of the whole: ${num(x.r2!, t, 3)}.`),
       }]),
       ...(x.ordered ? [{
@@ -76,7 +76,7 @@ function one(r: Compare, x: Compared, t: T): Section {
     ],
     bars: [{ title: x.terms ? t('Médias ajustadas', 'Adjusted means') : t('Médias, com faixa de 95%', 'Means, with 95% range'), rows: x.groups.map((g) => ({ name: g.name, v: g.adjusted ?? g.mean, ...(x.terms || !Number.isFinite(g.low) ? {} : { low: g.low, high: g.high }) })) }],
     advice: [
-      p < 0.05 ? t(`Há diferença entre os grupos, de tamanho ${size}. A maior média é a de ${best[0].name}.`, `There is a difference between the groups, of ${size} size. The highest mean is that of ${best[0].name}.`) : t(`Não há evidência de diferença entre os grupos de ${r.group}.`, `There is no evidence of a difference between the groups of ${r.group}.`),
+      p < 0.05 ? t(`Há diferença entre os grupos, de tamanho ${size}. A maior média é a de ${named(r.group, best[0].name)}.`, `There is a difference between the groups, of ${size} size. The highest mean is that of ${named(r.group, best[0].name)}.`) : t(`Não há evidência de diferença entre os grupos de ${r.group}.`, `There is no evidence of a difference between the groups of ${r.group}.`),
       ...(m && !two && m.p < 0.05 ? [apart.length ? t(`Diferem entre si: ${apart.map((k) => `${k.a} e ${k.b}`).join('; ')}.`, `They differ from each other: ${apart.map((k) => `${k.a} and ${k.b}`).join('; ')}.`) : t('O conjunto difere, mas nenhum par se destaca sozinho.', 'The whole differs, but no pair stands out alone.')] : []),
       ...(cross && cross.p < 0.05 ? [t(`A diferença entre os grupos de ${r.group} muda conforme ${r.second}. Compare os grupos dentro de cada ${r.second}.`, `The difference between the groups of ${r.group} changes with ${r.second}. Compare the groups within each ${r.second}.`)] : []),
       ...(x.ordered ? [x.ordered.b.p < 0.05 ? t('Os dados contrariam a ordem que você esperava.', 'The data contradict the order you expected.') : x.ordered.a.p < 0.05 ? t('As médias seguem a ordem que você esperava, e nada nos dados a contraria.', 'The means follow the order you expected, and nothing in the data contradicts it.') : t('Não há evidência de que as médias subam na ordem que você esperava.', 'There is no evidence that the means rise in the order you expected.')] : []),

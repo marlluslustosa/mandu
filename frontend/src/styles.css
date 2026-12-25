@@ -409,6 +409,21 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 .fold[open] > summary span { display: none; }
 .fold[open] { padding-bottom: 14px; }
 .theme h3 { margin-bottom: 8px; }
+.start-columns { padding-bottom: 34px; }
+.start-gallery { padding: 0 clamp(20px, 4vw, 60px) 60px; }
+.start-gallery h2 { font-size: 17px; font-weight: 600; }
+.start-gallery > p { margin: 4px 0 14px; color: var(--muted); }
+.gallery-title { margin: 26px 0 10px; }
+.gallery .find { max-width: 420px; }
+/* Cada análise: a pergunta geral e, embaixo, os exemplos que a respondem. */
+.ready { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px 28px; padding: 8px 0; }
+.ready h4 { font-weight: 600; }
+.ready p { margin-bottom: 8px; color: var(--muted); font-size: 13px; }
+.ready button { width: 100%; display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px; text-align: left; }
+.ready button + button { margin-top: 6px; }
+.ready button:hover { border-color: var(--accent); background: var(--accent-soft); }
+.ready button b { font-weight: 500; color: var(--accent); }
+.ready button small { color: var(--muted); font-size: 12px; }
 .cards button { height: 100%; width: 100%; display: flex; flex-direction: column; gap: 5px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 6px; }
 .cards button:hover { border-color: var(--accent); }
 .cards span { color: var(--muted); font-size: 13.5px; }

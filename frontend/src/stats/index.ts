@@ -1,7 +1,7 @@
 import type { T } from '../i18n.ts'
 import type { NumberField } from '../analyses/index.ts'
 import { matrixNotice } from '../data/matrix.ts'
-import type { Dataset } from '../model/types.ts'
+import type { Column, Dataset } from '../model/types.ts'
 import type { Missing, Section } from '../report/types.ts'
 import { dataKey, levelsOf } from './columns.ts'
 import { isDataAnalysis, type DataAnalysisId, type DataOptionsOf, type DataResultOf, type DataRun } from './compute.ts'
@@ -25,6 +25,8 @@ export interface Role {
   /** Fica recolhido em Mais opções. */
   more?: boolean
 }
+/** Colunas que cabem em um papel: categorias precisam de poucos valores. */
+export const fits = (role: Role, c: Column, levels: number) => levels > 1 && (role.kind === 'cluster' ? levels >= 5 && levels <= c.values.length / 2 : role.kind === 'any' || (role.kind === 'number' ? c.kind === 'number' : levels <= 12))
 export interface Choice {
   key: string
   label: string

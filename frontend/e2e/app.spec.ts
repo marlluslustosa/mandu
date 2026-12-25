@@ -458,7 +458,7 @@ test('mais análises: comparar modelos, tamanho da amostra e relações em curva
 
 test('comparar modelos sem outro modelo: mostra que setas testar, exporta e reabre', async ({ app }) => {
   await example(app, 'modelo simples')
-  for (const name of ['Estendido', 'Ordem superior']) {
+  for (const name of ['Estendido', 'Ordem superior', 'Moderação']) {
     await app.getByRole('button', { name, exact: true }).click()
     await app.getByRole('button', { name: 'Excluir modelo' }).click()
   }

@@ -1,36 +1,31 @@
 import { FolderOpen, Play, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { examples, openExample, type Example } from '../data/examples.ts'
+import { examples, type Example } from '../data/examples.ts'
+import { samples } from '../data/samples.ts'
 import { help, shortcuts, smartpls } from '../help/content.ts'
 import { toolName } from '../document/tool.ts'
 import { Author } from '../help/Credits.tsx'
 import { Player } from '../help/Player.tsx'
 import { startTutorial } from '../help/startTutorial.ts'
 import { useVideos } from '../help/videos.ts'
-import { translator, useLangStore, useT } from '../i18n.ts'
+import { useT } from '../i18n.ts'
 import { deleteProject, listProjects, loadProject, type ProjectInfo } from '../state/storage.ts'
 import { useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { references, refParts, sortRefs, type RefKey } from '../report/references.ts'
 import { openProject, openProjectFile } from '../ui/files.ts'
 import { Modal } from '../ui/Modal.tsx'
+import { startExample } from '../ui/recipes.ts'
+import { Gallery } from './Gallery.tsx'
 
-export async function startExample(e: Example): Promise<void> {
-  const { lang } = useLangStore.getState()
-  try {
-    openProject(await openExample(e, lang), 'example')
-    if (e.onData) useUi.getState().set({ view: 'data' })
-  } catch {
-    const t = translator(lang)
-    useUi.getState().toast(t('Não foi possível abrir o exemplo.', 'The example could not be opened.'), 'error')
-  }
-}
+/** Exemplos publicados com o próprio modelo; os demais entram pela pergunta que respondem. */
+const published = examples.filter((e) => !samples.includes(e))
 
-export function ExampleList() {
+export function ExampleList({ of = published }: { of?: Example[] }) {
   const { t, x } = useT()
   return (
     <ul className="cards">
-      {examples.map((e) => (
+      {of.map((e) => (
         <li key={e.id}>
           <button onClick={() => void startExample(e)}>
             <b>{x(e.title)}</b>
@@ -49,6 +44,8 @@ export function Examples() {
   return (
     <Modal wide title={t('Exemplos', 'Examples')} lead={t('Os mesmos modelos e dados usados na literatura. O projeto atual continua salvo em Meus projetos.', 'The same models and data used in the literature. The current project stays saved in My projects.')}>
       <ExampleList />
+      <h3 className="gallery-title">{t('Um exemplo pronto para cada análise', 'A ready example for each analysis')}</h3>
+      <Gallery />
     </Modal>
   )
 }

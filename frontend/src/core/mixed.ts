@@ -159,7 +159,7 @@ export function mixed(X: ArrayLike<number>[], y: ArrayLike<number>, Z: ArrayLike
   const m = at0.length
   const full = (x: number[]) => { const t = Float64Array.from(theta); free.forEach((i, k) => (t[i] = x[k])); return t }
   const D = (x: number[]) => { const g = pieces(s, full(x)); const v = x[m - 1] ** 2; return g ? g.log + (reml ? g.logX : 0) + (reml ? n - p : n) * (LOG2PI + Math.log(v)) + g.rss / v : NaN }
-  const diagonal = (x: number[]) => { const g = pieces(s, full(x))!; const C = covariance(g, x[m - 1]); return Array.from({ length: p }, (_, i) => C[i * (p + 1)]) }
+  const diagonal = (x: number[]) => { const g = pieces(s, full(x)); if (!g) return Array<number>(p).fill(NaN); const C = covariance(g, x[m - 1]); return Array.from({ length: p }, (_, i) => C[i * (p + 1)]) }
   const shift = (k: number, h: number, l = -1, g = 0) => at0.map((v, i) => v + (i === k ? h : 0) + (i === l ? g : 0))
   const h = at0.map((v) => 1e-3 * Math.max(Math.abs(v), 0.1))
   const H = new Float64Array(m * m)

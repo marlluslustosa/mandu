@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { nested } from '../src/analyses/nested.ts'
+import { changes, nested, type Nested } from '../src/analyses/nested.ts'
 import { mixed } from '../src/core/mixed.ts'
+import { recipes } from '../src/data/recipes.ts'
 import { multilevel } from '../src/stats/multilevel.ts'
+import { follow } from './recipes.ts'
 
 const g = JSON.parse(readFileSync(new URL('./golden/_multinivel.json', import.meta.url), 'utf8'))
 const codes = (v: number[]) => { const u = [...new Set(v)].sort((a, b) => a - b); return { at: Int32Array.from(v, (x) => u.indexOf(x)), count: u.length } }
@@ -54,4 +56,14 @@ it('setas ausentes iguais ao lmerTest e ao piecewiseSEM', () => {
   expect(m.claims.map((k) => `${k.from}${k.to}`)).toEqual(['c1c3', 'c1c4', 'c2c4'])
   m.claims.forEach((k, i) => { near(k.b, s.b[i], 1e-3, `b${i}`); expect(Math.abs(Math.log(k.p / s.p[i])), `p${i}`).toBeLessThan(5e-3) })
   near(m.stat!, s.C, 1e-4, 'C'); expect(m.df).toBe(6)
+})
+
+it('característica da equipe não testa efeito que muda de equipe para equipe; a da pessoa bate com o lme4', async () => {
+  const run = await follow('model:nested', recipes['model:nested'].find((r) => r.example === 'teams')!, 'pt')
+  const [lead, cohesion] = (run.value as Nested).paths
+  near(lead.b, -0.220724, 1e-4, 'liderança'); near(lead.se, 0.034767, 1e-3, 'ep da liderança'); near(lead.sd!, 0.15454, 1e-3, 'dp do efeito')
+  near(cohesion.b, 0.137781, 1e-4, 'coesão'); near(cohesion.se, 0.049777, 1e-3, 'ep da coesão')
+  expect(cohesion.shared).toBe(true)
+  expect([lead, cohesion].map(changes)).toEqual([false, false])
+  expect(run.sections[0].tables.at(-1)!.note).toContain('Sem valor: Coesão')
 })

@@ -3,6 +3,7 @@ import { screenCite, type RefKey } from '../report/references.ts'
 import type { Cell, Criterion, Section, Table } from '../report/types.ts'
 import { list2r, text2r } from './columns.ts'
 import type { Coefficient, Estimate, Process, ProcessOptions } from './process.ts'
+import { coef } from './text.ts'
 
 const from = (ref: RefKey, text: string): Criterion => ({ text, source: screenCite(ref), ref })
 const holds = (e: { low: number; high: number }) => e.low > 0 || e.high < 0
@@ -23,7 +24,7 @@ export function processSection(r: Process, t: T): Section {
   const p = t('Valor-p', 'P-value')
   const moves = !!r.where && r.where !== 'direct'
   const tables: Table[] = []
-  const rowOf = (head: string, e: { b: number; low: number; high: number; p: number }): Table['rows'][number] => ({ head, cells: [{ v: e.b, strong: e.p < 0.05 }, { v: e.low }, { v: e.high }, { v: e.p, p: true }] })
+  const rowOf = (head: string, e: { b: number; low: number; high: number; p: number }): Table['rows'][number] => ({ head, cells: [{ ...coef(e.b), strong: e.p < 0.05 }, coef(e.low), coef(e.high), { v: e.p, p: true }] })
   const range = (e: Estimate): Cell[] => [{ v: e.value, strong: holds(e) }, { v: e.low }, { v: e.high }]
 
   const products = r.equations.flatMap((e) => e.terms.filter((k) => k.of.length === 2).map((k) => ({ ...k, target: e.target })))
@@ -72,7 +73,7 @@ export function processSection(r: Process, t: T): Section {
   const term = (k: Coefficient) => (!k.of.length ? t('(constante)', '(intercept)') : k.level ? `${k.of[0]}: ${k.level}` : k.of.join(' × '))
   tables.push(...r.equations.map((e): Table => ({
     title: t(`Regressão de ${e.target}`, `Regression of ${e.target}`), corner: t('Variável', 'Variable'), columns: [t('Coeficiente', 'Coefficient'), t('Erro-padrão', 'Standard error'), p, ...ci], detail: true,
-    rows: e.terms.map((k) => ({ head: term(k), cells: [{ v: k.b, strong: !!k.of.length && k.p < 0.05 }, { v: k.se }, { v: k.p, p: true }, { v: k.low }, { v: k.high }] })),
+    rows: e.terms.map((k) => ({ head: term(k), cells: [{ ...coef(k.b), strong: !!k.of.length && k.p < 0.05 }, coef(k.se), { v: k.p, p: true }, coef(k.low), coef(k.high)] })),
     note: `R² = ${formatNumber(e.r2, lang, 3)}.`,
   })))
 

@@ -74,7 +74,7 @@ export function fimixSection(r: Fimix, t: T, L: (id: string) => string): Section
         ...(blurred ? [t('A entropia está abaixo de 0,50: muitos casos poderiam estar em qualquer segmento.', 'Entropy is below 0.50: many cases could belong to any segment.')] : []),
         naming(r, t), after(t),
       ]),
-      ...(r.failed ? [t(`${r.failed} partidas não chegaram a uma solução aproveitável e ficaram de fora.`, `${r.failed} starts did not reach a usable solution and were left out.`)] : []),
+      ...(r.failed ? [r.failed === 1 ? t('Uma partida não chegou a uma solução aproveitável e ficou de fora.', 'One start did not reach a usable solution and was left out.') : t(`${r.failed} partidas não chegaram a uma solução aproveitável e ficaram de fora.`, `${r.failed} starts did not reach a usable solution and were left out.`)] : []),
       ...(r.plain ? [t('O cálculo usa os escores do PLS-SEM padrão, porque o PLS consistente não tem escores próprios.', 'The calculation uses the scores of standard PLS-SEM, because consistent PLS has no scores of its own.')] : []),
     ],
     ...(one ? {} : { segment: 'fimix' as const, next: { analysis: 'pos' as const, question: t('E se os grupos forem formados para o modelo explicar o máximo?', 'What if the groups are formed so that the model explains the most?') } }),

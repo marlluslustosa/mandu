@@ -10,7 +10,8 @@ import { cases, from, mark, num, percent, pvalue, range95 } from './text.ts'
 export function stem(names: string[]): string {
   let i = 0
   while (names.every((n) => i < n.length && n[i] === names[0][i])) i++
-  const s = names[0].slice(0, i).replace(/[\s_.-]*\d*$/, '')
+  // Sem o parêntese que ficou aberto nem a preposição que ficou solta: “Sono (mês 1)” vira “Sono”, e “Peso aos 8 anos”, “Peso”.
+  const s = names[0].slice(0, i).replace(/\s*\([^)]*$/, '').replace(/[\s_.-]*\d*$/, '').replace(/\s+(aos?|às?|em|n[oa]s?|at|in|on)$/i, '')
   return s.length > 1 || names.length === 1 ? s || names[0] : names[0]
 }
 /** Com um ou dois graus de liberdade o RMSEA condena modelos bons, e não conta. */

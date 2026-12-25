@@ -2,9 +2,9 @@ import type { T } from '../i18n.ts'
 import type { Cell, Section } from '../report/types.ts'
 import { list2r, text2r, tick } from './columns.ts'
 import type { Coefficient, Dyads, Surface } from './pairs.ts'
-import { cases, from, num, percent, pvalue, range95 } from './text.ts'
+import { cases, coef, from, num, percent, pvalue, range95 } from './text.ts'
 
-const cellsOf = (e: Coefficient): Cell[] => [{ v: e.b, strong: e.p < 0.05 }, { v: e.se }, { v: e.p, p: true }, { v: e.low }, { v: e.high }]
+const cellsOf = (e: Coefficient): Cell[] => [{ ...coef(e.b), strong: e.p < 0.05 }, coef(e.se), { v: e.p, p: true }, coef(e.low), coef(e.high)]
 const heads = (t: T, name = t('Efeito', 'Effect')) => [name, t('Erro-padrão', 'Standard error'), pvalue(t), ...range95(t)]
 
 export function surfaceSection(r: Surface, t: T): Section {

@@ -71,6 +71,8 @@ export const projectSchema = z.object({
   cover: coverSchema.optional(),
   /** Código deixado no Console R. */
   console: z.string().optional(),
+  /** De que exemplo o projeto veio: as janelas das análises já abrem preenchidas. */
+  example: z.string().optional(),
   /** Só no arquivo exportado: a tela em que o projeto estava. */
   screen: screenSchema.optional(),
 })

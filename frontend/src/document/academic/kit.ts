@@ -6,6 +6,7 @@ import { inSentence, type RefKey, type Via } from '../../report/references.ts'
 import type { Cell, Section, Table } from '../../report/types.ts'
 import { listing, marked, plain, type Block, type Rich } from '../blocks.ts'
 import { cited, concepts, type ConceptId } from '../concepts.ts'
+import { coef } from '../../stats/text.ts'
 import type { writer } from '../build.ts'
 
 // Marcas que nenhum nome de coluna usa: viram chamadas e números de tabela no fim.
@@ -25,7 +26,7 @@ export function makeKit(w: ReturnType<typeof writer>, lang: Lang, t: T) {
   const labels = new Map<string, string>()
   const placed: [key: string, block: Block][] = []
   const pending: { block: { text: Rich }; raw: string }[] = []
-  const f = (v: number | null | undefined, d = 3) => (v === undefined || v === null || Number.isNaN(v) ? '–' : v === Infinity ? '∞' : formatNumber(v, lang, d))
+  const f = (v: number | null | undefined, d?: number) => (v === undefined || v === null || Number.isNaN(v) ? '–' : v === Infinity ? '∞' : formatNumber(v, lang, d ?? coef(v).digits ?? 3))
 
   const ref = (key: RefKey, page?: string, via?: Via) => `${OPEN}ref|${key}|${page ?? ''}|${via ? `${via.names.join('+')}+${via.year}` : ''}${SHUT}`
   const inline = (key: RefKey, page?: string) => `${OPEN}inline|${key}|${page ?? ''}${SHUT}`
@@ -86,7 +87,7 @@ export function makeKit(w: ReturnType<typeof writer>, lang: Lang, t: T) {
     chi: (v: number, df: number, p: number | null) => `χ²(${deg(df)}) = ${f(v, 2)}; ${pv(p)}`,
     z: (v: number, p: number | null) => `z = ${f(v, 2)}; ${pv(p)}`,
   }
-  const ci = (low: number, high: number, d = 3, level = 95) => t(`IC ${level}% [${f(low, d)}; ${f(high, d)}]`, `${level}% CI [${f(low, d)}, ${f(high, d)}]`)
+  const ci = (low: number, high: number, d?: number, level = 95) => t(`IC ${level}% [${f(low, d)}; ${f(high, d)}]`, `${level}% CI [${f(low, d)}, ${f(high, d)}]`)
   const upper = (v: string) => v.charAt(0).toUpperCase() + v.slice(1)
 
   const show = (key: string, tb: Table, title: string) => {
@@ -95,7 +96,7 @@ export function makeKit(w: ReturnType<typeof writer>, lang: Lang, t: T) {
     placed.push([key, g[0]])
     body.push(...g)
   }
-  const cell = (v: Value): Cell => (v === null || typeof v !== 'object' ? { v } : 'v' in v ? v : { v: v.p, p: true })
+  const cell = (v: Value): Cell => (typeof v === 'number' ? coef(v) : v === null || typeof v !== 'object' ? { v } : 'v' in v ? v : { v: v.p, p: true })
   /** Tabela montada pelo próprio escritor. Colunas com `false` ficam de fora. */
   const tab = (key: string, title: string, corner: string, columns: string[], rows: Line[], note?: string) =>
     show(key, { corner, columns, rows: rows.map(([head, ...c]) => ({ head, cells: c.map(cell) })), note }, title)

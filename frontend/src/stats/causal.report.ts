@@ -2,13 +2,14 @@ import type { T } from '../i18n.ts'
 import type { Cell, Section } from '../report/types.ts'
 import type { Balance, Causal, Did, Effect } from './causal.ts'
 import { list2r, text2r, tick } from './columns.ts'
-import { cases, from, num, percent, pvalue, range95 } from './text.ts'
+import { cases, coef, from, named, num, percent, pvalue, range95 } from './text.ts'
 
-const line = (e: Effect, strong = false): Cell[] => [{ v: e.b, strong: strong && e.p < 0.05 }, { v: e.se }, { v: e.p, p: true }, { v: e.low }, { v: e.high }]
+const line = (e: Effect, strong = false): Cell[] => [{ ...coef(e.b), strong: strong && e.p < 0.05 }, coef(e.se), { v: e.p, p: true }, coef(e.low), coef(e.high)]
 const lineColumns = (t: T) => [t('Diferença', 'Difference'), t('Erro-padrão', 'Standard error'), pvalue(t), ...range95(t)]
 const label = (b: { name: string; level?: string }) => (b.level ? `${b.name}: ${b.level}` : b.name)
 
-export function causalSection(r: Causal, t: T): Section {
+export function causalSection(of: Causal, t: T): Section {
+  const r = { ...of, treated: named(of.treatment, of.treated), control: named(of.treatment, of.control) }
   const off = r.balance.filter((b) => Math.abs(b.gapAfter) >= 0.1)
   const m = r.matched
   const sig = m.p < 0.05
@@ -79,7 +80,8 @@ if (requireNamespace("sensemakr", quietly = TRUE)) print(sensemakr::sensemakr(g,
 `
 }
 
-export function didSection(r: Did, t: T): Section {
+export function didSection(of: Did, t: T): Section {
+  const r = { ...of, treated: named(of.treatment, of.treated), control: named(of.treatment, of.control) }
   const e = r.effect
   const sig = e.p < 0.05
   const pre = r.parallel

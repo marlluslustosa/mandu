@@ -22,7 +22,8 @@ Análise de dados no navegador, com a modelagem de equações estruturais por m�
 | Relatório de análise | **Exportar, Relatório de análise** escreve o texto dos resultados, por regras e sem inteligência artificial, na ordem das etapas do livro de Hair et al.: o que é cada etapa e cada indicador, quem o propôs, o que cada teste responde, a decisão, o que ela significa para as variáveis pelo nome, os limites e um parecer sobre o modelo. Vale para o PLS-SEM e para as análises só com os dados; sai em Word, PDF ou ODT |
 | Registro | Tudo o que o usuário faz fica guardado, passo a passo; **Exportar, Passos da execução** gera um documento em PDF ou ODT, no formato ABNT |
 | Projeto | Recarregar a página continua de onde parou; **Exportar, Projeto completo** leva tudo em um arquivo `.plsweb`, e **Importar** continua em outro computador |
-| Ajuda | Tutorial guiado, vídeo e passo a passo por tela, quatro exemplos da literatura |
+| Exemplos | Pelo menos dois para cada análise, na página inicial: escolha a pergunta, e os dados abrem com a análise preenchida. Os dados vêm de estudos publicados e de pacotes do R, com a fonte na tela; três conjuntos são simulados e dizem isso |
+| Ajuda | Tutorial guiado, vídeo e passo a passo por tela |
 
 A interface está em português e inglês.
 

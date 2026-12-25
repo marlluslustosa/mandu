@@ -20,6 +20,8 @@ export interface NestedPath {
   sd: number; varies: number
   /** O ajuste com efeito variável ficou no limite do que os dados sustentam. */
   fragile: boolean
+  /** O antecedente é do grupo, igual para todas as pessoas dele: não há como o efeito mudar de um grupo para outro. */
+  shared?: boolean
 }
 export interface Nested {
   column: string; n: number; excluded: number
@@ -31,6 +33,9 @@ export interface Nested {
   /** Caminhos ausentes no desenho: o que sobra de ligação em cada um e o teste do conjunto. */
   missing?: { claims: { from: string; to: string; b: number; p: number }[]; /** Pares que não puderam ser testados; com eles, não há teste do conjunto. */ skipped: number; stat: number | null; df: number; p: number | null }
 }
+
+/** Muda de um grupo para outro. Um projeto salvo guarda como nulo o que não foi calculado, e nulo é menor que 0,05. */
+export const changes = (p: NestedPath) => Number.isFinite(p.varies) && p.varies < 0.05
 
 /** Pares sem seta, do anterior para o posterior, com os antecedentes dos dois (Shipley, 2009). Vazio se houver volta. */
 export function absent(ids: string[], paths: [string, string][]): { from: string; to: string; given: string[] }[] {
@@ -62,6 +67,12 @@ export const nested = {
     const { equations, score, n } = innerModel(spec, data.map((c) => rows.map((r) => c[r])))
     if (n !== rows.length) throw new ModelError('tooFewRows', '')
     const one = new Float64Array(n).fill(1)
+    // Pelas respostas originais: a média posta no lugar das ausentes criaria diferenças que não existem.
+    const shared = new Set(spec.constructs.filter((c) => c.items.every((i) => {
+      const column = data[spec.indicators.indexOf(i)]
+      const seen = new Map<number, number>()
+      return !!column && rows.every((r) => { const v = column[r]; if (v === null) return true; const g = member[r]!; if (!seen.has(g)) seen.set(g, v); return seen.get(g) === v })
+    })).map((c) => c.id))
     const clusters = new Map<string, Clustering>()
     for (const c of spec.constructs) { const k = clustering(score.get(c.id)!, at, count); if (k) clusters.set(c.id, k) }
     const paths = equations.flatMap((e) => {
@@ -70,8 +81,8 @@ export const nested = {
       const [m, plain] = [mixed(X, y, [one], at, count), ordinary(X, y)]
       if (!m || !plain) throw new ModelError('singular', '')
       return e.from.map((from, i): NestedPath => {
-        const s = mixed(X, y, [one, X[i + 1]], at, count)
-        return { from, to: e.to, plain: plain.b[i + 1], plainSe: plain.se[i + 1], b: m.b[i + 1], se: m.se[i + 1], p: m.p[i + 1], low: m.low[i + 1], high: m.high[i + 1], sd: s ? Math.sqrt(s.G[1][1]) : NaN, varies: s ? edge(m.deviance - s.deviance, 2) : NaN, fragile: !s || s.singular }
+        const s = shared.has(from) ? null : mixed(X, y, [one, X[i + 1]], at, count)
+        return { ...(shared.has(from) ? { shared: true } : {}), from, to: e.to, plain: plain.b[i + 1], plainSe: plain.se[i + 1], b: m.b[i + 1], se: m.se[i + 1], p: m.p[i + 1], low: m.low[i + 1], high: m.high[i + 1], sd: s ? Math.sqrt(s.G[1][1]) : NaN, varies: s ? edge(m.deviance - s.deviance, 2) : NaN, fragile: !shared.has(from) && (!s || s.singular) }
       })
     })
     const [first] = clusters.values()

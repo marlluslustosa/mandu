@@ -9,8 +9,9 @@ const go = (p: Page, name: string) => p.getByRole('navigation', { name: nav }).g
 async function ask(p: Page, question: RegExp) {
   await p.getByRole('button', { name: 'Outras análises', exact: true }).click()
   const card = p.getByRole('button', { name: question, includeHidden: true })
-  await p.locator('details.fold', { has: card }).locator('summary').click()
-  await card.click()
+  const topic = p.locator('details.fold', { has: card }).filter({ hasNotText: 'Prontas para estes dados' })
+  await topic.locator('summary').click()
+  await topic.getByRole('button', { name: question }).click()
 }
 /** Abre a janela por Dados, escolhe e inicia. */
 async function regress(p: Page, outcome: string, predictors: string[], more?: () => Promise<void>) {
@@ -345,7 +346,7 @@ test('estatística geral: a janela diz o teste, o zero não vira ausente e o rel
 })
 
 test('rede psicológica: do exemplo ao desenho, com as comunidades', async ({ app }) => {
-  await app.getByRole('button', { name: /Personalidade em 25 perguntas/ }).click()
+  await app.locator('.cards button', { hasText: 'Personalidade em 25 perguntas' }).click()
   await ask(app, /Quais perguntas puxam/)
   await app.getByRole('dialog').getByText('Mais opções').click()
   await app.getByLabel(/^Reamostragens/).fill('100')
@@ -403,7 +404,7 @@ test('rede psicológica: do exemplo ao desenho, com as comunidades', async ({ ap
 })
 
 test('descritivas: por grupo, com raincloud e histograma, e imagem salva', async ({ app }) => {
-  await app.getByRole('button', { name: /Personalidade em 25 perguntas/ }).click()
+  await app.locator('.cards button', { hasText: 'Personalidade em 25 perguntas' }).click()
   await ask(app, /Como as respostas se distribuem/)
   const box = app.getByRole('dialog').locator('fieldset').first()
   while (await box.locator('input:checked').count()) await box.locator('input:checked').first().uncheck()

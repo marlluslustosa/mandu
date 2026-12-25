@@ -1,7 +1,7 @@
 import type { T } from '../i18n.ts'
 import { screenCite, type RefKey } from '../report/references.ts'
 import type { Cell, Criterion, Section, Status, Table } from '../report/types.ts'
-import { bayesCell, bayesRule } from './text.ts'
+import { bayesCell, bayesRule, coef } from './text.ts'
 import { list2r, text2r, tick } from './columns.ts'
 import type { Regression, RegressionOptions, Term } from './regression.ts'
 
@@ -32,7 +32,7 @@ export function regressionSection(r: Regression, t: T): Section {
     rows: e.terms.map((x) => ({
       head: name(x),
       cells: linear
-        ? [{ v: x.b, strong: !!x.variable && sig(x) }, { v: x.beta ?? null }, { v: read(x).se }, { v: read(x).p, p: true }, { v: read(x).low }, { v: read(x).high }, ...boot(x)]
+        ? [{ ...coef(x.b), strong: !!x.variable && sig(x) }, { v: x.beta ?? null }, coef(read(x).se), { v: read(x).p, p: true }, coef(read(x).low), coef(read(x).high), ...boot(x)]
         : [{ ...exp(x.b), strong: !!x.variable && sig(x) }, exp(x.low), exp(x.high), { v: x.p, p: true }, { v: x.b }, { v: x.se }, ...boot(x, Math.exp)],
     })),
     note: linear

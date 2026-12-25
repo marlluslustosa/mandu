@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { prefill } from '../data/prefill.ts'
 import { canWeaken } from '../analyses/simulation.ts'
 import { fitsCbsem } from '../analyses/cbsem.ts'
 import { clusters, groupings } from '../analyses/groupings.ts'
@@ -14,6 +15,7 @@ import { useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { Modal } from '../ui/Modal.tsx'
 import { Catalog } from './Catalog.tsx'
+import { describe, modelTopics } from './topics.ts'
 
 type Options = Record<string, unknown>
 interface FormProps {
@@ -183,6 +185,7 @@ export function AnalysisDialog({ id }: { id: AnalysisId }) {
     // O último constructo da cadeia é, em geral, o que a pesquisa quer explicar.
     ...(id === 'qca' ? { outcome: outcomes.at(-1)?.id ?? '', cases: people < 150 ? 2 : 3 } : {}),
     ...(id === 'pos' ? { segments: Math.max(2, (currentResults().analyses?.fimix as Fimix | undefined)?.chosen ?? 2) } : {}),
+    ...prefill(`model:${id}`, useProject.getState().project),
   }))
   const project = useProject((s) => s.project)
   const model = useModel()
@@ -248,22 +251,11 @@ export function MoreAnalyses() {
   const factors = useAnalysis((s) => !!s.input && fitsCbsem(s.input.spec))
   const combined = useOutcomes().length > 0
   const mediated = useAnalysis((s) => !!s.input && triples(s.input.spec).length > 0)
-  const sample = {
-    question: t('Quantos respondentes eu preciso?', 'How many respondents do I need?'),
-    lead: t('Diz o tamanho da amostra para perceber o menor efeito que importa.', 'Tells the sample size needed to detect the smallest effect that matters.'),
-    name: t('Tamanho da amostra', 'Sample size'),
-  }
-  const topics: { title: string; ids: (AnalysisId | 'sample')[] }[] = [
-    { title: t('Sobre as pessoas', 'About the people'), ids: ['groups', 'invariance', 'nested', 'tree', 'fimix', 'pos', 'sample', 'simulation'] },
-    { title: t('Sobre os efeitos', 'About the effects'), ids: ['nca', 'curves', 'qca', 'copula', 'pcm'] },
-    { title: t('Sobre os constructos', 'About the constructs'), ids: ['cta', 'redundancy'] },
-    { title: t('Sobre o modelo inteiro', 'About the whole model'), ids: ['cbsem', 'models', 'exactFit'] },
-  ]
   const fits = (id: AnalysisId | 'sample') => (id !== 'redundancy' || formative) && (id !== 'nested' || clustered) && (id !== 'pcm' || mediated) && (id !== 'qca' || combined) && ((id !== 'cbsem' && id !== 'invariance') || factors)
   return (
     <Catalog
       title={t('Mais análises', 'More analyses')} lead={t('O que você quer saber sobre o seu modelo?', 'What do you want to know about your model?')}
-      themes={topics.map(({ title, ids }) => ({ title, items: ids.filter(fits).map((id) => ({ ...(({ question, lead, name }) => ({ question, lead, name }))(id === 'sample' ? sample : definitionOf(id, t)), id, open: () => set({ dialog: id === 'sample' ? { id } : { id: 'analysis', analysis: id } }) })) }))}
+      themes={modelTopics(t).map(({ title, ids }) => ({ title, items: ids.filter(fits).map((id) => ({ ...describe(`model:${id}`, t), id, open: () => set({ dialog: id === 'sample' ? { id } : { id: 'analysis', analysis: id } }) })) }))}
     />
   )
 }

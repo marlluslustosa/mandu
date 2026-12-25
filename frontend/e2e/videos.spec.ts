@@ -15,7 +15,7 @@ function serve(r: Route) {
 }
 
 async function play(page: Page) {
-  await expect(page.locator('.cards')).toBeVisible()
+  await expect(page.locator('.cards').first()).toBeVisible()
   await page.keyboard.press('F1')
   await page.getByRole('button', { name: 'Visão geral da ferramenta' }).click()
 }

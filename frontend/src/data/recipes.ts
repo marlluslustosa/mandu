@@ -1,0 +1,292 @@
+import type { AnalysisId } from '../analyses/compute.ts'
+import type { Text } from '../i18n.ts'
+import type { DataAnalysisId } from '../stats/compute.ts'
+
+/** Os primeiros passos do PLS-SEM, que não estão no catálogo das análises do modelo. */
+export type ModelTask = 'pls' | 'formative' | 'moderation' | 'higher' | 'bootstrap' | 'predict' | 'ipma' | 'sample'
+/** Análise do modelo ou só com os dados. */
+export type Key = `model:${ModelTask | AnalysisId}` | `data:${DataAnalysisId}`
+
+/** Uma análise pronta para um exemplo. Colunas, constructos e respostas entram pelo identificador, igual nos dois idiomas. */
+export interface Recipe {
+  example: string
+  /** A pergunta que se responde com estes dados. */
+  ask: Text
+  /** Colunas de cada lugar da janela, nas análises só com os dados. */
+  roles?: Record<string, string[]>
+  /** O que muda em relação ao padrão da janela. */
+  options?: Record<string, string | number | string[]>
+  /** Posição do modelo do exemplo que a análise usa. */
+  model?: number
+}
+const r = (example: string, pt: string, en: string, roles?: Recipe['roles'], more?: Omit<Recipe, 'example' | 'ask' | 'roles'>): Recipe => ({ example, ask: { pt, en }, ...(roles ? { roles } : {}), ...more })
+const m = (example: string, pt: string, en: string, model = 0, options?: Recipe['options']): Recipe => ({ example, ask: { pt, en }, model, ...(options ? { options } : {}) })
+const seq = (k: string, n: number) => Array.from({ length: n }, (_, i) => `${k}${i + 1}`)
+const traits = ['A', 'C', 'E', 'N', 'O'].flatMap((k) => seq(k, 5))
+
+/** Pelo menos dois exemplos, com dados diferentes, para cada análise da ferramenta. */
+export const recipes: Record<Key, Recipe[]> = {
+  // ------------------------------------------------------- modelo de caminhos
+  'model:pls': [
+    m('corp', 'Competência e simpatia da empresa explicam a lealdade do cliente?', 'Do a company’s competence and likeability explain customer loyalty?'),
+    m('ecsi', 'O que leva à satisfação com a operadora de celular?', 'What leads to satisfaction with the mobile operator?'),
+    m('school', 'QI e família explicam as notas depois de descontar as anteriores?', 'Do IQ and family explain the scores beyond the earlier ones?'),
+  ],
+  'model:formative': [
+    m('corp-extended', 'O que forma a boa reputação de uma empresa?', 'What makes up a company’s good reputation?', 1),
+    m('influencer', 'O que forma a identificação com um influenciador?', 'What makes up the connection with an influencer?'),
+  ],
+  'model:moderation': [
+    m('influencer', 'O envolvimento com o produto muda o efeito da qualidade percebida?', 'Does product involvement change the effect of perceived quality?'),
+    m('corp', 'O custo de trocar de empresa muda o efeito da satisfação na lealdade?', 'Does the cost of switching change the effect of satisfaction on loyalty?', 3),
+  ],
+  'model:higher': [
+    m('corp', 'A reputação, vista como um conceito só, explica a lealdade?', 'Does reputation, seen as a single concept, explain loyalty?', 2),
+    m('democracy', 'A industrialização explica a democracia dos dois anos juntos?', 'Does industrialization explain democracy in both years together?', 1),
+  ],
+  'model:bootstrap': [
+    m('corp', 'Quais caminhos até a lealdade são significativos?', 'Which paths to loyalty are significant?'),
+    m('influencer', 'O que influencia a intenção de compra não é acaso?', 'Is what influences purchase intention more than chance?'),
+  ],
+  'model:predict': [
+    m('corp', 'O modelo prevê a lealdade de clientes que ele não viu?', 'Does the model predict the loyalty of customers it has not seen?'),
+    m('ecsi', 'O modelo prevê a satisfação de clientes que ele não viu?', 'Does the model predict the satisfaction of customers it has not seen?'),
+  ],
+  'model:ipma': [
+    m('corp', 'Onde a empresa deve melhorar primeiro para ganhar lealdade?', 'Where should the company improve first to gain loyalty?'),
+    m('ecsi', 'Onde a operadora deve melhorar primeiro?', 'Where should the operator improve first?'),
+  ],
+  'model:sample': [
+    m('corp', '344 clientes bastam para este modelo?', 'Are 344 customers enough for this model?'),
+    m('democracy', '75 países bastam para este modelo?', 'Are 75 countries enough for this model?'),
+  ],
+  // ----------------------------------------------------- mais análises do modelo
+  'model:exactFit': [
+    m('corp', 'O modelo de reputação se ajusta aos dados?', 'Does the reputation model fit the data?'),
+    m('ecsi', 'O modelo de satisfação se ajusta aos dados?', 'Does the satisfaction model fit the data?'),
+  ],
+  'model:redundancy': [
+    m('corp-extended', 'Os oito itens de qualidade cobrem a qualidade como um todo?', 'Do the eight quality items cover quality as a whole?', 1, { construct: 'QUAL', column: 'qual_global' }),
+    m('influencer', 'Os sete itens cobrem a identificação com o influenciador?', 'Do the seven items cover the connection with the influencer?', 0, { construct: 'SIC', column: 'sic_global' }),
+  ],
+  'model:cta': [
+    m('ecsi', 'Imagem e qualidade são mesmo reflexivas?', 'Are image and quality really reflective?'),
+    m('influencer', 'Os constructos sobre o influenciador são mesmo reflexivos?', 'Are the constructs about the influencer really reflective?'),
+  ],
+  'model:copula': [
+    m('influencer', 'Algo que não foi medido distorce a intenção de compra?', 'Does something unmeasured distort purchase intention?'),
+    m('ecsi', 'Algo que não foi medido distorce a satisfação?', 'Does something unmeasured distort satisfaction?'),
+  ],
+  'model:pcm': [
+    m('corp', 'A satisfação ajuda a prever a lealdade?', 'Does satisfaction help predict loyalty?'),
+    m('democracy', 'A democracia de 1960 ajuda a prever a de 1965?', 'Does democracy in 1960 help predict that of 1965?'),
+  ],
+  'model:pos': [
+    m('corp', 'Que divisão dos clientes faz o modelo explicar mais?', 'Which split of the customers makes the model explain more?'),
+    m('ecsi', 'Há usuários de celular para quem o modelo funciona de outro jeito?', 'Are there mobile users for whom the model works differently?'),
+  ],
+  'model:tree': [
+    m('corp', 'O plano do cliente ou a operadora muda o modelo?', 'Does the customer’s plan or the provider change the model?'),
+    m('influencer', 'O influenciador que a pessoa viu muda o modelo?', 'Does the influencer the person saw change the model?'),
+  ],
+  'model:fimix': [
+    m('corp', 'Há grupos escondidos entre os clientes da empresa?', 'Are there hidden groups among the company’s customers?'),
+    m('ecsi', 'Há grupos escondidos entre os usuários de celular?', 'Are there hidden groups among the mobile users?'),
+  ],
+  'model:curves': [
+    m('corp', 'Mais simpatia traz sempre a mesma lealdade a mais?', 'Does more likeability always bring the same extra loyalty?'),
+    m('ecsi', 'O efeito da qualidade perde força quando ela já é alta?', 'Does the effect of quality weaken when it is already high?'),
+  ],
+  'model:models': [
+    m('corp', 'O modelo simples prevê tão bem quanto o estendido?', 'Does the simple model predict as well as the extended one?'),
+    m('ecsi', 'As reclamações fazem falta no modelo de satisfação?', 'Does the satisfaction model need the complaints?'),
+  ],
+  'model:nca': [
+    m('corp', 'Dá para ter lealdade sem competência ou sem simpatia?', 'Can there be loyalty without competence or without likeability?'),
+    m('ecsi', 'O que não pode faltar para o cliente ficar satisfeito?', 'What cannot be missing for the customer to be satisfied?'),
+  ],
+  'model:qca': [
+    m('corp', 'Que combinações de reputação e satisfação levam à lealdade?', 'Which combinations of reputation and satisfaction lead to loyalty?', 0, { outcome: 'CUSL' }),
+    m('ecsi', 'Que combinações levam à lealdade à operadora?', 'Which combinations lead to loyalty to the operator?', 0, { outcome: 'Loyalty' }),
+  ],
+  'model:cbsem': [
+    m('democracy', 'O que o CB-SEM, método que Bollen usou, diz sobre a democracia?', 'What does CB-SEM, the method Bollen used, say about democracy?'),
+    m('abilities', 'Os nove testes medem mesmo três habilidades?', 'Do the nine tests really measure three abilities?'),
+  ],
+  'model:invariance': [
+    m('abilities', 'Os testes querem dizer o mesmo nas duas escolas?', 'Do the tests mean the same in the two schools?', 0, { column: 'school', a: 'Grant-White', b: 'Pasteur' }),
+    m('corp', 'Os itens querem dizer o mesmo para clientes de plano pré-pago e de contrato?', 'Do the items mean the same for prepaid and contract customers?', 0, { column: 'servicetype', a: '1', b: '2' }),
+  ],
+  'model:groups': [
+    m('corp', 'O modelo muda entre clientes de plano pré-pago e de contrato?', 'Does the model change between prepaid and contract customers?', 0, { column: 'servicetype', a: '1', b: '2' }),
+    m('influencer', 'O modelo muda conforme o influenciador que a pessoa viu?', 'Does the model change with the influencer the person saw?', 0, { column: 'influencer_group', a: '0', b: '1' }),
+  ],
+  'model:nested': [
+    m('school', 'A escola muda o efeito do QI e da família nas notas?', 'Does the school change the effect of IQ and family on the scores?', 0, { column: 'sch' }),
+    m('teams', 'O efeito da liderança na satisfação muda de uma equipe para outra?', 'Does the effect of leadership on satisfaction change from one team to another?', 0, { column: 'team' }),
+  ],
+  'model:simulation': [
+    m('corp', 'Com quantos clientes cada caminho apareceria?', 'With how many customers would each path show up?'),
+    m('democracy', 'Com quantos países cada caminho apareceria?', 'With how many countries would each path show up?'),
+  ],
+
+  // --------------------------------------------------------- só com os dados
+  'data:describe': [
+    r('penguins', 'Quanto pesa cada espécie de pinguim?', 'How much does each penguin species weigh?', { columns: ['bill_len', 'flipper', 'mass'], group: ['species'] }),
+    r('sat', 'Como se distribuem as notas nas provas?', 'How are the test scores distributed?', { columns: ['act', 'verbal', 'quant', 'age'], group: [] }),
+  ],
+  'data:inspect': [
+    r('bfi', 'Há respostas estranhas nas 25 perguntas de personalidade?', 'Are there odd answers in the 25 personality questions?', { columns: traits }),
+    r('corp', 'Há respostas estranhas na pesquisa de reputação?', 'Are there odd answers in the reputation survey?', { columns: [...seq('comp_', 3), ...seq('like_', 3), 'cusa', ...seq('cusl_', 3)] }),
+  ],
+  'data:reliability': [
+    r('bfi', 'Posso somar as cinco perguntas de neuroticismo?', 'Can I add the five neuroticism questions together?', { items: seq('N', 5) }),
+    r('ecsi', 'Posso somar as sete perguntas de qualidade?', 'Can I add the seven quality questions together?', { items: seq('PERQ', 7) }),
+  ],
+  'data:factor': [
+    r('bfi', 'As 25 perguntas formam mesmo cinco traços?', 'Do the 25 questions really form five traits?', { items: traits }),
+    r('abilities', 'Quantas habilidades há por trás dos nove testes?', 'How many abilities are behind the nine tests?', { items: seq('x', 9) }),
+  ],
+  'data:compare': [
+    r('penguins', 'As três espécies têm o mesmo peso?', 'Do the three species have the same weight?', { outcomes: ['mass'], group: ['species'], second: [], covariates: [] }),
+    r('protest', 'Protestar muda a simpatia pela advogada?', 'Does protesting change the liking of the lawyer?', { outcomes: ['liking'], group: ['protest'], second: [], covariates: [] }),
+  ],
+  'data:crosstab': [
+    r('titanic', 'A classe da passagem mudou a chance de sobreviver?', 'Did the ticket class change the chance of surviving?', { row: ['class'], column: ['survived'] }),
+    r('release', 'Quem recebeu ajuda voltou menos à prisão?', 'Did those who received aid return to prison less?', { row: ['fin'], column: ['arrest'] }),
+  ],
+  'data:discriminant': [
+    r('penguins', 'Que medidas separam as três espécies?', 'Which measures separate the three species?', { group: ['species'], predictors: ['bill_len', 'bill_dep', 'flipper', 'mass'] }),
+    r('abilities', 'Que testes separam os alunos das duas escolas?', 'Which tests separate the pupils of the two schools?', { group: ['school'], predictors: seq('x', 9) }),
+  ],
+  'data:types': [
+    r('penguins', 'Sem saber a espécie, quantos tipos de pinguim aparecem?', 'Without knowing the species, how many types of penguin show up?', { items: ['bill_len', 'bill_dep', 'flipper'] }),
+    r('verbal', 'Há tipos de pessoas pela forma como reagem com raiva?', 'Are there types of people by how they react with anger?', { items: ['S1DoCurse', 'S1DoScold', 'S1DoShout', 'S2DoCurse', 'S2DoScold', 'S2DoShout'] }, { options: { categorical: ['S1DoCurse', 'S1DoScold', 'S1DoShout', 'S2DoCurse', 'S2DoScold', 'S2DoShout'] } }),
+  ],
+  'data:causal': [
+    r('birth', 'Fumar na gravidez muda o peso do bebê, comparando mães parecidas?', 'Does smoking in pregnancy change the baby’s weight, comparing similar mothers?', { outcome: ['bwt'], treatment: ['smoke'], covariates: ['age', 'lwt', 'race', 'ptl', 'ht', 'ui'] }),
+    r('jobs', 'Fazer o curso reduziu a depressão, comparando pessoas parecidas?', 'Did taking the course reduce depression, comparing similar people?', { outcome: ['depress2'], treatment: ['comply'], covariates: ['age', 'sex', 'educ', 'econ_hard', 'depress1'] }),
+  ],
+  'data:relate': [
+    r('sat', 'As notas das provas andam juntas?', 'Do the test scores move together?', { columns: ['act', 'verbal', 'quant', 'educ', 'age'], controls: [] }),
+    r('democracy', 'Países mais industrializados são mais democráticos?', 'Are more industrialized countries more democratic?', { columns: ['x1', 'x2', 'x3', 'y1', 'y2', 'y3', 'y4'], controls: [] }),
+  ],
+  'data:regression': [
+    r('sat', 'O que explica a nota geral?', 'What explains the overall score?', { outcome: ['act'], predictors: ['verbal', 'quant'], controls: ['age', 'educ'] }),
+    r('titanic', 'O que explica quem sobreviveu ao Titanic?', 'What explains who survived the Titanic?', { outcome: ['survived'], predictors: ['sex', 'age', 'class'], controls: [] }),
+  ],
+  'data:process': [
+    r('protest', 'Protestar agrada por parecer a reação adequada? E para quem?', 'Is protesting liked because it seems appropriate? And for whom?', { predictor: ['prot2'], outcome: ['liking'], mediators: ['respappr'], moderator: ['sexism'], controls: [] }),
+    r('jobs', 'O curso reduz a depressão por dar confiança para buscar emprego?', 'Does the course reduce depression by giving confidence to look for a job?', { predictor: ['treat'], outcome: ['depress2'], mediators: ['job_seek'], moderator: [], controls: ['depress1', 'econ_hard', 'age', 'sex'] }),
+  ],
+  'data:multilevel': [
+    r('school', 'A escola pesa na nota de linguagem?', 'Does the school weigh on the language score?', { outcome: ['lpo'], group: ['sch'], predictors: ['iqv', 'ses'], slopes: [] }),
+    r('teams', 'A equipe pesa na satisfação de cada pessoa?', 'Does the team weigh on each person’s satisfaction?', { outcome: ['jobsat'], group: ['team'], predictors: ['neglead', 'cohes', 'wload'], slopes: [] }),
+  ],
+  'data:canonical': [
+    r('school', 'QI e família estão ligados às notas no fim do ano?', 'Are IQ and family linked to the scores at the end of the year?', { first: ['iqv', 'iqp', 'ses'], second: ['lpo', 'apo'] }),
+    r('abilities', 'As habilidades verbais e visuais estão ligadas?', 'Are the verbal and visual abilities linked?', { first: ['x1', 'x2', 'x3'], second: ['x4', 'x5', 'x6'] }),
+  ],
+  'data:surface': [
+    r('ecsi', 'A satisfação depende de a qualidade alcançar o que se esperava?', 'Does satisfaction depend on quality matching what was expected?', { outcome: ['CUSA3'], first: ['CUEX1'], second: ['PERQ1'], covariates: [] }),
+    r('sat', 'Importa ter notas parecidas em verbal e em matemática?', 'Does it matter to have similar verbal and quantitative scores?', { outcome: ['act'], first: ['verbal'], second: ['quant'], covariates: [] }),
+  ],
+  'data:dyads': [
+    r('bosses', 'O estresse do chefe afeta a satisfação do funcionário?', 'Does the manager’s stress affect the employee’s satisfaction?', { outcomeA: ['satB'], outcomeB: ['satE'], predictorA: ['stressB'], predictorB: ['stressE'] }),
+    r('friends', 'O apoio de um amigo aumenta o bem-estar do outro?', 'Does the support of one friend increase the well-being of the other?', { outcomeA: ['well1'], outcomeB: ['well2'], predictorA: ['sup1'], predictorB: ['sup2'] }, { options: { roles2: 'same' } }),
+  ],
+  'data:network': [
+    r('depression', 'Que sintomas de depressão puxam os outros?', 'Which depression symptoms pull the others?', { items: ['depr', 'effort', 'sleep', 'happy', 'lonely', 'unfr', 'enjoy', 'appet', 'sad', 'dislike', 'getgo'] }),
+    r('bfi', 'Como as 25 perguntas de personalidade se ligam?', 'How do the 25 personality questions connect?', { items: traits }),
+  ],
+  'data:networks': [
+    r('bfi', 'A rede de ansiedade e humor é a mesma em homens e mulheres?', 'Is the network of anxiety and mood the same in men and women?', { items: [...seq('N', 5), ...seq('E', 5)], group: ['gender'] }),
+    r('abilities', 'Os testes se ligam do mesmo jeito nas duas escolas?', 'Do the tests connect in the same way in the two schools?', { items: seq('x', 9), group: ['school'] }),
+  ],
+  'data:repeated': [
+    r('anorexia', 'O peso mudou mais em algum dos tratamentos?', 'Did weight change more in any of the treatments?', { measures: ['before', 'after'], group: ['therapy'] }),
+    r('dental', 'A distância aumenta com a idade em meninos e meninas?', 'Does the distance increase with age in boys and girls?', { measures: ['d8', 'd10', 'd12', 'd14'], group: ['sex'] }),
+  ],
+  'data:did': [
+    r('jobs', 'A depressão caiu mais em quem foi sorteado para o curso?', 'Did depression drop more in those assigned to the course?', { treatment: ['treat'], before: ['depress1'], after: ['depress2'], covariates: [] }),
+    r('wellbeing', 'O estresse caiu mais em quem fez o programa?', 'Did stress drop more in those who took the program?', { treatment: ['program'], before: ['stress1'], after: ['stress2', 'stress3', 'stress4'], covariates: [] }),
+  ],
+  'data:growth': [
+    r('dental', 'Como cada criança cresce dos 8 aos 14 anos?', 'How does each child grow from 8 to 14 years old?', { waves: ['d8', 'd10', 'd12', 'd14'], covariates: [] }),
+    r('wellbeing', 'O estresse de cada pessoa cai no mesmo ritmo?', 'Does each person’s stress drop at the same pace?', { waves: seq('stress', 4), covariates: ['age'] }),
+  ],
+  'data:panel': [
+    r('wellbeing', 'O estresse tira o sono ou o sono ruim traz estresse?', 'Does stress disturb sleep or does poor sleep bring stress?', { x: seq('stress', 4), y: seq('sleep', 4) }),
+    r('school', 'Quem vai bem em linguagem melhora em aritmética, ou o contrário?', 'Do those good at language improve in arithmetic, or the reverse?', { x: ['lpr', 'lpo'], y: ['apr', 'apo'] }),
+  ],
+  'data:stability': [
+    r('democracy', 'As medidas de democracia querem dizer o mesmo em 1960 e em 1965?', 'Do the measures of democracy mean the same in 1960 and in 1965?', { first: ['y1', 'y2', 'y3', 'y4'], second: ['y5', 'y6', 'y7', 'y8'], third: [], fourth: [] }),
+    r('wellbeing', 'As perguntas de motivação querem dizer o mesmo nos dois meses?', 'Do the motivation questions mean the same in both months?', { first: seq('m1_', 4), second: seq('m2_', 4), third: [], fourth: [] }),
+  ],
+  'data:series': [
+    r('air', 'Quantos passageiros esperar nos próximos 12 meses?', 'How many passengers to expect in the next 12 months?', { value: ['value'] }, { options: { period: 12, ahead: 12 } }),
+    r('co2', 'Quanto CO₂ esperar nos próximos 12 meses?', 'How much CO₂ to expect in the next 12 months?', { value: ['value'] }, { options: { period: 12, ahead: 12 } }),
+  ],
+  'data:survival': [
+    r('release', 'A ajuda financeira adia a volta à prisão?', 'Does financial aid delay the return to prison?', { time: ['week'], event: ['arrest'], group: ['fin'], covariates: ['age', 'prio'] }),
+    r('lung', 'Homens e mulheres sobrevivem o mesmo tempo?', 'Do men and women survive for the same time?', { time: ['time'], event: ['status'], group: ['sex'], covariates: ['age', 'ecog'] }),
+  ],
+  'data:items': [
+    r('verbal', 'Que situações de raiva mais dizem sobre a pessoa?', 'Which anger situations tell the most about the person?', { items: ['S1WantCurse', 'S1WantScold', 'S1WantShout', 'S2WantCurse', 'S2WantScold', 'S2WantShout', 'S3WantCurse', 'S3WantScold', 'S3WantShout', 'S4WantCurse', 'S4WantScold', 'S4WantShout'] }),
+    r('bfi', 'Que perguntas de neuroticismo separam melhor as pessoas?', 'Which neuroticism questions separate people best?', { items: seq('N', 5) }),
+  ],
+  'data:dif': [
+    r('verbal', 'Homens e mulheres com a mesma raiva respondem igual?', 'Do men and women with the same anger answer alike?', { items: ['S1DoCurse', 'S1DoScold', 'S1DoShout', 'S2DoCurse', 'S2DoScold', 'S2DoShout', 'S3DoCurse', 'S3DoScold', 'S3DoShout', 'S4DoCurse', 'S4DoScold', 'S4DoShout'], group: ['sex'] }),
+    r('bfi', 'As perguntas de neuroticismo funcionam igual para homens e mulheres?', 'Do the neuroticism questions work the same for men and women?', { items: seq('N', 5), group: ['gender'] }),
+  ],
+  'data:agreement': [
+    r('wine', 'Os nove juízes concordam sobre o amargor?', 'Do the nine judges agree on the bitterness?', { raters: seq('j', 9) }, { options: { scale: 'number' } }),
+    r('selfreport', 'O peso que a pessoa informa é o peso medido?', 'Is the weight people report the weight measured?', { raters: ['wm', 'wr'] }, { options: { scale: 'number' } }),
+  ],
+  'data:roc': [
+    r('birth', 'O peso da mãe aponta o bebê com baixo peso?', 'Does the mother’s weight point to the low-weight baby?', { outcome: ['low'], tests: ['lwt', 'age'] }),
+    r('release', 'As condenações anteriores apontam quem volta à prisão?', 'Do prior convictions point to who returns to prison?', { outcome: ['arrest'], tests: ['prio', 'age'] }),
+  ],
+  'data:meta': [
+    r('adherence', 'Pessoas mais organizadas seguem melhor o tratamento?', 'Do more conscientious people follow the treatment better?', { effect: ['r'], precision: ['n'], study: ['study'] }, { options: { kind: 'r' } }),
+    r('teachers', 'A expectativa do professor aumenta o QI do aluno?', 'Do teacher expectations raise the pupil’s IQ?', { effect: ['d'], precision: ['se'], study: ['study'] }, { options: { kind: 'effect' } }),
+  ],
+}
+export const keys = Object.keys(recipes) as Key[]
+
+const reputation = [...seq('comp_', 3), ...seq('like_', 3), ...seq('cusl_', 3)]
+const phone = [...seq('CUEX', 3), ...seq('PERQ', 7), ...seq('CUSA', 3)]
+const follower = [...seq('sic_', 7), ...seq('pl_', 4), ...seq('pi_', 5)]
+/** Outros olhares sobre os mesmos dados. Não aparecem na página inicial, e sim com o exemplo aberto, entre as análises prontas. */
+export const also: Partial<Record<Key, Recipe[]>> = {
+  'data:inspect': [
+    r('ecsi', 'Há respostas estranhas na pesquisa da operadora?', 'Are there odd answers in the phone survey?', { columns: phone }),
+    r('influencer', 'Há respostas estranhas na pesquisa sobre influenciadores?', 'Are there odd answers in the influencer survey?', { columns: follower }),
+  ],
+  'data:reliability': [
+    r('corp', 'Posso somar as três perguntas de simpatia?', 'Can I add the three likeability questions together?', { items: seq('like_', 3) }),
+    r('influencer', 'Posso somar as cinco perguntas de intenção de compra?', 'Can I add the five purchase intention questions together?', { items: seq('pi_', 5) }),
+    r('verbal', 'Posso somar as reações em uma nota de raiva?', 'Can I add the reactions into an anger score?', { items: ['Want', 'Do'].flatMap((w) => ['S1', 'S2'].flatMap((s) => ['Curse', 'Scold', 'Shout'].map((a) => `${s}${w}${a}`))) }),
+  ],
+  'data:factor': [
+    r('corp', 'Competência, simpatia e lealdade se separam sozinhas?', 'Do competence, likeability and loyalty separate on their own?', { items: reputation }),
+    r('ecsi', 'Expectativa, qualidade e satisfação são coisas diferentes?', 'Are expectation, quality and satisfaction different things?', { items: phone }),
+    r('influencer', 'Quantos assuntos há nas perguntas sobre o influenciador?', 'How many topics are there in the influencer questions?', { items: follower }),
+  ],
+  'data:compare': [
+    r('corp', 'A satisfação muda conforme a operadora?', 'Does satisfaction change with the provider?', { outcomes: ['cusa'], group: ['serviceprovider'], second: [], covariates: [] }),
+    r('influencer', 'Quem viu outro influenciador pagaria mais?', 'Would those who saw another influencer pay more?', { outcomes: ['wtp'], group: ['influencer_group'], second: [], covariates: [] }),
+    r('abilities', 'As duas escolas vão igual em compreensão de parágrafos?', 'Do the two schools do equally well in paragraph comprehension?', { outcomes: ['x4'], group: ['school'], second: [], covariates: [] }),
+  ],
+  'data:relate': [
+    r('corp', 'O que anda junto com a satisfação?', 'What moves together with satisfaction?', { columns: ['cusa', ...reputation], controls: [] }),
+    r('abilities', 'Os nove testes andam juntos?', 'Do the nine tests move together?', { columns: seq('x', 9), controls: [] }),
+    r('penguins', 'Pinguins maiores têm bico maior?', 'Do larger penguins have larger bills?', { columns: ['bill_len', 'bill_dep', 'flipper', 'mass'], controls: [] }),
+  ],
+  'data:network': [
+    r('corp', 'Que perguntas de reputação fazem a ponte até a lealdade?', 'Which reputation questions bridge to loyalty?', { items: ['cusa', ...reputation] }),
+    r('ecsi', 'Que ponto da qualidade puxa a satisfação com a operadora?', 'Which quality point pulls satisfaction with the provider?', { items: phone }),
+    r('influencer', 'Como identificação, produto e compra se ligam?', 'How do identification, product and purchase connect?', { items: follower }),
+    r('abilities', 'Como os nove testes se ligam?', 'How do the nine tests connect?', { items: seq('x', 9) }),
+  ],
+}

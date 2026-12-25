@@ -13,6 +13,10 @@ export const range95 = (t: T) => [t('2,5%', '2.5%'), t('97,5%', '97.5%')]
 export const freedom = (n: number, t: T) => t(`${n} ${n === 1 ? 'grau' : 'graus'} de liberdade`, `${n} ${n === 1 ? 'degree' : 'degrees'} of freedom`)
 export const cases = (n: number, excluded: number, t: T) =>
   t(`${n} casos${excluded ? `; ${excluded} com resposta em branco ${excluded === 1 ? 'ficou' : 'ficaram'} de fora` : ''}.`, `${n} cases${excluded ? `; ${excluded} with blank answers ${excluded === 1 ? 'was' : 'were'} left out` : ''}.`)
+/** O grupo pelo nome. Uma resposta como “sim” não diz nada sozinha, e leva junto o nome da coluna. */
+export const named = (column: string, level: string) => (/^(sim|não|yes|no|true|false|\d+)$/i.test(level) ? `${column}: ${level}` : level)
+/** Coeficiente na escala dos dados: um valor pequeno mostra os algarismos que tem. “0,000” com p < 0,001 não informa nada. */
+export const coef = (v: number): Cell => { const a = Math.abs(v); return a >= 1e-6 && a < 5e-4 ? { v, digits: 1 - Math.floor(Math.log10(a)) } : { v } }
 export const pvalue = (t: T) => t('Valor-p', 'P-value')
 /** Fator de Bayes, sem números enormes. */
 export const bayesCell = (v: number, t: T): Cell => ({ v: v > 1000 ? t('> 1.000', '> 1,000') : v < 0.001 ? t('< 0,001', '< 0.001') : v, digits: 2 })

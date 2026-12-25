@@ -2,14 +2,15 @@ import type { T } from '../i18n.ts'
 import type { Section } from '../report/types.ts'
 import { nestedRules } from '../stats/multilevel.report.ts'
 import { from, num, percent, pvalue, range95 } from '../stats/text.ts'
-import type { Nested } from './nested.ts'
+import { changes, type Nested } from './nested.ts'
 
 export function nestedSection(r: Nested, t: T, L: (id: string) => string): Section {
   const name = (p: { from: string; to: string }) => `${L(p.from)} → ${L(p.to)}`
   const heavy = r.constructs.filter((c) => c.p < 0.05)
   const before = (p: Nested['paths'][number]) => Math.abs(p.plain) > 1.96 * p.plainSe
   const turned = r.paths.filter((p) => before(p) !== p.p < 0.05)
-  const varies = r.paths.filter((p) => p.varies < 0.05)
+  const varies = r.paths.filter(changes)
+  const shared = [...new Set(r.paths.filter((p) => p.shared).map((p) => L(p.from)))]
   return {
     id: 'nested', group: 'more', title: t(`Pessoas dentro de grupos: ${r.column}`, `People within groups: ${r.column}`),
     lead: t(`Refaz os caminhos levando em conta que pessoas do mesmo grupo se parecem. ${r.n} casos em ${r.groups} grupos, de ${r.sizes[0]} a ${r.sizes[2]} pessoas cada.${r.excluded ? ` ${r.excluded} casos ficaram de fora.` : ''}`, `Redoes the paths taking into account that people in the same group are alike. ${r.n} cases in ${r.groups} groups, of ${r.sizes[0]} to ${r.sizes[2]} people each.${r.excluded ? ` ${r.excluded} cases were left out.` : ''}`),
@@ -27,7 +28,8 @@ export function nestedSection(r: Nested, t: T, L: (id: string) => string): Secti
       },
       {
         title: t('Algum caminho muda de um grupo para outro?', 'Does any path change from one group to another?'), corner: t('Caminho', 'Path'), columns: [t('Desvio-padrão entre os grupos', 'Standard deviation between groups'), pvalue(t)], detail: !varies.length,
-        rows: r.paths.map((p) => ({ head: name(p), cells: [{ v: Number.isFinite(p.sd) ? p.sd : null }, { v: Number.isFinite(p.varies) ? p.varies : null, p: true, strong: p.varies < 0.05 }] })),
+        rows: r.paths.map((p) => ({ head: name(p), cells: [{ v: Number.isFinite(p.sd) ? p.sd : null }, { v: Number.isFinite(p.varies) ? p.varies : null, p: true, strong: changes(p) }] })),
+        ...(shared.length ? { note: t(`Sem valor: ${shared.join(', ')}. A resposta é a mesma para todas as pessoas do grupo, e assim não dá para ver o efeito mudar de um grupo para outro.`, `No value: ${shared.join(', ')}. The answer is the same for all people in the group, so the effect cannot be seen changing from one group to another.`) } : {}),
       },
       ...(r.missing ? [{
         title: t('Falta alguma seta no modelo?', 'Is any arrow missing from the model?'), corner: t('Seta que não foi desenhada', 'Arrow that was not drawn'), detail: r.missing.p !== null && r.missing.p >= 0.05, columns: [t('Ligação que sobra', 'Link left over'), pvalue(t)],
