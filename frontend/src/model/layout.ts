@@ -1,5 +1,5 @@
 import type { ElkNode } from 'elkjs/lib/elk-api'
-import { bounds, ellipseSize } from './geometry.ts'
+import { bounds, ellipseSize, type Box } from './geometry.ts'
 import { dimensionOwners, type Construct, type Model, type Side } from './types.ts'
 
 export type AlignKind = 'left' | 'centerX' | 'right' | 'top' | 'centerY' | 'bottom' | 'spreadX' | 'spreadY'
@@ -53,6 +53,42 @@ function sides(model: Model): Map<string, Side> {
   )
 }
 
+/**
+ * Afasta na vertical o constructo que ficou sobre a seta de outros dois: por
+ * trás dele, a seta pareceria sair do lugar errado e o seu número sumiria.
+ */
+export function clearPaths(model: Model, placed: Construct[]): Construct[] {
+  const out = placed.map((c) => ({ ...c }))
+  const byId = new Map(out.map((c) => [c.id, c]))
+  const lines = model.paths.flatMap((p) => { const [a, b] = [byId.get(p.source), byId.get(p.target)]; return a && b ? [[a, b] as const] : [] })
+  const crossed = (c: Construct) => {
+    const { rx, ry } = ellipseSize(c.name)
+    return lines.filter(([a, b]) => {
+      if (a === c || b === c) return false
+      // Na escala da elipse, basta a distância do centro à reta.
+      const [px, py, qx, qy] = [(a.x - c.x) / (rx + 6), (a.y - c.y) / (ry + 10), (b.x - c.x) / (rx + 6), (b.y - c.y) / (ry + 10)]
+      const [dx, dy] = [qx - px, qy - py]
+      const k = Math.min(1, Math.max(0, -(px * dx + py * dy) / (dx * dx + dy * dy || 1)))
+      return Math.hypot(px + k * dx, py + k * dy) < 1
+    }).length
+  }
+  const apart = (a: Box, b: Box) => a.x >= b.x + b.w + 12 || b.x >= a.x + a.w + 12 || a.y >= b.y + b.h + 12 || b.y >= a.y + a.h + 12
+  const total = () => out.reduce((n, c) => n + crossed(c), 0)
+  for (const c of out) {
+    if (!crossed(c)) continue
+    const y = c.y
+    let best = { y, cost: total() * 1000 }
+    for (let d = 20; d <= 240; d += 20) for (const move of [d, -d]) {
+      c.y = y + move
+      const box = bounds(c)
+      const cost = total() * 1000 + d + (out.some((o) => o !== c && !apart(box, bounds(o))) ? 5000 : 0)
+      if (cost < best.cost) best = { y: c.y, cost }
+    }
+    c.y = best.y
+  }
+  return out
+}
+
 /** Organização automática em camadas, da esquerda para a direita. */
 export async function autoLayout(model: Model): Promise<Construct[]> {
   const { default: ELK } = await import('elkjs/lib/elk.bundled.js')
@@ -78,7 +114,7 @@ export async function autoLayout(model: Model): Promise<Construct[]> {
   const at = new Map((graph.children ?? []).map((n) => [n.id, n]))
   // Constructos do meio na metade de cima recebem os indicadores em cima.
   const middle = (graph.height ?? 0) / 2
-  return placed.map((c) => {
+  return clearPaths(model, placed.map((c) => {
     const n = at.get(c.id)!
     const b = box.get(c.id)!
     const x = Math.round((n.x ?? 0) - b.x)
@@ -88,5 +124,5 @@ export async function autoLayout(model: Model): Promise<Construct[]> {
       return { ...c, x, y, side: 'top' as const }
     }
     return { ...c, x, y }
-  })
+  }))
 }

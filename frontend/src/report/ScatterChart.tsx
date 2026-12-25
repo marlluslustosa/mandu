@@ -23,10 +23,22 @@ export function Scatter({ plot, lang }: { plot: ScatterPlot; lang: Lang }) {
   const py = (y: number) => H - M.bottom - ((y - plot.yRange[0]) / (plot.yRange[1] - plot.yRange[0])) * (H - M.top - M.bottom)
   const [tx, ty] = [plot.whole ? ticks(plot.xRange).filter(Number.isInteger) : ticks(plot.xRange), ticks(plot.yRange)]
   const many = plot.points.length > 40
-  // Rótulos vizinhos se afastam na vertical, para não se cobrirem.
-  const labels = plot.points.filter((q) => q.name).map((q) => ({ q, x: px(q.x), y: py(q.y), at: py(q.y) + 4 })).sort((a, b) => a.y - b.y)
-  labels.forEach((l, i) => {
-    for (const k of labels.slice(0, i)) if (Math.abs(k.x - l.x) < 90 && l.at - k.at < 13) l.at = k.at + 13
+  // Cada rótulo ocupa o primeiro lugar livre em volta do ponto, sem sair do gráfico nem cobrir outro.
+  type Spot = { x: number; y: number; w: number; h: number }
+  const taken: Spot[] = plot.points.length > 40 ? [] : plot.points.map((q) => ({ x: px(q.x) - 6, y: py(q.y) - 6, w: 12, h: 12 }))
+  const labels = plot.points.filter((q) => q.name).map((q) => {
+    const [x, y, w] = [px(q.x), py(q.y), q.name!.length * 6.1]
+    const spots = [0, -15, 15, -29, 29, -43, 43].flatMap((d) => [
+      { x: x + 9, y: y + d, anchor: 'start' as const, left: x + 9 }, { x: x - 9, y: y + d, anchor: 'end' as const, left: x - 9 - w },
+      ...(d ? [{ x, y: y + d, anchor: 'middle' as const, left: x - w / 2 }] : []),
+    ])
+    const box = (s: (typeof spots)[number]): Spot => ({ x: s.left, y: s.y - 7, w, h: 14 })
+    const inside = (s: Spot) => s.x >= M.left - 6 && s.x + s.w <= W - 2 && s.y >= 0 && s.y + s.h <= H - M.bottom
+    const own = { x: x - 6, y: y - 6 }
+    const free = (s: Spot) => !taken.some((k) => !(k.x === own.x && k.y === own.y) && s.x < k.x + k.w && k.x < s.x + s.w && s.y < k.y + k.h && k.y < s.y + s.h)
+    const at = spots.find((s) => inside(box(s)) && free(box(s))) ?? spots.find((s) => inside(box(s))) ?? spots[0]
+    taken.push(box(at))
+    return { q, at }
   })
   return (
     <>
@@ -51,10 +63,7 @@ export function Scatter({ plot, lang }: { plot: ScatterPlot; lang: Lang }) {
       {plot.cross && plot.zone ? <text x={W - M.right - 6} y={H - M.bottom - 8} textAnchor="end" fontSize="11" fill="#9a5b13">{plot.zone}</text> : null}
       {plot.points.map((q, i) => <circle key={i} cx={px(q.x)} cy={py(q.y)} r={many ? 2.6 : 5} fill={reflective.stroke} fillOpacity={many ? 0.45 : 1}>{q.name ? <title>{`${q.name}: ${formatNumber(q.x, lang, 3)}; ${formatNumber(q.y, lang, 1)}`}</title> : null}</circle>)}
       {plot.lines?.map((l, i) => <polyline key={i} points={l.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="none" stroke={styleOf(plot, i).color} strokeWidth="2" strokeDasharray={styleOf(plot, i).dash} />)}
-      {labels.map(({ q, x, at }) => {
-        const left = x > W - 110
-        return <text key={q.name} x={x + (left ? -9 : 9)} y={at} textAnchor={left ? 'end' : 'start'} fontSize="11.5" fill={ink} stroke="#fff" strokeWidth="3" paintOrder="stroke">{q.name}</text>
-      })}
+      {labels.map(({ q, at }, i) => <text key={i} x={at.x} y={at.y + 4} textAnchor={at.anchor} fontSize="11.5" fill={ink} stroke="#fff" strokeWidth="3" paintOrder="stroke">{q.name}</text>)}
     </>
   )
 }

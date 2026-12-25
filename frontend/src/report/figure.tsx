@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { constructById, type Labels } from '../editor/labels.ts'
 import { ConstructShape, DimensionShape, ModerationShape, NoteShape, PathShape } from '../editor/shapes.tsx'
-import { along, dimensionSegment, labelStops, modelBounds, moderationStop, onEllipse, pathSegment } from '../model/geometry.ts'
+import { along, dimensionSegment, labelStops, labelWidth, modelBounds, moderationStop, onEllipse, pathSegment } from '../model/geometry.ts'
 import type { Model } from '../model/types.ts'
 import type { EngineInput } from '../model/toEngine.ts'
 import { translator, type Lang } from '../i18n.ts'
@@ -19,7 +19,7 @@ export function figureSvg(model: Model, labels: Labels, input: EngineInput | nul
   const [width, height] = [Math.ceil(b.w + pad * 2), Math.ceil(b.h + pad * 2)]
   const byId = constructById(model)
   const stops = new Map<string, number>()
-  const places = labelStops(model)
+  const places = labelStops(model, (id) => labelWidth(labels.edge(input?.pathPair[id]).text))
   const svg = renderToStaticMarkup(
     <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`${b.x - pad} ${b.y - pad} ${width} ${height}`}>
       <rect x={b.x - pad} y={b.y - pad} width={width} height={height} fill="#ffffff" />

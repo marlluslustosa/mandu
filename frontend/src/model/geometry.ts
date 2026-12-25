@@ -22,6 +22,17 @@ export function ellipseSize(name: string): { rx: number; ry: number } {
   return { rx: Math.min(104, Math.max(54, (name.length * CHAR) / 2 + 18)), ry: 34 }
 }
 
+const LINE = 25
+/** Nome do constructo em até duas linhas, partido entre palavras para as duas ficarem parecidas. */
+export function nameLines(name: string): string[] {
+  const clip = (s: string) => (s.length > LINE ? `${s.slice(0, LINE - 1)}…` : s)
+  if (name.length <= LINE) return [name]
+  const cuts = [...name.matchAll(/ /g)].map((m) => m.index).filter((k) => k <= LINE)
+  if (!cuts.length) return [clip(name)]
+  const cut = cuts.reduce((a, b) => (Math.abs(b - name.length / 2) < Math.abs(a - name.length / 2) ? b : a))
+  return [name.slice(0, cut), clip(name.slice(cut + 1))]
+}
+
 export function itemWidth(items: string[]): number {
   const longest = items.reduce((m, i) => Math.max(m, i.length), 0)
   return Math.min(150, Math.max(58, longest * CHAR + 14))
@@ -100,13 +111,15 @@ export const dimensionSegment = (higher: Construct, dimension: Construct): Segme
 export const moderationStop = (k: number): number => Math.min(0.85, 0.55 + k * 0.14)
 
 const LABEL = { w: 52, h: 18 }
+/** Largura do texto escrito sobre uma seta. */
+export const labelWidth = (text: string, size = 12): number => text.length * size * 0.6 + 8
 const hits = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
 
 /**
  * Posição do rótulo em cada caminho: o meio da seta ou o ponto livre mais
  * próximo, sem cobrir constructos, indicadores, cargas nem outros rótulos.
  */
-export function labelStops(m: Model): Map<string, number> {
+export function labelStops(m: Model, width: (path: string) => number = () => LABEL.w): Map<string, number> {
   const byId = new Map(m.constructs.map((c) => [c.id, c]))
   const taken: Box[] = m.constructs.flatMap((c) => {
     const { rx, ry } = ellipseSize(c.name)
@@ -127,11 +140,17 @@ export function labelStops(m: Model): Map<string, number> {
     const moderated = m.moderations.some((x) => x.path === p.id)
     // A metade final de um caminho moderado recebe as setas dos moderadores.
     const options = moderated ? [0.3, 0.25, 0.35, 0.2, 0.4] : [0.5, 0.44, 0.56, 0.38, 0.62, 0.32, 0.68, 0.26, 0.74, 0.2, 0.8]
+    const w = Math.max(LABEL.w, width(p.id))
     const box = (k: number): Box => {
       const c = along(seg, k)
-      return { x: c.x - LABEL.w / 2, y: c.y - LABEL.h / 2, ...LABEL }
+      return { x: c.x - w / 2, y: c.y - LABEL.h / 2, w, h: LABEL.h }
     }
-    const stop = options.find((k) => !taken.some((t) => hits(box(k), t))) ?? options[0]
+    // Sem ponto livre, o que encobre menos.
+    const covered = (k: number) => {
+      const a = box(k)
+      return taken.reduce((n, t) => n + (hits(a, t) ? (Math.min(a.x + a.w, t.x + t.w) - Math.max(a.x, t.x)) * (Math.min(a.y + a.h, t.y + t.h) - Math.max(a.y, t.y)) : 0), 0)
+    }
+    const stop = options.find((k) => !covered(k)) ?? options.reduce((a, k) => (covered(k) < covered(a) ? k : a))
     taken.push(box(stop))
     out.set(p.id, stop)
   }

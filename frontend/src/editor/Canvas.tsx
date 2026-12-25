@@ -8,7 +8,7 @@ import '@xyflow/react/style.css'
 import { useEffect, useMemo, useState, type DragEvent } from 'react'
 import { useT } from '../i18n.ts'
 import {
-  along, bounds, dimensionSegment, distanceToSegment, ellipseSize, insideEllipse, labelStops, moderationStop, noteSize, onEllipse, pathSegment,
+  along, bounds, dimensionSegment, distanceToSegment, ellipseSize, insideEllipse, labelStops, labelWidth, moderationStop, noteSize, onEllipse, pathSegment,
   type Point,
 } from '../model/geometry.ts'
 import type { Construct, Model, Note } from '../model/types.ts'
@@ -204,8 +204,8 @@ export function Canvas() {
   }, [model, drag, ui.selection, labels, invalid, t])
 
   const stops = useMemo(
-    () => labelStops({ ...model, constructs: model.constructs.map((c) => ({ ...c, ...drag.get(c.id) })) }),
-    [model, drag],
+    () => labelStops({ ...model, constructs: model.constructs.map((c) => ({ ...c, ...drag.get(c.id) })) }, (id) => labelWidth(labels.edge(results.input?.pathPair[id]).text)),
+    [model, drag, labels, results],
   )
 
   const edges = useMemo((): AnyEdge[] => {

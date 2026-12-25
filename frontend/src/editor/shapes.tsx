@@ -4,7 +4,7 @@
  */
 import type { Construct, Note } from '../model/types.ts'
 import {
-  along, ellipseSize, itemAnchor, itemBoxes, noteLines, noteSize, onEllipse, type Point, type Segment,
+  along, ellipseSize, itemAnchor, itemBoxes, labelWidth, nameLines, noteLines, noteSize, onEllipse, type Point, type Segment,
 } from '../model/geometry.ts'
 import { formative, ink, line, moderation, mono, muted, paper, problem, reflective, sans } from '../ui/palette.ts'
 
@@ -32,7 +32,7 @@ export function Arrow({ seg, color, width = 1.4, dashed }: { seg: Segment; color
 
 export function Chip({ at, text, size = 12, color = ink, strong }: { at: Point; text: string; size?: number; color?: string; strong?: boolean }) {
   if (!text) return null
-  const w = text.length * size * 0.6 + 8
+  const w = labelWidth(text, size)
   return (
     <g>
       <rect x={at.x - w / 2} y={at.y - size * 0.72} width={w} height={size * 1.44} rx={3} fill={paper} fillOpacity={0.94} stroke="none" />
@@ -59,6 +59,7 @@ export function ConstructShape({
   const { rx, ry } = ellipseSize(c.name)
   const tone = c.mode === 'B' ? formative : reflective
   const boxes = itemBoxes(c)
+  const name = nameLines(c.name || '?')
   return (
     <g>
       {boxes.map((b, i) => {
@@ -82,13 +83,16 @@ export function ConstructShape({
         cx={c.x} cy={c.y} rx={rx} ry={ry} fill={invalid ? paper : tone.fill} stroke={invalid ? problem : tone.stroke}
         strokeWidth={1.6} strokeDasharray={invalid ? '5 4' : undefined}
       />
-      <text
-        x={c.x} y={c.y + (inner ? -2 : 5)} textAnchor="middle" fontFamily={sans} fontSize={14} fontWeight={600} fill={ink}
-      >
-        {clip(c.name || '?', 25)}
-      </text>
+      {name.map((s, i) => (
+        <text
+          key={i} x={c.x} y={c.y + (inner ? -2 : 5) + (name.length > 1 ? i * 14.5 - (inner ? 10 : 7) : 0)} textAnchor="middle" fontFamily={sans}
+          fontSize={name.length > 1 ? 12.5 : 14} fontWeight={600} fill={ink}
+        >
+          {s}
+        </text>
+      ))}
       {inner ? (
-        <text x={c.x} y={c.y + 15} textAnchor="middle" fontFamily={mono} fontSize={11.5} fill={tone.stroke}>
+        <text x={c.x} y={c.y + (name.length > 1 ? 19 : 15)} textAnchor="middle" fontFamily={mono} fontSize={11.5} fill={tone.stroke}>
           {inner}
         </text>
       ) : null}

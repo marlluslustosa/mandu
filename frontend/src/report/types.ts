@@ -89,6 +89,8 @@ export interface GraphPlot {
   edges: { a: number; b: number; v: number }[]
   /** O que a cor do nó mostra. */
   by?: string
+  /** Nome das linhas de peso positivo e negativo, quando não é o da tela. */
+  signs?: [string, string]
   /** Peso da linha mais grossa, para comparar duas redes. */
   top?: number
 }

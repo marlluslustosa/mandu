@@ -65,8 +65,8 @@ export function Graph({ plot, lang, onMove }: { plot: GraphPlot; lang: Lang; /**
         </g>
       ))}
       <g fontSize="11" fill={muted}>
-        <line x1={PAD} x2={PAD + 26} y1={H - 12} y2={H - 12} stroke={PLUS} strokeWidth="4" /><text x={PAD + 32} y={H - 8}>{t('sobem juntas', 'rise together')}</text>
-        <line x1={PAD + 122} x2={PAD + 148} y1={H - 12} y2={H - 12} stroke={MINUS} strokeWidth="4" strokeDasharray="6 4" /><text x={PAD + 154} y={H - 8}>{t('uma sobe, a outra desce', 'one rises, the other falls')}</text>
+        <line x1={PAD} x2={PAD + 26} y1={H - 12} y2={H - 12} stroke={PLUS} strokeWidth="4" /><text x={PAD + 32} y={H - 8}>{plot.signs?.[0] ?? t('sobem juntas', 'rise together')}</text>
+        <line x1={PAD + 144} x2={PAD + 170} y1={H - 12} y2={H - 12} stroke={MINUS} strokeWidth="4" strokeDasharray="6 4" /><text x={PAD + 176} y={H - 8}>{plot.signs?.[1] ?? t('uma sobe, a outra desce', 'one rises, the other falls')}</text>
         {groups.length > 1 ? <text x={W - PAD} y={H - 8} textAnchor="end">{plot.by}</text> : null}
       </g>
     </>
