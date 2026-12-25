@@ -389,6 +389,8 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
 .hero-main { padding: 15px 26px; border-radius: 14px; background: var(--deep); color: #fff; font-size: 17px; font-weight: 600; }
 .hero-main:hover { background: #b4560a; }
+.hero-guide { padding: 13px 24px; background: rgb(255 255 255 / 0.75); color: var(--deep); border: 2px solid var(--deep); }
+.hero-guide:hover { background: var(--deep); color: #fff; }
 .hero-link { padding: 6px 0; font-size: 17px; font-weight: 550; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1.5px no-repeat; }
 .hero-link:hover { background-size: 0 1.5px; background-position: 100% 100%; }
 .start-columns { display: grid; grid-template-columns: 1fr 1.7fr; gap: 40px; align-items: start; padding: 22px clamp(20px, 4vw, 60px) 60px; }
@@ -447,6 +449,29 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 .tutorial h2 { font-size: 16px; font-weight: 600; }
 .tutorial footer { justify-content: flex-end; margin-top: 10px; }
 .tutorial .done { color: var(--ok); }
+/* Análise guiada: cartão na página e faixa dentro das janelas; o alvo recebe o contorno. */
+.coach p { margin-top: 2px; }
+.modal .coach { flex: none; margin: 12px 22px 0; padding: 8px 10px 10px 14px; border-left: 4px solid #d98a1f; border-radius: 6px; background: #fdf5e8; }
+.modal .coach header, .modal .coach footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.modal .coach footer { justify-content: flex-end; flex-wrap: wrap; }
+.modal .coach footer:not(:empty) { margin-top: 8px; }
+.modal .coach header small { color: var(--muted); }
+.modal .coach h2 { font-size: 15px; font-weight: 600; }
+.coach footer { flex-wrap: wrap; }
+.coach footer:empty { display: none; }
+[data-guide-on] { outline: 3px solid #d98a1f; outline-offset: 3px; border-radius: 6px; }
+/* O cartão fica embaixo: o que ele aponta no relatório para acima dele. */
+body:has(.tutorial) .report-body { padding-bottom: 240px; }
+[data-guide-on]:not(.modal *) { scroll-margin: 20px 0 230px; }
+.react-flow__edge[data-guide-on] { outline: none; }
+.react-flow__edge[data-guide-on] :is(line, path:not(.react-flow__edge-interaction)) { stroke: #d98a1f; stroke-width: 4; }
+@media (max-width: 900px) {
+  body:has(.tutorial) .toasts { top: 12px; bottom: auto; }
+  body:has(.tutorial) .panel.right { padding-bottom: 240px; }
+  [data-guide-on] { outline-offset: -2px; }
+}
+.canvas[data-guide-on], table[data-guide-on], .panel[data-guide-on], .modal > footer[data-guide-on] { outline-offset: -3px; }
+.options h3 { margin-bottom: 0; }
 
 /* O aviso não cobre o botão Cancelar do cálculo nem os botões de uma janela. */
 .app:has(.job) .toasts { bottom: 140px; }

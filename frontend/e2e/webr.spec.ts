@@ -47,7 +47,8 @@ test('console R: dados, modelo, erro e modelo trazido do código', async ({ app 
 })
 
 test('console R com a tela vazia: o código inicial trata o −99 como ausente', async ({ app }) => {
-  await app.getByRole('button', { name: 'Tutorial', exact: true }).click()
+  await app.getByRole('menuitem', { name: 'Ajuda' }).click()
+  await app.getByRole('menuitem', { name: 'Tutorial guiado' }).click()
   await app.getByRole('button', { name: 'Sair do tutorial' }).click()
   await app.getByRole('menuitem', { name: 'R', exact: true }).click()
   await app.getByRole('menuitem', { name: /Console R/ }).click()

@@ -8,18 +8,18 @@ import { useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { openProjectFile } from './files.ts'
 
-function Entry({ children, about, onSelect, disabled, keys }: { children: ReactNode; about?: string; onSelect: () => void; disabled?: boolean; keys?: string }) {
+function Entry({ children, about, onSelect, disabled, keys, tour }: { children: ReactNode; about?: string; onSelect: () => void; disabled?: boolean; keys?: string; tour?: string }) {
   return (
-    <DropdownMenu.Item className={`menu-item ${about ? 'tall' : ''}`} onSelect={onSelect} disabled={disabled}>
+    <DropdownMenu.Item data-tour={tour} className={`menu-item ${about ? 'tall' : ''}`} onSelect={onSelect} disabled={disabled}>
       <span>{children}{keys ? <> <kbd>{keys}</kbd></> : null}</span>{about ? <small>{about}</small> : null}
     </DropdownMenu.Item>
   )
 }
 
-function Drop({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+function Drop({ icon, label, tour, children }: { icon: ReactNode; label: string; tour?: string; children: ReactNode }) {
   return (
     <DropdownMenu.Root modal={false}>
-      <DropdownMenu.Trigger className="button small">{icon}{label}<ChevronDown className="caret" /></DropdownMenu.Trigger>
+      <DropdownMenu.Trigger className="button small" data-tour={tour}>{icon}{label}<ChevronDown className="caret" /></DropdownMenu.Trigger>
       <DropdownMenu.Portal><DropdownMenu.Content className="menu" align="end" sideOffset={4}>{children}</DropdownMenu.Content></DropdownMenu.Portal>
     </DropdownMenu.Root>
   )
@@ -45,11 +45,11 @@ export function Transfer() {
         </Entry>
       </Drop>
       {project ? (
-        <Drop icon={<Download />} label={t('Exportar', 'Export')}>
+        <Drop tour="export" icon={<Download />} label={t('Exportar', 'Export')}>
           <Entry onSelect={() => exportProject()} keys="Ctrl S" about={t('Tudo em um arquivo: dados, desenho, resultados, código R e passos', 'Everything in one file: data, drawing, results, R code and steps')}>
             {t('Projeto completo (.plsweb)', 'Whole project (.plsweb)')}
           </Entry>
-          <Entry onSelect={() => set({ dialog: { id: 'analysis-report' } })} disabled={!estimate && !extra} about={t('O texto pronto, como um estatístico escreveria: Word, PDF ou ODT', 'The text ready, as a statistician would write it: Word, PDF or ODT')}>
+          <Entry tour="analysis-report" onSelect={() => set({ dialog: { id: 'analysis-report' } })} disabled={!estimate && !extra} about={t('O texto pronto, como um estatístico escreveria: Word, PDF ou ODT', 'The text ready, as a statistician would write it: Word, PDF or ODT')}>
             {t('Relatório de análise…', 'Analysis report…')}
           </Entry>
           <Entry onSelect={() => set({ dialog: { id: 'steps' } })} about={t('PDF ou ODT em ABNT, com tudo o que você fez, passo a passo', 'PDF or ODT in ABNT format, with everything you did, step by step')}>

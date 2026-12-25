@@ -1,11 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { prefill } from '../data/prefill.ts'
 import { canWeaken } from '../analyses/simulation.ts'
-import { fitsCbsem } from '../analyses/cbsem.ts'
-import { clusters, groupings } from '../analyses/groupings.ts'
+import { groupings } from '../analyses/groupings.ts'
 import { definitionOf, sectionOf, type AnalysisId } from '../analyses/index.ts'
-import { triples } from '../analyses/pcm.ts'
-import { outcomesOf } from '../analyses/qca.ts'
 import { REBUS_LIMIT } from '../analyses/rebus.ts'
 import { rivalsOf } from '../analyses/rivals.ts'
 import { useT } from '../i18n.ts'
@@ -15,7 +12,10 @@ import { useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { Modal } from '../ui/Modal.tsx'
 import { Catalog } from './Catalog.tsx'
+import { refill } from '../guide/start.ts'
+import type { GuideForm } from '../guide/steps.ts'
 import { describe, modelTopics } from './topics.ts'
+import { useClusters, useFits, useOutcomes, useRedundancy } from './useFits.ts'
 
 type Options = Record<string, unknown>
 interface FormProps {
@@ -72,18 +72,6 @@ function useGroupings() {
 }
 
 /** Constructos formativos com indicadores e colunas numéricas que estão fora do modelo. */
-function useRedundancy() {
-  const dataset = useProject((s) => s.project?.dataset ?? null)
-  const model = useModel()
-  const input = useAnalysis((s) => s.input)
-  return useMemo(() => {
-    const used = new Set(model?.constructs.flatMap((c) => c.items))
-    return {
-      constructs: (input?.spec.constructs ?? []).filter((c) => c.mode === 'B' && c.items.length > 1 && c.items[0].startsWith('x')).map((c) => ({ id: c.id, name: input!.label[c.id] })),
-      columns: dataset?.columns.filter((c) => c.kind === 'number' && !used.has(c.name)).map((c) => c.name) ?? [],
-    }
-  }, [dataset, model, input])
-}
 function RedundancyFields({ options, change }: FormProps) {
   const { t } = useT()
   const { constructs, columns } = useRedundancy()
@@ -123,11 +111,6 @@ function MethodField({ options, change }: FormProps) {
   )
 }
 
-function useClusters() {
-  const dataset = useProject((s) => s.project?.dataset ?? null)
-  const model = useModel()
-  return useMemo(() => (dataset ? clusters(dataset, new Set(model?.constructs.flatMap((c) => c.items))) : []), [dataset, model])
-}
 function ClusterField({ options, change }: FormProps) {
   const { t } = useT()
   const list = useClusters()
@@ -140,10 +123,6 @@ function ClusterField({ options, change }: FormProps) {
       <span className="hint">{t('Turma, equipe, loja, cidade… Não use idade nem outra medida da própria pessoa.', 'Class, team, store, city… Do not use age or any other measure of the person.')}</span>
     </label>
   )
-}
-function useOutcomes() {
-  const input = useAnalysis((s) => s.input)
-  return useMemo(() => (input ? outcomesOf(input.spec).map((id) => ({ id, name: input.label[id] })) : []), [input])
 }
 function OutcomeField({ options, change }: FormProps) {
   const { t } = useT()
@@ -178,6 +157,9 @@ export function AnalysisDialog({ id }: { id: AnalysisId }) {
   const formative = useRedundancy()
   const outcomes = useOutcomes()
   const people = useProject((s) => s.project?.dataset?.rows ?? 0)
+  const guide = useUi((s) => (s.guide?.key === `model:${id}` ? s.guide : null))
+  // Na análise guiada com exemplo, quem escolhe é a pessoa; a receita serve de gabarito.
+  const [answer] = useState<Options | null>(() => (guide?.recipe?.options ? prefill(`model:${id}`, useProject.getState().project) : null))
   const [options, setOptions] = useState<Options>(() => ({
     ...d.defaults,
     ...((id === 'groups' || id === 'invariance') && list[0] ? firstGroups(list[0]) : {}),
@@ -185,7 +167,7 @@ export function AnalysisDialog({ id }: { id: AnalysisId }) {
     // O último constructo da cadeia é, em geral, o que a pesquisa quer explicar.
     ...(id === 'qca' ? { outcome: outcomes.at(-1)?.id ?? '', cases: people < 150 ? 2 : 3 } : {}),
     ...(id === 'pos' ? { segments: Math.max(2, (currentResults().analyses?.fimix as Fimix | undefined)?.chosen ?? 2) } : {}),
-    ...prefill(`model:${id}`, useProject.getState().project),
+    ...(answer ? {} : prefill(`model:${id}`, useProject.getState().project)),
   }))
   const project = useProject((s) => s.project)
   const model = useModel()
@@ -193,6 +175,21 @@ export function AnalysisDialog({ id }: { id: AnalysisId }) {
   const paired = id === 'groups' || id === 'invariance'
   const ready = paired ? !!list.length : id === 'qca' ? !!options.outcome : id === 'redundancy' ? !!options.construct && !!options.column : id === 'nested' ? !!options.column : true
   const chosen = paired || id === 'cbsem' || id === 'models' || id === 'redundancy' || id === 'qca'
+  const called = (k: string) => (id === 'qca' ? outcomes : formative.constructs).find((c) => c.id === k)?.name ?? k
+  const asks: Record<string, { title: string; text: string; want?: (a: Options) => string }> = {
+    groups: { title: t('Escolha os grupos', 'Choose the groups'), text: t('Escolha a coluna que separa as pessoas, como gênero ou tipo de cliente, e os dois grupos a comparar.', 'Choose the column that splits the people, such as gender or type of customer, and the two groups to compare.'), want: (a) => t(`A coluna é ${a.column}, e os grupos são ${a.a} e ${a.b}.`, `The column is ${a.column}, and the groups are ${a.a} and ${a.b}.`) },
+    nested: { title: t('Diga quem é de cada grupo', 'Say who belongs to each group'), text: t('Escolha a coluna com a turma, a equipe ou a loja de cada pessoa.', 'Choose the column with the class, team or store of each person.'), want: (a) => t(`A coluna é ${a.column}.`, `The column is ${a.column}.`) },
+    redundancy: { title: t('Escolha o conceito e a pergunta geral', 'Choose the concept and the overall question'), text: t('A pergunta geral resume o conceito e não faz parte dele no modelo.', 'The overall question summarizes the concept and is not part of it in the model.'), want: (a) => t(`O constructo é ${called(String(a.construct))}, e a pergunta geral é ${a.column}.`, `The construct is ${called(String(a.construct))}, and the overall question is ${a.column}.`) },
+    qca: { title: t('Escolha o resultado', 'Choose the outcome'), text: t('É o conceito que você quer explicar por combinações dos outros.', 'It is the concept you want to explain by combinations of the others.'), want: (a) => t(`O resultado é ${called(String(a.outcome))}.`, `The outcome is ${called(String(a.outcome))}.`) },
+  }
+  const ask = asks[id === 'invariance' ? 'groups' : id]
+  useEffect(refill, [])
+  const form: GuideForm | undefined = guide ? {
+    ready, fields: ask ? [{
+      key: 'choice', title: ask.title, ok: ready, text: answer ? `${ask.want!(answer)} ${ask.text}` : ask.text,
+      ...(answer ? { right: Object.entries(answer).every(([k, v]) => options[k] === v), fill: () => setOptions({ ...options, ...answer }) } : {}),
+    }] : [],
+  } : undefined
   const start = async () => {
     set({ dialog: null })
     const o = Object.fromEntries(Object.entries(options).map(([k, v]) => {
@@ -216,22 +213,26 @@ export function AnalysisDialog({ id }: { id: AnalysisId }) {
   ))
   return (
     <Modal
-      title={d.name} lead={d.lead}
+      title={d.name} lead={d.lead} form={form}
       footer={
         <>
           <button className="button" onClick={() => set({ dialog: null })}>{t('Cancelar', 'Cancel')}</button>
-          <button className="button primary" disabled={!ready} onClick={() => void start()}>{t('Iniciar', 'Start')}</button>
+          <button className="button primary" data-tour="start" disabled={!ready} onClick={() => void start()}>{t('Iniciar', 'Start')}</button>
         </>
       }
     >
       <div className="fields">
         {weighted ? <p className="notice">{t('Esta análise não usa os pesos amostrais: cada caso conta uma vez.', 'This analysis does not use the sampling weights: each case counts once.')}</p> : null}
         {ranked ? <p className="notice">{t('Esta análise usa as correlações comuns entre os itens, não as do tipo de estimação escolhido.', 'This analysis uses the ordinary correlations between items, not those of the chosen estimation type.')}</p> : null}
-        {paired ? <GroupFields options={options} change={setOptions} /> : null}
+        {ask ? (
+          <div className="fields" data-field="choice">
+            {paired ? <GroupFields options={options} change={setOptions} /> : null}
+            {id === 'qca' ? <OutcomeField options={options} change={setOptions} /> : null}
+            {id === 'redundancy' ? <RedundancyFields options={options} change={setOptions} /> : null}
+            {id === 'nested' ? <ClusterField options={options} change={setOptions} /> : null}
+          </div>
+        ) : null}
         {id === 'pos' ? <MethodField options={options} change={setOptions} /> : null}
-        {id === 'qca' ? <OutcomeField options={options} change={setOptions} /> : null}
-        {id === 'redundancy' ? <RedundancyFields options={options} change={setOptions} /> : null}
-        {id === 'nested' ? <ClusterField options={options} change={setOptions} /> : null}
         {id === 'models' ? <RivalList names={rivals.map((r) => r.name)} /> : null}
         {chosen && ready && d.fields.length ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>{inputs(fields)}</details> : null}
         {chosen ? null : inputs(fields.filter((f) => !f.more))}
@@ -246,12 +247,7 @@ export function MoreAnalyses() {
   const { t } = useT()
   const set = useUi((s) => s.set)
   // Só aparece o que serve ao modelo atual.
-  const formative = useRedundancy().constructs.length > 0
-  const clustered = useClusters().length > 0
-  const factors = useAnalysis((s) => !!s.input && fitsCbsem(s.input.spec))
-  const combined = useOutcomes().length > 0
-  const mediated = useAnalysis((s) => !!s.input && triples(s.input.spec).length > 0)
-  const fits = (id: AnalysisId | 'sample') => (id !== 'redundancy' || formative) && (id !== 'nested' || clustered) && (id !== 'pcm' || mediated) && (id !== 'qca' || combined) && ((id !== 'cbsem' && id !== 'invariance') || factors)
+  const fits = useFits()
   return (
     <Catalog
       title={t('Mais análises', 'More analyses')} lead={t('O que você quer saber sobre o seu modelo?', 'What do you want to know about your model?')}

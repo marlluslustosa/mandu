@@ -60,7 +60,7 @@ export function MenuBar() {
       <Menubar.Root className="menubar" aria-label={t('Menu principal', 'Main menu')}>
         {has ? (
           <Menu label={t('Arquivo', 'File')}>
-            <Item onSelect={() => { close(); set({ dialog: null, selection: [], tutorial: null }) }}>{t('Início', 'Home')}</Item>
+            <Item onSelect={() => { close(); set({ dialog: null, selection: [], tutorial: null, guide: null }) }}>{t('Início', 'Home')}</Item>
             <Item onSelect={() => set({ dialog: { id: 'projects' } })}>{t('Meus projetos…', 'My projects…')}</Item>
             <Item onSelect={() => set({ dialog: { id: 'examples' } })}>{t('Abrir exemplo…', 'Open example…')}</Item>
             <Line />
@@ -114,6 +114,7 @@ export function MenuBar() {
         <Menu label={t('Ajuda', 'Help')}>
           <Item onSelect={() => set({ dialog: { id: 'help', screen: has ? ui.view : 'start' } })} keys="F1">{t('Como usar esta tela', 'How to use this screen')}</Item>
           <Item onSelect={() => set({ dialog: { id: 'videos' } })}>{t('Vídeos', 'Videos')}</Item>
+          <Item onSelect={() => set({ dialog: { id: 'guide' } })}>{t('Fazer análise guiada…', 'Take a guided analysis…')}</Item>
           <Item onSelect={() => void startTutorial()}>{t('Tutorial guiado', 'Guided tutorial')}</Item>
           <Item onSelect={() => set({ dialog: { id: 'smartpls' } })}>{t('Vindo do SmartPLS?', 'Coming from SmartPLS?')}</Item>
           <Item onSelect={() => set({ dialog: { id: 'shortcuts' } })}>{t('Atalhos do teclado', 'Keyboard shortcuts')}</Item>
@@ -127,7 +128,7 @@ export function MenuBar() {
       {has ? (
         <nav className="views" aria-label={t('Telas do projeto', 'Project screens')} data-tour="views">
           {views.map(([v, label]) => (
-            <button key={v} aria-current={ui.view === v ? 'page' : undefined} onClick={() => set({ view: v })}>{label}</button>
+            <button key={v} data-tour={`tab-${v}`} aria-current={ui.view === v ? 'page' : undefined} onClick={() => set({ view: v })}>{label}</button>
           ))}
         </nav>
       ) : <span />}

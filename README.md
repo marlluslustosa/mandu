@@ -23,6 +23,7 @@ Análise de dados no navegador, com a modelagem de equações estruturais por m�
 | Registro | Tudo o que o usuário faz fica guardado, passo a passo; **Exportar, Passos da execução** gera um documento em PDF ou ODT, no formato ABNT |
 | Projeto | Recarregar a página continua de onde parou; **Exportar, Projeto completo** leva tudo em um arquivo `.plsweb`, e **Importar** continua em outro computador |
 | Exemplos | Pelo menos dois para cada análise, na página inicial: escolha a pergunta, e os dados abrem com a análise preenchida. Os dados vêm de estudos publicados e de pacotes do R, com a fonte na tela; três conjuntos são simulados e dizem isso |
+| Análise guiada | **Fazer análise guiada**, na página inicial: escolha a pergunta, e a ferramenta mostra onde clicar em cada passo, até o relatório. Vale para todas as análises, com um exemplo ou com os dados de quem usa |
 | Ajuda | Tutorial guiado, vídeo e passo a passo por tela |
 
 A interface está em português e inglês.

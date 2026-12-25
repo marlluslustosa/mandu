@@ -459,7 +459,7 @@ function EmptyCanvas() {
         <>
           <h2>{t('Arraste indicadores para cá', 'Drag indicators here')}</h2>
           <p>{t('Selecione os indicadores de um constructo na lista à esquerda e solte-os aqui. O nome é sugerido pelo prefixo.', 'Select the indicators of one construct in the list on the left and drop them here. The name is suggested from the prefix.')}</p>
-          <button className="button primary" onClick={() => set({ dialog: { id: 'fromData' } })}>
+          <button className="button primary" data-tour="from-data" onClick={() => set({ dialog: { id: 'fromData' } })}>
             {t('Montar a partir dos dados', 'Build from the data')}
           </button>
         </>

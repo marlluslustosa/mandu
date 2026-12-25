@@ -3,6 +3,7 @@ import { z } from 'zod'
 import type { AnalysisId } from '../analyses/compute.ts'
 import type { DataAnalysisId } from '../stats/compute.ts'
 import type { Construct, Path } from '../model/types.ts'
+import type { Guide } from '../guide/steps.ts'
 
 export type View = Screen['view']
 export type Tool = 'select' | 'construct' | 'connect' | 'note'
@@ -14,6 +15,7 @@ export type DialogId =
   | { id: 'versions' }
   | { id: 'projects' }
   | { id: 'examples' }
+  | { id: 'guide' }
   | { id: 'settings' }
   | { id: 'bootstrap' }
   | { id: 'predict' }
@@ -70,6 +72,8 @@ interface UiState extends Screen {
   /** Primeiro clique da ferramenta Conectar. */
   connectFrom: string | null
   dialog: DialogId | null
+  /** Análise guiada em andamento. */
+  guide: Guide | null
   clipboard: { constructs: Construct[]; paths: Path[] } | null
   toasts: Toast[]
   focusName: number
@@ -90,6 +94,7 @@ export const useUi = create<UiState>((set) => ({
   selection: [],
   connectFrom: null,
   dialog: null,
+  guide: null,
   clipboard: null,
   toasts: [],
   focusName: 0,

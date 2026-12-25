@@ -18,7 +18,7 @@ export function RightPanel() {
   const model = useModel()!
   const count = model.paths.length + model.moderations.length
   return (
-    <aside className="panel right">
+    <aside className="panel right" data-tour="properties">
       <Tabs.Root value={side} onValueChange={(v) => set({ side: v as typeof side })}>
         <Tabs.List className="tabs" aria-label={t('Painel lateral', 'Side panel')}>
           <Tabs.Trigger value="properties">{t('Propriedades', 'Properties')}</Tabs.Trigger>
@@ -104,7 +104,7 @@ function ConstructFields({ c }: { c: Construct }) {
       <label className="field">{t('Nome', 'Name')}
         <input ref={field} value={name} onChange={(e) => setName(e.target.value)} onBlur={save} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
       </label>
-      <fieldset className="field">
+      <fieldset className="field" data-tour="mode">
         <legend>{t('Mensuração', 'Measurement')}</legend>
         <div className="segmented">
           <label><input type="radio" name="mode" checked={c.mode === 'A'} onChange={() => updateConstruct(c.id, { mode: 'A' })} />{t('Reflexivo', 'Reflective')}</label>
@@ -177,7 +177,7 @@ function MeasuredBy({ c, model }: { c: Construct; model: Model }) {
   }
   const k = (id: string) => (input && estimate ? estimate.indicators.indexOf(input.constructId[id]) : -1)
   const choice = (
-      <fieldset className="field">
+      <fieldset className="field" data-tour="measured-by">
         <legend>{t('Medido por', 'Measured by')}</legend>
         <div className="segmented">
           <label><input type="radio" name="measured-by" checked={!c.dimensions} onChange={() => setDimensions(c.id, null)} />{t('Indicadores', 'Indicators')}</label>
@@ -208,7 +208,7 @@ function MeasuredBy({ c, model }: { c: Construct; model: Model }) {
       ) : null}
       {c.dimensions && own.length < 2 ? <p className="notice warning">{t('Escolha pelo menos duas dimensões.', 'Choose at least two dimensions.')}</p> : null}
       {c.dimensions && free.length ? (
-        <label className="field">{t('Adicionar dimensão', 'Add dimension')}
+        <label className="field" data-tour="add-part">{t('Adicionar dimensão', 'Add dimension')}
           <select value="" onChange={(e) => add(e.target.value)}>
             <option value="" disabled>{t('Escolha um constructo', 'Choose a construct')}</option>
             {free.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
@@ -250,7 +250,7 @@ function PathFields({ p, model }: { p: Path; model: Model }) {
         </ul>
       ) : <p className="hint">{t('Um moderador altera a força deste caminho. Também dá para arrastar com Conectar, do moderador até a seta.', 'A moderator changes the strength of this path. You can also drag with Connect, from the moderator to the arrow.')}</p>}
       {free.length ? (
-        <label className="field">{t('Adicionar moderador', 'Add moderator')}
+        <label className="field" data-tour="moderator">{t('Adicionar moderador', 'Add moderator')}
           <select value="" onChange={(e) => feedback(moderate(p.id, e.target.value))}>
             <option value="" disabled>{t('Escolha um constructo', 'Choose a construct')}</option>
             {free.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { prefill, readyFor } from '../data/prefill.ts'
 import { useT } from '../i18n.ts'
 import type { Dataset } from '../model/types.ts'
@@ -13,6 +13,8 @@ import { Modal } from '../ui/Modal.tsx'
 import { goTo } from '../ui/recipes.ts'
 import { Catalog } from './Catalog.tsx'
 import { dataTopics, describe } from './topics.ts'
+import { refill } from '../guide/start.ts'
+import { guidedRoles, type GuideForm } from '../guide/steps.ts'
 
 /** Escolha de várias colunas, com busca quando a lista é longa. */
 export function Checks({ role, columns, chosen, onChange }: { role: Role; columns: string[]; chosen: string[]; onChange(v: string[]): void }) {
@@ -20,7 +22,7 @@ export function Checks({ role, columns, chosen, onChange }: { role: Role; column
   const [find, setFind] = useState('')
   const shown = columns.filter((c) => c.toLowerCase().includes(find.trim().toLowerCase()))
   return (
-    <fieldset className="field">
+    <fieldset className="field" data-field={role.key}>
       <legend>{role.label}{chosen.length ? ` (${chosen.length})` : ''}</legend>
       {role.hint ? <span className="hint">{role.hint}</span> : null}
       {columns.length > 12 ? <input type="search" value={find} placeholder={t('Buscar coluna', 'Find column')} aria-label={t(`Buscar em ${role.label}`, `Find in ${role.label}`)} onChange={(e) => setFind(e.target.value)} /> : null}
@@ -48,8 +50,11 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
   const constructs = useModel()?.constructs ?? []
   const items = constructs.flatMap((c) => c.items)
   const d = dataDefinition(id, t)
+  const guide = useUi((s) => (s.guide?.key === `data:${id}` ? s.guide : null))
+  // Na análise guiada com exemplo, quem preenche é a pessoa; a receita serve de gabarito.
+  const [answer] = useState(() => (guide?.recipe ? (prefill(`data:${id}`, useProject.getState().project).roles as DataOptions['roles'] | undefined) : undefined))
   const [o, setO] = useState<DataOptions>(() => {
-    const start = before?.options ?? { ...d.defaults, roles: d.start?.(items) ?? d.defaults.roles, ...prefill(`data:${id}`, useProject.getState().project) }
+    const start = before?.options ?? { ...d.defaults, roles: d.start?.(items) ?? d.defaults.roles, ...prefill(`data:${id}`, useProject.getState().project), ...(answer ? { roles: d.defaults.roles } : {}) }
     // Uma coluna pode ter saído dos dados desde a última vez.
     const there = new Set(dataset.columns.map((c) => c.name))
     return { ...start, roles: Object.fromEntries(d.roles.map((r) => [r.key, (start.roles[r.key] ?? []).filter((n) => there.has(n))])) }
@@ -68,7 +73,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
     const list = columns.filter(({ c, levels }) => fits(role, c, levels) && !single.includes(c.name)).map(({ c }) => c.name)
     if (role.max > 1) return <Checks key={role.key} role={role} columns={list} chosen={o.roles[role.key]} onChange={(v) => pick(role.key, v)} />
     return (
-      <label key={role.key} className="field">{role.label}
+      <label key={role.key} className="field" data-field={role.key}>{role.label}
         <select value={o.roles[role.key][0] ?? ''} onChange={(e) => pick(role.key, e.target.value ? [e.target.value] : [])}>
           <option value="">{t('Escolha a coluna', 'Choose the column')}</option>
           {columns.filter(({ c, levels }) => fits(role, c, levels)).map(({ c }) => <option key={c.name} value={c.name}>{c.name}</option>)}
@@ -77,6 +82,28 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
       </label>
     )
   }
+  useEffect(refill, [])
+  const form: GuideForm | undefined = guide ? {
+    ready, ...(plan?.blocked ? { problem: plan.text } : {}), also: d.choices?.filter((c) => c.when?.(o)).map((c) => c.label),
+    fields: guidedRoles(guide, t).map((role) => {
+      const [names, want] = [o.roles[role.key], answer?.[role.key]]
+      const free = columns.filter(({ c, levels }) => fits(role, c, levels)).map(({ c }) => c.name)
+      const short = !want && free.length < role.min
+      // Na ordem da lista da janela; só se diz “de uma a outra” quando não há nenhuma de fora no meio.
+      const list = want && free.filter((n) => want.includes(n))
+      const run = !!list && list.length > 6 && free.indexOf(list.at(-1)!) - free.indexOf(list[0]) === list.length - 1
+      return {
+        key: role.key, title: role.label, ok: names.length >= Math.max(role.min, want ? 1 : 0), none: short,
+        text: [
+          list ? (list.length === 1 ? t(`Escolha ${list[0]}.`, `Choose ${list[0]}.`) : run ? t(`Marque as ${list.length} colunas, de ${list[0]} a ${list.at(-1)}, ou aperte Marcar por mim.`, `Check the ${list.length} columns, from ${list[0]} to ${list.at(-1)}, or press Do it for me.`) : t(`Marque ${list.join(', ')}.`, `Check ${list.join(', ')}.`))
+            : short ? t('Os dados abertos não têm coluna que sirva aqui.', 'The open data have no column that suits this place.')
+              : role.max === 1 ? t('Escolha a coluna.', 'Choose the column.') : role.min > 1 ? t(`Marque ${role.min} colunas ou mais.`, `Check ${role.min} or more columns.`) : t('Marque as colunas.', 'Check the columns.'),
+          role.hint, !want && !role.min ? t('Este lugar é opcional: se não precisar, continue.', 'This place is optional: if you do not need it, continue.') : '',
+        ].filter(Boolean).join(' '),
+        ...(want ? { right: want.length === names.length && want.every((n) => names.includes(n)), fill: () => pick(role.key, want) } : {}),
+      }
+    }),
+  } : undefined
   const choice = (c: Choice) => (
     <label key={c.key} className="field">{c.label}
       <select value={String(o[c.key])} onChange={(e) => setO({ ...o, [c.key]: e.target.value })}>
@@ -98,11 +125,11 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
   }
   return (
     <Modal
-      title={d.name} lead={d.lead}
+      title={d.name} lead={d.lead} form={form}
       footer={
         <>
           <button className="button" onClick={() => set({ dialog: null })}>{t('Cancelar', 'Cancel')}</button>
-          <button className="button primary" disabled={!ready} onClick={() => void start()}>{t('Iniciar', 'Start')}</button>
+          <button className="button primary" data-tour="start" disabled={!ready} onClick={() => void start()}>{t('Iniciar', 'Start')}</button>
         </>
       }
     >
@@ -137,7 +164,9 @@ export function OtherAnalyses() {
   const set = useUi((s) => s.set)
   const project = useProject((s) => s.project)
   // Com um exemplo aberto, as análises já preenchidas para aqueles dados vêm primeiro.
-  const ready = useMemo(() => (project ? readyFor(project).filter((r) => r.key.startsWith('data:')) : []), [project])
+  // Na análise guiada, a pessoa aprende onde cada uma mora: só os temas aparecem.
+  const guided = useUi((s) => !!s.guide)
+  const ready = useMemo(() => (project && !guided ? readyFor(project).filter((r) => r.key.startsWith('data:')) : []), [project, guided])
   return (
     <Catalog
       folded title={t('Outras análises', 'Other analyses')} lead={t('Só com as colunas dos seus dados, sem desenhar um modelo. O que você quer saber?', 'With the columns of your data only, without drawing a model. What do you want to know?')}

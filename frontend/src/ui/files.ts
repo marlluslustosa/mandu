@@ -47,5 +47,5 @@ export function openProjectFile(t: T): void {
 export function openProject({ screen, ...project }: Project, how: How): void {
   useProject.getState().open(project)
   recordOpen(how)
-  useUi.setState({ ...firstScreen, ...screen, tutorial: null, dialog: null, selection: [], tool: 'select', connectFrom: null })
+  useUi.setState({ ...firstScreen, ...screen, tutorial: null, guide: null, dialog: null, selection: [], tool: 'select', connectFrom: null })
 }

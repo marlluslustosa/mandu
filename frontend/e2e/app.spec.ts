@@ -251,7 +251,8 @@ test('copiar tabela', async ({ app }) => {
 })
 
 test('tutorial guiado do começo ao fim', async ({ app }) => {
-  await app.getByRole('button', { name: 'Tutorial', exact: true }).click()
+  await app.getByRole('menuitem', { name: 'Ajuda' }).click()
+  await app.getByRole('menuitem', { name: 'Tutorial guiado' }).click()
   const card = app.getByRole('complementary', { name: 'Tutorial guiado' })
   await card.getByRole('button', { name: 'Continuar' }).click()
   await expect(card).toContainText('Crie COMP')

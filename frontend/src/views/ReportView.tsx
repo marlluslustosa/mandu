@@ -279,7 +279,7 @@ export function ReportView() {
                   const f = 'tables' in s ? flag(s) : null
                   return (
                     <li key={s.id}>
-                      <button aria-current={(shown?.id ?? gone?.id) === s.id ? 'true' : undefined} className={'needs' in s ? 'is-missing' : ''} onClick={() => set({ section: s.id })}>
+                      <button data-section={s.id} aria-current={(shown?.id ?? gone?.id) === s.id ? 'true' : undefined} className={'needs' in s ? 'is-missing' : ''} onClick={() => set({ section: s.id })}>
                         {s.title}
                         {f ? <span className={`mark ${f}`} title={statusText(f, t)}><i aria-hidden="true">{statusIcon[f]}</i><span className="sr-only">{statusText(f, t)}</span></span> : null}
                         {'needs' in s ? <small>{s.stale ? t('recalcular', 'recalculate') : t('rodar', 'run')}</small> : null}

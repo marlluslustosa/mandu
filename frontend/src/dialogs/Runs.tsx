@@ -95,7 +95,7 @@ export function BootstrapDialog() {
       footer={
         <>
           <button className="button" onClick={() => set({ dialog: null })}>{t('Cancelar', 'Cancel')}</button>
-          <button className="button primary" onClick={() => void start()}>{t('Iniciar', 'Start')}</button>
+          <button className="button primary" data-tour="start" onClick={() => void start()}>{t('Iniciar', 'Start')}</button>
         </>
       }
     >
@@ -159,7 +159,7 @@ export function PredictDialog() {
       footer={
         <>
           <button className="button" onClick={() => set({ dialog: null })}>{t('Cancelar', 'Cancel')}</button>
-          <button className="button primary" onClick={() => void start()}>{t('Iniciar', 'Start')}</button>
+          <button className="button primary" data-tour="start" onClick={() => void start()}>{t('Iniciar', 'Start')}</button>
         </>
       }
     >

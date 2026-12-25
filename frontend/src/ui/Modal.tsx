@@ -3,10 +3,12 @@ import { Dialog } from 'radix-ui'
 import type { ReactNode } from 'react'
 import { useT } from '../i18n.ts'
 import { useUi } from '../state/ui.ts'
+import { GuidePanel } from '../guide/Guide.tsx'
+import type { GuideForm } from '../guide/steps.ts'
 
 /** Janela de diálogo padrão: título, conteúdo e rodapé de ações. */
 export function Modal({
-  title, lead, children, footer, wide, onClose,
+  title, lead, children, footer, wide, onClose, form,
 }: {
   title: string
   lead?: ReactNode
@@ -14,6 +16,8 @@ export function Modal({
   footer?: ReactNode
   wide?: boolean
   onClose?: () => void
+  /** O que a janela pede, para a análise guiada acompanhar. */
+  form?: GuideForm
 }) {
   const { t } = useT()
   const set = useUi((s) => s.set)
@@ -31,6 +35,7 @@ export function Modal({
             <Dialog.Close className="tool icon" aria-label={t('Fechar', 'Close')}><X /></Dialog.Close>
           </header>
           {lead ? <Dialog.Description asChild><div className="modal-lead">{lead}</div></Dialog.Description> : null}
+          <GuidePanel form={form} />
           <div className="modal-body">{children}</div>
           {footer ? <footer>{footer}</footer> : null}
         </Dialog.Content>

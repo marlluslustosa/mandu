@@ -5,6 +5,7 @@ import { DataAnalysisDialog, OtherAnalyses } from './DataAnalysis.tsx'
 import { FromData } from './FromData.tsx'
 import { Import } from './Import.tsx'
 import { About, Examples, Help, Projects, Shortcuts, SmartPls, Videos } from './InfoDialogs.tsx'
+import { GuideStart } from '../guide/GuideStart.tsx'
 import { NewConstruct } from './NewConstruct.tsx'
 import { ModelText } from './ModelText.tsx'
 import { PublishFigure } from './PublishFigure.tsx'
@@ -29,6 +30,7 @@ export function Dialogs() {
     case 'versions': return <Versions />
     case 'projects': return <Projects />
     case 'examples': return <Examples />
+    case 'guide': return <GuideStart />
     case 'settings': return <SettingsDialog />
     case 'bootstrap': return <BootstrapDialog />
     case 'predict': return <PredictDialog />

@@ -8,6 +8,7 @@ import { Canvas } from './editor/Canvas.tsx'
 import { LeftPanel } from './editor/LeftPanel.tsx'
 import { RightPanel } from './editor/RightPanel.tsx'
 import { Toolbar } from './editor/Toolbar.tsx'
+import { GuideCard } from './guide/Guide.tsx'
 import { Tutorial } from './help/Tutorial.tsx'
 import { translator, useLangStore } from './i18n.ts'
 import { runEstimate } from './state/analysis.ts'
@@ -114,6 +115,7 @@ export function App() {
         )}
         <Dialogs />
         <Tutorial />
+        <GuideCard />
         <Toasts />
       </div>
     </Tooltip.Provider>

@@ -10,13 +10,13 @@ function Cards({ items }: { items: CatalogItem[] }) {
   return (
     <ul className="cards">
       {items.map((x) => (
-        <li key={x.id}><button onClick={x.open}><b>{x.question}</b><span>{x.lead}</span><span className="card-action">{x.name}</span></button></li>
+        <li key={x.id}><button data-card={x.id} onClick={x.open}><b>{x.question}</b><span>{x.lead}</span><span className="card-action">{x.name}</span></button></li>
       ))}
     </ul>
   )
 }
 /** Análises pela pergunta que respondem. `folded` mostra primeiro só os temas, quando são muitas. */
-export function Catalog({ title, lead, themes, folded }: { title: string; lead: string; themes: CatalogTheme[]; folded?: boolean }) {
+export function CatalogList({ themes, folded }: { themes: CatalogTheme[]; folded?: boolean }) {
   const { t } = useT()
   const [find, setFind] = useState('')
   const words = plain(find).split(/\s+/).filter(Boolean)
@@ -24,7 +24,7 @@ export function Catalog({ title, lead, themes, folded }: { title: string; lead: 
   // As que já estão prontas repetem as dos temas, e a busca mostra cada análise uma vez.
   const found = shown.filter((x) => !x.open).flatMap((x) => x.items.filter((i) => words.every((w) => plain(`${x.title} ${i.question} ${i.lead} ${i.name}`).includes(w))))
   return (
-    <Modal wide title={title} lead={lead}>
+    <>
       <input type="search" className="find" value={find} placeholder={t('Buscar: média, grupo, tempo…', 'Search: mean, group, time…')} aria-label={t('Buscar análise', 'Search analysis')} onChange={(e) => setFind(e.target.value)} />
       {words.length ? found.length ? <Cards items={found} /> : <p className="notice">{t('Nada encontrado. Tente outra palavra ou apague a busca para ver os temas.', 'Nothing found. Try another word or clear the search to see the topics.')}</p>
         : shown.map((x) => (folded ? (
@@ -33,6 +33,9 @@ export function Catalog({ title, lead, themes, folded }: { title: string; lead: 
             <Cards items={x.items} />
           </details>
         ) : <section key={x.title} className="theme"><h3>{x.title}</h3><Cards items={x.items} /></section>))}
-    </Modal>
+    </>
   )
+}
+export function Catalog({ title, lead, ...list }: { title: string; lead: string; themes: CatalogTheme[]; folded?: boolean }) {
+  return <Modal wide title={title} lead={lead}><CatalogList {...list} /></Modal>
 }

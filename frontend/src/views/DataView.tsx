@@ -123,7 +123,7 @@ export function DataView() {
       <main className="page empty">
         <h1>{t('Comece pelos dados', 'Start with the data')}</h1>
         <p>{t('Um arquivo do Excel, CSV, SPSS ou Stata, com um caso por linha e um indicador por coluna.', 'An Excel, CSV, SPSS or Stata file with one case per row and one indicator per column.')}</p>
-        <button className="button primary" onClick={() => set({ dialog: { id: 'import' } })}><FileUp />{t('Importar dados', 'Import data')}</button>
+        <button className="button primary" data-tour="import" onClick={() => set({ dialog: { id: 'import' } })}><FileUp />{t('Importar dados', 'Import data')}</button>
       </main>
     )
   const text = codes ?? dataset.missingCodes.join(' ')
@@ -155,10 +155,10 @@ export function DataView() {
         <label className="field narrow">{t('Códigos de ausente', 'Missing value codes')}
           <input value={text} placeholder="-99" onChange={(e) => setCodes(e.target.value)} onBlur={saveCodes} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
         </label>
-        <button className="button" onClick={() => set({ dialog: { id: 'import' } })}><FileUp />{t('Substituir dados', 'Replace data')}</button>
+        <button className="button" data-tour="import" onClick={() => set({ dialog: { id: 'import' } })}><FileUp />{t('Substituir dados', 'Replace data')}</button>
         <button className="button" onClick={() => set({ dialog: { id: 'prepare' } })}><Wrench />{t('Preparar os dados', 'Prepare the data')}</button>
-        <button className="button" onClick={() => set({ dialog: { id: 'data-more' } })}><ChartScatter />{t('Outras análises', 'Other analyses')}</button>
-        <button className="button primary" onClick={() => set({ view: 'model' })}><Waypoints />{t('Ir para o modelo', 'Go to the model')}</button>
+        <button className="button" data-tour="data-more" onClick={() => set({ dialog: { id: 'data-more' } })}><ChartScatter />{t('Outras análises', 'Other analyses')}</button>
+        <button className="button primary" data-tour="to-model" onClick={() => set({ view: 'model' })}><Waypoints />{t('Ir para o modelo', 'Go to the model')}</button>
       </header>
       {dataset.matrix ? <p className="notice warning">{matrixNotice(t)}</p> : null}
       {zeroLost(dataset) ? <p className="notice warning">{zeroNotice(t)}</p> : null}

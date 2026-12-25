@@ -70,13 +70,13 @@ export function CalculateButton() {
             <DropdownMenu.Item className="menu-item tall" disabled={blocked} onSelect={() => void estimate()}>
               {t('Algoritmo PLS-SEM', 'PLS-SEM algorithm')}<small>{t('Coeficientes, cargas, R² e critérios de qualidade', 'Coefficients, loadings, R² and quality criteria')}</small>
             </DropdownMenu.Item>
-            <DropdownMenu.Item className="menu-item tall" disabled={blocked} onSelect={() => set({ dialog: { id: 'bootstrap' } })}>
+            <DropdownMenu.Item className="menu-item tall" data-tour="menu-bootstrap" disabled={blocked} onSelect={() => set({ dialog: { id: 'bootstrap' } })}>
               Bootstrapping…<small>{t('Significância e intervalos de confiança', 'Significance and confidence intervals')}</small>
             </DropdownMenu.Item>
-            <DropdownMenu.Item className="menu-item tall" disabled={blocked} onSelect={() => set({ dialog: { id: 'predict' } })}>
+            <DropdownMenu.Item className="menu-item tall" data-tour="menu-predict" disabled={blocked} onSelect={() => set({ dialog: { id: 'predict' } })}>
               PLSpredict…<small>{t('Poder preditivo fora da amostra', 'Out-of-sample predictive power')}</small>
             </DropdownMenu.Item>
-            <DropdownMenu.Item className="menu-item tall" disabled={blocked} onSelect={() => set({ dialog: { id: 'more' } })}>
+            <DropdownMenu.Item className="menu-item tall" data-tour="menu-more" disabled={blocked} onSelect={() => set({ dialog: { id: 'more' } })}>
               {t('Mais análises…', 'More analyses…')}<small>{t('Comparar grupos e outras perguntas', 'Compare groups and other questions')}</small>
             </DropdownMenu.Item>
             <DropdownMenu.Item className="menu-item tall" disabled={!hasData} onSelect={() => set({ dialog: { id: 'data-more' } })}>
