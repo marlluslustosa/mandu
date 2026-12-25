@@ -1,6 +1,7 @@
 import type { EngineSpec } from '../contract/engine.ts'
 import type { BootstrapRow, BootstrapSummary } from '../state/project.ts'
 import { quantile, summarize, type Interval, type Parameter } from './bootstrap.ts'
+import { ModelError } from './model.ts'
 
 export interface BootstrapOptions {
   samples: number
@@ -65,7 +66,7 @@ export function buildSummary(
     for (let j = 0; j < k && ok; j++) ok = Number.isFinite(rows[i * k + j])
     if (ok) good.push(i)
   }
-  if (good.length < 2) throw new Error('nenhuma subamostra teve solução')
+  if (good.length < 2) throw new ModelError('resamples', 'nenhuma subamostra teve solução')
   const interval = o.interval ?? 'percentile'
   /** Aplica a mesma conta às subamostras, ao jackknife e à amostra original. */
   const describe = (value: (row: ArrayLike<number>, at: number) => number) => {

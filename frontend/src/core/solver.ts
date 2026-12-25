@@ -429,7 +429,8 @@ export function totalEffects(paths: Float64Array, c: number): Float64Array {
 
 /** Médias do HTMT: aritméticas, ou geométricas no HTMT2. */
 const average = (geometric: boolean) => ({
-  put: geometric ? (v: number) => Math.log(Math.abs(v)) : (v: number) => Math.abs(v),
+  // Correlação nula deixa resíduo de arredondamento, e a média geométrica o ampliaria.
+  put: geometric ? (v: number) => (Math.abs(v) < 1e-12 ? -Infinity : Math.log(Math.abs(v))) : (v: number) => Math.abs(v),
   end: geometric ? (s: number, n: number) => Math.exp(s / n) : (s: number, n: number) => s / n,
 })
 

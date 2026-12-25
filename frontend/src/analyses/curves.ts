@@ -1,7 +1,7 @@
 import type { EngineData, EngineSpec } from '../contract/engine.ts'
 import { summarize, type BootstrapStat } from '../core/bootstrap.ts'
 import { estimateOriginal } from '../core/estimate.ts'
-import { prepare, type Prepared } from '../core/model.ts'
+import { ModelError, prepare, type Prepared } from '../core/model.ts'
 import { RRandom } from '../core/rng.ts'
 import { Estimator, scoreOf } from '../core/solver.ts'
 
@@ -78,7 +78,7 @@ export const curves = {
     const paths = tested.map((t, k) => {
       const values = Float64Array.from({ length: total }, (_, i) => rows[i * width + k]).filter(Number.isFinite)
       failed = Math.max(failed, total - values.length)
-      if (values.length < 2) throw new Error('nenhuma subamostra teve solução')
+      if (values.length < 2) throw new ModelError('resamples', 'nenhuma subamostra teve solução')
       const e = estimateOriginal(t.m)
       const [linear, square] = [coefficient(e, t.m, t.from, t.to), coefficient(e, t.m, TERM, t.to)]
       const [with2, without] = [r2(e, t.m, t.to), r2(est, m, t.to)]

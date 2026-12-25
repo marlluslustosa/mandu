@@ -216,14 +216,15 @@ export interface Solution {
 /**
  * Melhor valor da verossimilhança. Quando o modelo combina muito mal com os dados, os passos de
  * Fisher andam em zigue-zague sem chegar; o BFGS, que aprende a curvatura, termina o caminho.
+ * `rest` limita esse segundo trecho, para quem ajusta centenas de reamostras.
  */
-export function maximize(s: Structure, data: GroupData[], start: ArrayLike<number>, maxIterations = 400, tolerance = 1e-18): Solution | null {
+export function maximize(s: Structure, data: GroupData[], start: ArrayLike<number>, maxIterations = 100, tolerance = 1e-18, rest = 2000): Solution | null {
   const first = scoring(s, data, start, maxIterations, tolerance)
   if (!first || first.converged) return first
   const info = evaluate(s, first.x, data, { info: true })!.info
   const unit = Array.from({ length: s.free }, (_, i) => (info[i * (s.free + 1)] > 0 ? 1 / Math.sqrt(info[i * (s.free + 1)]) : 1))
   const place = (z: ArrayLike<number>) => first.x.map((v, i) => v + z[i] * unit[i])
-  const m = minimize(new Float64Array(s.free), (z) => { const e = evaluate(s, place(z), data); return e && { value: -e.f, g: e.gradient.map((v, i) => -v * unit[i]) } }, 2000, 1e-8)
+  const m = minimize(new Float64Array(s.free), (z) => { const e = evaluate(s, place(z), data); return e && { value: -e.f, g: e.gradient.map((v, i) => -v * unit[i]) } }, rest, 1e-8)
   return m && -m.value >= first.f ? { x: place(m.x), f: -m.value, iterations: first.iterations, converged: m.converged } : first
 }
 /** Fisher scoring com recuo: poucas iterações e a informação já sai pronta. */

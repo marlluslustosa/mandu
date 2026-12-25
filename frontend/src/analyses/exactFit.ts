@@ -2,7 +2,7 @@ import type { EngineData, EngineSpec } from '../contract/engine.ts'
 import { quantile } from '../core/bootstrap.ts'
 import { estimateOriginal, identity } from '../core/estimate.ts'
 import { eigenSymmetric, impliedConstructs, impliedIndicators, modelFit } from '../core/fit.ts'
-import { prepare, type Prepared } from '../core/model.ts'
+import { ModelError, prepare, type Prepared } from '../core/model.ts'
 import { RRandom } from '../core/rng.ts'
 import { Estimator, type Solver } from '../core/solver.ts'
 
@@ -98,7 +98,7 @@ export const exactFit = {
     const observed = measure(est.full, est.data.S, m.n)!
     const total = rows.length / 6
     const good = Array.from(identity(total)).filter((i) => rows.subarray(i * 6, i * 6 + 6).every(Number.isFinite))
-    if (good.length < 20) throw new Error('subamostras com solução insuficientes para o teste')
+    if (good.length < 20) throw new ModelError('resamples', 'subamostras com solução insuficientes para o teste')
     const limits = (k: number) =>
       Object.fromEntries(MEASURES.map((name, j) => {
         const v = Float64Array.from(good, (i) => rows[i * 6 + k * 3 + j]).sort()

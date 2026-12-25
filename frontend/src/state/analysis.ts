@@ -168,6 +168,11 @@ export function explain(e: unknown, t: T): string {
       'Não há solução com estes dados: alguma coluna repete ou soma outras, ou a amostra é pequena demais. Procure indicadores iguais, VIF muito alto e categorias com poucos casos.',
       'There is no solution with these data: some column repeats or adds up others, or the sample is too small. Look for identical indicators, very high VIF and categories with few cases.',
     )
+  if (code === 'resamples')
+    return t(
+      'Quase nenhuma das amostras sorteadas teve solução. Isso acontece com poucos casos, indicadores que repetem outros ou respostas que quase não variam.',
+      'Almost none of the drawn samples had a solution. This happens with few cases, indicators that repeat others or answers that barely vary.',
+    )
   if (code === 'inadmissible')
     return t(
       'O PLS consistente não funciona com estes dados: em algum constructo, os indicadores quase não se relacionam entre si. Volte ao PLS-SEM padrão nas opções do algoritmo e veja as cargas.',

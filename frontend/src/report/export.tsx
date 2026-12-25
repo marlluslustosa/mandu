@@ -1,5 +1,6 @@
 import { record } from '../audit/record.ts'
 import { diagramLabels } from '../editor/labels.ts'
+import { scoredRows } from '../analyses/scores.ts'
 import { constructScores } from '../core/estimate.ts'
 import { translator, useLangStore } from '../i18n.ts'
 import { toEngine } from '../model/toEngine.ts'
@@ -49,14 +50,19 @@ function projectJson(): string {
   const ui = useUi.getState()
   const none: Results = { input: null, estimate: null, bootstrap: null, prediction: null, staleBootstrap: false, stalePrediction: false, failure: null }
   const derived = project.models.map((model) => {
-    const valid = !!project.dataset && validate(model, project.dataset, (pt) => pt, project.settings).every((i) => i.level !== 'error')
-    const input = valid ? toEngine(model, project.dataset!, project.settings) : null
-    const active = model.id === project.activeModel
-    const labels = diagramLabels(active ? results : none, { edge: ui.edgeLabel, node: ui.nodeLabel, item: ui.itemLabel }, lang)
-    return {
-      model: model.name,
-      script: input ? rScript(input, { modelName: model.name, bootstrap: active ? results.bootstrap : null, prediction: active ? results.prediction : null, analyses: active ? results.analyses : undefined }, t) : null,
-      svg: model.constructs.length ? figureSvg(model, labels, input).svg : null,
+    // O que se refaz depois não pode impedir a pessoa de guardar o projeto.
+    try {
+      const valid = !!project.dataset && validate(model, project.dataset, (pt) => pt, project.settings).every((i) => i.level !== 'error')
+      const input = valid ? toEngine(model, project.dataset!, project.settings) : null
+      const active = model.id === project.activeModel
+      const labels = diagramLabels(active ? results : none, { edge: ui.edgeLabel, node: ui.nodeLabel, item: ui.itemLabel }, lang)
+      return {
+        model: model.name,
+        script: input ? rScript(input, { modelName: model.name, bootstrap: active ? results.bootstrap : null, prediction: active ? results.prediction : null, analyses: active ? results.analyses : undefined }, t) : null,
+        svg: model.constructs.length ? figureSvg(model, labels, input).svg : null,
+      }
+    } catch {
+      return { model: model.name, script: null, svg: null }
     }
   })
   return toFile({ ...project, screen: currentScreen(), derived })
@@ -199,9 +205,12 @@ export function exportScores(): void {
   const { ids, scores } = constructScores(input.spec, input.data)
   const [sep, dec] = lang === 'pt' ? [';', ','] : [',', '.']
   const quote = (s: string) => `"${s.replaceAll('"', '""')}"`
+  // Com gente fora do cálculo, as linhas deixam de coincidir com as da planilha: a primeira coluna diz de quem é cada uma.
+  const rows = scoredRows(input.spec, input.data)
+  const some = rows.length < input.data[0].length
   const lines = [
-    ids.map((id) => quote(input.label[id])).join(sep),
-    ...scores[0].map((_, r) => scores.map((s) => s[r].toFixed(6).replace('.', dec)).join(sep)),
+    [...(some ? [quote(t('linha dos dados', 'data row'))] : []), ...ids.map((id) => quote(input.label[id]))].join(sep),
+    ...scores[0].map((_, r) => [...(some ? [rows[r] + 1] : []), ...scores.map((s) => s[r].toFixed(6).replace('.', dec))].join(sep)),
   ]
   const file = `${name} - ${t('escores', 'scores')}.csv`
   record({ kind: 'file', what: 'scores', name: file })

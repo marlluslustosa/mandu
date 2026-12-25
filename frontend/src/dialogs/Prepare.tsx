@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { scoredRows } from '../analyses/scores.ts'
 import { constructScores } from '../core/estimate.ts'
 import { freeName, prepareData, type Recipe } from '../data/prepare.ts'
 import { parseNumber } from '../data/import.ts'
@@ -26,10 +27,7 @@ function scoreColumns(suffix: string): { name: string; values: (number | null)[]
   const { input } = currentResults()
   if (!input) return null
   const { ids, scores } = constructScores(input.spec, input.data)
-  const weight = input.spec.weighted ? input.data[input.spec.indicators.length] : null
-  const used = input.spec.constructs.flatMap((c) => c.items).map((i) => input.data[input.spec.indicators.indexOf(i)])
-  const enough = input.spec.missing === 'mean' && input.spec.correlations !== 'polychoric'
-  const rows = input.data[0].flatMap((_, r) => ((!weight || (weight[r] ?? 0) > 0) && (enough || used.every((c) => c[r] !== null)) ? [r] : []))
+  const rows = scoredRows(input.spec, input.data)
   if (rows.length !== scores[0].length) return null
   return ids.map((id, k) => {
     const values = Array<number | null>(input.data[0].length).fill(null)

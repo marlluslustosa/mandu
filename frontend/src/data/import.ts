@@ -19,6 +19,9 @@ const EMPTY = new Set(['', 'na', 'n/a', '#n/a', 'nan', 'null', '.', '-', '#null!
 export function decode(bytes: Uint8Array): { text: string; encoding: string } {
   if (bytes[0] === 0xff && bytes[1] === 0xfe) return { text: new TextDecoder('utf-16le').decode(bytes), encoding: 'UTF-16' }
   if (bytes[0] === 0xfe && bytes[1] === 0xff) return { text: new TextDecoder('utf-16be').decode(bytes), encoding: 'UTF-16' }
+  // Sem a marca inicial, o UTF-16 se entrega pelo zero ao lado de cada letra.
+  if (bytes[0] && !bytes[1] && bytes[2] && bytes[3] === 0) return { text: new TextDecoder('utf-16le').decode(bytes), encoding: 'UTF-16' }
+  if (bytes[0] === 0 && bytes[1] && bytes[2] === 0 && bytes[3]) return { text: new TextDecoder('utf-16be').decode(bytes), encoding: 'UTF-16' }
   try {
     return { text: new TextDecoder('utf-8', { fatal: true }).decode(bytes), encoding: 'UTF-8' }
   } catch {
@@ -26,23 +29,27 @@ export function decode(bytes: Uint8Array): { text: string; encoding: string } {
   }
 }
 
-/** Número com ponto ou vírgula decimal; separador de milhar só quando os dois aparecem. */
+/** Número com ponto ou vírgula decimal; separador de milhar só quando os dois aparecem ou quando um deles se repete. */
 export function parseNumber(raw: string): number | null {
   let s = raw.trim().replace(/^[−–]/, '-')
   const comma = s.lastIndexOf(',')
   const dot = s.lastIndexOf('.')
   if (comma >= 0 && dot >= 0) s = comma > dot ? s.replaceAll('.', '').replace(',', '.') : s.replaceAll(',', '')
+  else if ((comma !== s.indexOf(',') || dot !== s.indexOf('.')) && /^[-+]?\d{1,3}(([.,])\d{3})(\2\d{3})+$/.test(s)) s = s.replace(/[.,]/g, '')
   else if (comma >= 0) s = s.replace(',', '.')
-  return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s) ? Number(s) : null
+  const n = /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s) ? Number(s) : NaN
+  return Number.isFinite(n) ? n : null
 }
+/** Dia do calendário em AAAA-MM-DD; nulo quando o número não é uma data entre os anos 1 e 9999. */
+export const isoDay = (ms: number): string | null => (ms >= -62135596800000 && ms < 253402300800000 ? new Date(ms).toISOString().slice(0, 10) : null)
 
 type Cell = string | number | boolean | Date | null | undefined
 
 export function toTable(raw: Cell[][], meta: { encoding: string; delimiter: string }): Table {
-  const text = (v: Cell) => (v === null || v === undefined ? '' : v instanceof Date ? v.toISOString().slice(0, 10) : String(v).trim())
+  const text = (v: Cell) => (v === null || v === undefined ? '' : v instanceof Date ? (isoDay(v.getTime()) ?? '') : String(v).trim())
   const rows = raw.filter((r) => r.some((v) => text(v) !== ''))
   if (!rows.length) throw new Error('empty')
-  const width = Math.max(...rows.map((r) => r.length))
+  const width = rows.reduce((w, r) => Math.max(w, r.length), 0)
   const first = Array.from({ length: width }, (_, j) => text(rows[0][j]))
   // Uma primeira linha toda numérica é dado, não cabeçalho.
   const generatedHeader = first.every((v) => v === '' || parseNumber(v) !== null)
@@ -86,14 +93,21 @@ export function parseCell(kind: Column['kind'], raw: string): number | string | 
 
 export function parseCsv(bytes: Uint8Array): Table {
   const { text, encoding } = decode(bytes)
-  const clean = text.replace(/^\uFEFF/, '')
+  // Foto, PDF ou outro arquivo que não é texto.
+  // eslint-disable-next-line no-control-regex
+  if ((text.match(/[\0-\x08\x0e-\x1f]/g)?.length ?? 0) > 3 + text.length / 100) throw new Error('format')
+  const clean = text.replace(/^\uFEFF/, '').replaceAll('\0', '')
   // "sep=;" é uma instrução do Excel, não uma linha de dados.
   const sep = /^sep=(.)\r?\n/i.exec(clean)
-  const r = Papa.parse<string[]>(sep ? clean.slice(sep[0].length) : clean, {
-    skipEmptyLines: 'greedy',
-    delimiter: sep?.[1] ?? '',
-    delimitersToGuess: [';', '\t', ',', '|'],
-  })
+  const read = (delimiter: string, quoteChar = '"') => Papa.parse<string[]>(sep ? clean.slice(sep[0].length) : clean, { skipEmptyLines: 'greedy', delimiter, quoteChar, delimitersToGuess: [';', '\t', ',', '|'] })
+  let r = read(sep?.[1] ?? '')
+  // Uma aspa sem par engole o resto do arquivo em uma célula: vale a leitura sem aspas, se as linhas ficarem iguais.
+  if (r.errors.some((e) => e.type === 'Quotes')) {
+    const plain = read(r.meta.delimiter, '\0')
+    if (plain.data.length >= r.data.length && plain.data.every((x) => x.length === plain.data[0].length)) r = { ...plain, data: plain.data.map((x) => x.map((c) => c.replace(/^"(.*)"$/, '$1'))) }
+  }
+  // Um só nome no cabeçalho é uma só coluna: a vírgula dos valores é decimal, e não separador.
+  if (!sep && r.meta.delimiter === ',' && r.data[0]?.length === 1 && r.data.some((x) => x.length > 1)) r = read(';')
   return toTable(r.data, { encoding, delimiter: r.meta.delimiter })
 }
 
@@ -102,12 +116,14 @@ export interface Sheet {
   rows: Cell[][]
 }
 
+/** Muitos sistemas exportam uma página com tabela e a chamam de planilha. */
+const htmlTables = (html: string): Sheet[] =>
+  [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('table')].filter((x) => !x.querySelector('table')).map((x, i) => ({
+    name: x.caption?.textContent?.trim() || String(i + 1),
+    rows: [...x.rows].map((r) => [...r.cells].flatMap((c) => [c.textContent ?? '', ...Array<string>(Math.min(c.colSpan, 100) - 1).fill('')])),
+  }))
+
 export async function readFile(file: File): Promise<{ sheets: Sheet[] } | { table: Table; codes?: number[] }> {
-  if (/\.xlsx$/i.test(file.name)) {
-    const { default: read } = await import('read-excel-file/browser')
-    const all = await read(file)
-    return { sheets: all.map((s) => ({ name: s.sheet, rows: s.data as Cell[][] })) }
-  }
   const bytes = new Uint8Array(await file.arrayBuffer())
   if (/\.(sav|zsav|dta)$/i.test(file.name)) {
     const { readSav, readDta } = await import('./stat.ts')
@@ -115,12 +131,22 @@ export async function readFile(file: File): Promise<{ sheets: Sheet[] } | { tabl
     if (!f.rows || !f.columns.length) throw new Error('empty')
     return { table: { ...f, delimiter: '', decimalComma: false, generatedHeader: false, renamed: [] }, codes }
   }
-  if (/\.(xls|ods)$/i.test(file.name)) {
-    const { readOds, readXls } = await import('./sheets.ts')
-    // Há arquivos .xls que são XLSX ou texto com outro nome.
-    if (/\.ods$/i.test(file.name)) return { sheets: readOds(bytes) }
+  // O nome nem sempre diz o formato: há XLSX chamados de .xls, planilhas antigas chamadas de .xlsx e texto com os dois.
+  if (/\.(xls[xm]?|ods)$/i.test(file.name)) {
+    const { checkSize, readOds, readXls } = await import('./sheets.ts')
     if (bytes[0] === 0xd0) return { sheets: readXls(bytes) }
-    if (bytes[0] === 0x50) return readFile(new File([file], `${file.name}x`))
+    if (bytes[0] === 0x50) {
+      if (/\.ods$/i.test(file.name)) return { sheets: readOds(bytes) }
+      checkSize(bytes)
+      const { default: read } = await import('read-excel-file/browser')
+      return { sheets: (await read(new Blob([bytes]))).map((s) => ({ name: s.sheet, rows: s.data as Cell[][] })) }
+    }
+    const { text } = decode(bytes)
+    if (/^\s*<[!?a-z]/i.test(text)) {
+      const sheets = htmlTables(text)
+      if (!sheets.length) throw new Error('format')
+      return { sheets }
+    }
   }
   return { table: parseCsv(bytes) }
 }
@@ -185,7 +211,8 @@ export function describe(c: Column, codes: number[]): Describe {
   if (!n) return { ...base, ...none }
   const mean = v.reduce((a, b) => a + b, 0) / n
   const m = (k: number) => v.reduce((a, x) => a + (x - mean) ** k, 0) / n
-  const m2 = m(2)
+  // Coluna de um só valor não tem variação nem forma; o arredondamento inventaria as duas.
+  const m2 = distinct > 1 ? m(2) : 0
   return {
     ...base, mean, min: v[0], max: v[n - 1],
     median: n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2,

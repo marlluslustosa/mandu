@@ -8,7 +8,7 @@ export type Fitted = Adjusted & { x: Float64Array; structure: Structure; covaria
 export function fitted(l: Layout, groups: GroupData[], cases: Float64Array[][], saturated: { f: number; trace: number }, robust = true): Fitted | null {
   const s = l.structure
   const N = groups.reduce((a, g) => a + g.n, 0)
-  const sol = maximize(s, groups, l.start)
+  const sol = maximize(s, groups, l.start, 100, 1e-18, robust ? 2000 : 200)
   if (!sol?.converged) return null
   const df = groups.length * ((s.p * (s.p + 3)) / 2) - s.free
   const chi2 = Math.max(0, N * (-2 * sol.f - saturated.f))

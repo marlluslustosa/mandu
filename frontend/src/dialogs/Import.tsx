@@ -58,6 +58,7 @@ export function Import() {
         code === 'format'
           ? t('Esta versão do formato não é lida aqui. Salve o arquivo como CSV ou XLSX e tente de novo.', 'This version of the format is not supported. Save the file as CSV or XLSX and try again.')
           : code === 'password' ? t('O arquivo tem senha. Abra-o no Excel, retire a senha e tente de novo.', 'The file has a password. Open it in Excel, remove the password and try again.')
+          : code === 'far' ? t('Há uma célula preenchida muito longe dos seus dados, quase no fim da planilha. Apague as linhas e colunas que sobram, salve e tente de novo.', 'There is a filled cell very far from your data, near the end of the sheet. Delete the extra rows and columns, save and try again.')
           : code === 'empty'
             ? t('O arquivo não tem dados.', 'The file has no data.')
             : t('Não foi possível ler o arquivo. Se ele abre no programa de origem, salve como CSV ou XLSX e tente de novo.', 'The file could not be read. If it opens in the original program, save it as CSV or XLSX and try again.'),
@@ -98,7 +99,7 @@ export function Import() {
         </>
       }
     >
-      <input ref={input} type="file" hidden accept=".csv,.txt,.tsv,.xlsx,.xls,.ods,.sav,.zsav,.dta" onChange={(e) => { void load(e.target.files?.[0]); e.target.value = '' }} data-testid="data-file" />
+      <input ref={input} type="file" hidden accept=".csv,.txt,.tsv,.xlsx,.xlsm,.xls,.ods,.sav,.zsav,.dta" onChange={(e) => { void load(e.target.files?.[0]); e.target.value = '' }} data-testid="data-file" />
       <button
         className={`dropzone ${over ? 'is-over' : ''}`} onClick={() => input.current?.click()} disabled={busy}
         onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}

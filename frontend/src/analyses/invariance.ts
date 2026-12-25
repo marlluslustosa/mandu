@@ -103,8 +103,10 @@ export const invariance = {
     if (!ground) throw new ModelError('group', 'grupo sem solução')
     const { saturated, base } = ground
     const pooled = drawSem({ ...spec, paths: [] }, groups[0].S, true)
-    const fits = LEVELS.map((_, i) => fitted(layout(pooled, groups, i), groups, cases, saturated))
-    if (!fits[0]) throw new ModelError('group', 'grupo sem solução')
+    const fit = (level: number) => fitted(layout(pooled, groups, level), groups, cases, saturated)
+    const open = fit(0)
+    if (!open) throw new ModelError('group', 'grupo sem solução')
+    const fits = [open, fit(1), fit(2), fit(3)]
     const steps: Step[] = []
     for (const [i, f] of fits.entries()) {
       if (!f) break
@@ -133,7 +135,7 @@ export const invariance = {
       }).sort((a, b) => b.index - a.index).slice(0, 3)
     })
     // Tamanho da mudança de cada item, com os grupos livres.
-    const free = fits[0]!
+    const free = open
     const sides = groups.map((g, i) => ({ m: free.structure.cells.filter((c) => c.group === i), O: implied(free.structure, free.x, i, g).Omega }))
     const read = (i: number, kind: Cell['kind'], r: number) => { const c = sides[i].m.find((x) => x.kind === kind && x.r === r)!; return c.par < 0 ? c.value : free.x[c.par] }
     const shifts = pooled.factors.flatMap((factor, j) => {

@@ -1,11 +1,16 @@
 import { readFileSync } from 'node:fs'
 import { strFromU8, unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
+import { groups } from '../src/analyses/groups.ts'
+import { scoredRows } from '../src/analyses/scores.ts'
+import type { EngineSpec } from '../src/contract/engine.ts'
+import { constructScores, estimate } from '../src/core/estimate.ts'
 import { mixed } from '../src/core/mixed.ts'
 import { formatNumber, translator } from '../src/i18n.ts'
 import { ModelError } from '../src/core/model.ts'
 import { toCsvZip, toLatex } from '../src/report/formats.ts'
 import type { Section } from '../src/report/types.ts'
+import { EngineError } from '../src/engines/types.ts'
 import { explain } from '../src/state/analysis.ts'
 import { fromFile, toFile } from '../src/state/fileText.ts'
 import { bayesT } from '../src/stats/bayes.ts'
@@ -165,7 +170,52 @@ describe('arredondamento da máquina', () => {
   })
 })
 
+describe('modelo: empates não dependem de arredondamento', () => {
+  const [d, n] = [new Dice(77), 90]
+  const likert = (v: number[]) => v.map((x) => Math.max(1, Math.min(5, Math.round(3 + x))))
+  const [f1, f2] = [0, 0].map(() => Array.from({ length: n }, () => d.z()))
+  const item = (f: number[]) => likert(f.map((x) => 0.8 * x + 0.6 * d.z()))
+  const data = [item(f1), item(f1), item(f1.map((x, i) => 0.5 * x + f2[i])), item(f1.map((x, i) => 0.5 * x + f2[i])), Array.from({ length: n }, (_, i) => (f2[i] > 0 ? 1 : 0))]
+  const spec: EngineSpec = {
+    indicators: ['a', 'b', 'c', 'd', 'e'], interactions: [], scheme: 'path', missing: 'casewise', maxIterations: 300, stopCriterion: 7,
+    constructs: [{ id: 'c1', mode: 'A', items: ['a', 'b'] }, { id: 'c2', mode: 'A', items: ['c', 'd'] }, { id: 'c3', mode: 'A', items: ['e'] }], paths: [['c1', 'c2'], ['c2', 'c3']],
+  }
+  const member = Array.from({ length: n }, (_, i) => 1 + (i % 2))
+  const compared = (s: EngineSpec, x: number[][]) => { const o = { column: 'g', a: 'x', b: 'y', member, samples: 60, seed: 3 } as never; return groups.finish(s, x, o, groups.chunk(s, x, o, 1, 60)) }
+  it('soma simples: os pesos são fixos, e a composição nunca muda entre os grupos', () => {
+    expect(compared({ ...spec, method: 'sum' }, data).constructs.map((c) => c.p)).toEqual([1, 1, 1])
+    expect(compared({ ...spec, method: 'pca' }, data).constructs.map((c) => c.p)).toEqual([1, 1, 1])
+  })
+  it('permutação: outra unidade de medida dá o mesmo valor-p', () => {
+    const p = (x: number[][]) => { const r = compared(spec, x); return [r.constructs.map((c) => [c.p, c.mean.p, c.variance.p]), r.paths.map((c) => c.permutation)] }
+    const own = p(data)
+    expect(p(data.map((v) => v.map((x) => x * 1e6)))).toEqual(own)
+    expect(p(data.map((v) => v.map((x) => x / 3 + 1e4)))).toEqual(own)
+  })
+  it('HTMT2 com correlação nula é zero em qualquer unidade', () => {
+    // Colunas cruzadas: a correlação entre a e c é exatamente zero.
+    const cross = [[1, 1, 2, 2, 1, 1, 2, 2], [1, 1, 2, 2, 1, 2, 2, 2], [1, 2, 1, 2, 1, 2, 1, 2], [1, 2, 1, 2, 1, 2, 2, 2]].map((v) => [...v, ...v, ...v])
+    const s: EngineSpec = { ...spec, indicators: ['a', 'b', 'c', 'd'], constructs: spec.constructs.slice(0, 2), paths: [['c1', 'c2']] }
+    for (const k of [1, 1e6, 1e-6, 0.1]) expect(estimate(s, cross.map((v) => v.map((x) => x * k))).htmt2![0][1]).toBe(0)
+  })
+  it('reamostras sem solução são explicadas nas duas línguas', () => {
+    expect(explain(new EngineError('resamples', 'x'), translator('en'))).toMatch(/^Almost none of the drawn samples/)
+    expect(explain(new EngineError('resamples', 'x'), translator('pt'))).toMatch(/^Quase nenhuma das amostras/)
+  })
+})
+
 describe('o que se guarda e o que se exporta', () => {
+  it('cada escore sabe de que linha dos dados veio, com ausentes e com pesos', () => {
+    const data = [1, 2, 3, 4].map((k) => normal(40).map((v, i) => v + Math.sin(i) * k as number | null))
+    data[0][3] = null
+    data[2][7] = null
+    const spec: EngineSpec = { indicators: ['a1', 'a2', 'b1', 'b2'], constructs: [{ id: 'A', mode: 'A', items: ['a1', 'a2'] }, { id: 'B', mode: 'A', items: ['b1', 'b2'] }], paths: [['A', 'B']], interactions: [], scheme: 'path', missing: 'casewise', maxIterations: 300, stopCriterion: 7 }
+    const rows = (s: EngineSpec, d: typeof data) => { const r = scoredRows(s, d); expect(constructScores(s, d).scores[0]).toHaveLength(r.length); return r }
+    expect(rows(spec, data)).toEqual(Array.from({ length: 40 }, (_, r) => r).filter((r) => r !== 3 && r !== 7))
+    expect(rows({ ...spec, missing: 'mean' }, data)).toHaveLength(40)
+    const weight = Array.from({ length: 40 }, (_, r) => (r < 5 ? 0 : 1 + (r % 3)))
+    expect(rows({ ...spec, weighted: true }, [...data, weight])[0]).toBe(5)
+  })
   it('o arquivo do projeto devolve o infinito e o que não se pôde calcular', () => {
     const v = { a: NaN, b: [Infinity, -Infinity, 1.5, null], c: 'NaN', d: { e: 'Infinity' } }
     expect(fromFile(toFile(v))).toEqual(v)

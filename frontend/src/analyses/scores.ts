@@ -10,6 +10,14 @@ export interface Equation {
 export const usedRows = (spec: EngineSpec, data: EngineData): number[] =>
   Array.from({ length: data[0].length }, (_, r) => r).filter((r) => spec.missing === 'mean' || data.every((c) => c[r] !== null))
 
+/** Linhas dos dados que têm escore: conta os pesos, os ausentes e o tipo de correlação do modelo. */
+export function scoredRows(spec: EngineSpec, data: EngineData): number[] {
+  const weight = spec.weighted ? data[spec.indicators.length] : null
+  const used = spec.constructs.flatMap((c) => c.items).map((i) => data[spec.indicators.indexOf(i)])
+  const enough = spec.missing === 'mean' && spec.correlations !== 'polychoric'
+  return data[0].flatMap((_, r) => ((!weight || (weight[r] ?? 0) > 0) && (enough || used.every((c) => c[r] !== null)) ? [r] : []))
+}
+
 /** Escores do PLS padrão e as equações do modelo interno. O PLS consistente não tem escores próprios. */
 export function innerModel(spec: EngineSpec, data: EngineData) {
   const { ids, scores } = constructScores({ ...spec, consistent: undefined }, data)

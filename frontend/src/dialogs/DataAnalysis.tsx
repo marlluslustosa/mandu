@@ -54,13 +54,12 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
   const guide = useUi((s) => (s.guide?.key === `data:${id}` ? s.guide : null))
   // Na análise guiada com exemplo, quem preenche é a pessoa; a receita serve de gabarito.
   const [answer] = useState(() => (guide?.recipe ? (prefill(`data:${id}`, useProject.getState().project).roles as DataOptions['roles'] | undefined) : undefined))
+  const columns = useColumns(dataset)
   const [o, setO] = useState<DataOptions>(() => {
     const start = before?.options ?? { ...d.defaults, roles: d.start?.(items) ?? d.defaults.roles, ...prefill(`data:${id}`, useProject.getState().project), ...(answer ? { roles: d.defaults.roles } : {}) }
-    // Uma coluna pode ter saído dos dados desde a última vez.
-    const there = new Set(dataset.columns.map((c) => c.name))
-    return { ...start, roles: Object.fromEntries(d.roles.map((r) => [r.key, (start.roles[r.key] ?? []).filter((n) => there.has(n))])) }
+    // Uma coluna pode ter saído dos dados, ou deixado de servir, desde a última vez.
+    return { ...start, roles: Object.fromEntries(d.roles.map((r) => [r.key, (start.roles[r.key] ?? []).filter((n) => columns.some(({ c, levels }) => c.name === n && fits(r, c, levels)))])) }
   })
-  const columns = useColumns(dataset)
   const pick = (key: string, names: string[]) =>
     // Uma coluna só ocupa um lugar.
     setO({ ...o, roles: Object.fromEntries(Object.entries(o.roles).map(([k, v]) => [k, k === key ? names : v.filter((n) => !names.includes(n))])) })

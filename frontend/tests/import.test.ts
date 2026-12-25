@@ -1,5 +1,5 @@
 import { describe as group, expect, it } from 'vitest'
-import { describe, guessMissingCodes, parseCodes, parseCsv, parseNumber, toTable } from '../src/data/import.ts'
+import { decode, describe, guessMissingCodes, isoDay, parseCodes, parseCsv, parseNumber, toTable } from '../src/data/import.ts'
 
 const bytes = (s: string) => new TextEncoder().encode(s)
 
@@ -7,6 +7,7 @@ group('leitura de números', () => {
   it.each([
     ['1,5', 1.5], ['1.5', 1.5], ['1.234,56', 1234.56], ['1,234.56', 1234.56], ['-99', -99], ['−3', -3], ['1e-3', 0.001], ['.5', 0.5],
     ['12a', null], ['', null], ['1,2,3', null], ['Infinity', null], ['2024-01-01', null],
+    ['1.234.567', 1234567], ['1,234,567', 1234567], ['1.23.456', null], ['1e999', null],
   ])('%s', (text, value) => expect(parseNumber(text)).toBe(value))
 })
 
@@ -42,6 +43,25 @@ group('CSV', () => {
     const t = parseCsv(bytes('nota\n1\n2\n'))
     expect(t.columns).toEqual([{ name: 'nota', kind: 'number', values: [1, 2] }])
   })
+  it('uma coluna só, com vírgula decimal, não vira duas', () => {
+    expect(parseCsv(bytes('nota\n1,5\n2,25\n3,75\n')).columns).toEqual([{ name: 'nota', kind: 'number', values: [1.5, 2.25, 3.75] }])
+  })
+  it('uma aspa sem par não engole as linhas seguintes', () => {
+    const t = parseCsv(bytes('nome;nota;obs\nAna;1;"boa\nBia;2;ruim\nCaio;3;"ótima"\n'))
+    expect(t.columns.map((c) => c.values)).toEqual([['Ana', 'Bia', 'Caio'], [1, 2, 3], ['"boa', 'ruim', 'ótima']])
+  })
+  it('texto UTF-16 sem marca no começo', () => {
+    const le = new Uint8Array([...'nome;nota\nJoão;1,5\nÂngela;2\n'].flatMap((c) => [c.charCodeAt(0) & 255, c.charCodeAt(0) >> 8]))
+    expect(decode(le).encoding).toBe('UTF-16')
+    expect(parseCsv(le).columns[0].values).toEqual(['João', 'Ângela'])
+  })
+  it('foto ou outro arquivo binário é recusado', () => {
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...Array.from({ length: 900 }, (_, i) => (i * 37) % 256)])
+    expect(() => parseCsv(png)).toThrow('format')
+  })
+  it('mais linhas do que cabem em uma chamada de função', () => {
+    expect(parseCsv(bytes(`a;b\n${'1;2\n'.repeat(150000)}`)).rows).toBe(150000)
+  })
 })
 
 group('planilha', () => {
@@ -52,6 +72,14 @@ group('planilha', () => {
 })
 
 group('ausentes e descritivas', () => {
+  it('data que não existe vira ausente, e não erro', () => {
+    expect(isoDay(Date.UTC(2024, 1, 29))).toBe('2024-02-29')
+    for (const ms of [NaN, Infinity, 1e17, -1e17]) expect(isoDay(ms)).toBeNull()
+  })
+  it('coluna em que todos responderam o mesmo não tem curtose nem assimetria', () => {
+    const d = describe({ name: 'a', kind: 'number', values: Array<number>(30).fill(0.1) }, [])
+    expect([d.sd, d.skewness, d.kurtosis].map((x) => x || null)).toEqual([null, null, null])
+  })
   it('campo de códigos vazio não apaga os zeros dos dados', () => {
     expect(parseCodes('')).toEqual([])
     expect(parseCodes('  ')).toEqual([])

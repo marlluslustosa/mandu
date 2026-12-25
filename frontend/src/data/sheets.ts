@@ -1,5 +1,5 @@
 import { strFromU8, unzipSync } from 'fflate'
-import type { Sheet } from './import.ts'
+import { isoDay, type Sheet } from './import.ts'
 
 type Value = string | number | boolean | null
 
@@ -27,17 +27,30 @@ export function readOds(bytes: Uint8Array): Sheet[] {
           : ['float', 'percentage', 'currency'].includes(type) ? Number(attr(c[1], 'office:value'))
           : type === 'boolean' ? attr(c[1], 'office:boolean-value') === 'true'
           : type === 'date' ? (attr(c[1], 'office:date-value') ?? text).slice(0, 10) : text
-        const n = Number(attr(c[1], 'table:number-columns-repeated') ?? 1)
+        const n = Math.min(16384, Number(attr(c[1], 'table:number-columns-repeated') ?? 1))
         // A última célula vazia costuma se repetir até o fim da planilha.
         if (v === null && n > 1000) break
         for (let k = 0; k < n; k++) cells.push(v)
       }
       while (cells.length && cells.at(-1) === null) cells.pop()
-      const n = Number(attr(r[1], 'table:number-rows-repeated') ?? 1)
+      const n = Math.min(1048576, Number(attr(r[1], 'table:number-rows-repeated') ?? 1))
       if (cells.length || n < 1000) for (let k = 0; k < n; k++) rows.push([...cells])
     }
     return { name: plain(attr(m[0], 'table:name') ?? ''), rows }
   })
+}
+
+// ------------------------------------------------------------------------- XLSX
+/** Uma célula perdida no canto da planilha obrigaria a montar bilhões de células vazias. */
+export function checkSize(bytes: Uint8Array): void {
+  for (const file of Object.values(unzipSync(bytes, { filter: (f) => /^xl\/worksheets\/[^/]+\.xml$/.test(f.name) }))) {
+    let [rows, columns] = [0, 0]
+    for (const [, letters, row] of strFromU8(file).matchAll(/<c r="([A-Z]{1,3})(\d+)"/g)) {
+      rows = Math.max(rows, Number(row))
+      columns = Math.max(columns, [...letters].reduce((s, l) => s * 26 + l.charCodeAt(0) - 64, 0))
+    }
+    if (rows * columns > 5e7) throw new Error('far')
+  }
 }
 
 // -------------------------------------------------------------------------- XLS
@@ -70,6 +83,8 @@ function workbookStream(bytes: Uint8Array): Uint8Array {
     const n = Math.max(0, f.getUint16(p + 64, true) - 2)
     return { name: new TextDecoder('utf-16le').decode(folder.subarray(p, p + n)), type: folder[p + 66], start: f.getInt32(p + 116, true), size: f.getUint32(p + 120, true) }
   })
+  // Um XLSX com senha vem dentro deste mesmo tipo de arquivo.
+  if (entries.some((e) => e.name === 'EncryptedPackage')) throw new Error('password')
   const book = entries.find((e) => e.type === 2 && /^(workbook|book)$/i.test(e.name))
   if (!book) throw new Error('format')
   if (book.size >= view.getUint32(56, true)) return chain(book.start, fat, size, big).subarray(0, book.size)
@@ -148,7 +163,7 @@ export function readXls(bytes: Uint8Array): Sheet[] {
     }
   }
   const from1904 = records.some((r) => r.id === 0x22 && u16(r.at) === 1)
-  const day = (x: number, style: number): Value => (dates.has(style) ? new Date(Math.round((x - (from1904 ? 24107 : 25569)) * 86400000)).toISOString().slice(0, 10) : x)
+  const day = (x: number, style: number): Value => (dates.has(style) ? isoDay(Math.round((x - (from1904 ? 24107 : 25569)) * 86400000)) : x)
   const rk = (p: number): number => {
     const n = v.getInt32(p, true)
     let x: number
@@ -165,6 +180,8 @@ export function readXls(bytes: Uint8Array): Sheet[] {
     const first = records.findIndex((r) => r.at === v.getUint32(s.at, true) + 4)
     const rows: Value[][] = []
     const put = (r: number, c: number, x: Value) => {
+      // O formato vai até a coluna 256; além disso o registro está danificado.
+      if (c > 255) return
       while (rows.length <= r) rows.push([])
       const row = rows[r]
       while (row.length < c) row.push(null)

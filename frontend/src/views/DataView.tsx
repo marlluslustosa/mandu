@@ -10,7 +10,8 @@ import { isMissing, type Column, type Dataset } from '../model/types.ts'
 import { useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 
-const PAGE = 50
+/** Linhas por página: menos quando há centenas de colunas, para a tabela não travar a tela. */
+const pageSize = (columns: number) => Math.max(5, Math.min(50, Math.floor(15000 / columns)))
 
 /** Casos, 50 por página. Um clique corrige o valor ali mesmo, como em uma planilha. */
 function Rows({ dataset, from, to, show }: { dataset: Dataset; from: number; to: number; show: (v: number) => string }) {
@@ -135,7 +136,8 @@ export function DataView() {
   const labels = new Map(dataset.columns.map((c) => [c.name, c.label]))
   const missing = stats.reduce((s, c) => s + c.missing, 0)
   const cells = dataset.rows * dataset.columns.length
-  const pages = Math.ceil(dataset.rows / PAGE)
+  const size = pageSize(dataset.columns.length)
+  const pages = Math.ceil(dataset.rows / size)
   const at = Math.min(page, pages - 1)
   const n = (v: number | null, d = 3) => formatNumber(v, lang, d)
   const scale = (c: Describe) =>
@@ -198,13 +200,13 @@ export function DataView() {
             </tbody>
           </table>
         ) : (
-          <Rows key={at} dataset={dataset} from={at * PAGE} to={Math.min(dataset.rows, (at + 1) * PAGE)} show={whole} />
+          <Rows key={at} dataset={dataset} from={at * size} to={Math.min(dataset.rows, (at + 1) * size)} show={whole} />
         )}
       </div>
       {tab === 'rows' && pages > 1 ? (
         <nav className="pager" aria-label={t('Páginas', 'Pages')}>
           <button className="button" onClick={() => setPage(at - 1)} disabled={at === 0}>{t('Anterior', 'Previous')}</button>
-          <span>{t(`Casos ${at * PAGE + 1} a ${Math.min(dataset.rows, (at + 1) * PAGE)} de ${dataset.rows}`, `Cases ${at * PAGE + 1} to ${Math.min(dataset.rows, (at + 1) * PAGE)} of ${dataset.rows}`)}</span>
+          <span>{t(`Casos ${at * size + 1} a ${Math.min(dataset.rows, (at + 1) * size)} de ${dataset.rows}`, `Cases ${at * size + 1} to ${Math.min(dataset.rows, (at + 1) * size)} of ${dataset.rows}`)}</span>
           <button className="button" onClick={() => setPage(at + 1)} disabled={at >= pages - 1}>{t('Próxima', 'Next')}</button>
         </nav>
       ) : null}

@@ -55,7 +55,7 @@ export const redundancy = {
   finish(spec: EngineSpec, data: EngineData, o: RedundancyOptions, rows: Float64Array): Redundancy {
     const m = model(spec, data, o)
     const good = rows.filter(Number.isFinite)
-    if (good.length < 2) throw new Error('nenhuma subamostra teve solução')
+    if (good.length < 2) throw new ModelError('resamples', 'nenhuma subamostra teve solução')
     return { samples: good.length, failed: rows.length - good.length, seed: o.seed, n: m.n, construct: o.construct, column: o.column, path: summarize(good, estimateOriginal(m).paths()![1], 0.05, 2) }
   },
 }

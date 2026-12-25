@@ -79,7 +79,7 @@ export const cbsem = {
       const pick = Array.from(rng.withReplacement(cases.length, new Int32Array(cases.length)))
       const at = (b - from) * width
       const [a, z] = [moments(own, pick).group, moments(null0, pick).group]
-      const [fa, fz] = [a, z].map((g) => maximize(d.structure, [g], first.x, 300, 1e-12))
+      const [fa, fz] = [a, z].map((g) => maximize(d.structure, [g], first.x, 100, 1e-12, 200))
       const inv = choleskyInverse(z.S, p)
       if (fz?.converged && inv) out[at] = Math.max(0, group.n * (-2 * fz.f - inv.logDet - p))
       if (fa?.converged) out.set(standardized(spec, d, fa.x, a), at + 1)
@@ -122,7 +122,7 @@ export const cbsem = {
     const column = (k: number) => Float64Array.from({ length: rows.length / width }, (_, b) => rows[b * width + k]).filter(Number.isFinite)
     const tests = column(0)
     const one = column(1)
-    if (tests.length < 20 || one.length < 20) throw new ModelError('group', 'poucas subamostras com solução')
+    if (tests.length < 20 || one.length < 20) throw new ModelError('resamples', 'poucas subamostras com solução')
     const limits = full.coefficients.map((): [number, number] => [NaN, NaN])
     kept.forEach((i, k) => { const v = column(k + 1).sort(); limits[i] = [quantile(v, 0.025), quantile(v, 0.975)] })
     out.bootstrap = { samples: one.length, failed: o.samples - one.length, seed: o.seed, bollenStine: tests.filter((t) => t >= full.fit.chi2).length / tests.length, limits }

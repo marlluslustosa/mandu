@@ -128,7 +128,7 @@ export const simulation = {
     const q = cells.length
     const width = sizes.length * q * 3
     const good = sizes.map((_, k) => Array.from({ length: rows.length / width }, (_v, i) => i).filter((i) => Number.isFinite(rows[i * width + k * q * 3])))
-    if (good.every((g) => g.length < 10)) throw new Error('nenhuma pesquisa simulada teve solução')
+    if (good.every((g) => g.length < 10)) throw new ModelError('resamples', 'nenhuma pesquisa simulada teve solução')
     const mean = (k: number, j: number, what: number) => good[k].reduce((s, i) => s + rows[i * width + (k * q + j) * 3 + what], 0) / (good[k].length || NaN)
     return {
       samples: o.samples, seed: o.seed, strength: canWeaken(spec) ? o.strength : 100, n: m.n, sizes, failed: good.map((g) => o.samples - g.length),

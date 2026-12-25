@@ -106,7 +106,7 @@ function estimatePrepared(spec: EngineSpec, m: Prepared, below?: { m: Prepared; 
     Array.from({ length: rows }, (_, a) => Array.from({ length: cols }, (_, b) => f(a, b)))
 
   const r2: Num[] = Array.from({ length: c }, (_, k) => (antecedents[k].length ? clean(full.r2(k, std)) : null))
-  const r2adj = r2.map((v, k) => (v === null ? null : clean(1 - ((1 - v) * (n - 1)) / (n - antecedents[k].length - 1))))
+  const r2adj = r2.map((v, k) => (v === null || n - antecedents[k].length < 2 ? null : clean(1 - ((1 - v) * (n - 1)) / (n - antecedents[k].length - 1))))
   const total = totalEffects(paths, c)
 
   const H = new Float64Array(measured * measured)

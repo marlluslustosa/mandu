@@ -2,6 +2,7 @@ import type { EngineData, EngineSpec } from '../contract/engine.ts'
 import { summarize, type BootstrapStat } from '../core/bootstrap.ts'
 import { normalCdf, normalQuantile } from '../core/distributions.ts'
 import { solve } from '../core/linalg.ts'
+import { ModelError } from '../core/model.ts'
 import { RRandom } from '../core/rng.ts'
 import { innerModel } from './scores.ts'
 
@@ -183,7 +184,7 @@ export const copula = {
     const stat = (k: number) => {
       const v = Float64Array.from({ length: total }, (_, i) => rows[i * s.width + k]).filter(Number.isFinite)
       failed = Math.max(failed, total - v.length)
-      if (v.length < 2) throw new Error('nenhuma subamostra teve solução')
+      if (v.length < 2) throw new ModelError('resamples', 'nenhuma subamostra teve solução')
       return summarize(v, original[k], 0.05, 2)
     }
     let k = 0

@@ -198,7 +198,9 @@ export const groups = {
     const pick = (j: number, keep: number[]) => { const c = column(j); return keep.map((i) => c[i]) }
     const contrast = (value: number, j: number): Contrast => {
       const v = Float64Array.from(pick(j, permuted)).sort()
-      return { value, low: quantile(v, 0.025), high: quantile(v, 0.975), p: v.filter((x) => Math.abs(x) > Math.abs(value)).length / v.length }
+      // Um sorteio igual ao observado conta como tão extremo quanto ele, mesmo com arredondamento no meio.
+      const least = Math.abs(value) - 1e-9
+      return { value, low: quantile(v, 0.025), high: quantile(v, 0.975), p: v.filter((x) => Math.abs(x) >= least).length / v.length }
     }
     const { ids, full } = g.measured
     return {
@@ -206,7 +208,7 @@ export const groups = {
       column: o.column, a: { name: o.a, n: g.n[0] }, b: { name: o.b, n: g.n[1] },
       constructs: ids.slice(0, k).map((id, i) => {
         const c = Float64Array.from(pick(i, permuted)).sort()
-        return { id, single: full.items[i].length === 1, c: inv[i], bound: quantile(c, 0.05), p: c.filter((x) => x <= inv[i]).length / c.length, mean: contrast(inv[k + i], k + i), variance: contrast(inv[2 * k + i], 2 * k + i) }
+        return { id, single: full.items[i].length === 1, c: inv[i], bound: quantile(c, 0.05), p: c.filter((x) => x <= inv[i] + 1e-9).length / c.length, mean: contrast(inv[k + i], k + i), variance: contrast(inv[2 * k + i], 2 * k + i) }
       }),
       paths: g.pairs.map(([from, to], i) => {
         const diff = fa.paths[i] - fb.paths[i]

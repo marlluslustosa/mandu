@@ -523,6 +523,7 @@ body:has(.modal) .toasts { right: auto; left: 16px; }
   .hero h1 { font-size: 32px; }
   .hero p { margin: 14px 0 20px; font-size: 17px; }
   .hero-copy { width: 100%; padding: 0 20px 34px; }
+  .start-columns { grid-template-columns: 1fr; gap: 28px; }
   .toolbar, .guide { flex-wrap: wrap; }
   .guide > p { flex-basis: 100%; order: -1; }
 }

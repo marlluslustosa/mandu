@@ -138,3 +138,20 @@ test('pedir outra análise durante um cálculo explica por que não começou', a
   await app.locator('.job').getByRole('button', { name: 'Cancelar' }).click()
   await expect(app.getByText('Cálculo cancelado.')).toBeVisible()
 })
+
+base('no celular, a página inicial cabe em uma coluna', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('./')
+  await expect(page.getByRole('heading', { name: 'Exemplos da literatura' })).toBeAttached()
+  const outside = await page.evaluate(() => [...document.querySelectorAll('.start section, .start .cards li, .start button')].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && (b.left < 0 || b.right > innerWidth) }).map((e) => e.textContent?.slice(0, 40)))
+  expect(outside).toEqual([])
+})
+
+test('exportação de sistema: página com tabela e nome .xls abre como planilha', async ({ app }) => {
+  await app.locator('.hero').getByRole('button', { name: 'Usar meus dados' }).click()
+  await app.locator('[role=dialog] input[type=file]').setInputFiles({ name: 'notas.xls', mimeType: 'application/vnd.ms-excel', buffer: Buffer.from('<html><head><meta charset="utf-8"></head><body><table><tr><th>aluno</th><th>nota</th></tr><tr><td>João</td><td>7,5</td></tr><tr><td>Zoé</td><td>9</td></tr></table></body></html>') })
+  const table = app.getByRole('dialog').getByRole('table').first()
+  await expect(table).toContainText('João')
+  await expect(table).toContainText('nota')
+  await expect(app.getByRole('dialog')).toContainText(/2 casos|2 linhas/)
+})

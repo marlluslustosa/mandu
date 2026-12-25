@@ -1,5 +1,6 @@
 import { unzlibSync } from 'fflate'
 import type { Column } from '../model/types.ts'
+import { isoDay } from './import.ts'
 
 /** Base lida de um programa estatístico, já com os ausentes que o arquivo declara. */
 export interface StatFile {
@@ -48,9 +49,11 @@ export function readSav(bytes: Uint8Array): StatFile {
   let extra: Uint8Array | null = null
   let lengths: Uint8Array | null = null
   for (;;) {
+    const before = pos
     const type = int(pos)
     if (type === 2) {
       const [width, label, missing, print] = [int(pos + 4), int(pos + 8), int(pos + 12), int(pos + 16)]
+      if (Math.abs(missing) > 3) throw new Error('format')
       const at = pos + 24
       pos += 32
       if (label) pos += 4 + Math.ceil(int(pos) / 4) * 4
@@ -67,7 +70,7 @@ export function readSav(bytes: Uint8Array): StatFile {
     } else if (type === 3) {
       const n = int(pos + 4)
       pos += 8
-      for (let i = 0; i < n; i++) pos += 8 + Math.ceil((bytes[pos + 8] + 1) / 8) * 8
+      for (let i = 0; i < n && pos < bytes.length; i++) pos += 8 + Math.ceil((bytes[pos + 8] + 1) / 8) * 8
       if (int(pos) === 4) pos += 8 + int(pos + 4) * 4
     } else if (type === 6) pos += 8 + int(pos + 4) * 80
     else if (type === 7) {
@@ -82,6 +85,8 @@ export function readSav(bytes: Uint8Array): StatFile {
       pos += 8
       break
     } else throw new Error('format')
+    // Tamanho danificado: sem isto a leitura voltaria atrás e não terminaria.
+    if (!(pos > before)) throw new Error('format')
   }
   const text = decoder(latin)
   const pairs = (b: Uint8Array) => text.decode(b).split('\t').map((s) => s.split('=')).filter((k) => k.length === 2)
@@ -150,10 +155,10 @@ export function readSav(bytes: Uint8Array): StatFile {
     const { range } = rules[k]
     const values = Array.from({ length: rows }, (_, r) => {
       const x = number(cells[r * slots + v.slot])
-      return Number.isNaN(x) || (range && x >= range[0] && x <= range[1]) ? null : x
+      return !Number.isFinite(x) || (range && x >= range[0] && x <= range[1]) ? null : x
     })
     return v.date
-      ? { name: v.name, kind: 'text', values: values.map((x) => (x === null ? null : new Date((x - 12219379200) * 1000).toISOString().slice(0, 10))) }
+      ? { name: v.name, kind: 'text', values: values.map((x) => (x === null ? null : isoDay((x - 12219379200) * 1000))) }
       : { name: v.name, kind: 'number', values }
   })
   return { columns, rows, codes: [...codes].filter(Number.isFinite), encoding: 'SPSS' }
@@ -248,6 +253,7 @@ export function readDta(bytes: Uint8Array): StatFile {
     p += vars * (formatSize + 33 + 81)
     for (;;) {
       const [kind, size] = [bytes[p], view.getInt32(p + 1, little)]
+      if (size < 0) throw new Error('format')
       p += 5 + size
       if (kind === 0 && size === 0) break
     }
@@ -255,6 +261,7 @@ export function readDta(bytes: Uint8Array): StatFile {
   }
   const size = (t: number) => (t <= 2045 ? t : { 65530: 1, 65529: 2, 65528: 4, 65527: 4, 65526: 8, 32768: 8 }[t]!)
   const width = types.reduce((s, t) => s + size(t), 0)
+  if (!(rows >= 0 && data + rows * width <= bytes.length)) throw new Error('format')
   // Acima destes valores ficam os 27 ausentes do Stata (. e .a até .z).
   const read = (t: number, p: number): number | null => {
     if (t === 65530) return view.getInt8(p) > 100 ? null : view.getInt8(p)
@@ -263,10 +270,10 @@ export function readDta(bytes: Uint8Array): StatFile {
     if (t === 65527) {
       const v = view.getFloat32(p, little)
       // O float guarda poucas casas: 0,1 volta como 0,1, e não como 0,10000000149.
-      return v > 1.7014117e38 ? null : Number(v.toPrecision(7))
+      return Math.abs(v) <= 1.7014117e38 ? Number(v.toPrecision(7)) : null
     }
     const v = view.getFloat64(p, little)
-    return v >= 8.98846567431158e307 ? null : v
+    return Math.abs(v) < 8.98846567431158e307 ? v : null
   }
   const blobs = strls ? readStrls(bytes, view, strls, little, release, text) : new Map<string, string>()
   let start = data
@@ -284,7 +291,7 @@ export function readDta(bytes: Uint8Array): StatFile {
     const values = Array.from({ length: rows }, (_, r) => read(t, at + r * width))
     // Datas contam dias (%td) ou milissegundos (%tc) desde 1960.
     const day = /^%-?t?d/.test(formats[j]) ? 86400000 : /^%-?t[cC]/.test(formats[j]) ? 1 : 0
-    return day ? { name, kind: 'text', values: values.map((x) => (x === null ? null : new Date(x * day - 315619200000).toISOString().slice(0, 10))) } : { name, kind: 'number', values }
+    return day ? { name, kind: 'text', values: values.map((x) => (x === null ? null : isoDay(x * day - 315619200000))) } : { name, kind: 'number', values }
   })
   return { columns, rows, codes: [], encoding: 'Stata' }
 }

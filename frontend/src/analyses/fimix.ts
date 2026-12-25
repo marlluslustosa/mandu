@@ -1,5 +1,6 @@
 import type { EngineData, EngineSpec } from '../contract/engine.ts'
 import { solve } from '../core/linalg.ts'
+import { ModelError } from '../core/model.ts'
 import { RRandom } from '../core/rng.ts'
 import { innerModel, profiles, runsOf, usedRows, type Descriptor, type Profile } from './scores.ts'
 
@@ -177,7 +178,7 @@ export const fimix = {
     const total = rows.length / s.width
     const solutions = new Map<number, { lnL: number; share: Float64Array; theta: Float64Array; P: Float64Array }>()
     const one = { lnL: 0, share: new Float64Array(1), theta: new Float64Array(s.per), P: new Float64Array(s.n).fill(1) }
-    if (!maximize(s, 1, one.P, one.share, one.theta)) throw new Error('modelo sem solução')
+    if (!maximize(s, 1, one.P, one.share, one.theta)) throw new ModelError('singular', 'modelo sem solução')
     one.lnL = expect(s, 1, one.share, one.theta, one.P)
     solutions.set(1, one)
     let failed = 0
