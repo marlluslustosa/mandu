@@ -29,6 +29,13 @@ describe('análise guiada', () => {
       expect(steps.filter((s) => s.stuck).length).toBe(key.startsWith('model:') && !/pls|formative|moderation|higher|ipma/.test(key) ? 1 : 0)
     }
   })
+  it('no exemplo, o guia pede tudo o que a receita preenche: a conta é a mesma', () => {
+    for (const key of keys) for (const recipe of recipes[key]) {
+      const ids = guideSteps(guide(key, recipe), scene, pt).map((s) => s.id)
+      for (const [role, names] of Object.entries(recipe.roles ?? {})) if (names?.length) expect(ids, `${key} ${recipe.example}`).toContain(`field:${role}`)
+      if (key.startsWith('model:') && recipe.options) expect(ids, `${key} ${recipe.example}`).toContain('field:choice')
+    }
+  })
   it('o passo da vez vem da tela: fechar a janela volta, e resultado antigo não conta como novo', () => {
     const g = guide('data:compare', recipes['data:compare'][0])
     const roles = guidedRoles(g, pt).map((r) => `field:${r.key}`)

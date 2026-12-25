@@ -98,7 +98,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
           list ? (list.length === 1 ? t(`Escolha ${list[0]}.`, `Choose ${list[0]}.`) : run ? t(`Marque as ${list.length} colunas, de ${list[0]} a ${list.at(-1)}, ou aperte Marcar por mim.`, `Check the ${list.length} columns, from ${list[0]} to ${list.at(-1)}, or press Do it for me.`) : t(`Marque ${list.join(', ')}.`, `Check ${list.join(', ')}.`))
             : short ? t('Os dados abertos não têm coluna que sirva aqui.', 'The open data have no column that suits this place.')
               : role.max === 1 ? t('Escolha a coluna.', 'Choose the column.') : role.min > 1 ? t(`Marque ${role.min} colunas ou mais.`, `Check ${role.min} or more columns.`) : t('Marque as colunas.', 'Check the columns.'),
-          role.hint, !want && !role.min ? t('Este lugar é opcional: se não precisar, continue.', 'This place is optional: if you do not need it, continue.') : '',
+          role.more ? t('Fica em Mais opções.', 'It is under More options.') : '', role.hint, !want && !role.min ? t('Este lugar é opcional: se não precisar, continue.', 'This place is optional: if you do not need it, continue.') : '',
         ].filter(Boolean).join(' '),
         ...(want ? { right: want.length === names.length && want.every((n) => names.includes(n)), fill: () => pick(role.key, want) } : {}),
       }

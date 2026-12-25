@@ -58,6 +58,85 @@ test('análise guiada só com os dados: o destaque leva do exemplo ao relatório
   await expect(card(app)).toHaveCount(0)
 })
 
+/** Da conclusão ao fim, lendo cada parte. */
+async function finish(page: Page) {
+  await expect(title(page)).toHaveText('Comece pela conclusão')
+  while (await title(page).textContent() !== 'Gere o relatório') await next(page)
+  await lit(page); await lit(page)
+  await expect(title(page)).toHaveText('Leve para o seu trabalho')
+  await next(page)
+  await expect(title(page)).toHaveText('Pronto!')
+}
+/** Abre a análise com o primeiro exemplo e passa da apresentação do modelo. */
+async function draw(page: Page, key: string) {
+  await page.getByRole('button', { name: 'Fazer análise guiada' }).click()
+  await page.locator(`[data-card="${key}"]`).evaluate((b: HTMLElement) => b.click())
+  await page.locator('.options').first().getByRole('button').nth(key === 'model:pls' ? 1 : 0).click()
+  await expect(title(page)).toHaveText('Conheça o modelo')
+  await next(page)
+}
+
+test('análise guiada do PLS-SEM: calcular e conferir a qualidade', async ({ app }) => {
+  await draw(app, 'model:pls')
+  await expect(title(app)).toHaveText('Calcule')
+  await lit(app)
+  await finish(app)
+})
+test('análise guiada de desenho: marcar o constructo formativo', async ({ app }) => {
+  await draw(app, 'model:formative')
+  await lit(app)
+  await expect(title(app)).toHaveText('Marque Formativo')
+  await app.locator('[data-guide-on]').getByRole('radio', { name: 'Formativo' }).click()
+  await lit(app); await lit(app)
+  await finish(app)
+})
+test('análise guiada de desenho: juntar as partes em ordem superior', async ({ app }) => {
+  await draw(app, 'model:higher')
+  await lit(app)
+  await expect(title(app)).toHaveText('Diga de que partes REPU é feito')
+  await lit(app)
+  await app.locator('[data-guide-on]').getByRole('radio', { name: 'Outros constructos' }).click()
+  await app.locator('[data-guide-on] select').selectOption({ label: 'COMP' })
+  await app.locator('[data-guide-on] select').selectOption({ label: 'LIKE' })
+  await expect(title(app)).toHaveText('Calcule')
+  await lit(app); await lit(app)
+  await finish(app)
+})
+test('análise guiada: as variáveis de controle do exemplo ficam em Mais opções', async ({ app }) => {
+  await app.getByRole('button', { name: 'Fazer análise guiada' }).click()
+  await app.locator('[data-card="data:regression"]').evaluate((b: HTMLElement) => b.click())
+  await app.locator('.options').first().getByRole('button', { name: /ACT|SAT|nota/i }).first().click()
+  await next(app)
+  await lit(app); await lit(app); await lit(app)
+  for (let i = 0; i < 2; i++) {
+    const before = (await title(app).textContent())!
+    await card(app).getByRole('button', { name: 'Marcar por mim' }).click()
+    await expect(title(app)).not.toHaveText(before)
+  }
+  await expect(card(app)).toContainText('Fica em Mais opções.')
+  await lit(app)
+  await app.locator('[data-guide-on]').getByRole('checkbox', { name: 'Idade', exact: true }).check()
+  await app.locator('[data-guide-on]').getByRole('checkbox', { name: 'Escolaridade (0 a 5)' }).check()
+  await expect(title(app)).toHaveText('Aperte Iniciar')
+})
+test('trazer outro arquivo não perde o que acabou de mudar no projeto aberto', async ({ app }) => {
+  await draw(app, 'model:pls')
+  const menu = async (item: string) => { await app.getByRole('menuitem', { name: 'Ajuda' }).click(); await app.getByRole('menuitem', { name: item }).click() }
+  await app.getByRole('tab', { name: /Hipóteses/ }).click()
+  const count = await app.locator('.hypotheses li').count()
+  await app.locator('.react-flow__edge').first().locator('text').first().click({ force: true })
+  await app.getByRole('tab', { name: 'Propriedades' }).click()
+  await app.getByRole('button', { name: 'Excluir', exact: true }).click()
+  await menu('Fazer análise guiada…')
+  await app.locator('[data-card="data:compare"]').evaluate((b: HTMLElement) => b.click())
+  await app.getByRole('button', { name: /Trazer outro arquivo/ }).click()
+  await app.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(title(app)).toHaveText('Traga os seus dados')
+  await app.locator('.start').getByRole('button', { name: /Reputação corporativa/ }).first().click()
+  await app.getByRole('tab', { name: /Hipóteses/ }).click()
+  await expect(app.locator('.hypotheses li')).toHaveCount(count - 1)
+})
+
 test('análise guiada de desenho: acrescentar o moderador e calcular', async ({ app }) => {
   await app.getByRole('button', { name: 'Fazer análise guiada' }).click()
   await app.locator('[data-card="model:moderation"]').evaluate((b: HTMLElement) => b.click())
@@ -75,7 +154,7 @@ test('análise guiada de desenho: acrescentar o moderador e calcular', async ({ 
   await lit(app)
   await expect(title(app)).toHaveText('Abra a parte Moderação')
   await lit(app)
-  await expect(title(app)).toHaveText('Comece pela conclusão')
+  await finish(app)
 })
 
 test('análise guiada com os meus dados: do arquivo à análise', async ({ app }) => {

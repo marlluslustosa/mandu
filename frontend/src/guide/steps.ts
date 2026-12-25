@@ -59,7 +59,7 @@ export const targets = {
   data: ['table.data', '[data-tour="tab-data"]'],
   other: ['[data-tour="data-more"]', '[data-tour="tab-data"]'],
   card: ['.modal [data-card="{}"]', '.modal details:has([data-card="{}"]) > summary'],
-  field: ['.modal [data-field="{}"]'],
+  field: ['.modal [data-field="{}"]', '.modal details.more > summary'],
   start: ['[data-tour="start"]'],
   drawing: ['[data-tour="canvas"]', '[data-tour="tab-model"]'],
   model: ['[data-tour="to-model"]', '[data-tour="tab-model"]'],
@@ -116,9 +116,9 @@ const lacks = (id: string, t: T): string => ({
   invariance: t('Esta análise não serve a este modelo: ela precisa de constructos reflexivos, sem moderação nem ordem superior, e de itens suficientes em cada um.', 'This analysis does not suit this model: it needs reflective constructs, without moderation or higher order, and enough items in each one.'),
 }[id] ?? t('Esta análise não serve ao modelo que está aberto.', 'This analysis does not suit the open model.'))
 
-/** Lugares da janela que viram passo. No exemplo, os opcionais que ficam vazios não aparecem. */
+/** Lugares da janela que viram passo. No exemplo, todos os que ele preenche, até os de Mais opções; com os dados da pessoa, os que estão à vista. */
 export const guidedRoles = (g: Guide, t: T) =>
-  dataDefinition(idOf(g.key) as DataAnalysisId, t).roles.filter((r) => !r.more && (!g.recipe || !!g.recipe.roles?.[r.key]?.length))
+  dataDefinition(idOf(g.key) as DataAnalysisId, t).roles.filter((r) => (g.recipe ? !!g.recipe.roles?.[r.key]?.length : !r.more))
 
 /** Todos os passos, do começo ao relatório. O passo da vez é o primeiro que não está feito; assim, fechar uma janela sem querer só volta um pouco. */
 export function guideSteps(g: Guide, s: Scene, t: T, form?: GuideForm): GuideStep[] {
@@ -163,7 +163,7 @@ export function guideSteps(g: Guide, s: Scene, t: T, form?: GuideForm): GuideSte
     /** No exemplo, primeiro o clique no elemento certo; depois, o campo que ele mostra. */
     const select = (what: string, done: boolean) => strip && add({
       id: 'select', target: 'element', on: strip.on, done: s.selection.includes(strip.on) || done || ran, title: t(`Clique ${what}`, `Click ${what}`),
-      text: t('É o que está em destaque no desenho. Ao clicar, as opções dele aparecem em Propriedades.', 'It is the one highlighted in the drawing. When you click it, its options appear under Properties.'),
+      text: t('O destaque no desenho mostra onde. Depois do clique, as opções aparecem em Propriedades.', 'The highlight in the drawing shows where. After the click, the options appear under Properties.'),
     })
     if (g.recipe) add({
       id: 'meet', target: 'drawing', manual: true, done: read('meet') || under || at?.id === 'more', title: t('Conheça o modelo', 'Get to know the model'),
