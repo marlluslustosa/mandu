@@ -152,6 +152,8 @@ describe('análises estatísticas gerais, como o usuário as vê', () => {
       if (process.env.GUARDA_R) writeFileSync(join(process.env.GUARDA_R, `figuras-${lang}.txt`), lettering(doc).join('\n'))
       expect(lettering(doc).filter((v) => casual(v).length)).toEqual([])
       for (const r of runs) expect(text).toContain(`# ${titles[r.id as DataAnalysisId][lang === 'pt' ? 0 : 1]}`)
+      // O modelo de Ising não traz preditibilidade: o título da tabela não pode prometê-la.
+      for (const b of doc.body) if (b.kind === 'grid' && /preditibilidade|predictability/.test(b.caption)) expect(b.head.join('|')).toMatch(/Preditibilidade|Predictability/)
       const heads = doc.body.flatMap((b) => (b.kind === 'heading' ? [b.text] : []))
       expect(heads.filter((h, i) => heads.indexOf(h) !== i)).toEqual([])
     }
