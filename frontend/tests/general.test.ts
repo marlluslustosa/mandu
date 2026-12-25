@@ -1,4 +1,4 @@
-import { asksReader } from './report.ts'
+import { asksReader, casual, citations, digits, told as toldIn, lettering, uncalled } from './report.ts'
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -6,8 +6,8 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Dataset } from '../src/model/types.ts'
 import { buildAnalysis } from '../src/document/analysis.ts'
+import { titles } from '../src/document/academic/index.ts'
 import { flat } from '../src/document/blocks.ts'
-import { conceptsOf } from '../src/document/concepts.ts'
 import { newProject, projectSchema } from '../src/state/project.ts'
 import { allData, dataKey, gather } from '../src/stats/columns.ts'
 import { anyCompute, dataAnalysisIds, type DataAnalysisId, type DataRun } from '../src/stats/compute.ts'
@@ -113,14 +113,16 @@ describe('análises estatísticas gerais, como o usuário as vê', () => {
     if (process.env.GUARDA_R) writeFileSync(join(process.env.GUARDA_R, 'tela.txt'), dataReport(runs, dataset, (pt) => pt).sections.map((x) => [`## ${x.title}`, x.lead, ...x.tables.flatMap((y) => [`# ${y.title}`, ['', ...y.columns].join(' | '), ...y.rows.map((r) => [r.head, ...r.cells.map((c) => (typeof c.v === 'number' ? Number(c.v.toFixed(4)) : c.v ?? '–'))].join(' | ')), y.note ?? '']), ...(x.advice ?? []).map((a) => `* ${typeof a === 'string' ? a : JSON.stringify(a)}`)].join('\n')).join('\n\n'))
     expect(new Set(runs.map((r) => r.id)).size).toBe(dataAnalysisIds.length - 2)
   })
+  const blank = { title: '', author: '', institution: '', program: '', city: '', year: '2026' }
+  const noModel = { input: null, estimate: null, failure: null, staleBootstrap: false, stalePrediction: false, bootstrap: null, prediction: null }
   it('a origem explicada é a do cálculo que a ferramenta de fato fez', () => {
     const told = (id: DataAnalysisId, roles: Record<string, string[]>, more?: object) => ['pt', 'en'].map((lang) => {
-      const { sections } = dataReport([runOf([id, roles, more], 0)], dataset, lang === 'pt' ? (a) => a : (_, b) => b)
-      return conceptsOf(id, sections[0]).join()
+      const project = { ...newProject('p', 'm'), dataset, dataRuns: [runOf([id, roles, more], 0)] }
+      return toldIn(buildAnalysis({ project, results: noModel, cover: blank, lang: lang as 'pt' | 'en', now: new Date(2026, 11, 25) })).join()
     })
     const twice = (x: string) => [x, x]
     const predictors = ['comp_2', 'like_1']
-    expect(told('regression', { outcome: ['cusa'], predictors, controls: [] })).toEqual(twice('galton'))
+    expect(told('regression', { outcome: ['cusa'], predictors, controls: [] })).toEqual(twice('bayes,galton'))
     expect(told('regression', { outcome: ['nota A'], predictors: ['like_1'], controls: [] })).toEqual(twice('logistic'))
     expect(told('regression', { outcome: ['cusa'], predictors, controls: [] }, { type: 'ordinal' })).toEqual(twice('ordinal'))
     expect(told('regression', { outcome: ['trio'], predictors, controls: [] }, { type: 'multinomial' })).toEqual(twice('multinomial'))
@@ -135,15 +137,22 @@ describe('análises estatísticas gerais, como o usuário as vê', () => {
   })
   it('entram no relatório de análise com explicação, números e limites, sem falar da tela', () => {
     const project = { ...newProject('p', 'm'), dataset, dataRuns: runs }
-    const results = { input: null, estimate: null, failure: null, staleBootstrap: false, stalePrediction: false, bootstrap: null, prediction: null }
     for (const lang of ['pt', 'en'] as const) {
-      const doc = buildAnalysis({ project, results, cover: { title: '', author: '', institution: '', program: '', city: '', year: '2026' }, lang, now: new Date(2026, 11, 25) })
+      const doc = buildAnalysis({ project, results: noModel, cover: blank, lang, now: new Date(2026, 11, 25) })
       const text = doc.body.map((b) => (b.kind === 'p' ? flat(b.text) : b.kind === 'heading' ? `\n# ${b.text}` : '')).filter(Boolean).join('\n')
       if (process.env.GUARDA_R) writeFileSync(join(process.env.GUARDA_R, `relatorio-${lang}.txt`), text)
       // eslint-disable-next-line no-control-regex
-      expect(text).not.toMatch(/undefined|NaN|\bnull\b(?! or even)|[\u0001-\u0003]|\[object|Mais opções|More options|no texto\)|in the text\)/)
+      expect(text).not.toMatch(/undefined|NaN|\bnull\b(?! (?:or (?:even|of)|hypothes))|[\u0001-\u0003]|\[object|Mais opções|More options|no texto\)|in the text\)/)
       expect(asksReader(text)).toEqual([])
-      for (const x of dataReport(runs, dataset, lang === 'pt' ? (a) => a : (_, b) => b).sections) expect(text).toContain(`# ${x.title}`)
+      expect(casual(text)).toEqual([])
+      expect(digits(doc)).toEqual([])
+      expect(citations(doc)).toEqual([])
+      expect(uncalled(doc)).toEqual([])
+      if (process.env.GUARDA_R) writeFileSync(join(process.env.GUARDA_R, `figuras-${lang}.txt`), lettering(doc).join('\n'))
+      expect(lettering(doc).filter((v) => casual(v).length)).toEqual([])
+      for (const r of runs) expect(text).toContain(`# ${titles[r.id as DataAnalysisId][lang === 'pt' ? 0 : 1]}`)
+      const heads = doc.body.flatMap((b) => (b.kind === 'heading' ? [b.text] : []))
+      expect(heads.filter((h, i) => heads.indexOf(h) !== i)).toEqual([])
     }
   })
   it('todo resultado resiste a salvar e abrir', () => {

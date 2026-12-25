@@ -15,7 +15,7 @@ import { engineFull, intervalName, settingValue } from '../audit/phrases.ts'
 import { checklist } from './checklist.ts'
 import { beyondMatrix, matrixNotice } from '../data/matrix.ts'
 import type { ReportFacts } from './facts.ts'
-import { MAIN, screenCite, type RefKey, type Via } from './references.ts'
+import { inSentence, MAIN, screenCite, type RefKey, type Via } from './references.ts'
 import { writeUp } from './writeup.ts'
 import type { Nca } from '../analyses/nca.ts'
 import { detectable, requiredSample } from '../core/power.ts'
@@ -362,7 +362,7 @@ export function buildReport({ model, facts, settings, results, lang }: ReportInp
           { head: t('Contribuição ao R² sem sinal trocado (RSCR)', 'Contribution to R² without sign reversal (RSCR)'), cells: [num(gains.filter((v) => v > 0).reduce((x, y) => x + y, 0) / gains.reduce((x, y) => x + Math.abs(y), 0)), num(0.9, { digits: 1 })] },
           { head: t('Caminhos sem supressão estatística (SSR)', 'Paths without statistical suppression (SSR)'), cells: [num(share((x) => Math.abs(x.path) <= Math.abs(x.r))), num(0.7, { digits: 1 })] },
         ],
-        note: t(`Índices de Kock e Gaskins (2016), os mesmos nomes usados no WarpPLS. O ideal é 1.`, `Indices from Kock and Gaskins (2016), with the same names used in WarpPLS. The ideal is 1.`),
+        note: t(`Índices de ${inSentence('kock2016', 'pt')}, os mesmos nomes usados no WarpPLS. O ideal é 1.`, `Indices from ${inSentence('kock2016', 'en')}, with the same names used in WarpPLS. The ideal is 1.`),
       }] : []),
     ],
     advice: [

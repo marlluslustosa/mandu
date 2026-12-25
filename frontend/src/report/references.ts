@@ -4,7 +4,7 @@ import type { Lang } from '../i18n.ts'
  * Fontes citadas na tela, nas exportações e no documento de passos. A referência
  * completa segue a NBR 6023; `**` marca o trecho em destaque.
  */
-interface Reference {
+export interface Reference {
   /** Sobrenomes, na ordem da obra. */
   names: string[]
   year: number
@@ -124,8 +124,8 @@ const list = {
     link: 'https://doi.org/10.1037/1082-989X.5.1.3',
   },
   schuberth2018: {
-    names: ['Schuberth', 'Henseler', 'Dijkstra'], year: 2018,
-    full: 'SCHUBERTH, Florian; HENSELER, Jörg; DIJKSTRA, Theo K. Confirmatory composite analysis. **Frontiers in Psychology**, v. 9, 2541, 2018. DOI: 10.3389/fpsyg.2018.02541.',
+    names: ['Schuberth', 'Henseler', 'Dijkstra'], year: 2018, letter: 'a',
+    full: 'SCHUBERTH, Florian; HENSELER, Jörg; DIJKSTRA, Theo K. Confirmatory composite analysis. **Frontiers in Psychology**, v. 9, 2541, 2018a. DOI: 10.3389/fpsyg.2018.02541.',
     link: 'https://doi.org/10.3389/fpsyg.2018.02541',
   },
   kock2015: {
@@ -135,7 +135,7 @@ const list = {
   },
   podsakoff2003: {
     names: ['Podsakoff', 'MacKenzie', 'Lee', 'Podsakoff'], year: 2003,
-    full: 'PODSAKOFF, Philip M.; MACKENZIE, Scott B.; LEE, Jeong-Yeon; PODSAKOFF, Nathan P. Common method biases in behavioral research: a critical review of the literature and recommended remedies. **Journal of Applied Psychology**, v. 88, n. 5, p. 879-903, 2003. DOI: 10.1037/0021-9010.88.5.879.',
+    full: 'PODSAKOFF, Philip M.; MacKENZIE, Scott B.; LEE, Jeong-Yeon; PODSAKOFF, Nathan P. Common method biases in behavioral research: a critical review of the literature and recommended remedies. **Journal of Applied Psychology**, v. 88, n. 5, p. 879-903, 2003. DOI: 10.1037/0021-9010.88.5.879.',
     link: 'https://doi.org/10.1037/0021-9010.88.5.879',
   },
   kock2016: {
@@ -360,12 +360,12 @@ const list = {
   },
   fabrigar1999: {
     names: ['Fabrigar', 'Wegener', 'MacCallum', 'Strahan'], year: 1999,
-    full: 'FABRIGAR, Leandre R.; WEGENER, Duane T.; MACCALLUM, Robert C.; STRAHAN, Erin J. Evaluating the use of exploratory factor analysis in psychological research. **Psychological Methods**, v. 4, n. 3, p. 272-299, 1999. DOI: 10.1037/1082-989X.4.3.272.',
+    full: 'FABRIGAR, Leandre R.; WEGENER, Duane T.; MacCALLUM, Robert C.; STRAHAN, Erin J. Evaluating the use of exploratory factor analysis in psychological research. **Psychological Methods**, v. 4, n. 3, p. 272-299, 1999. DOI: 10.1037/1082-989X.4.3.272.',
     link: 'https://doi.org/10.1037/1082-989X.4.3.272',
   },
   mcneish2018: {
     names: ['McNeish'], year: 2018,
-    full: 'MCNEISH, Daniel. Thanks coefficient alpha, we’ll take it from here. **Psychological Methods**, v. 23, n. 3, p. 412-433, 2018. DOI: 10.1037/met0000144.',
+    full: 'McNEISH, Daniel. Thanks coefficient alpha, we’ll take it from here. **Psychological Methods**, v. 23, n. 3, p. 412-433, 2018. DOI: 10.1037/met0000144.',
     link: 'https://doi.org/10.1037/met0000144',
   },
   koo2016: {
@@ -438,6 +438,16 @@ const list = {
     full: 'WINTERS, Peter R. Forecasting sales by exponentially weighted moving averages. **Management Science**, v. 6, n. 3, p. 324-342, 1960. DOI: 10.1287/mnsc.6.3.324.',
     link: 'https://doi.org/10.1287/mnsc.6.3.324',
   },
+  mann1945: {
+    names: ['Mann'], year: 1945,
+    full: 'MANN, Henry B. Nonparametric tests against trend. **Econometrica**, v. 13, n. 3, p. 245-259, 1945. DOI: 10.2307/1907187.',
+    link: 'https://doi.org/10.2307/1907187',
+  },
+  hedges1981: {
+    names: ['Hedges'], year: 1981,
+    full: 'HEDGES, Larry V. Distribution theory for Glass’s estimator of effect size and related estimators. **Journal of Educational Statistics**, v. 6, n. 2, p. 107-128, 1981. DOI: 10.3102/10769986006002107.',
+    link: 'https://doi.org/10.3102/10769986006002107',
+  },
   sen1968: {
     names: ['Sen'], year: 1968,
     full: 'SEN, Pranab Kumar. Estimates of the regression coefficient based on Kendall’s tau. **Journal of the American Statistical Association**, v. 63, n. 324, p. 1379-1389, 1968. DOI: 10.1080/01621459.1968.10480934.',
@@ -452,6 +462,30 @@ const list = {
     names: ['Azen', 'Budescu'], year: 2003,
     full: 'AZEN, Razia; BUDESCU, David V. The dominance analysis approach for comparing predictors in multiple regression. **Psychological Methods**, v. 8, n. 2, p. 129-148, 2003. DOI: 10.1037/1082-989X.8.2.129.',
     link: 'https://doi.org/10.1037/1082-989X.8.2.129',
+  },
+  borsboom2013: {
+    names: ['Borsboom', 'Cramer'], year: 2013,
+    full: 'BORSBOOM, Denny; CRAMER, Angélique O. J. Network analysis: an integrative approach to the structure of psychopathology. **Annual Review of Clinical Psychology**, v. 9, n. 1, p. 91-121, 2013. DOI: 10.1146/annurev-clinpsy-050212-185608.',
+    link: 'https://doi.org/10.1146/annurev-clinpsy-050212-185608',
+  },
+  tibshirani1996: {
+    names: ['Tibshirani'], year: 1996,
+    full: 'TIBSHIRANI, Robert. Regression shrinkage and selection via the lasso. **Journal of the Royal Statistical Society: Series B (Methodological)**, v. 58, n. 1, p. 267-288, 1996. DOI: 10.1111/j.2517-6161.1996.tb02080.x.',
+    link: 'https://doi.org/10.1111/j.2517-6161.1996.tb02080.x',
+  },
+  chen2008: {
+    names: ['Chen', 'Chen'], year: 2008,
+    full: 'CHEN, Jiahua; CHEN, Zehua. Extended Bayesian information criteria for model selection with large model spaces. **Biometrika**, v. 95, n. 3, p. 759-771, 2008. DOI: 10.1093/biomet/asn034.',
+    link: 'https://doi.org/10.1093/biomet/asn034',
+  },
+  benjamini1995: {
+    names: ['Benjamini', 'Hochberg'], year: 1995,
+    full: 'BENJAMINI, Yoav; HOCHBERG, Yosef. Controlling the false discovery rate: a practical and powerful approach to multiple testing. **Journal of the Royal Statistical Society: Series B (Methodological)**, v. 57, n. 1, p. 289-300, 1995. DOI: 10.1111/j.2517-6161.1995.tb02031.x.',
+    link: 'https://doi.org/10.1111/j.2517-6161.1995.tb02031.x',
+  },
+  holm1979: {
+    names: ['Holm'], year: 1979,
+    full: 'HOLM, Sture. A simple sequentially rejective multiple test procedure. **Scandinavian Journal of Statistics**, v. 6, n. 2, p. 65-70, 1979.',
   },
   epskamp2018a: {
     names: ['Epskamp', 'Fried'], year: 2018,
@@ -485,7 +519,7 @@ const list = {
   },
   vanborkulo2014: {
     names: ['van Borkulo', 'Borsboom', 'Epskamp', 'Blanken', 'Boschloo', 'Schoevers', 'Waldorp'], year: 2014,
-    full: 'VAN BORKULO, Claudia D. et al. A new method for constructing networks from binary data. **Scientific Reports**, v. 4, 5918, 2014. DOI: 10.1038/srep05918.',
+    full: 'VAN BORKULO, Claudia D. et al. A new method for constructing networks from binary data. **Scientific Reports**, v. 4, n. 1, 5918, 2014. DOI: 10.1038/srep05918.',
     link: 'https://doi.org/10.1038/srep05918',
   },
   pons2006: {
@@ -535,7 +569,7 @@ const list = {
   },
   kenny2015: {
     names: ['Kenny', 'Kaniskan', 'McCoach'], year: 2015,
-    full: 'KENNY, David A.; KANISKAN, Burcu; MCCOACH, D. Betsy. The performance of RMSEA in models with small degrees of freedom. **Sociological Methods & Research**, v. 44, n. 3, p. 486-507, 2015. DOI: 10.1177/0049124114543236.',
+    full: 'KENNY, David A.; KANISKAN, Burcu; McCOACH, D. Betsy. The performance of RMSEA in models with small degrees of freedom. **Sociological Methods & Research**, v. 44, n. 3, p. 486-507, 2015. DOI: 10.1177/0049124114543236.',
     link: 'https://doi.org/10.1177/0049124114543236',
   },
   hamaker2015: {
@@ -615,7 +649,7 @@ const list = {
   },
   baker2001: {
     names: ['Baker'], year: 2001,
-    full: 'BAKER, Frank B. **The basics of item response theory**. 2. ed. [S. l.]: ERIC Clearinghouse on Assessment and Evaluation, 2001.',
+    full: 'BAKER, Frank B. **The basics of item response theory**. 2. ed. [College Park]: ERIC Clearinghouse on Assessment and Evaluation, 2001.',
   },
   nye2011: {
     names: ['Nye', 'Drasgow'], year: 2011,
@@ -679,12 +713,12 @@ const list = {
   },
   maccallum1992: {
     names: ['MacCallum', 'Roznowski', 'Necowitz'], year: 1992,
-    full: 'MACCALLUM, Robert C.; ROZNOWSKI, Mary; NECOWITZ, Lawrence B. Model modifications in covariance structure analysis: the problem of capitalization on chance. **Psychological Bulletin**, v. 111, n. 3, p. 490-504, 1992. DOI: 10.1037/0033-2909.111.3.490.',
+    full: 'MacCALLUM, Robert C.; ROZNOWSKI, Mary; NECOWITZ, Lawrence B. Model modifications in covariance structure analysis: the problem of capitalization on chance. **Psychological Bulletin**, v. 111, n. 3, p. 490-504, 1992. DOI: 10.1037/0033-2909.111.3.490.',
     link: 'https://doi.org/10.1037/0033-2909.111.3.490',
   },
   jacobucci2016: {
     names: ['Jacobucci', 'Grimm', 'McArdle'], year: 2016,
-    full: 'JACOBUCCI, Ross; GRIMM, Kevin J.; MCARDLE, John J. Regularized structural equation modeling. **Structural Equation Modeling: A Multidisciplinary Journal**, v. 23, n. 4, p. 555-566, 2016. DOI: 10.1080/10705511.2016.1154793.',
+    full: 'JACOBUCCI, Ross; GRIMM, Kevin J.; McARDLE, John J. Regularized structural equation modeling. **Structural Equation Modeling: A Multidisciplinary Journal**, v. 23, n. 4, p. 555-566, 2016. DOI: 10.1080/10705511.2016.1154793.',
     link: 'https://doi.org/10.1080/10705511.2016.1154793',
   },
   zou2006: {
@@ -733,8 +767,8 @@ const list = {
     link: 'https://doi.org/10.1002/asmb.728',
   },
   schuberth2018ord: {
-    names: ['Schuberth', 'Henseler', 'Dijkstra'], year: 2018,
-    full: 'SCHUBERTH, Florian; HENSELER, Jörg; DIJKSTRA, Theo K. Partial least squares path modeling using ordinal categorical indicators. **Quality & Quantity**, v. 52, n. 1, p. 9-35, 2018. DOI: 10.1007/s11135-016-0401-7.',
+    names: ['Schuberth', 'Henseler', 'Dijkstra'], year: 2018, letter: 'b',
+    full: 'SCHUBERTH, Florian; HENSELER, Jörg; DIJKSTRA, Theo K. Partial least squares path modeling using ordinal categorical indicators. **Quality & Quantity**, v. 52, n. 1, p. 9-35, 2018b. DOI: 10.1007/s11135-016-0401-7.',
     link: 'https://doi.org/10.1007/s11135-016-0401-7',
   },
   schamberger2020: {
@@ -754,7 +788,7 @@ const list = {
   },
   spiller2013: {
     names: ['Spiller', 'Fitzsimons', 'Lynch', 'McClelland'], year: 2013,
-    full: 'SPILLER, Stephen A.; FITZSIMONS, Gavan J.; LYNCH, John G.; MCCLELLAND, Gary H. Spotlights, floodlights, and the magic number zero: simple effects tests in moderated regression. **Journal of Marketing Research**, v. 50, n. 2, p. 277-288, 2013. DOI: 10.1509/jmr.12.0420.',
+    full: 'SPILLER, Stephen A.; FITZSIMONS, Gavan J.; LYNCH, John G.; McCLELLAND, Gary H. Spotlights, floodlights, and the magic number zero: simple effects tests in moderated regression. **Journal of Marketing Research**, v. 50, n. 2, p. 277-288, 2013. DOI: 10.1509/jmr.12.0420.',
     link: 'https://doi.org/10.1509/jmr.12.0420',
   },
   kock2018: {
@@ -809,7 +843,7 @@ const list = {
   },
   chin1998: {
     names: ['Chin'], year: 1998,
-    full: 'CHIN, Wynne W. The partial least squares approach to structural equation modeling. In: MARCOULIDES, George A. (org.). **Modern methods for business research**. Mahwah: Lawrence Erlbaum, 1998. p. 295-358.',
+    full: 'CHIN, Wynne W. The partial least squares approach for structural equation modeling. In: MARCOULIDES, George A. (org.). **Modern methods for business research**. Mahwah: Lawrence Erlbaum, 1998. p. 295-336.',
   },
   falk1992: {
     names: ['Falk', 'Miller'], year: 1992,
@@ -826,7 +860,7 @@ const list = {
   },
   jarvis2003: {
     names: ['Jarvis', 'MacKenzie', 'Podsakoff'], year: 2003,
-    full: 'JARVIS, Cheryl Burke; MACKENZIE, Scott B.; PODSAKOFF, Philip M. A critical review of construct indicators and measurement model misspecification in marketing and consumer research. **Journal of Consumer Research**, v. 30, n. 2, p. 199-218, 2003. DOI: 10.1086/376806.',
+    full: 'JARVIS, Cheryl Burke; MacKENZIE, Scott B.; PODSAKOFF, Philip M. A critical review of construct indicators and measurement model misspecification in marketing and consumer research. **Journal of Consumer Research**, v. 30, n. 2, p. 199-218, 2003. DOI: 10.1086/376806.',
     link: 'https://doi.org/10.1086/376806',
   },
   tenenhaus2005: {
@@ -1001,7 +1035,7 @@ const list = {
   },
   mccullagh1980: {
     names: ['McCullagh'], year: 1980,
-    full: 'MCCULLAGH, Peter. Regression models for ordinal data. **Journal of the Royal Statistical Society: Series B**, v. 42, n. 2, p. 109-127, 1980. DOI: 10.1111/j.2517-6161.1980.tb01109.x.',
+    full: 'McCULLAGH, Peter. Regression models for ordinal data. **Journal of the Royal Statistical Society: Series B**, v. 42, n. 2, p. 109-127, 1980. DOI: 10.1111/j.2517-6161.1980.tb01109.x.',
     link: 'https://doi.org/10.1111/j.2517-6161.1980.tb01109.x',
   },
   galton1886: {
@@ -1026,7 +1060,7 @@ const list = {
   },
   hanley1982: {
     names: ['Hanley', 'McNeil'], year: 1982,
-    full: 'HANLEY, J. A.; MCNEIL, B. J. The meaning and use of the area under a receiver operating characteristic (ROC) curve. **Radiology**, v. 143, n. 1, p. 29-36, 1982. DOI: 10.1148/radiology.143.1.7063747.',
+    full: 'HANLEY, J. A.; McNEIL, B. J. The meaning and use of the area under a receiver operating characteristic (ROC) curve. **Radiology**, v. 143, n. 1, p. 29-36, 1982. DOI: 10.1148/radiology.143.1.7063747.',
     link: 'https://doi.org/10.1148/radiology.143.1.7063747',
   },
   laird1982: {

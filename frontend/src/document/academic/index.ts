@@ -1,0 +1,68 @@
+import type { AnalysisId, ResultOf } from '../../analyses/compute.ts'
+import type { DataAnalysisId, DataResultOf } from '../../stats/compute.ts'
+import { canonical, causal, did, discriminant, process, regression, roc, survival } from './effects.ts'
+import { agreement, compare, crosstab, describe, factor, inspect, relate, reliability, repeated } from './general.ts'
+import { dif, dyads, growth, items, meta, multilevel, panel, series, stability, surface, types } from './latent.ts'
+import { cbsem, copula, cta, curves, exactFit, fimix, groups, invariance, models, nca, nested, pcm, pos, qca, redundancy, simulation, tree } from './model.ts'
+import { network, networks } from './network.ts'
+import type { Writer } from './writer.ts'
+
+export type { Subject } from './writer.ts'
+export { ipma } from './model.ts'
+
+/** Uma análise nova sem escritor não compila: nenhuma sai do relatório sem texto próprio. */
+export const writers: { [K in DataAnalysisId]: Writer<DataResultOf<K>> } & { [K in AnalysisId]: Writer<ResultOf<K>> } = {
+  describe, inspect, reliability, factor, items, dif, compare, crosstab, discriminant, types, causal, multilevel, network, networks, relate, regression, process, canonical, surface, dyads, repeated, did, growth, panel, stability, series, survival, agreement, roc, meta,
+  exactFit, simulation, nested, redundancy, cta, copula, pcm, pos, tree, fimix, curves, models, nca, qca, cbsem, invariance, groups,
+}
+
+/** Título acadêmico de cada análise no relatório. */
+export const titles: Record<DataAnalysisId | AnalysisId, [pt: string, en: string]> = {
+  describe: ['Estatística descritiva', 'Descriptive statistics'],
+  inspect: ['Exame preliminar dos dados', 'Preliminary data examination'],
+  reliability: ['Análise de confiabilidade', 'Reliability analysis'],
+  factor: ['Análise fatorial exploratória', 'Exploratory factor analysis'],
+  items: ['Teoria de resposta ao item', 'Item response theory'],
+  dif: ['Funcionamento diferencial dos itens', 'Differential item functioning'],
+  compare: ['Comparação de médias entre grupos', 'Comparison of means between groups'],
+  crosstab: ['Associação entre variáveis categóricas', 'Association between categorical variables'],
+  discriminant: ['Análise discriminante linear', 'Linear discriminant analysis'],
+  types: ['Análise de classes e perfis latentes', 'Latent class and profile analysis'],
+  causal: ['Pareamento por escore de propensão', 'Propensity score matching'],
+  multilevel: ['Modelo multinível', 'Multilevel model'],
+  network: ['Análise de redes', 'Network analysis'],
+  networks: ['Comparação de redes', 'Network comparison'],
+  relate: ['Análise de correlação', 'Correlation analysis'],
+  regression: ['Análise de regressão', 'Regression analysis'],
+  process: ['Análise de mediação e moderação', 'Mediation and moderation analysis'],
+  canonical: ['Correlação canônica', 'Canonical correlation'],
+  surface: ['Regressão polinomial e superfície de resposta', 'Polynomial regression and response surface'],
+  dyads: ['Modelo de interdependência ator-parceiro', 'Actor-partner interdependence model'],
+  repeated: ['Comparação de medidas repetidas', 'Repeated measures comparison'],
+  did: ['Diferenças em diferenças', 'Difference in differences'],
+  growth: ['Curva de crescimento latente', 'Latent growth curve'],
+  panel: ['Modelo de painel com defasagens cruzadas', 'Cross-lagged panel model'],
+  stability: ['Invariância longitudinal da mensuração', 'Longitudinal measurement invariance'],
+  series: ['Análise de série temporal', 'Time series analysis'],
+  survival: ['Análise de sobrevivência', 'Survival analysis'],
+  agreement: ['Concordância entre avaliadores', 'Agreement between raters'],
+  roc: ['Análise da curva ROC', 'ROC curve analysis'],
+  meta: ['Meta-análise', 'Meta-analysis'],
+  exactFit: ['Teste de ajuste exato', 'Exact fit test'],
+  simulation: ['Análise de poder por simulação', 'Simulation-based power analysis'],
+  nested: ['Dependência entre casos do mesmo grupo', 'Dependence between cases in the same group'],
+  redundancy: ['Análise de redundância', 'Redundancy analysis'],
+  cta: ['Análise confirmatória de tétrades', 'Confirmatory tetrad analysis'],
+  copula: ['Análise de endogeneidade', 'Endogeneity analysis'],
+  pcm: ['Contribuição preditiva do mediador', 'Predictive contribution of the mediator'],
+  pos: ['Segmentação orientada à predição', 'Prediction-oriented segmentation'],
+  tree: ['Heterogeneidade segundo variáveis observadas (PATHMOX)', 'Heterogeneity by observed variables (PATHMOX)'],
+  fimix: ['Heterogeneidade não observada (FIMIX-PLS)', 'Unobserved heterogeneity (FIMIX-PLS)'],
+  curves: ['Efeitos não lineares', 'Nonlinear effects'],
+  models: ['Comparação de modelos', 'Model comparison'],
+  nca: ['Análise de condição necessária', 'Necessary condition analysis'],
+  qca: ['Análise qualitativa comparativa (fsQCA)', 'Qualitative comparative analysis (fsQCA)'],
+  cbsem: ['Estimação por CB-SEM', 'CB-SEM estimation'],
+  invariance: ['Invariância da mensuração entre grupos', 'Measurement invariance between groups'],
+  groups: ['Análise multigrupo', 'Multigroup analysis'],
+}

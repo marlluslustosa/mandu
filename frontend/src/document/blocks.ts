@@ -68,7 +68,7 @@ export interface Doc {
 }
 
 type Value = string | number | Rich
-/** `_itálico_` e `**negrito**` valem só no texto fixo: um indicador chamado `comp_1` entra como está. */
+/** `_itálico_` e `**negrito**` valem só no texto fixo: um indicador chamado `comp_1` entra como está. Dentro de uma palavra, como em um DOI, o sublinhado é só um sublinhado. */
 export function rich(fixed: TemplateStringsArray | string[], ...values: Value[]): Rich {
   const out: Rich = []
   let [italic, bold] = [false, false]
@@ -76,7 +76,7 @@ export function rich(fixed: TemplateStringsArray | string[], ...values: Value[])
     if (text) out.push({ text, ...(italic ? { italic } : {}), ...(bold ? { bold } : {}) })
   }
   fixed.forEach((s, i) => {
-    for (const part of s.split(/(\*\*|_)/)) {
+    for (const part of s.split(/(\*\*|(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}]))/u)) {
       if (part === '_') italic = !italic
       else if (part === '**') bold = !bold
       else add(part)
@@ -121,15 +121,23 @@ const BOLD = 1.08
 export function fit(g: Pick<Grid, 'head' | 'rows' | 'strong'>, page: number, pad: (size: number) => number): { size: number; widths: number[] } {
   const cells = (i: number, size: (s: string) => number) =>
     Math.max(size(g.head[i]) * BOLD, ...g.rows.map((r, k) => size(r[i] ?? '') * (g.strong?.has(`${k},${i}`) ? BOLD : 1)))
-  const sizes = [10, 9, 8, 7]
   const need = (size: number) => g.head.map((_, i) => Math.min(page * 0.4, cells(i, longest) * size + 2 * pad(size) + 1.5))
-  const size = sizes.find((k) => need(k).reduce((a, b) => a + b, 0) <= page) ?? 7
-  const least = need(size)
-  const want = g.head.map((_, i) => Math.max(least[i], Math.min(page * 0.55, cells(i, (s) => measure(s)) * size + 2 * pad(size) + 1.5)))
-  const [low, high] = [least.reduce((a, b) => a + b, 0), want.reduce((a, b) => a + b, 0)]
-  // Cabe tudo em uma linha: a folga se divide por igual. Não cabe: cada coluna cede na mesma proporção.
-  const widths = high <= page
-    ? want.map((w) => w + (page - high) / want.length)
-    : least.map((w, i) => (low >= page ? (w * page) / low : w + ((want[i] - w) * (page - low)) / (high - low)))
+  const sum = (v: number[]) => v.reduce((a, b) => a + b, 0)
+  // O cabeçalho pode ocupar mais de uma linha; quem pede largura é o texto das linhas.
+  const body = g.head.map((_, i) => Math.max(0, ...g.rows.map((r, k) => measure(r[i] ?? '') * (g.strong?.has(`${k},${i}`) ? BOLD : 1))))
+  const share = (size: number) => {
+    const least = need(size)
+    const want = g.head.map((h, i) => Math.max(least[i], Math.min(page * 0.55, Math.max((measure(h) * BOLD) / 2, body[i]) * size + 2 * pad(size) + 1.5)))
+    const [low, high] = [sum(least), sum(want)]
+    // Cabe tudo em uma linha: a folga se divide por igual. Não cabe: cada coluna cede na mesma proporção.
+    return high <= page
+      ? want.map((w) => w + (page - high) / want.length)
+      : least.map((w, i) => (low >= page ? (w * page) / low : w + ((want[i] - w) * (page - low)) / (high - low)))
+  }
+  const fits = [10, 9, 8, 7].filter((k) => sum(need(k)) <= page)
+  // Coluna de texto espremida entre números: antes de passar de três linhas, a letra diminui.
+  const lines = (size: number, w: number[]) => Math.max(...w.map((x, i) => (body[i] * size) / (x - 2 * pad(size))))
+  const size = fits.find((k) => k >= 8 && lines(k, share(k)) <= 2.6) ?? (fits.includes(8) ? (lines(8, share(8)) < 0.8 * lines(fits[0], share(fits[0])) ? 8 : fits[0]) : fits[0] ?? 7)
+  const widths = share(size)
   return { size, widths }
 }

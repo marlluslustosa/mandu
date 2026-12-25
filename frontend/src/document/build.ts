@@ -113,15 +113,17 @@ export function writer({ project, lang, now }: Pick<DocumentInput, 'project' | '
     return { kind: 'figure', id: `figura${k}`, label: `${t('Figura', 'Figure')} ${k}`, caption, ...f, source }
   }
   const p = (text: Rich): Block => ({ kind: 'p', text })
-  /** "na Tabela 5", "nas Tabelas 3 e 4 e no Quadro 2". */
-  function where(labels: string[]): string {
-    const of = (word: string) => labels.filter((l) => l.startsWith(word)).map((l) => l.slice(word.length + 1))
-    const say = (word: string, one: string, many: string) => {
-      const k = of(word)
-      return k.length ? [k.length > 1 ? `${many} ${word}s ${listing(k, and)}` : `${one} ${word} ${k[0]}`] : []
-    }
-    return (lang === 'pt' ? [...say('Tabela', 'na', 'nas'), ...say('Quadro', 'no', 'nos')] : [...say('Table', 'in', 'in'), ...say('Chart', 'in', 'in')]).join(` ${and} `)
+  /** "Tabelas 3 e 4 e Quadro 2". */
+  function naming(labels: string[], at: (word: string, many: boolean) => string = () => ''): string {
+    const words = lang === 'pt' ? ['Tabela', 'Quadro', 'Figura'] : ['Table', 'Chart', 'Figure']
+    return listing(words.flatMap((word) => {
+      const k = labels.filter((l) => l.startsWith(word)).map((l) => l.slice(word.length + 1))
+      return k.length ? [`${at(word, k.length > 1)}${word}${k.length > 1 ? 's' : ''} ${listing(k, and)}`] : []
+    }), and)
   }
+  /** "na Tabela 5", "nas Tabelas 3 e 4 e no Quadro 2". */
+  const where = (labels: string[]): string =>
+    lang === 'pt' ? naming(labels, (word, many) => `n${word === 'Quadro' ? 'o' : 'a'}${many ? 's' : ''} `) : `in ${naming(labels)}`
   const upFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
   /** Minúscula no início da alínea, sem mexer em siglas nem em nomes do usuário. */
   const downFirst = (s: string) => (/^[\p{Lu}][\p{Ll}]/u.test(s) && !/^(Bootstrapping|PLSpredict)/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s)
@@ -485,7 +487,7 @@ export function writer({ project, lang, now }: Pick<DocumentInput, 'project' | '
   })()
   const lines = (): StepLine[] => steps.map((s, i) => ({ number: number(i), title: titles[i], when: stamp(s.entries[0].at), gist: gist(s) }))
 
-  return { t, x, n, f, and, steps, used, cite, toolCall, date, time, stamp, accessed, p, grid, figure, reportTable, snap, boot, pred, number, titles, introOf, done, lines, explained, verdicts, settingsText, bootText, predText, entries, where }
+  return { t, x, n, f, and, steps, used, cite, toolCall, date, time, stamp, accessed, p, grid, figure, reportTable, snap, boot, pred, number, titles, introOf, done, lines, explained, verdicts, settingsText, bootText, predText, entries, naming, where }
 }
 
 /** Os passos, para a janela que antecede a exportação. */

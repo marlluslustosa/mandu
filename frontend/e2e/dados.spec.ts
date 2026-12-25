@@ -421,6 +421,8 @@ test('descritivas: por grupo, com raincloud e histograma, e imagem salva', async
   // O relatório de análise vale também sem modelo.
   await app.getByRole('button', { name: 'Exportar', exact: true }).click()
   await app.getByRole('menuitem', { name: /Relatório de análise/ }).click()
-  await expect(app.locator('.paper')).toContainText('As descritivas mostram como as respostas se distribuem')
-  await expect(app.locator('.paper')).toContainText('Limites da análise')
+  await expect(app.locator('.paper')).toContainText('A estatística descritiva resume a distribuição de cada variável.')
+  // Só com descritivas, a ressalva não fala de associações que ninguém testou.
+  await expect(app.locator('.paper')).toContainText('Não foram testadas relações entre variáveis de interesse')
+  await expect(app.locator('.paper')).not.toContainText('Os resultados expressam associações estatísticas')
 })

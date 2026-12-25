@@ -60,7 +60,9 @@ function aligned(spec: EngineSpec, data: EngineData, o: ModelsOptions): { spec: 
   const keep = data[0].map((_, r) => r).filter((r) => all.every((m) => m.data.every((c) => c[r] !== null)))
   return all.map((m) => ({ spec: m.spec, data: m.data.map((c) => keep.map((r) => c[r])) }))
 }
-const outcomesOf = (o: ModelsOptions, spec: EngineSpec) => spec.constructs.map((c) => c.id).filter((id) => o.rivals!.some((r) => r.shared[id]))
+/** Só se compara um resultado que algum dos modelos explique: sem preditor em nenhum, o BIC é o mesmo em todos. */
+const outcomesOf = (o: ModelsOptions, spec: EngineSpec) => spec.constructs.map((c) => c.id).filter((id) => o.rivals!.some((r) => r.shared[id])
+  && (spec.paths.some(([, to]) => to === id) || o.rivals!.some((r) => r.spec.paths.some(([, to]) => to === r.shared[id]))))
 /** Nome do resultado dentro do modelo `m`; o zero é o atual. */
 const nameIn = (o: ModelsOptions, m: number, id: string): string | undefined => (m ? o.rivals![m - 1].shared[id] : id)
 

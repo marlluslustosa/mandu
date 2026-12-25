@@ -26,8 +26,10 @@ export function ipmaSection(e: Estimate, spec: EngineSpec, t: T, L: (id: string)
     if (!rows.length) continue
     const main = finals.includes(to)
     const needed = (id: string) => !!nca?.pairs.some((p) => p.from === id && p.to === to && isNecessary(p))
-    const cross = { x: mean(rows.map((r) => r.x)), y: mean(rows.map((r) => r.y)) }
-    const first = (r: { x: number; y: number }) => rows.length > 1 && r.x > 0 && r.x >= cross.x && r.y < cross.y
+    // Só quem eleva o destino concorre à prioridade; as médias são as desses.
+    const up = rows.filter((r) => r.x > 0)
+    const cross = { x: mean(up.map((r) => r.x)), y: mean(up.map((r) => r.y)) }
+    const first = (r: { x: number; y: number }) => up.length > 1 && r.x > 0 && r.x >= cross.x && r.y < cross.y
     tables.push({
       title: t(`Para melhorar ${L(to)}`, `To improve ${L(to)}`), corner: t('Constructo', 'Construct'), detail: !main,
       columns: [t('Importância', 'Importance'), t('Desempenho (0 a 100)', 'Performance (0 to 100)'), ...(nca ? [t('Pode faltar?', 'Can it be missing?')] : []), t('Leitura', 'Reading')],
@@ -45,10 +47,12 @@ export function ipmaSection(e: Estimate, spec: EngineSpec, t: T, L: (id: string)
       const [hi, lo] = [Math.max(...rows.map((r) => r.x)), Math.min(0, ...rows.map((r) => r.x))]
       plots.push({
         title: t(`Importância e desempenho para ${L(to)}`, `Importance and performance for ${L(to)}`), x: t('Importância', 'Importance'), y: t('Desempenho', 'Performance'),
-        points: rows.map((r) => ({ name: L(r.id), x: r.x, y: r.y })), cross, zone: t('prioridade', 'priority'),
+        // A prioridade só existe entre os que elevam o destino: sem efeito positivo, não há canto a destacar.
+        points: rows.map((r) => ({ name: L(r.id), x: r.x, y: r.y })), ...(hi > 0 ? { cross, zone: t('prioridade', 'priority') } : {}),
         xRange: [lo * 1.1, (hi || 0.1) * 1.15], yRange: [Math.min(0, ...rows.map((r) => r.y)), Math.max(100, ...rows.map((r) => r.y))],
       })
       const top = rows.filter(first)
+      if (hi <= 0) advice.push(t(`Aqui, todos os constructos diminuem ${L(to)}. Se a meta é diminuir, comece pelos de importância mais negativa.`, `Here, every construct lowers ${L(to)}. If the goal is to lower it, start with those with the most negative importance.`))
       if (top.length) advice.push(t(`Para melhorar ${L(to)}, comece por ${top.map((r) => L(r.id)).join(', ')}: a influência é grande e ainda há espaço para crescer.`, `To improve ${L(to)}, start with ${top.map((r) => L(r.id)).join(', ')}: the influence is large and there is still room to grow.`))
       const must = rows.filter((r) => needed(r.id))
       if (must.length) advice.push(t(`${must.map((r) => L(r.id)).join(', ')}: condição necessária para ${L(to)}. Garanta o mínimo antes de melhorar o resto.`, `${must.map((r) => L(r.id)).join(', ')}: necessary condition for ${L(to)}. Secure the minimum before improving the rest.`))

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { inSentence, parenthesis, references, screenCite, sortRefs, type RefKey, withoutLoneLetters } from '../src/report/references.ts'
+import { flat, marked } from '../src/document/blocks.ts'
+import { inSentence, parenthesis, references, screenCite, sortRefs, type Reference, type RefKey, withoutLoneLetters } from '../src/report/references.ts'
+import { groupBy } from './report.ts'
 
 describe('citações', () => {
   it('tela, parênteses e frase', () => {
@@ -20,7 +22,28 @@ describe('citações', () => {
   })
 })
 
+describe('o texto da referência no documento', () => {
+  it('sai como foi cadastrado, com o sublinhado do DOI e só o título em destaque', () => {
+    for (const k of Object.keys(references) as RefKey[]) {
+      const { full, link } = references[k]
+      const text = marked(full)
+      expect(flat(text), k).toBe(full.replaceAll('**', ''))
+      expect(text.filter((x) => x.italic), k).toEqual([])
+      expect(text.filter((x) => x.bold), k).toHaveLength(1)
+      const doi = full.match(/DOI: (\S+)\.$/)?.[1]
+      if (doi) expect(decodeURI(link!), k).toBe(`https://doi.org/${doi}`)
+    }
+  })
+})
+
 describe('duas obras do mesmo autor e ano', () => {
+  it('têm letras diferentes, também na referência completa', () => {
+    const groups = groupBy(Object.values(references) as Reference[], (r) => `${r.names.length > 3 ? r.names[0] : r.names.join()} ${r.year}`).filter((g) => g.length > 1)
+    for (const g of groups) {
+      expect(new Set(g.map((r) => r.letter)).size, g[0].full).toBe(g.length)
+      for (const r of g) expect(r.full).toContain(`${r.year}${r.letter}.`)
+    }
+  })
   const body = [{ kind: 'p', text: [{ text: 'Dijkstra e Henseler (2015b, p. 3) e (Dijkstra; Henseler, 2015a)' }] }]
   it('a letra do ano só fica quando as duas são citadas', () => {
     expect(withoutLoneLetters(body, ['dijkstra2015', 'dijkstra2015a'])).toEqual(body)

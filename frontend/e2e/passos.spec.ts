@@ -144,7 +144,7 @@ test('relatório de análise: lido na tela, com objetivo do estudo, e baixado no
   await expect(paper).toContainText('Avaliação do modelo')
   await app.getByText('Capa e dados do estudo (opcional)').click()
   await app.getByLabel('Objetivo do estudo').fill('verificar o que explica a lealdade')
-  await expect(paper).toContainText('Objetivo da análise, conforme informado: verificar o que explica a lealdade.')
+  await expect(paper).toContainText('Objetivo da análise, conforme informado pelo responsável: verificar o que explica a lealdade.')
   const get = async (kind: string) => {
     const [d] = await Promise.all([app.waitForEvent('download', { timeout: 50_000 }), app.getByRole('button', { name: `Baixar ${kind}` }).click()])
     return { name: d.suggestedFilename(), bytes: await readFile(await d.path()) }
