@@ -49,7 +49,8 @@ export function ipmaSection(e: Estimate, spec: EngineSpec, t: T, L: (id: string)
         title: t(`Importância e desempenho para ${L(to)}`, `Importance and performance for ${L(to)}`), x: t('Importância', 'Importance'), y: t('Desempenho', 'Performance'),
         // A prioridade só existe entre os que elevam o destino: sem efeito positivo, não há canto a destacar.
         points: rows.map((r) => ({ name: L(r.id), x: r.x, y: r.y })), ...(hi > 0 ? { cross, zone: t('prioridade', 'priority') } : {}),
-        xRange: [lo * 1.1, (hi || 0.1) * 1.15], yRange: [Math.min(0, ...rows.map((r) => r.y)), Math.max(100, ...rows.map((r) => r.y))],
+        // O zero fica sempre à vista. Com todos os efeitos negativos, ele é a ponta direita.
+        xRange: [lo * 1.1, hi > 0 ? hi * 1.15 : -lo * 0.06 || 0.1], yRange: [Math.min(0, ...rows.map((r) => r.y)), Math.max(100, ...rows.map((r) => r.y))],
       })
       const top = rows.filter(first)
       if (hi <= 0) advice.push(t(`Aqui, todos os constructos diminuem ${L(to)}. Se a meta é diminuir, comece pelos de importância mais negativa.`, `Here, every construct lowers ${L(to)}. If the goal is to lower it, start with those with the most negative importance.`))

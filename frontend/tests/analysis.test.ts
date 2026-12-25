@@ -20,7 +20,7 @@ const { dataDefinition } = await import('../src/stats/index.ts')
 const { dataKey, gather } = await import('../src/stats/columns.ts')
 const { concepts } = await import('../src/document/concepts.ts')
 const { references } = await import('../src/report/references.ts')
-import { asksReader, casual, citations, digits, lettering, told, uncalled } from './report.ts'
+import { asksReader, casual, citations, digits, lettering, outside, told, uncalled } from './report.ts'
 import type { Block, Doc } from '../src/document/blocks.ts'
 import type { Construct, Dataset, Model } from '../src/model/types.ts'
 import type { Results } from '../src/state/analysis.ts'
@@ -83,7 +83,7 @@ function drawn(seed: number): Project {
   return { ...made(), dataset: { name: 'sorteada', rows: n, columns, missingCodes: [], revision: 1 } as unknown as Dataset, models: [model] }
 }
 // eslint-disable-next-line no-control-regex
-const clean = (d: Doc) => { const bad = whole(d).match(/.{0,60}(?:undefined|NaN|\bnull\b(?! (?:or (?:even|of)|hypothes))|[\u0001-\u0003]|\[object|no texto\)|in the text\)|\.\.|\( | ,).{0,40}/); expect(bad?.[0]).toBeUndefined(); expect(citations(d)).toEqual([]); expect(uncalled(d)).toEqual([]); expect(casual(prose(d))).toEqual([]); expect(lettering(d).filter((v) => casual(v).length)).toEqual([]); expect(digits(d)).toEqual([]) }
+const clean = (d: Doc) => { const bad = whole(d).match(/.{0,60}(?:undefined|NaN|\bnull\b(?! (?:or (?:even|of)|hypothes))|[\u0001-\u0003]|\[object|no texto\)|in the text\)|\.\.|\( | ,).{0,40}/); expect(bad?.[0]).toBeUndefined(); expect(citations(d)).toEqual([]); expect(uncalled(d)).toEqual([]); expect(casual(prose(d))).toEqual([]); expect(lettering(d).filter((v) => casual(v).length)).toEqual([]); expect(digits(d)).toEqual([]); expect(outside(d)).toEqual([]) }
 
 describe('relatório de análise por regras', () => {
   it('modelo bom: atende, com cada hipótese dita pelo nome', () => {
@@ -153,6 +153,14 @@ describe('relatório de análise por regras', () => {
     expect(x).toContain('uma redução média de')
     expect(x).toContain('H2 não foi apoiada')
     expect(x).toMatch(/não demonstra a ausência de relação/)
+  })
+  it('todos os efeitos negativos: nenhum antecedente some do mapa de importância', () => {
+    const p = made({ b1: -0.5, b2: -0.3 })
+    const d = report(p, solve(p, { boot: 60 }))
+    clean(d)
+    const map = d.body.find((b) => b.kind === 'figure' && b.caption.startsWith('Mapa de importância'))
+    expect(map && 'svg' in map && [...map.svg.matchAll(/<circle/g)].length).toBe(2)
+    expect(lettering(d)).toEqual(expect.arrayContaining(['Variável 1', 'Variável 2']))
   })
   it('modelos sorteados: toda relação é relatada, com a decisão que os números dão', () => {
     for (let seed = 1; seed <= 24; seed++) {

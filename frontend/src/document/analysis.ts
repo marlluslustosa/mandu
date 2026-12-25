@@ -192,7 +192,7 @@ export function buildAnalysis({ project, results, cover, lang, now }: AnalysisIn
     abstract: plain([
       dataset ? t(`Este relatório apresenta a análise da base de dados ${quote(dataset.name)}, com ${k.count(dataset.rows, 'caso', 'casos')}.`, `This report presents the analysis of the data set ${quote(dataset.name)}, with ${k.count(dataset.rows, 'case', 'cases')}.`) : '',
       pls ? t(`O modelo ${quote(model.name)} foi estimado por ${foreign ? 'modelagem baseada em componentes' : 'PLS-SEM'}.`, `The model ${quote(model.name)} was estimated by ${foreign ? 'component-based modeling' : 'PLS-SEM'}.`) : '',
-      opinion ? flat((opinion as { text: Rich }).text).replace(/ \((Quadro|Tabela|Chart|Table) \d+\)/, '') : '',
+      opinion ? flat((opinion as { text: Rich }).text).replace(/ \((Quadro|Tabela|Table) \d+\)/, '') : '',
       free.sections.length ? t(`${e ? 'Inclui ainda' : 'Inclui'} ${free.sections.length} ${s(free.sections.length, 'análise realizada', 'análises realizadas')} diretamente sobre os dados.`, `It ${e ? 'also includes' : 'includes'} ${free.sections.length} ${s(free.sections.length, 'analysis', 'analyses')} performed directly on the data.`) : '',
     ].filter(Boolean).join(' ')),
     keywords: pls ? [t('análise de dados', 'data analysis'), t('modelagem de equações estruturais', 'structural equation modeling'), 'PLS-SEM'] : [t('análise de dados', 'data analysis'), t('estatística', 'statistics')],

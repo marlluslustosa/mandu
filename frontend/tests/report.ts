@@ -62,3 +62,15 @@ export const lettering = (d: Doc): string[] =>
 
 /** Frases que começam com algarismo, o que a redação acadêmica evita. "p. 118" e "v. 4" não são fim de frase. */
 export const digits = (d: Doc): string[] => d.body.flatMap((b) => (b.kind === 'p' ? flat(b.text).match(/(?:^|(?:[\p{L}\d%)”"]{2}|[\d)])[.!?] )\d[^.]{0,60}/gu) ?? [] : []))
+
+/** Pontos e linhas desenhados fora da figura, onde ninguém os vê. */
+export const outside = (d: Doc): string[] => d.body.flatMap((b) => {
+  if (b.kind !== 'figure') return []
+  const [, x0, y0, w, h] = (b.svg.match(/viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"/) ?? []).map(Number)
+  const at = [
+    ...[...b.svg.matchAll(/<circle[^>]*?cx="([-\d.e]+)"[^>]*?cy="([-\d.e]+)"/g)].map((m) => [Number(m[1]), Number(m[2])]),
+    ...[...b.svg.matchAll(/<polyline[^>]*?points="([^"]+)"/g)].flatMap((m) => m[1].trim().split(/\s+/).map((v) => v.split(',').map(Number))),
+  ]
+  const out = at.filter(([x, y]) => !(x >= x0 && x <= x0 + w && y >= y0 && y <= y0 + h))
+  return out.length ? [`${b.caption}: ${out.length} de ${at.length}, como ${out[0].join(' ')} em ${[x0, y0, w, h].join(' ')}`] : []
+})

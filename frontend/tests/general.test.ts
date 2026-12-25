@@ -1,4 +1,4 @@
-import { asksReader, casual, citations, digits, told as toldIn, lettering, uncalled } from './report.ts'
+import { asksReader, casual, citations, digits, told as toldIn, lettering, outside, uncalled } from './report.ts'
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -146,6 +146,7 @@ describe('análises estatísticas gerais, como o usuário as vê', () => {
       expect(asksReader(text)).toEqual([])
       expect(casual(text)).toEqual([])
       expect(digits(doc)).toEqual([])
+      expect(outside(doc)).toEqual([])
       expect(citations(doc)).toEqual([])
       expect(uncalled(doc)).toEqual([])
       if (process.env.GUARDA_R) writeFileSync(join(process.env.GUARDA_R, `figuras-${lang}.txt`), lettering(doc).join('\n'))

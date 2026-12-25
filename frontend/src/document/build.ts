@@ -103,10 +103,11 @@ export function writer({ project, lang, now }: Pick<DocumentInput, 'project' | '
   // -------------------------------------------------------------- tabelas e figuras
   const count = { grid: 0, frame: 0, figure: 0 }
   const source = t('Fonte: elaboração própria, com o ', 'Source: prepared by the author, with ') + `${toolName(t)} (${TOOL.call}, ${TOOL.year}).`
-  /** Tabela traz números; quadro, texto. */
+  /** Tabela traz números; quadro, texto. Em inglês não há essa distinção: tudo é "Table", em uma só sequência. */
   function grid(g: Omit<Grid, 'kind' | 'id' | 'label' | 'source'>): Grid {
-    const k = g.closed ? ++count.frame : ++count.grid
-    return { ...g, kind: 'grid', id: `${g.closed ? 'quadro' : 'tabela'}${k}`, label: `${g.closed ? t('Quadro', 'Chart') : t('Tabela', 'Table')} ${k}`, source }
+    const frame = g.closed && lang === 'pt'
+    const k = frame ? ++count.frame : ++count.grid
+    return { ...g, kind: 'grid', id: `${frame ? 'quadro' : 'tabela'}${k}`, label: `${frame ? 'Quadro' : t('Tabela', 'Table')} ${k}`, source }
   }
   function figure(caption: string, f: { svg: string; width: number; height: number }): Block {
     const k = ++count.figure
@@ -115,7 +116,7 @@ export function writer({ project, lang, now }: Pick<DocumentInput, 'project' | '
   const p = (text: Rich): Block => ({ kind: 'p', text })
   /** "Tabelas 3 e 4 e Quadro 2". */
   function naming(labels: string[], at: (word: string, many: boolean) => string = () => ''): string {
-    const words = lang === 'pt' ? ['Tabela', 'Quadro', 'Figura'] : ['Table', 'Chart', 'Figure']
+    const words = lang === 'pt' ? ['Tabela', 'Quadro', 'Figura'] : ['Table', 'Figure']
     return listing(words.flatMap((word) => {
       const k = labels.filter((l) => l.startsWith(word)).map((l) => l.slice(word.length + 1))
       return k.length ? [`${at(word, k.length > 1)}${word}${k.length > 1 ? 's' : ''} ${listing(k, and)}`] : []
