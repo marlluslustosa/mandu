@@ -158,7 +158,7 @@ function SectionView({ s }: { s: Section }) {
       ) : null}
       {s.text ? <WriteUp parts={s.text} /> : null}
       {s.plots?.map((p) => <SlopeChart key={`${p.title}${p.moderator}`} plot={p} />)}
-      {s.graphs?.map((p) => <GraphChart key={p.title} plot={p} />)}
+      {s.graphs?.map((p) => <GraphChart key={p.title} plot={p} run={s.run} />)}
       {s.tables.map((tb, i) =>
         tb.detail ? (
           <details key={i} className="more"><summary>{tb.title}</summary><TableView tb={{ ...tb, title: undefined }} title={tb.title ?? s.title} /></details>

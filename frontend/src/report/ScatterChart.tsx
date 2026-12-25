@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { formatNumber, useT, type Lang } from '../i18n.ts'
 import { ink, line, muted, reflective, sans } from '../ui/palette.ts'
+import { ChartFrame } from './ChartFrame.tsx'
 import type { ScatterPlot } from './types.ts'
 
 const W = 480
@@ -71,15 +72,16 @@ export function Scatter({ plot, lang }: { plot: ScatterPlot; lang: Lang }) {
 export function ScatterChart({ plot }: { plot: ScatterPlot }) {
   const { lang } = useT()
   return (
-    <figure className="chart">
-      <figcaption>{plot.title}</figcaption>
-      {plot.lines ? (
+    <ChartFrame
+      title={plot.title} size={[W, H]} picture={() => scatterSvg(plot, lang)}
+      legend={plot.lines ? (
         <div className="legend">
           {plot.lines.map((l, i) => l.name && <span key={l.name}><svg width="26" height="8" aria-hidden="true"><line x1="1" x2="25" y1="4" y2="4" stroke={styleOf(plot, i).color} strokeWidth="2" strokeDasharray={styleOf(plot, i).dash} /></svg>{l.name}</span>)}
         </div>
       ) : null}
-      <div className="chart-area"><svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={plot.title} fontFamily={sans}><Scatter plot={plot} lang={lang} /></svg></div>
-    </figure>
+    >
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={plot.title} fontFamily={sans}><Scatter plot={plot} lang={lang} /></svg>
+    </ChartFrame>
   )
 }
 

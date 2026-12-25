@@ -63,6 +63,7 @@ export const projectSchema = z.object({
   dataRuns: z.array(z.object({
     uid: z.string(), id: z.string(), key: z.string(), value: z.unknown(),
     options: z.looseObject({ roles: z.record(z.string(), z.array(z.string())), categorical: z.array(z.string()).optional() }),
+    layout: z.record(z.string(), z.tuple([z.number(), z.number()])).optional(),
   })).optional(),
   results: z.record(z.string(), savedResultSchema),
   /** Ausentes em arquivos de antes do registro de passos. */
@@ -100,6 +101,8 @@ interface Actions {
   /** Guarda uma análise só com os dados, ou atualiza a de mesmo identificador. */
   saveDataRun(r: DataRun): void
   removeDataRun(uid: string): void
+  /** Guarda onde ficam os círculos de uma rede; sem lugares, volta ao desenho original. */
+  arrange(uid: string, layout: DataRun['layout']): void
   setCell(column: string, row: number, value: number | string | null): void
   setCover(c: Cover): void
   setConsole(code: string): void
@@ -218,6 +221,7 @@ export const useProject = create<ProjectState>()(
           return { ...p, dataRuns: runs.some((x) => x.uid === r.uid) ? runs.map((x) => (x.uid === r.uid ? r : x)) : [...runs, r] }
         }),
         removeDataRun: (id) => edit((p) => ({ ...p, dataRuns: p.dataRuns?.filter((x) => x.uid !== id) })),
+        arrange: (id, layout) => edit((p) => ({ ...p, dataRuns: p.dataRuns?.map((x) => { if (x.uid !== id) return x; const { layout: _old, ...rest } = x; return layout ? { ...rest, layout } : rest }) })),
         setCell: (column, row, value) =>
           edit((p) => {
             const d = p.dataset

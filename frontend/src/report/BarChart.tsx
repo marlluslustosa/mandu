@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { formatNumber, useT, type Lang } from '../i18n.ts'
 import { ink, line, muted, reflective, sans } from '../ui/palette.ts'
+import { ChartFrame } from './ChartFrame.tsx'
 import type { BarPlot } from './types.ts'
 
 const W = 560
@@ -47,10 +48,9 @@ export function BarChart({ plot }: { plot: BarPlot }) {
   const { lang } = useT()
   const H = height(plot)
   return (
-    <figure className="chart">
-      <figcaption>{plot.title}</figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={`${plot.title}. ${plot.rows.map((r) => `${r.name}: ${formatNumber(r.v, lang, 3)}`).join('; ')}`} fontFamily={sans}><Bars plot={plot} lang={lang} /></svg>
-    </figure>
+    <ChartFrame title={plot.title} size={[W, H]} picture={() => barSvg(plot, lang)}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${plot.title}. ${plot.rows.map((r) => `${r.name}: ${formatNumber(r.v, lang, 3)}`).join('; ')}`} fontFamily={sans}><Bars plot={plot} lang={lang} /></svg>
+    </ChartFrame>
   )
 }
 export function barSvg(plot: BarPlot, lang: Lang): { svg: string; width: number; height: number } {

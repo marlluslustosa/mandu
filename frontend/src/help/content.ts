@@ -356,6 +356,7 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Em Dados, clique em Outras análises e escolha “Quais perguntas puxam as outras?”.', en: 'In Data, click Other analyses and choose “Which questions pull the others?”.' },
       { pt: 'Marque de 5 a 30 perguntas e clique em Iniciar. Se há um modelo desenhado, as perguntas dele já vêm marcadas.', en: 'Check from 5 to 30 questions and click Start. If there is a drawn model, its questions come already checked.' },
       { pt: 'No desenho, a linha grossa é uma ligação forte. A cor do círculo mostra a comunidade.', en: 'In the drawing, a thick line is a strong link. The colour of the circle shows the community.' },
+      { pt: 'Arraste os círculos para arrumar o desenho e use a lupa ou a tela cheia para ver maior. Em Salvar imagem, escolha PNG, SVG, PDF, TIFF ou JPG.', en: 'Drag the circles to tidy up the drawing and use the magnifier or the full screen to see it larger. In Save image, choose PNG, SVG, PDF, TIFF or JPG.' },
       { pt: 'Antes de dizer qual pergunta é a mais central, veja “Dá para confiar nessa ordem?”: a estabilidade precisa passar de 25%.', en: 'Before saying which question is the most central, see “Can this order be trusted?”: stability must be above 25%.' },
     ],
   },

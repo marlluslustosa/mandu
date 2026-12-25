@@ -36,6 +36,8 @@ export interface DataRun {
   key: string
   options: DataOptions
   value: unknown
+  /** Lugar que o usuário deu a cada círculo da rede. */
+  layout?: Record<string, [number, number]>
 }
 
 /** Para o Web Worker, que atende às análises do modelo e às dos dados. */

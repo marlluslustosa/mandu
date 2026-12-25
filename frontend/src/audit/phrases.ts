@@ -35,6 +35,7 @@ export const fileName = (k: FileKind, t: T): string =>
     xlsx: t('Relatório em Excel', 'Report in Excel'), html: t('Relatório em HTML', 'Report in HTML'), docx: t('Relatório em Word', 'Report in Word'),
     tex: t('Relatório em LaTeX', 'Report in LaTeX'), csv: t('Tabelas em CSV', 'Tables in CSV'), json: t('Tabelas em JSON', 'Tables in JSON'), replication: t('Pacote de replicação', 'Replication package'), scores: t('Escores dos constructos em CSV', 'Construct scores in CSV'),
     svg: t('Figura do modelo em SVG', 'Model figure in SVG'), png: t('Figura do modelo em PNG', 'Model figure in PNG'), project: t('Projeto completo', 'Whole project'),
+    chart: t('Imagem de um gráfico', 'Image of a chart'),
     rscript: t('Código R', 'R code'), rdata: t('Dados para o código R', 'Data for the R code'),
     'steps-pdf': t('Passos da execução em PDF', 'Execution steps in PDF'), 'steps-odt': t('Passos da execução em ODT', 'Execution steps in ODT'),
   })[k]

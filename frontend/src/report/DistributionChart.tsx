@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { formatNumber, useT } from '../i18n.ts'
 import { ink, line, muted, sans } from '../ui/palette.ts'
+import { ChartFrame } from './ChartFrame.tsx'
 import type { Distribution } from './types.ts'
 
 const W = 480
@@ -29,8 +30,7 @@ export function DistributionChart({ list }: { list: Distribution[] }) {
       <label className="field">{t('Caminho', 'Path')}
         <select value={at} onChange={(e) => setAt(Number(e.target.value))}>{list.map((o, i) => <option key={o.name} value={i}>{o.name}</option>)}</select>
       </label>
-      <figure className="chart">
-        <figcaption>{title}</figcaption>
+      <ChartFrame title={title} size={[W, H]}>
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title} fontFamily={sans}>
           {counts.map((c, i) => {
             const mid = from + width * (i + 0.5)
@@ -43,7 +43,7 @@ export function DistributionChart({ list }: { list: Distribution[] }) {
           {[d.low, d.high].map((v, i) => <text key={i} x={x(v)} y={floor + 15} textAnchor={i ? 'start' : 'end'} fontSize="11" fill={muted}>{f(v)}</text>)}
           <text x={x(d.original)} y={floor + 31} textAnchor="middle" fontSize="11.5" fontWeight="600" fill={ink}>{f(d.original)}</text>
         </svg>
-      </figure>
+      </ChartFrame>
       <p className="hint">
         {t('Cada barra conta as subamostras com aquela estimativa. As barras escuras formam o intervalo de confiança. O número em negrito é a estimativa da amostra original. ', 'Each bar counts the subsamples with that estimate. The dark bars form the confidence interval. The number in bold is the estimate from the original sample. ')}
         <b>{inside

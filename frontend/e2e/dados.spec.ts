@@ -351,8 +351,53 @@ test('rede psicológica: do exemplo ao desenho, com as comunidades', async ({ ap
   await app.getByLabel(/^Reamostragens/).fill('100')
   await app.getByRole('dialog').getByRole('button', { name: 'Iniciar' }).click()
   await expect(app.locator('.report h1')).toHaveText('Rede: 25 perguntas', { timeout: 60_000 })
-  await expect(app.locator('.report .chart svg').first().locator('circle')).toHaveCount(25)
+  await expect(app.locator('.report .chart-area svg').first().locator('circle')).toHaveCount(25)
   await expect(app.locator('.report .advice')).toContainText('As perguntas formam 4 comunidades')
   // Nenhuma reamostra se perde na divisão do trabalho entre os núcleos.
   await expect(app.locator('.report')).not.toContainText('não tiveram solução')
+
+  // Tamanho na página e tela cheia.
+  const area = app.locator('.chart-area').first()
+  const wide = async () => (await area.boundingBox())!.width
+  const first = await wide()
+  await app.getByRole('button', { name: 'Aumentar o gráfico' }).first().click()
+  expect(await wide()).toBeGreaterThan(first * 1.2)
+  await app.locator('.chart-corner').first().scrollIntoViewIfNeeded()
+  const corner = (await app.locator('.chart-corner').first().boundingBox())!
+  await app.mouse.move(corner.x + 10, corner.y + 10); await app.mouse.down(); await app.mouse.move(corner.x + 110, corner.y + 10, { steps: 4 }); await app.mouse.up()
+  expect(await wide()).toBeGreaterThan(first * 1.35)
+  await app.getByRole('button', { name: 'Ver em tela cheia' }).first().click()
+  await expect(app.getByRole('dialog')).toBeVisible()
+  await app.keyboard.press('Escape')
+  await expect(app.getByRole('dialog')).toBeHidden()
+  expect(Math.abs((await wide()) - first)).toBeLessThan(2)
+
+  // Arrastar um círculo muda o desenho, sobrevive à recarga e vai para o arquivo.
+  const node = app.locator('.chart .node').first()
+  const place = async () => { const b = (await node.locator('circle').boundingBox())!; return [b.x + b.width / 2, b.y + b.height / 2] }
+  await node.scrollIntoViewIfNeeded()
+  const [x, y] = await place()
+  await app.mouse.click(x, y)
+  await expect(app.getByRole('button', { name: 'Voltar ao desenho original' })).toHaveCount(0)
+  await app.mouse.move(x, y); await app.mouse.down(); await app.mouse.move(x - 60, y + 30, { steps: 5 }); await app.mouse.up()
+  const moved = await place()
+  expect(Math.abs(moved[0] - x + 60)).toBeLessThan(3)
+  const save = async (name: RegExp) => {
+    await app.getByRole('button', { name: 'Salvar imagem' }).first().click()
+    const [d] = await Promise.all([app.waitForEvent('download'), app.getByRole('menuitem', { name }).click()])
+    if (process.env.FIGURAS) await d.saveAs(`${process.env.FIGURAS}/${d.suggestedFilename()}`)
+    return readFile(await d.path())
+  }
+  const cx = await node.locator('circle').getAttribute('cx')
+  expect((await save(/^SVG/)).toString()).toContain(`cx="${cx}"`)
+  expect((await save(/^PNG/)).subarray(1, 4).toString()).toBe('PNG')
+  expect((await save(/^PDF/)).subarray(0, 5).toString()).toBe('%PDF-')
+  expect((await save(/^TIFF/)).subarray(0, 2).toString()).toBe('II')
+  expect((await save(/^JPG/)).subarray(0, 2).toString('hex')).toBe('ffd8')
+  await app.waitForTimeout(1500)
+  await app.reload()
+  await go(app, 'Relatório')
+  await expect(node.locator('circle')).toHaveAttribute('cx', cx!)
+  await app.getByRole('button', { name: 'Voltar ao desenho original' }).click()
+  await expect(node.locator('circle')).not.toHaveAttribute('cx', cx!)
 })

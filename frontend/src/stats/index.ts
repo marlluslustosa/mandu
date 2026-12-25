@@ -182,7 +182,7 @@ export function dataReport(runs: DataRun[], d: Dataset | null, t: T): { sections
     if (!d || dataKey(d, run.id, run.options) !== run.key) stale()
     else
       try {
-        sections.push(...definition.sections(run.value).map((s, i) => ({ ...s, ...(d.matrix ? { advice: [...s.advice, matrixNotice(t)] } : {}), id: runSection(run.uid, i), run: run.uid })))
+        sections.push(...definition.sections(run.value).map((s, i) => ({ ...s, ...(run.layout && s.graphs ? { graphs: s.graphs.map((g) => ({ ...g, nodes: g.nodes.map((n) => { const at = run.layout![n.name]; return at ? { ...n, x: at[0], y: at[1] } : n }) })) } : {}), ...(d.matrix ? { advice: [...s.advice, matrixNotice(t)] } : {}), id: runSection(run.uid, i), run: run.uid })))
       } catch {
         stale()
       }

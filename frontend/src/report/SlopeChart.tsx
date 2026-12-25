@@ -1,6 +1,8 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { formatNumber, translator, useT, type Lang } from '../i18n.ts'
 import { ink, line, muted, sans } from '../ui/palette.ts'
+import { ChartFrame } from './ChartFrame.tsx'
+import { slopeSvg } from './figure.tsx'
 import type { SlopePlot } from './types.ts'
 
 /** Nível do moderador é ordenado: um só tom, do claro ao escuro, com traço diferente. */
@@ -84,8 +86,9 @@ export function SlopeChart({ plot, interactive = true }: { plot: SlopePlot; inte
   }
   const title = t(`Efeito de ${plot.x} em ${plot.y} conforme ${plot.moderator}`, `Effect of ${plot.x} on ${plot.y} by ${plot.moderator}`)
   return (
-    <figure className="chart">
-      <figcaption>{title}</figcaption>
+    <ChartFrame
+      title={title} size={[W, H]} picture={() => slopeSvg(plot, lang)}
+      legend={(
       <div className="legend">
         <span>{plot.moderator}:</span>
         {plot.lines.map((l, i) => (
@@ -95,7 +98,8 @@ export function SlopeChart({ plot, interactive = true }: { plot: SlopePlot; inte
           </span>
         ))}
       </div>
-      <div className="chart-area">
+      )}
+    >
         <svg
           viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title} fontFamily={sans} tabIndex={interactive ? 0 : undefined}
           onPointerMove={interactive ? move : undefined} onPointerLeave={() => setAt(null)} onKeyDown={key} onBlur={() => setAt(null)}
@@ -115,7 +119,6 @@ export function SlopeChart({ plot, interactive = true }: { plot: SlopePlot; inte
             ))}
           </div>
         ) : null}
-      </div>
-    </figure>
+    </ChartFrame>
   )
 }
