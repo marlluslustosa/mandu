@@ -29,7 +29,14 @@ function robust(X: Float64Array[], f: NonNullable<ReturnType<typeof leastSquares
   const lever = (r: number, i: number) => { let s = 0; for (let j = 0; j < q; j++) s += f.XX[i * q + j] * X[j][r]; return s }
   if (!cluster) {
     let v = 0
-    for (let r = 0; r < n; r++) { let h = 0; for (let i = 0; i < q; i++) h += X[i][r] * lever(r, i); v += (lever(r, at) * f.e[r] / (1 - h)) ** 2 }
+    for (let r = 0; r < n; r++) {
+      let h = 0
+      for (let i = 0; i < q; i++) h += X[i][r] * lever(r, i)
+      const own = lever(r, at)
+      // O único caso de uma categoria é reproduzido com exatidão: nada diz sobre o erro dos outros.
+      if (1 - h > 1e-10) v += ((own * f.e[r]) / (1 - h)) ** 2
+      else if (own ** 2 > 1e-12 * f.XX[at * (q + 1)]) throw new ModelError('singular', '')
+    }
     return Math.sqrt(v)
   }
   const G = Math.max(...cluster) + 1
@@ -103,7 +110,8 @@ export const causal = {
     if (!chance || !simple || !full) throw new ModelError('singular', '')
     const b = Array.from(chance.b)
     if (b.some((k, i) => i && Math.abs(k * sd(used[i - 1].x)) > 15)) throw new ModelError('separation', v[t0].name)
-    const score = Float64Array.from(rows, (_, r) => b[0] + used.reduce((s, c, i) => s + b[i + 1] * c.x[r], 0))
+    // Pessoas com as mesmas características têm a mesma chance: o arredondamento da conta não pode separá-las.
+    const score = Float64Array.from(rows, (_, r) => Math.round((b[0] + used.reduce((s, c, i) => s + b[i + 1] * c.x[r], 0)) * 1e8) / 1e8)
     const pairs = pairUp(score, treated)
     if (pairs.length < Math.max(8, used.length)) throw new ModelError('noPairs', v[t0].name)
     const kept = pairs.flat()

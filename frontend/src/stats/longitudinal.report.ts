@@ -4,7 +4,7 @@ import { holds, type Level } from '../analyses/invariance.ts'
 import type { Cell, Criterion, Section, Table } from '../report/types.ts'
 import { list2r } from './columns.ts'
 import type { Effect, Estimate, Growth, Panel, PanelModel, Stability, TimeFit } from './longitudinal.ts'
-import { cases, from, mark, num, percent, pvalue, range95 } from './text.ts'
+import { cases, from, known, mark, num, percent, pvalue, range95 } from './text.ts'
 
 /** O nome comum das colunas: nota_1, nota_2 e nota_3 viram "nota". */
 export function stem(names: string[]): string {
@@ -100,7 +100,7 @@ export function panelSection(r: Panel, t: T): Section {
   const head = (e: Effect, same: boolean) => (same ? (e.from === e.to ? t(`${name[e.from]} se mantém`, `${name[e.from]} carries over`) : t(`${name[e.from]} → ${name[e.to]} depois`, `${name[e.from]} → later ${name[e.to]}`)) : step(e))
   const table = (m: PanelModel, title: string, detail = false): Table => ({
     title, corner: t('Efeito', 'Effect'), detail, columns: [t('Padronizado', 'Standardized'), t('Coeficiente', 'Coefficient'), t('Erro-padrão', 'Standard error'), pvalue(t)],
-    rows: [...list(m)].sort((a, b) => Number(a.from === a.to) - Number(b.from === b.to)).map((e) => ({ head: head(e, m.same), cells: [{ v: e.standard, strong: e.p < 0.05 }, { v: e.b }, { v: e.se }, { v: e.p, p: true }] })),
+    rows: [...list(m)].sort((a, b) => Number(a.from === a.to) - Number(b.from === b.to)).map((e) => ({ head: head(e, m.same), cells: [{ v: known(e.standard), strong: e.p < 0.05 }, { v: e.b }, { v: e.se }, { v: e.p, p: true }] })),
     note: m.same ? t('Os efeitos se repetem de um momento para o outro, por isso aparece um só de cada. O padronizado é o do primeiro intervalo.', 'The effects repeat from one moment to the next, so only one of each is shown. The standardized one is that of the first interval.') : t('Cada efeito vai de um momento para o seguinte.', 'Each effect goes from one moment to the next.'),
   })
   const crossed = list(main).filter((e) => e.from !== e.to)

@@ -165,8 +165,8 @@ export function explain(e: unknown, t: T): string {
   const code = e instanceof EngineError ? e.code : ''
   if (code === 'singular')
     return t(
-      'O modelo não tem solução: há indicadores ou constructos redundantes. Procure VIF muito alto, indicadores repetidos ou uma amostra pequena demais.',
-      'The model has no solution: some indicators or constructs are redundant. Look for very high VIF, repeated indicators or a sample that is too small.',
+      'Não há solução com estes dados: alguma coluna repete ou soma outras, ou a amostra é pequena demais. Procure indicadores iguais, VIF muito alto e categorias com poucos casos.',
+      'There is no solution with these data: some column repeats or adds up others, or the sample is too small. Look for identical indicators, very high VIF and categories with few cases.',
     )
   if (code === 'inadmissible')
     return t(
@@ -353,7 +353,7 @@ export async function runPredict(o: PredictOptions): Promise<boolean> {
 
 /** Análises que respeitam os pesos amostrais; as outras contam cada caso uma vez. */
 export const WEIGHTED: ReadonlySet<AnalysisId> = new Set(['curves', 'redundancy'])
-const unweighted = (id: AnalysisId, { spec, data }: EngineInput): [EngineInput['spec'], EngineInput['data']] =>
+export const unweighted = (id: AnalysisId, { spec, data }: EngineInput): [EngineInput['spec'], EngineInput['data']] =>
   [{ ...spec, correlations: undefined, ...(spec.weighted && !WEIGHTED.has(id) ? { weighted: undefined } : {}) }, spec.weighted && !WEIGHTED.has(id) ? data.slice(0, spec.indicators.length) : data]
 
 /** Guarda o segmento de cada caso como uma coluna dos dados. Devolve o nome dela. */

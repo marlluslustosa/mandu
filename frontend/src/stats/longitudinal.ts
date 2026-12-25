@@ -107,7 +107,7 @@ export const growth = {
 
 // ------------------------------------------------------------ painel cruzado
 export type PanelOptions = DataOptions
-export interface Effect extends Estimate { from: 'x' | 'y'; to: 'x' | 'y'; wave: number; standard: number }
+export interface Effect extends Estimate { from: 'x' | 'y'; to: 'x' | 'y'; wave: number; /** Não calculável quando o modelo dá variação negativa a uma das medidas. */ standard: number }
 export interface PanelModel {
   fit: TimeFit
   /** Um efeito por intervalo; iguais em todos quando `same`. */

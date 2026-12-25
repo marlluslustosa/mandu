@@ -1,8 +1,8 @@
 import type { T } from '../i18n.ts'
 import type { Cell, Section } from '../report/types.ts'
 import { list2r, text2r, tick } from './columns.ts'
-import { MAX_TYPES, type Items, type Types } from './latent.ts'
-import { cases, from, mark, percent, pvalue } from './text.ts'
+import { MAX_TYPES, unsettled, type Items, type Types } from './latent.ts'
+import { cases, from, known, mark, percent, pvalue } from './text.ts'
 
 const letter = (i: number) => String.fromCharCode(65 + i)
 const typeName = (i: number, t: T) => t(`Tipo ${letter(i)}`, `Type ${letter(i)}`)
@@ -108,8 +108,9 @@ if (requireNamespace("mclust", quietly = TRUE)) {
 const strength = (a: number, t: T) => (a <= 0 ? t('ao contrário', 'reversed') : a < 0.35 ? t('muito baixa', 'very low') : a < 0.65 ? t('baixa', 'low') : a < 1.35 ? t('moderada', 'moderate') : a < 1.7 ? t('alta', 'high') : t('muito alta', 'very high'))
 export function itemsSection(r: Items, t: T): Section {
   const most = Math.max(...r.items.map((i) => i.b.length))
-  const reversed = r.items.filter((i) => i.a <= 0)
-  const weak = r.items.filter((i) => i.a > 0 && i.a < 0.65)
+  const free = r.items.filter(unsettled)
+  const reversed = r.items.filter((i) => i.a <= 0 && !free.includes(i))
+  const weak = r.items.filter((i) => i.a > 0 && i.a < 0.65 && !free.includes(i))
   const linked = r.linked.filter((l) => l.value > l.limit)
   const rare = r.items.filter((i) => i.count.some((c) => c < 5))
   const best = r.information.reduce((a, p) => (p[1] > a[1] ? p : a))
@@ -130,7 +131,7 @@ export function itemsSection(r: Items, t: T): Section {
       {
         title: t('Quanto cada pergunta separa as pessoas?', 'How much does each question separate people?'), corner: t('Pergunta', 'Question'),
         columns: [t('Discriminação', 'Discrimination'), t('Erro-padrão', 'Standard error'), t('Força', 'Strength'), ...(r.binary ? [t('Dificuldade', 'Difficulty')] : Array.from({ length: most }, (_, i) => t(`Limite ${i + 1}`, `Threshold ${i + 1}`)))],
-        rows: r.items.map((i) => ({ head: i.name, cells: [{ v: i.a, status: mark(i.a >= 0.65) }, { v: i.se }, { v: strength(i.a, t) }, ...Array.from({ length: most }, (_, c): Cell => ({ v: i.b[c] ?? null, digits: 2 }))] })),
+        rows: r.items.map((i) => ({ head: i.name, cells: [{ v: i.a, status: free.includes(i) ? 'bad' : mark(i.a >= 0.65) }, { v: known(i.se) }, { v: free.includes(i) ? t('não se define', 'not defined') : strength(i.a, t) }, ...Array.from({ length: most }, (_, c): Cell => ({ v: i.b[c] ?? null, digits: 2 }))] })),
         ...(r.same ? { note: t('A discriminação é uma só: os dados não pedem uma para cada pergunta.', 'There is a single discrimination: the data do not call for one per question.') } : {}),
       },
       {
@@ -154,12 +155,13 @@ export function itemsSection(r: Items, t: T): Section {
       lines: [{ name: t('Informação', 'Information'), points: r.information }], xRange: [-4, 4], yRange: [0, best[1] * 1.1 || 1],
     }],
     advice: [
+      free.length ? t(`A discriminação de ${free.map((i) => i.name).join(', ')} não se define com estes dados: o valor cresce sem parar. Isso acontece com poucas pessoas, com respostas quase sempre iguais ou quando as perguntas não medem o mesmo assunto. Os outros números desta página também ficam incertos.`, `The discrimination of ${free.map((i) => i.name).join(', ')} is not defined with these data: the value grows without stopping. This happens with few people, with answers that are almost always the same or when the questions do not measure the same subject. The other numbers on this page also become uncertain.`) : '',
       reversed.length ? t(`${reversed.map((i) => i.name).join(', ')} ${reversed.length === 1 ? 'anda' : 'andam'} ao contrário das outras. Se a pergunta foi escrita ao contrário, inverta-a em Preparar os dados e calcule de novo.`, `${reversed.map((i) => i.name).join(', ')} ${reversed.length === 1 ? 'goes' : 'go'} against the others. If the question was worded in reverse, reverse it in Prepare the data and calculate again.`) : '',
       weak.length ? t(`${weak.map((i) => i.name).join(', ')} ${weak.length === 1 ? 'separa' : 'separam'} pouco as pessoas. Releia o texto antes de pensar em retirar.`, `${weak.map((i) => i.name).join(', ')} ${weak.length === 1 ? 'separates' : 'separate'} people little. Reread the wording before considering removal.`) : '',
       linked.length ? t(`${linked.map((l) => `${l.a} e ${l.b}`).join('; ')}: a ligação vai além do que se mede. Veja se dizem quase a mesma coisa, ou se há mais de um assunto no conjunto.`, `${linked.map((l) => `${l.a} and ${l.b}`).join('; ')}: the link goes beyond what is measured. See whether they say almost the same thing, or whether the set has more than one subject.`) : '',
       where ? t(`O conjunto mede melhor ${where}. Para os outros, a pontuação é menos precisa.`, `The set measures best ${where}. For the others, the score is less precise.`) : '',
       rare.length ? t(`Há respostas dadas por menos de 5 pessoas em ${rare.map((i) => i.name).join(', ')}. Os limites delas são incertos.`, `There are answers given by fewer than 5 people in ${rare.map((i) => i.name).join(', ')}. Their thresholds are uncertain.`) : '',
-      !reversed.length && !weak.length && !linked.length ? t('Todas as perguntas separam as pessoas de forma ao menos moderada.', 'All questions separate people at least moderately.') : '',
+      !free.length && !reversed.length && !weak.length && !linked.length ? t('Todas as perguntas separam as pessoas de forma ao menos moderada.', 'All questions separate people at least moderately.') : '',
       t('A análise supõe que as perguntas medem uma coisa só. Confira isso em Análise fatorial.', 'The analysis assumes that the questions measure a single thing. Check this in Factor analysis.'),
     ].filter(Boolean),
   }

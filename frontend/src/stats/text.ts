@@ -7,6 +7,8 @@ export const from = (ref: RefKey, text: string): Criterion => ({ text, source: s
 export const mark = (ok: boolean): Status => (ok ? 'ok' : 'warn')
 export const langOf = (t: T) => t('pt', 'en') as Lang
 export const num = (v: number, t: T, digits = 2) => formatNumber(v, langOf(t), digits)
+/** O que não se pode calcular fica vazio na tabela. */
+export const known = (v: number) => (Number.isNaN(v) ? null : v)
 export const percent = (v: number, t: T, digits = 0) => `${num(100 * v, t, digits)}%`
 export const range95 = (t: T) => [t('2,5%', '2.5%'), t('97,5%', '97.5%')]
 /** Graus de liberdade por extenso. */
@@ -19,7 +21,7 @@ export const named = (column: string, level: string) => (/^(sim|não|yes|no|true
 export const coef = (v: number): Cell => { const a = Math.abs(v); return a >= 1e-6 && a < 5e-4 ? { v, digits: 1 - Math.floor(Math.log10(a)) } : { v } }
 export const pvalue = (t: T) => t('Valor-p', 'P-value')
 /** Fator de Bayes, sem números enormes. */
-export const bayesCell = (v: number, t: T): Cell => ({ v: v > 1000 ? t('> 1.000', '> 1,000') : v < 0.001 ? t('< 0,001', '< 0.001') : v, digits: 2 })
+export const bayesCell = (v: number | null | undefined, t: T): Cell => (typeof v !== 'number' || Number.isNaN(v) ? { v: null } : { v: v > 1000 ? t('> 1.000', '> 1,000') : v < 0.001 ? t('< 0,001', '< 0.001') : v, digits: 2 })
 export const bayesRule = (t: T): Criterion => from('kass1995', t('Fator de Bayes: quantas vezes os dados são mais prováveis se o efeito existe. Acima de 3, há evidência a favor do efeito; abaixo de 0,33, a favor de não haver; no meio, os dados não decidem.', 'Bayes factor: how many times more likely the data are if the effect exists. Above 3, there is evidence for the effect; below 0.33, for its absence; in between, the data do not decide.'))
 /** O fator de Bayes em palavras; só fala quando acrescenta algo ao valor-p. */
 export const bayesSays = (v: number, p: number, t: T): string[] =>

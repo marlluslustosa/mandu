@@ -107,7 +107,7 @@ export function makeKit(w: ReturnType<typeof writer>, lang: Lang, t: T) {
   }
   /** As figuras de uma seção da tela, com a legenda dada; sem legenda, a da própria figura. `words` troca os rótulos da tela pelos termos técnicos. */
   const figs = (x: Section | Pick<Section, 'plots' | 'graphs' | 'bars' | 'scatters' | 'shapes' | 'stacks'>, key: string, title?: (i: number, own: string) => string | null, words: Record<string, string> = {}) => {
-    const reword = (v: unknown): unknown => (typeof v === 'string' ? (words[v] ?? formal(v, lang)) : Array.isArray(v) ? v.map(reword) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([a, z]) => [a, reword(z)])) : v)
+    const reword = (v: unknown): unknown => (typeof v === 'string' ? (Object.hasOwn(words, v) ? words[v] : formal(v, lang)) : Array.isArray(v) ? v.map(reword) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([a, z]) => [a, reword(z)])) : v)
     const { plots, graphs, bars, scatters, shapes, stacks } = x
     const signs: [string, string] = [t('associação positiva', 'positive association'), t('associação negativa', 'negative association')]
     const own = reword({ plots, graphs: graphs?.map((g) => ({ ...g, signs })), bars, scatters, shapes, stacks }) as Section

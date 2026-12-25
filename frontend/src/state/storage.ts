@@ -3,6 +3,7 @@ import { record, recordOpen } from '../audit/record.ts'
 import { translator, useLangStore } from '../i18n.ts'
 import { uid } from '../model/types.ts'
 import { localStore } from './browserStore.ts'
+import { fromFile, toFile } from './fileText.ts'
 import { projectSchema, travelling, useProject, type Project } from './project.ts'
 import { readPlace } from './screen.ts'
 import { useUi } from './ui.ts'
@@ -28,13 +29,13 @@ const EXIT = 'plsweb.saida.'
 function keepExitCopy(p: Project) {
   const slim = p.dataset && storedData.get(p.id) === dataVersion(p.dataset)
   // Se não couber, resta a gravação normal, que pode não terminar.
-  localStore.set(EXIT + p.id, JSON.stringify(slim ? { ...p, slim, dataset: { ...p.dataset, columns: [] } } : p))
+  localStore.set(EXIT + p.id, toFile(slim ? { ...p, slim, dataset: { ...p.dataset, columns: [] } } : p))
 }
 /** Leva ao banco as cópias de saída mais novas que ele. */
 async function recover() {
   for (const key of localStore.keys().filter((k) => k.startsWith(EXIT))) {
     try {
-      const raw = JSON.parse(localStore.get(key) ?? 'null') as { slim?: boolean } | null
+      const raw = fromFile(localStore.get(key) ?? 'null') as { slim?: boolean } | null
       const parsed = projectSchema.safeParse(raw)
       if (parsed.success) {
         const p = parsed.data
@@ -227,5 +228,5 @@ export async function restoreLast(): Promise<void> {
 }
 
 export function parseProjectFile(text: string): Project {
-  return projectSchema.parse(JSON.parse(text))
+  return projectSchema.parse(fromFile(text))
 }

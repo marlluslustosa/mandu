@@ -41,7 +41,8 @@ export function useT(): { t: T; lang: Lang; x: (v: Text) => string } {
 
 /** Número com casas fixas no idioma da interface; travessão para o que não existe. */
 export function formatNumber(v: number | null | undefined, lang: Lang, digits = 3): string {
-  if (v === null || v === undefined || !Number.isFinite(v)) return '–'
+  if (v === null || v === undefined || Number.isNaN(v)) return '–'
+  if (!Number.isFinite(v)) return v > 0 ? '∞' : '−∞'
   const s = v.toFixed(digits)
   const zero = Number(s) === 0 ? s.replace('-', '') : s
   return (lang === 'pt' ? zero.replace('.', ',') : zero).replace('-', '−')

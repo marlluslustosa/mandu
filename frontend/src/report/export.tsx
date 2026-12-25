@@ -8,6 +8,7 @@ import { currentResults, type Results } from '../state/analysis.ts'
 import { allData } from '../stats/columns.ts'
 import { allName, dataReport, dataScript } from '../stats/index.ts'
 import { TOOL, toolName } from '../document/tool.ts'
+import { toFile } from '../state/fileText.ts'
 import { currentModel, useProject } from '../state/project.ts'
 import { currentScreen, useUi } from '../state/ui.ts'
 import { download, safeName } from '../ui/files.ts'
@@ -15,7 +16,7 @@ import { buildReport } from './build.ts'
 import { reportFacts } from './facts.ts'
 import { figureSvg, sectionFigures, toPng } from './figure.tsx'
 import { rData, rObjects, rScript } from './rcode.ts'
-import { escapeHtml, tableHtml } from './render.ts'
+import { cellText, escapeHtml, tableHtml } from './render.ts'
 import type { Section } from './types.ts'
 
 function context() {
@@ -58,7 +59,7 @@ function projectJson(): string {
       svg: model.constructs.length ? figureSvg(model, labels, input).svg : null,
     }
   })
-  return JSON.stringify({ ...project, screen: currentScreen(), derived })
+  return toFile({ ...project, screen: currentScreen(), derived })
 }
 export function exportProject(): void {
   const { project } = useProject.getState()
@@ -80,7 +81,7 @@ function sheetName(s: string, used: Set<string>): string {
 }
 
 export async function exportWorkbook(): Promise<void> {
-  const { sections, name, t, toast } = context()
+  const { sections, name, lang, t, toast } = context()
   if (!sections.length) return
   const { default: write } = await import('write-excel-file/browser')
   const used = new Set<string>()
@@ -96,9 +97,9 @@ export async function exportWorkbook(): Promise<void> {
         ...tb.rows.map((r) => [
           text(r.head),
           ...r.cells.map((c) =>
-            c.v === null ? null
-            : typeof c.v === 'string' ? text(c.v, c.strong)
-            : { value: c.v, type: Number, format: c.digits === 0 ? '0' : c.digits === 2 ? '0.00' : '0.000', ...(c.strong ? { fontWeight: 'bold' as const } : {}) },
+            c.v === null || Number.isNaN(c.v) ? null
+            : typeof c.v === 'string' || !Number.isFinite(c.v) ? text(cellText(c, lang), c.strong)
+            : { value: c.v, type: Number, format: c.digits === 0 ? '0' : `0.${'0'.repeat(c.digits ?? 3)}`, ...(c.strong ? { fontWeight: 'bold' as const } : {}) },
           ),
         ]),
         ...(tb.note ? [[text(tb.note)]] : []), [],

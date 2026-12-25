@@ -127,12 +127,44 @@ function minimize(f: (x: number[]) => number, start: number[]): number[] {
  * constante primeiro; `at`, o grupo de cada linha, de 0 a `count` − 1.
  */
 export function mixed(X: ArrayLike<number>[], y: ArrayLike<number>, Z: ArrayLike<number>[], at: Int32Array, count: number, reml = true): Mixed | null {
+  // A conta corre com as colunas do mesmo tamanho e em torno da média, e volta à unidade de medida no fim:
+  // anos e valores em milhares deixariam a busca sem direção.
+  const tidy = (C: ArrayLike<number>[]) => {
+    const mean = C.map((c, i) => { if (!i) return 0; let s = 0; for (let r = 0; r < c.length; r++) s += c[r]; return s / c.length })
+    const moved = C.map((c, i) => Float64Array.from(c, (v) => v - mean[i]))
+    const size = moved.map((c, i) => { const v = magnitude(c); return v > 1e-9 * Math.abs(mean[i]) ? v : 0 })
+    return { size, columns: moved.map((c, i) => c.map((v) => (size[i] ? v / size[i] : 0))), shift: mean.map((v, i) => (size[i] ? v / size[i] : 0)) }
+  }
+  const [x, z, y0] = [tidy(X), tidy(Z), magnitude(y)]
+  if (!y0 || [...x.size, ...z.size].some((v) => !v)) return null
+  const m = solved(x.columns, Float64Array.from(y, (v) => v / y0), z.columns, at, count, reml, x.shift, z.shift)
+  if (!m) return null
+  const [x0, z0] = [x.size, z.size]
+  const p = X.length
+  const back = (v: number[]) => v.map((b, i) => (b * y0) / x0[i])
+  return {
+    ...m, b: back(m.b), se: back(m.se), low: back(m.low), high: back(m.high), sigma: m.sigma * y0,
+    V: m.V.map((v, i) => (v * y0 * y0) / (x0[Math.floor(i / p)] * x0[i % p])),
+    G: m.G.map((g, i) => g.map((v, j) => (v * y0 * y0) / (z0[i] * z0[j]))), effects: m.effects.map((e) => e.map((v, i) => (v * y0) / z0[i])),
+    deviance: m.deviance + 2 * (reml ? y.length - p : y.length) * Math.log(y0) + (reml ? 2 * x0.reduce((a, v) => a + Math.log(v), 0) : 0),
+  }
+}
+/** Uma covariância de efeitos em torno da média, levada de volta ao ponto zero de cada coluna. */
+function rooted(V: Float64Array, n: number, k: number[]): Float64Array {
+  if (k.every((v) => !v)) return V
+  const out = Float64Array.from(V)
+  for (let j = 1; j < n; j++) { let v = V[j]; for (let i = 1; i < n; i++) v -= k[i] * V[i * n + j]; out[j] = out[j * n] = v; out[0] -= 2 * k[j] * V[j]; for (let i = 1; i < n; i++) out[0] += k[i] * k[j] * V[i * n + j] }
+  return out
+}
+/** Tamanho típico dos valores de uma coluna. */
+export const magnitude = (v: ArrayLike<number>) => { let s = 0; for (let i = 0; i < v.length; i++) s += v[i] * v[i]; return Math.sqrt(s / v.length) }
+function solved(X: Float64Array[], y: Float64Array, Z: Float64Array[], at: Int32Array, count: number, reml: boolean, kx: number[], kz: number[]): Mixed | null {
   const [n, p, q] = [y.length, X.length, Z.length]
-  // Colunas de Z na mesma escala, para a busca andar igual em todas as direções.
-  const scale = Z.map((z) => Math.sqrt(Array.from(z).reduce((a, v) => a + v * v, 0) / n) || 1)
-  const s = sums(X, y, Z.map((z, i) => Float64Array.from(z, (v) => v / scale[i])), at, count)
+  const s = sums(X, y, Z, at, count)
   const start: number[] = []
   for (let j = 0; j < q; j++) for (let i = j; i < q; i++) start.push(i === j ? 0.6 : 0)
+  // Colunas repetidas em X não têm solução com nenhum fator: a busca seria longa e inútil.
+  if (!Number.isFinite(profiled(s, start, reml))) return null
   const theta = minimize((x) => profiled(s, x, reml), start)
   // O sinal de cada coluna do fator é livre: fica o positivo na diagonal.
   for (let j = 0, k = 0; j < q; j++) { const flip = theta[k] < 0 ? -1 : 1; for (let i = j; i < q; i++, k++) theta[k] *= flip }
@@ -140,14 +172,15 @@ export function mixed(X: ArrayLike<number>[], y: ArrayLike<number>, Z: ArrayLike
   if (!f || !(f.rss > 0)) return null
   const sigma = Math.sqrt(f.rss / (reml ? n - p : n))
   const T = triangle(theta, q)
-  const G = scale.map((a, i) => scale.map((b, j) => { let v = 0; for (let k = 0; k < q; k++) v += T[i * q + k] * T[j * q + k]; return (v * sigma * sigma) / (a * b) }))
+  const flat = rooted(Float64Array.from({ length: q * q }, (_, a) => { let v = 0; for (let k = 0; k < q; k++) v += T[Math.floor(a / q) * q + k] * T[(a % q) * q + k]; return v * sigma * sigma }), q, kz)
+  const G = Array.from({ length: q }, (_, i) => Array.from(flat.subarray(i * q, i * q + q)))
   const covariance = (g: Pieces, sd: number) => {
     const I = new Float64Array(p * p)
     for (let i = 0; i < p; i++) I[i * p + i] = 1
     forward(g.L, p, I, p)
     const V = new Float64Array(p * p)
     for (let i = 0; i < p; i++) for (let j = 0; j < p; j++) { let v = 0; for (let k = Math.max(i, j); k < p; k++) v += I[k * p + i] * I[k * p + j]; V[i * p + j] = v * sd * sd }
-    return V
+    return rooted(V, p, kx)
   }
   const V = covariance(f, sigma)
 
@@ -189,8 +222,9 @@ export function mixed(X: ArrayLike<number>[], y: ArrayLike<number>, Z: ArrayLike
     for (let i = 0; i < q; i++) for (let k = 0; k < q; k++) u[i] += T[k * q + i] * r[k]
     forward(I, q, u, 1)
     for (let i = q - 1; i >= 0; i--) { let v = u[i]; for (let k = i + 1; k < q; k++) v -= I[k * q + i] * u[k]; u[i] = v / I[i * q + i] }
-    return Float64Array.from({ length: q }, (_, i) => { let v = 0; for (let k = 0; k <= i; k++) v += T[i * q + k] * u[k]; return v / scale[i] })
+    return Float64Array.from({ length: q }, (_, i) => { let v = 0; for (let k = 0; k <= i; k++) v += T[i * q + k] * u[k]; return v }).map((v, i, e) => (i ? v : e.reduce((s, w, j) => (j ? s - kz[j] * w : s), v)))
   })
+  for (let i = 1; i < p; i++) b[0] -= kx[i] * b[i]
   const crit = df.map((d) => studentCritical(0.05, d))
   return {
     b, se, df, V, sigma, G, deviance: profiled(s, theta, reml), effects, singular: Array.from({ length: q }, (_, j) => T[j * q + j]).some((v) => v < 1e-4),

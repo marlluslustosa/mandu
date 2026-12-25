@@ -1,5 +1,5 @@
 import { chiSquareUpper } from '../core/distributions.ts'
-import { mixed, type Mixed } from '../core/mixed.ts'
+import { magnitude, mixed, type Mixed } from '../core/mixed.ts'
 import { ModelError } from '../core/model.ts'
 import { complete, type Asked, type DataCompute, type DataOptions } from './types.ts'
 
@@ -43,21 +43,25 @@ export const edge = (stat: number, df: number) => { const s = Math.max(0, stat);
 /** Desvio da regressão comum, pela mesma verossimilhança restrita. */
 export function ordinary(X: ArrayLike<number>[], y: ArrayLike<number>): { deviance: number; b: number[]; se: number[] } | null {
   const [n, p] = [y.length, X.length]
-  const A = X.map((a) => X.map((b) => { let s = 0; for (let r = 0; r < n; r++) s += a[r] * b[r]; return s }))
-  const c = X.map((a) => { let s = 0; for (let r = 0; r < n; r++) s += a[r] * y[r]; return s })
+  // Colunas do mesmo tamanho, para a conta não depender da unidade de medida.
+  const size = X.map(magnitude)
+  if (size.some((v) => !(v > 0))) return null
+  const A = X.map((a, i) => X.map((b, j) => { let s = 0; for (let r = 0; r < n; r++) s += a[r] * b[r]; return s / (size[i] * size[j]) }))
+  const c = X.map((a, i) => { let s = 0; for (let r = 0; r < n; r++) s += a[r] * y[r]; return s / size[i] })
   const I = A.map((_, i) => A.map((_v, j) => (i === j ? 1 : 0)))
   let log = 0
   for (let i = 0; i < p; i++) {
     const d = A[i][i]
-    if (!(d > 1e-10)) return null
-    log += Math.log(d)
+    if (!(d > 1e-13)) return null
+    log += Math.log(d) + 2 * Math.log(size[i])
     for (let j = 0; j < p; j++) { A[i][j] /= d; I[i][j] /= d }
     c[i] /= d
     for (let k = 0; k < p; k++) if (k !== i) { const f = A[k][i]; for (let j = 0; j < p; j++) { A[k][j] -= f * A[i][j]; I[k][j] -= f * I[i][j] } c[k] -= f * c[i] }
   }
+  const b = c.map((v, i) => v / size[i])
   let rss = 0
-  for (let r = 0; r < n; r++) rss += (y[r] - X.reduce((s, x, i) => s + x[r] * c[i], 0)) ** 2
-  return { b: c, deviance: log + (n - p) * (1 + Math.log((2 * Math.PI * rss) / (n - p))), se: I.map((v, i) => Math.sqrt((v[i] * rss) / (n - p))) }
+  for (let r = 0; r < n; r++) rss += (y[r] - X.reduce((s, x, i) => s + x[r] * b[i], 0)) ** 2
+  return { b, deviance: log + (n - p) * (1 + Math.log((2 * Math.PI * rss) / (n - p))), se: I.map((v, i) => Math.sqrt((v[i] * rss) / (n - p)) / size[i]) }
 }
 /** Quanto do resultado está entre os grupos. */
 export function clustering(y: ArrayLike<number>, at: Int32Array, count: number): Clustering | null {
@@ -121,7 +125,9 @@ export const multilevel = {
       if (c.levels) { for (const k of seen.slice(1)) { X.push(x.map((w) => (w === k ? 1 : 0))); terms.push({ variable: c.name, level: c.levels[k], reference: c.levels[seen[0]] }) } return }
       const mean = o.split === 'yes' ? average(x) : null
       const inside = mean ? x.map((w, r) => w - mean[r]) : x
-      const spread = (k: Float64Array) => k.some((w) => Math.abs(w - k[0]) > 1e-10)
+      const all = x.reduce((s, w) => s + w, 0) / n
+      const unit = Math.max(...x.map((w) => Math.abs(w - all)))
+      const spread = (k: Float64Array) => k.some((w) => Math.abs(w - k[0]) > 1e-10 * unit)
       // O que não muda dentro do grupo só tem a parte entre grupos, e vice-versa.
       if (!mean) { X.push(x); terms.push({ variable: c.name }) } else {
         if (spread(inside)) { X.push(inside); terms.push({ variable: c.name, part: 'within' }) }

@@ -1,5 +1,5 @@
 import type { EngineData, EngineSpec } from '../contract/engine.ts'
-import { choleskyInverse, crossInformation, expectedInformation, implied, matrices, maximize, observedInformation, type Cell, type CellKind, type GroupData, type Structure } from './covariance.ts'
+import { choleskyInverse, crossInformation, expectedInformation, implied, matrices, maximize, observedInformation, stepOf, type Cell, type CellKind, type GroupData, type Structure } from './covariance.ts'
 import { chiSquareUpper, chiSquareUpperNoncentral, normalCdf } from './distributions.ts'
 import { ModelError } from './model.ts'
 
@@ -243,7 +243,7 @@ export function fitSem(spec: SemSpec, data: EngineData, measurement = false): Se
   }
   const standard = standardOf(sol.x)
   const D = Array.from({ length: s.free }, (_, j) => {
-    const h = 1e-5 * Math.max(1, Math.abs(sol.x[j]))
+    const h = stepOf(H[j * (q + 1)])
     const [a, b] = [h, -h].map((e) => standardOf(sol.x.map((v, i) => (i === j ? v + e : v))))
     return a.map((v, i) => (v - b[i]) / (2 * h))
   })
@@ -276,7 +276,7 @@ export function fitSem(spec: SemSpec, data: EngineData, measurement = false): Se
   const suggestions = !inside ? [] : ext.flatMap((c): Suggestion[] => {
     let left = e.info[c.par * (wide + 1)]
     for (let a = 0; a < s.free; a++) { let r = 0; for (let b = 0; b < s.free; b++) r += inside.inverse[a * s.free + b] * e.info[b * wide + c.par]; left -= e.info[c.par * wide + a] * r }
-    if (left < 1e-10) return []
+    if (!(left > 1e-10 * e.info[c.par * (wide + 1)])) return []
     const change = e.gradient[c.par] / left
     const index = N * e.gradient[c.par] * change
     if (c.kind === 'load') return [{ kind: 'load', from: factors[c.c], to: items[c.r], index, change: (change * Math.sqrt(Omega[c.c * (k + 1)])) / Math.sqrt(Sigma[c.r * (p + 1)]) }]

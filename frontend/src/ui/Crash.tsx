@@ -2,6 +2,7 @@ import { Download, House, RotateCw } from 'lucide-react'
 import { Component, type ReactNode } from 'react'
 import { TOOL } from '../document/tool.ts'
 import { useT, type T } from '../i18n.ts'
+import { toFile } from '../state/fileText.ts'
 import { useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { download, safeName } from './files.ts'
@@ -22,7 +23,7 @@ export function Crashed({ error }: { error: unknown }) {
     location.reload()
   }
   // Sem desenhar nem calcular nada: o erro pode estar justamente aí.
-  const save = () => download(`${safeName(project!.name)}.plsweb`, JSON.stringify(project), 'application/json')
+  const save = () => download(`${safeName(project!.name)}.plsweb`, toFile(project), 'application/json')
   return (
     <main className="crash" role="alert">
       <h1>{t('Um erro parou esta tela', 'An error stopped this screen')}</h1>

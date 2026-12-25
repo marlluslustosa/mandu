@@ -2,11 +2,11 @@ import type { T } from '../i18n.ts'
 import type { Section, Table } from '../report/types.ts'
 import { list2r, text2r, tick } from './columns.ts'
 import type { Compare, Compared, Pair, Repeated } from './compare.ts'
-import { bayesCell, bayesRule, bayesSays, cases, freedom, from, named, num, pvalue, range95, sizeOf } from './text.ts'
+import { bayesCell, bayesRule, bayesSays, cases, freedom, from, known, named, num, pvalue, range95, sizeOf } from './text.ts'
 
 const pairsTable = (pairs: Pair[], t: T, title: string): Table => ({
   title, corner: t('Par', 'Pair'), columns: [t('Diferença', 'Difference'), ...range95(t), t('Valor-p ajustado', 'Adjusted p-value'), t('d de Cohen', "Cohen's d")],
-  rows: pairs.map((x) => ({ head: t(`${x.a} menos ${x.b}`, `${x.a} minus ${x.b}`), cells: [{ v: x.diff, strong: x.holm < 0.05 }, { v: x.low }, { v: x.high }, { v: x.holm, p: true }, { v: x.effect, digits: 2 }] })),
+  rows: pairs.map((x) => ({ head: t(`${x.a} menos ${x.b}`, `${x.a} minus ${x.b}`), cells: [{ v: x.diff, strong: x.holm < 0.05 }, { v: x.low }, { v: x.high }, { v: known(x.holm), p: true }, { v: known(x.effect), digits: 2 }] })),
   note: t('Em negrito, os pares que diferem de verdade. O valor-p já desconta o número de comparações (Holm); a faixa de 95% é a de cada par sozinho.', 'In bold, the pairs that really differ. The p-value already discounts the number of comparisons (Holm); the 95% range is that of each pair on its own.'),
 })
 
@@ -68,7 +68,7 @@ function one(r: Compare, x: Compared, t: T): Section {
       {
         title: t('Conferência', 'Check'), corner: t('O que se confere', 'What is checked'), columns: ['F', pvalue(t)], detail: true,
         rows: [
-          { head: t('Variação parecida nos grupos (Levene)', 'Similar spread in the groups (Levene)'), cells: [{ v: x.spread.stat, digits: 2 }, { v: x.spread.p, p: true }] },
+          { head: t('Variação parecida nos grupos (Levene)', 'Similar spread in the groups (Levene)'), cells: [{ v: x.spread?.stat ?? null, digits: 2 }, { v: x.spread?.p ?? null, p: true }] },
           ...(x.classic ? [{ head: t('ANOVA clássica, para comparar', 'Classic ANOVA, for comparison'), cells: [{ v: x.classic.stat, digits: 2 }, { v: x.classic.p, p: true }] }] : []),
         ],
         note: m ? t('O teste de Welch vale com ou sem variação parecida.', "Welch's test holds with or without similar spread.") : t('Com variação muito desigual e grupos de tamanhos diferentes, leia os valores-p próximos de 0,05 com cautela.', 'With very unequal spread and groups of different sizes, read p-values close to 0.05 with caution.'),

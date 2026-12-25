@@ -103,7 +103,12 @@ function kaplan(name: string, t: number[], d: number[]): Curve {
 export function cox(X: number[][], t: number[], d: number[]): { b: number[]; V: Float64Array; logLik: number; none: number } | null {
   const q = X[0].length
   const mean = X[0].map((_, j) => X.reduce((s, x) => s + x[j], 0) / X.length)
-  const C = X.map((x) => x.map((v, j) => v - mean[j]))
+  // Em desvios-padrão: colunas em bilhões e em milésimos andam no mesmo passo.
+  const unit = mean.map((m, j) => Math.sqrt(X.reduce((s, x) => s + (x[j] - m) ** 2, 0) / X.length))
+  if (unit.some((v) => !(v > 0))) return null
+  const C = X.map((x) => x.map((v, j) => (v - mean[j]) / unit[j]))
+  // Uma categoria já está na unidade em que o coeficiente se lê.
+  const read = unit.map((v, j) => (X.every((x) => x[j] === 0 || x[j] === 1) ? 1 / v : 1))
   const times = [...new Set(t.filter((_, i) => d[i]))].sort((a, b) => a - b)
   const look = (b: number[]) => {
     const e = C.map((x) => Math.exp(x.reduce((s, v, j) => s + v * b[j], 0)))
@@ -142,7 +147,11 @@ export function cox(X: number[][], t: number[], d: number[]): { b: number[]; V: 
     b = b.map((v, a) => v + k * step[a])
     const change = Math.max(...step.map(Math.abs))
     now = next
-    if (change < 1e-10) { const W = inverse(now.H, q); return W && b.every((v, a) => Math.abs(v) < 15 || W[a * q + a] < 1e4) ? { b, V: W, logLik: now.l, none } : null }
+    if (change < 1e-10) {
+      const W = inverse(now.H, q)
+      if (!W || !b.every((v, a) => Math.abs(v * read[a]) < 15 || W[a * q + a] * read[a] ** 2 < 1e4)) return null
+      return { b: b.map((v, a) => v / unit[a]), V: W.map((v, i) => v / (unit[Math.floor(i / q)] * unit[i % q])), logLik: now.l, none }
+    }
   }
   return null
 }

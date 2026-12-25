@@ -2,7 +2,7 @@ import type { EngineData } from '../contract/engine.ts'
 import { studentCritical, studentTwoTailed } from '../core/distributions.ts'
 import { ModelError } from '../core/model.ts'
 import { RRandom } from '../core/rng.ts'
-import { inference, leastSquares } from './fit.ts'
+import { inference, leastSquares, without } from './fit.ts'
 import { complete, type Asked, type DataCompute, type DataOptions } from './types.ts'
 
 export interface ProcessOptions extends DataOptions {
@@ -176,8 +176,16 @@ export const process = {
     for (let k = from; k <= to; k++) {
       const rng = new RRandom(o.seed + k)
       const pick = Array.from({ length: s.n }, () => rng.index(s.n))
-      const b = plans.map((p) => leastSquares(design(p, pick), Float64Array.from(pick, (r) => p.target.x[r]))?.b)
-      if (b.every((v) => v)) out.set(indirects(s, plans, b as Float64Array[]), (k - from) * size)
+      const b = plans.map((p) => {
+        const [X, y] = [design(p, pick), Float64Array.from(pick, (r) => p.target.x[r])]
+        const whole = leastSquares(X, y)?.b
+        if (whole) return whole
+        const part = without(X, (kept) => leastSquares(kept.map((i) => X[i]), y)?.b)
+        return part && Float64Array.from(X, (_, i) => (part.kept.includes(i) ? part.found[part.kept.indexOf(i)] : NaN))
+      })
+      if (!b.every((v) => v)) continue
+      const effects = indirects(s, plans, b as Float64Array[])
+      if (effects.every(Number.isFinite)) out.set(effects, (k - from) * size)
     }
     return out
   },
@@ -219,6 +227,9 @@ export const process = {
 
     const values = s.m.length ? indirects(s, plans, fits.map((f) => f!.b)) : []
     const size = values.length
+    // Sem nenhum sorteio com solução não há faixa, e a falta dela não é um zero.
+    const failed = size ? Array.from({ length: o.samples }, (_, k) => rows[k * size]).filter((v) => !Number.isFinite(v)).length : 0
+    if (s.m.length && failed === o.samples) throw new ModelError('singular', 'sem solução')
     const interval = (i: number): Estimate => {
       const v = Array.from({ length: o.samples }, (_, k) => rows[k * size + i]).filter(Number.isFinite).sort((a, b) => a - b)
       const at = (p: number) => { const h = (v.length - 1) * p; const k = Math.floor(h); return v[k] + (h - k) * ((v[k + 1] ?? v[k]) - v[k]) }
@@ -270,7 +281,7 @@ export const process = {
     return {
       outcome: s.y.name, predictor: s.x.name, mediators: s.m.map((k) => k.name), moderator: s.w?.name, controls: [...new Set(s.c.map((k) => k.name))], order: s.order, where: s.where,
       n: s.n, excluded: data[0].length - s.n, levels: s.levels, equations: eq, probes: s.probes, direct, total, routes, indirect, region, lines,
-      samples: s.m.length ? o.samples : 0, seed: o.seed, failed: size ? Array.from({ length: o.samples }, (_, k) => rows[k * size]).filter((v) => !Number.isFinite(v)).length : 0,
+      samples: s.m.length ? o.samples : 0, seed: o.seed, failed,
     }
   },
 } satisfies DataCompute<ProcessOptions, Process>

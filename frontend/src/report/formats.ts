@@ -5,9 +5,12 @@ import type { Section } from './types.ts'
 
 const TEX: Record<string, string> = {
   '\\': '\\textbackslash{}', '{': '\\{', '}': '\\}', '&': '\\&', '%': '\\%', $: '\\$', '#': '\\#', _: '\\_', '~': '\\textasciitilde{}', '^': '\\textasciicircum{}',
-  '→': '$\\rightarrow$', '×': '$\\times$', '−': '$-$', '²': '\\textsuperscript{2}', '⁻': '\\textsuperscript{$-$}', ...Object.fromEntries([...'⁰¹³⁴⁵⁶⁷⁸⁹'].map((c) => [c, `\\textsuperscript{${'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)}}`])), ρ: '$\\rho$', β: '$\\beta$', '<': '$<$', '>': '$>$', '≤': '$\\leq$', '≥': '$\\geq$', '–': '--',
+  '→': '$\\rightarrow$', '×': '$\\times$', '−': '$-$', '²': '\\textsuperscript{2}', '⁻': '\\textsuperscript{$-$}', ...Object.fromEntries([...'⁰¹³⁴⁵⁶⁷⁸⁹'].map((c) => [c, `\\textsuperscript{${'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)}}`])), '<': '$<$', '>': '$>$', '≤': '$\\leq$', '≥': '$\\geq$', '–': '--',
+  ...Object.fromEntries([...'₀₁₂₃₄₅₆₇₈₉'].map((c, i) => [c, `\\textsubscript{${i}}`])),
+  ...Object.fromEntries(Object.entries({ α: 'alpha', β: 'beta', γ: 'gamma', η: 'eta', θ: 'theta', λ: 'lambda', ρ: 'rho', τ: 'tau', χ: 'chi', ω: 'omega', Δ: 'Delta', Λ: 'Lambda', '∞': 'infty', '●': 'bullet', '≈': 'approx', '≠': 'neq' }).map(([c, name]) => [c, `$\\${name}$`])),
 }
-const tex = (s: string) => s.replace(/[\\{}&%$#_~^→×−²⁻⁰¹³⁴⁵⁶⁷⁸⁹ρβ<>≤≥–]/g, (c) => TEX[c])
+const SPECIAL = new RegExp(`[${Object.keys(TEX).map((c) => (/[\\^\]-]/.test(c) ? `\\${c}` : c)).join('')}]`, 'g')
+const tex = (s: string) => s.replace(SPECIAL, (c) => TEX[c])
 
 /** Documento LaTeX completo, com uma tabela `booktabs` por tabela do relatório. */
 export function toLatex(sections: Section[], title: string, lang: Lang): string {
@@ -52,7 +55,7 @@ export function toCsvZip(sections: Section[], lang: Lang): Uint8Array {
       const name = `${String(++k).padStart(2, '0')} ${s.title}${tb.title && tb.title !== s.title ? ` - ${tb.title}` : ''}`.replace(/[\\/:*?"<>|]+/g, ' ')
       const lines = [
         [tb.corner, ...tb.columns].map(text).join(sep),
-        ...tb.rows.map((r) => [text(r.head), ...r.cells.map((c) => (c.v === null ? '' : typeof c.v === 'string' ? text(c.v) : String(c.v).replace('.', dec)))].join(sep)),
+        ...tb.rows.map((r) => [text(r.head), ...r.cells.map((c) => (c.v === null || Number.isNaN(c.v) ? '' : typeof c.v === 'string' || !Number.isFinite(c.v) ? text(cellText(c, lang)) : String(c.v).replace('.', dec)))].join(sep)),
       ]
       files[`${name}.csv`] = strToU8(`\uFEFF${lines.join('\r\n')}\r\n`)
     }

@@ -44,7 +44,21 @@ function newton(b: Float64Array, f: (b: Float64Array) => { value: number; g: Flo
 export function leastSquares(X: Float64Array[], y: Float64Array): (Fitted & { rss: number; e: Float64Array; XX: Float64Array }) | null {
   const [q, n] = [X.length, y.length]
   if (n <= q) return null
-  const size = X.map((x) => Math.sqrt(x.reduce((s, v) => s + v * v, 0)))
+  // Em torno da média: anos, datas e códigos altos quase repetem a constante e fariam a conta perder as casas.
+  const at = X.map((x, i) => { if (!i) return 0; let s = 0; for (let r = 0; r < n; r++) s += x[r]; return s / n })
+  const f = squares(X.map((x, i) => (i ? x.map((v) => v - at[i]) : x)), X, y)
+  if (!f) return null
+  const b = Float64Array.from(f.b)
+  const XX = Float64Array.from(f.XX)
+  for (let j = 1; j < q; j++) { b[0] -= at[j] * f.b[j]; for (let i = 1; i < q; i++) XX[0] += at[i] * at[j] * f.XX[i * q + j]; XX[0] -= 2 * at[j] * f.XX[j] }
+  for (let j = 1; j < q; j++) { let v = f.XX[j]; for (let i = 1; i < q; i++) v -= at[i] * f.XX[i * q + j]; XX[j] = XX[j * q] = v }
+  return { b, e: f.e, rss: f.rss, XX, V: XX.map((v) => (v * f.rss) / (n - q)), logLik: (-n / 2) * (Math.log((2 * Math.PI * f.rss) / n) + 1) }
+}
+function squares(X: Float64Array[], whole: Float64Array[], y: Float64Array): { b: Float64Array; e: Float64Array; rss: number; XX: Float64Array } | null {
+  const [q, n] = [X.length, y.length]
+  const size = X.map((x) => Math.sqrt(dot(x, x)))
+  // O que sobra de uma coluna que não varia é só arredondamento.
+  if (size.some((v, i) => !(v > 1e-9 * Math.sqrt(dot(whole[i], whole[i]))))) return null
   const A = new Float64Array(q * q)
   const c = new Float64Array(q)
   for (let i = 0; i < q; i++) {
@@ -60,13 +74,43 @@ export function leastSquares(X: Float64Array[], y: Float64Array): (Fitted & { rs
   for (let i = 0; i < q; i++) b[i] += fix.reduce((s, v, j) => s + inv[i * q + j] * v, 0) / size[i]
   for (let r = 0; r < n; r++) e[r] = y[r] - X.reduce((s, x, i) => s + x[r] * b[i], 0)
   const XX = Float64Array.from(inv, (v, k) => v / (size[Math.floor(k / q)] * size[k % q]))
-  const rss = dot(e, e)
-  return { b, e, rss, XX, V: XX.map((v) => (v * rss) / (n - q)), logLik: (-n / 2) * (Math.log((2 * Math.PI * rss) / n) + 1) }
+  return { b, e, rss: dot(e, e), XX }
 }
 export function dot(a: ArrayLike<number>, b: ArrayLike<number>): number {
   let s = 0
   for (let i = 0; i < a.length; i++) s += a[i] * b[i]
   return s
+}
+/**
+ * Colunas que não repetem as anteriores, na ordem em que vieram. Em um sorteio com
+ * reposição, uma categoria rara pode não sair: a coluna dela fica vazia, e só ela
+ * perde o coeficiente, como no `lm` do R. A tolerância também é a do `lm`.
+ */
+export function independent(X: Float64Array[]): number[] {
+  const kept: number[] = []
+  const base: Float64Array[] = []
+  X.forEach((x, i) => {
+    const size = Math.sqrt(dot(x, x))
+    if (!(size > 0)) return
+    let v = x.map((a) => a / size)
+    for (let turn = 0; turn < 2; turn++) for (const u of base) { const k = dot(u, v); v = v.map((a, r) => a - k * u[r]) }
+    const left = Math.sqrt(dot(v, v))
+    if (left < 1e-7) return
+    base.push(v.map((a) => a / left))
+    kept.push(i)
+  })
+  return kept
+}
+
+/** Refaz um ajuste sem as colunas que o sorteio deixou vazias ou repetidas. Diz também quais ficaram. */
+export function without<R>(X: Float64Array[], solve: (kept: number[]) => R | null | undefined): { kept: number[]; found: R } | null {
+  // O caso comum é a categoria que não saiu: a coluna só de zeros se acha sem conta nenhuma.
+  const filled = X.flatMap((x, i) => (x.some((v) => v !== 0) ? [i] : []))
+  const first = filled.length < X.length ? solve(filled) : null
+  if (first) return { kept: filled, found: first }
+  const kept = independent(X)
+  const second = kept.length < X.length ? solve(kept) : null
+  return second ? { kept, found: second } : null
 }
 
 /** Médias e escalas das colunas: a busca é feita com preditores padronizados e devolvida à unidade original. */

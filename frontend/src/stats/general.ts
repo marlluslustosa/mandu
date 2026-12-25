@@ -66,6 +66,11 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
     { key: 'search', label: t('Quais ligações desenhar', 'Which links to draw'), options: [{ value: 'usual', label: t('As usuais (recomendado)', 'The usual ones (recommended)') }, { value: 'strict', label: t('Só as mais seguras', 'Only the safest ones') }, { value: 'explore', label: t('Também as fracas, para explorar', 'Also the weak ones, to explore') }] },
     { key: 'method', label: t('Tipo de correlação', 'Type of correlation'), options: [{ value: 'pearson', label: 'Pearson' }, { value: 'spearman', label: t('Spearman: respostas muito tortas', 'Spearman: very skewed answers') }, { value: 'polychoric', label: t('Policórica: poucas opções de resposta (mais lenta)', 'Polychoric: few answer options (slower)') }] },
   ]
+  /** A policórica conta combinações de respostas: com muitos valores, demora e não chega a lugar nenhum. */
+  const crowded = (o: DataOptions, d: Dataset, items: string[]) => {
+    const many = o.method === 'polychoric' ? items.filter((i) => levels(d, i).length > 12) : []
+    return many.length ? { text: t(`A correlação policórica serve para poucas opções de resposta, como de 1 a 7. Têm valores demais: ${many.join(', ')}. Escolha Pearson ou Spearman.`, `The polychoric correlation is for few answer options, such as 1 to 7. Too many values: ${many.join(', ')}. Choose Pearson or Spearman.`), blocked: true } : null
+  }
   const count = (v: string[] | undefined, one: string, many: string) => ((v ?? []).length === 1 ? v![0] : `${(v ?? []).length} ${(v ?? []).length === 1 ? one : many}`)
   const columns = t('colunas', 'columns')
   return {
@@ -383,6 +388,8 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
         const n = whole(d, items)
         if (n < items.length + 10) return { text: t(`Só ${n} casos responderam a tudo. É preciso mais gente, ou menos perguntas.`, `Only ${n} cases answered everything. More people are needed, or fewer questions.`), blocked: true }
         const yes = items.every((i) => levels(d, i).length === 2)
+        const many = crowded(o, d, items)
+        if (many) return many
         const pairs = (items.length * (items.length - 1)) / 2
         return { text: `${yes ? t('Respostas de dois valores: será usado o modelo de Ising.', 'Answers with two values: the Ising model will be used.') : t(`${items.length} perguntas, ${n} casos.`, `${items.length} questions, ${n} cases.`)}${n < pairs ? t(` São ${pairs} ligações possíveis para ${n} casos: a rede pode ficar instável.`, ` There are ${pairs} possible links for ${n} cases: the network may be unstable.`) : ''}` }
       },
@@ -406,7 +413,7 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
         if (l.length !== 2) return { text: t(`${g} tem ${l.length} grupos, e aqui são comparados dois. Junte ou retire grupos em Preparar os dados.`, `${g} has ${l.length} groups, and two are compared here. Merge or remove groups in Prepare the data.`), blocked: true }
         const n = l.map((v) => whole(d, items, { name: g, value: v }))
         if (Math.min(...n) < items.length + 10) return { text: t(`Um dos grupos tem só ${Math.min(...n)} casos completos: é pouco para ${items.length} perguntas.`, `One of the groups has only ${Math.min(...n)} complete cases: that is too few for ${items.length} questions.`), blocked: true }
-        return { text: `${l[0]}: ${n[0]}; ${l[1]}: ${n[1]}.` }
+        return crowded(o, d, items) ?? { text: `${l[0]}: ${n[0]}; ${l[1]}: ${n[1]}.` }
       },
       title: (o) => t(`Duas redes: ${o.roles.group?.[0] ?? ''}`, `Two networks: ${o.roles.group?.[0] ?? ''}`),
       sections: (r) => [networksSection(r, t)], script: (r, _o, all) => networksScript(r, t, all),

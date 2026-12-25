@@ -38,10 +38,14 @@ export const relate = {
       if (zs.length) {
         const Z = [new Float64Array(n).fill(1), ...zs.map(own)]
         const [a, b] = [leastSquares(Z, x), leastSquares(Z, y)]
-        if (!a || !b) throw new ModelError('singular', '')
+        // Sem os controles não sobra nada de uma coluna que é cópia ou soma deles.
+        const empty = (v: Float64Array, rss: number) => { const m = v.reduce((s, k) => s + k, 0) / n; return rss < 1e-14 * v.reduce((s, k) => s + (k - m) ** 2, 0) }
+        if (!a || !b || empty(x, a.rss) || empty(y, b.rss)) throw new ModelError('singular', '')
         ;[x, y] = [a.e, b.e]
       }
-      const r = Math.max(-1, Math.min(1, pearson(x, y)))
+      const near = pearson(x, y)
+      // Colunas iguais: o arredondamento não deve parecer uma relação quase perfeita.
+      const r = Math.abs(near) > 1 - 1e-12 ? Math.sign(near) : near
       const free = n - 2 - zs.length
       const z = Math.atanh(r)
       const se = Math.sqrt((o.method === 'spearman' ? 1 + (r * r) / 2 : 1) / (free - 1)) * 1.959963984540054

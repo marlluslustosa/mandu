@@ -180,6 +180,8 @@ export interface ItemOptions extends DataOptions {
   model: 'auto' | 'own' | 'same'
 }
 export interface Item { name: string; a: number; se: number; b: number[]; bSe: number[]; count: number[] }
+/** A discriminação fugiu para o infinito: sem erro-padrão, ou com um erro do tamanho do próprio valor. */
+export const unsettled = (i: Pick<Item, 'a' | 'se'>) => !(i.se >= 0) || (Math.abs(i.a) > 4 && i.se > Math.abs(i.a) / 2)
 export interface Items {
   n: number; excluded: number; binary: boolean
   /** A força de separar pessoas é a mesma em todas as perguntas. */

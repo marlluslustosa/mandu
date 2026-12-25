@@ -25,7 +25,8 @@ export interface Compared {
   classic?: FTest
   ordered?: Ordered
   ranks?: { stat: number; df?: number; p: number; effect: number }
-  spread: { stat: number; df1: number; df2: number; p: number }
+  /** Levene. Falta quando os desvios são todos iguais, como em grupos de dois casos. */
+  spread?: { stat: number; df1: number; df2: number; p: number }
   pairs: Pair[]
   terms?: FTest[]
   r2?: number
@@ -42,7 +43,8 @@ export interface Compare {
 }
 
 const avg = (v: ArrayLike<number>) => { let s = 0; for (let i = 0; i < v.length; i++) s += v[i]; return s / v.length }
-const variance = (v: number[], m = avg(v)) => v.reduce((s, x) => s + (x - m) ** 2, 0) / (v.length - 1)
+/** Zero exato quando todos deram a mesma resposta: a média de vários 0,1 não dá exatamente 0,1. */
+const variance = (v: number[], m = avg(v)) => (v.length > 1 && v.every((x) => x === v[0]) ? 0 : v.reduce((s, x) => s + (x - m) ** 2, 0) / (v.length - 1))
 export const median = (v: number[]) => { const s = [...v].sort((a, b) => a - b); const h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2 }
 function describe(name: string, v: number[]): GroupStat {
   const [mean, sd] = [avg(v), Math.sqrt(variance(v))]
@@ -186,7 +188,7 @@ export const compare = {
       const adjusted = holm(raw.map((x) => x.p))
       const out: Compared = {
         outcome: o.variables[i].name, groups: stats, pairs: raw.map((x, j) => ({ ...x, holm: adjusted[j] })),
-        spread: { stat: spread.stat, df1: spread.df1, df2: spread.df2, p: spread.p },
+        ...(spread.within > 1e-12 * spread.between ? { spread: { stat: spread.stat, df1: spread.df1, df2: spread.df2, p: spread.p } } : {}),
       }
       if (H || cov.length) {
         const parts: { name: string; X: Float64Array[]; inside?: number[] }[] = [{ name: o.variables[g].name, X: dummies(G.codes, k) }]
@@ -231,6 +233,8 @@ export const compare = {
 const pick = ({ diff, stat, df, p, low, high, effect }: ReturnType<typeof welch>) => ({ diff, stat, df, p, low, high, effect })
 function pillai(Y: number[][], codes: number[], k: number): Compare['manova'] {
   const [p, n] = [Y.length, codes.length]
+  // Com menos casos do que isso, não sobra erro para comparar.
+  if (n - k < p) return undefined
   const T = new Float64Array(p * p)
   const B = new Float64Array(p * p)
   const means = Y.map((y) => ({ all: avg(y), own: Array.from({ length: k }, (_, j) => avg(y.filter((_v, r) => codes[r] === j))) }))
@@ -246,6 +250,7 @@ function pillai(Y: number[][], codes: number[], k: number): Compare['manova'] {
     stat += x[j]
   }
   const s = Math.min(p, k - 1)
+  if (!(s - stat > 1e-10)) return undefined
   const [m, q] = [(Math.abs(p - k + 1) - 1) / 2, (n - k - p - 1) / 2]
   const [df1, df2] = [s * (2 * m + s + 1), s * (2 * q + s + 1)]
   const f = ((stat / (s - stat)) * (2 * q + s + 1)) / (2 * m + s + 1)

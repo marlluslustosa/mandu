@@ -6,7 +6,7 @@ import { shapiroWilk } from '../core/normality.ts'
 import { RRandom } from '../core/rng.ts'
 import { bayesR2 } from './bayes.ts'
 import { dominance } from './importance.ts'
-import { dot, fit, inference, leastSquares, type Family } from './fit.ts'
+import { dot, fit, inference, leastSquares, without, type Family } from './fit.ts'
 import { complete, type Asked, type DataCompute, type DataOptions } from './types.ts'
 
 export interface RegressionOptions extends DataOptions {
@@ -162,8 +162,18 @@ export const regression = {
       const pick = Array.from({ length: n }, () => rng.index(n))
       const y = Float64Array.from(pick, (r) => d.y[r])
       if (d.levels && new Set(y).size < d.k) continue
-      const b = fit(family, d.X.map((x) => Float64Array.from(pick, (r) => x[r])), y, d.k)?.b
-      if (b) out.set(b, (s - from) * size)
+      const X = d.X.map((x) => Float64Array.from(pick, (r) => x[r]))
+      const b = fit(family, X, y, d.k)?.b
+      if (b) { out.set(b, (s - from) * size); continue }
+      const less = without(X, (own) => fit(family, own.map((i) => X[i]), y, d.k)?.b)
+      if (!less) continue
+      const { kept, found: part } = less
+      // A ordinal não tem constante: os cortes vêm depois dos coeficientes.
+      const skip = family === 'ordinal' ? 1 : 0
+      const own = kept.slice(skip)
+      const width = X.length - skip
+      for (let c = 0; c < (family === 'multinomial' ? d.k - 1 : 1); c++) own.forEach((i, j) => { out[(s - from) * size + c * width + i - skip] = part[c * own.length + j] })
+      if (skip) out.set(part.subarray(own.length), (s - from) * size + width)
     }
     return out
   },
@@ -210,7 +220,9 @@ export const regression = {
       const { e } = linear
       // HC3: cada resíduo é ampliado pela influência do próprio caso.
       const meat = new Float64Array(q * q)
-      for (let i = 0; i < q; i++) for (let j = 0; j < q; j++) for (let r = 0; r < n; r++) meat[i * q + j] += (d.X[i][r] * d.X[j][r] * e[r] ** 2) / (1 - hat[r]) ** 2
+      // O único caso de uma categoria é reproduzido com exatidão e nada diz sobre o erro.
+      const push = Float64Array.from(e, (v, r) => (1 - hat[r] > 1e-10 ? (v / (1 - hat[r])) ** 2 : 0))
+      for (let i = 0; i < q; i++) for (let j = 0; j < q; j++) for (let r = 0; r < n; r++) meat[i * q + j] += d.X[i][r] * d.X[j][r] * push[r]
       equations[0].terms.forEach((x, i) => {
         let v = 0
         for (let a = 0; a < q; a++) for (let b = 0; b < q; b++) v += linear.XX[i * q + a] * meat[a * q + b] * linear.XX[b * q + i]
@@ -224,7 +236,7 @@ export const regression = {
         checks.spread = { stat, df: q - 1, p: chiSquareUpper(stat, q - 1) }
       }
       const s2 = linear.rss / (n - q)
-      const cook = e.map((v, r) => (v * v * hat[r]) / (q * s2 * (1 - hat[r]) ** 2))
+      const cook = push.map((v, r) => (v * hat[r]) / (q * s2))
       const worst = cook.reduce((a, v, r) => (v > cook[a] ? r : a), 0)
       checks.cook = { max: cook[worst], row: d.rows[worst] + 1 }
       checks.normal = shapiroWilk(e) ?? undefined
@@ -295,7 +307,7 @@ export const regression = {
       fit: result, added, checks,
       ...(shares ? { importance: own.map((variable, i) => ({ variable, share: shares[i] })) } : {}),
       ...(linear && slopes.every((x) => !x.level) && result.r2! < 1 ? { bayes: bayesR2(result.r2!, n, q - 1) } : {}),
-      ...(o.samples ? { bootstrap: { samples: o.samples, seed: o.seed, failed: Array.from({ length: o.samples }, (_, s) => rows[s * size]).filter((v) => !Number.isFinite(v)).length } } : {}),
+      ...(o.samples ? { bootstrap: { samples: o.samples, seed: o.seed, failed: Array.from({ length: o.samples }, (_, s) => rows.subarray(s * size, (s + 1) * size)).filter((v) => !v.some(Number.isFinite)).length } } : {}),
     }
   },
 } satisfies DataCompute<RegressionOptions, Regression>

@@ -73,7 +73,7 @@ export function Graph({ plot, lang, onMove }: { plot: GraphPlot; lang: Lang; /**
   )
 }
 type Places = Record<string, [number, number]>
-const placed = (plot: GraphPlot, to: Places | null): GraphPlot => (to ? { ...plot, nodes: plot.nodes.map((n) => (to[n.name] ? { ...n, x: to[n.name][0], y: to[n.name][1] } : n)) } : plot)
+const placed = (plot: GraphPlot, to: Places | null): GraphPlot => (to ? { ...plot, nodes: plot.nodes.map((n) => (Object.hasOwn(to, n.name) ? { ...n, x: to[n.name][0], y: to[n.name][1] } : n)) } : plot)
 
 /** O lugar escolhido para cada círculo fica no projeto e vale também no Word e nas imagens. */
 export function GraphChart({ plot, run }: { plot: GraphPlot; run?: string }) {

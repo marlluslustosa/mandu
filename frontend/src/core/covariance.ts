@@ -8,6 +8,7 @@
  * relação a qualquer célula é u vᵀ + v uᵀ, e tudo abaixo se apoia nisso.
  */
 import { inverse } from './linalg.ts'
+import { minimize } from './minimize.ts'
 
 export type CellKind = 'load' | 'beta' | 'psi' | 'theta' | 'nu' | 'alpha'
 export interface Cell {
@@ -212,8 +213,21 @@ export interface Solution {
   iterations: number
   converged: boolean
 }
-/** Fisher scoring com recuo: poucas iterações e a informação já sai pronta. */
+/**
+ * Melhor valor da verossimilhança. Quando o modelo combina muito mal com os dados, os passos de
+ * Fisher andam em zigue-zague sem chegar; o BFGS, que aprende a curvatura, termina o caminho.
+ */
 export function maximize(s: Structure, data: GroupData[], start: ArrayLike<number>, maxIterations = 400, tolerance = 1e-18): Solution | null {
+  const first = scoring(s, data, start, maxIterations, tolerance)
+  if (!first || first.converged) return first
+  const info = evaluate(s, first.x, data, { info: true })!.info
+  const unit = Array.from({ length: s.free }, (_, i) => (info[i * (s.free + 1)] > 0 ? 1 / Math.sqrt(info[i * (s.free + 1)]) : 1))
+  const place = (z: ArrayLike<number>) => first.x.map((v, i) => v + z[i] * unit[i])
+  const m = minimize(new Float64Array(s.free), (z) => { const e = evaluate(s, place(z), data); return e && { value: -e.f, g: e.gradient.map((v, i) => -v * unit[i]) } }, 2000, 1e-8)
+  return m && -m.value >= first.f ? { x: place(m.x), f: -m.value, iterations: first.iterations, converged: m.converged } : first
+}
+/** Fisher scoring com recuo: poucas iterações e a informação já sai pronta. */
+function scoring(s: Structure, data: GroupData[], start: ArrayLike<number>, maxIterations: number, tolerance: number): Solution | null {
   let x = Float64Array.from(start)
   let now = evaluate(s, x, data, { info: true })
   if (!now) return null
@@ -221,7 +235,7 @@ export function maximize(s: Structure, data: GroupData[], start: ArrayLike<numbe
   for (let it = 1; it <= maxIterations; it++) {
     let step: Float64Array | null = null
     for (let ridge = 0; ridge < 1e3 && !step; ridge = ridge ? ridge * 10 : 1e-8) {
-      const inv = choleskyInverse(now.info.map((v, i) => (i % (q + 1) === 0 ? v * (1 + ridge) + ridge * 1e-6 : v)), q)
+      const inv = choleskyInverse(now.info.map((v, i) => (i % (q + 1) === 0 ? (v > 0 ? v * (1 + ridge) : ridge * 1e-6) : v)), q)
       if (inv) step = now.gradient.map((_, i) => { let r = 0; for (let j = 0; j < q; j++) r += inv.inverse[i * q + j] * now!.gradient[j]; return r })
     }
     if (!step) return { x, f: now.f, iterations: it, converged: false }
@@ -243,12 +257,16 @@ export function maximize(s: Structure, data: GroupData[], start: ArrayLike<numbe
 }
 
 export const expectedInformation = (s: Structure, x: ArrayLike<number>, data: GroupData[], cells?: Cell[], size?: number) => evaluate(s, x, data, { info: true, cells, size })!
+/** Passo de uma derivada numérica: uma fração do erro do parâmetro, para valer em qualquer unidade de medida. */
+export const stepOf = (information: number) => (information > 0 ? 1e-5 / Math.sqrt(information) : 1e-5)
 /** Informação observada: diferenças centrais do gradiente, como no lavaan. */
 export function observedInformation(s: Structure, x: Float64Array, data: GroupData[]): Float64Array | null {
   const q = s.free
   const H = new Float64Array(q * q)
+  const info = evaluate(s, x, data, { info: true })?.info
+  if (!info) return null
   for (let j = 0; j < q; j++) {
-    const h = 1e-5 * Math.max(1, Math.abs(x[j]))
+    const h = stepOf(info[j * (q + 1)])
     const at = (d: number) => evaluate(s, x.map((v, i) => (i === j ? v + d : v)), data)?.gradient
     const [a, b] = [at(h), at(-h)]
     if (!a || !b) return null

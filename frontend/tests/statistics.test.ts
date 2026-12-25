@@ -18,12 +18,12 @@ describe('comparar médias', () => {
     const r = ask(compare, { outcomes: ['cusa'], group: ['servicetype'] }).outcomes[0]
     const m = r.main!
     all([-m.stat, m.df2, m.p, -r.pairs[0].high, -r.pairs[0].low].map((v, i) => (i === 0 ? -v : v)), g.two.t)
-    all([r.ranks!.stat, r.ranks!.p], g.two.w); near(m.bayes, g.two.bf, 1e-6); all([r.spread.stat, r.spread.p], g.two.levene)
+    all([r.ranks!.stat, r.ranks!.p], g.two.w); near(m.bayes, g.two.bf, 1e-6); all([r.spread!.stat, r.spread!.p], g.two.levene)
   })
   it('vários grupos: Welch, F, Kruskal-Wallis e pares', () => {
     const r = ask(compare, { outcomes: ['cusa'], group: ['serviceprovider'] }).outcomes[0]
     all([r.main!.stat, r.main!.df1, r.main!.df2, r.main!.p], g.many.welch); all([r.classic!.stat, r.classic!.p], g.many.f); near(r.classic!.effect, g.many.eta)
-    all([r.ranks!.stat, r.ranks!.p], g.many.kw); near(r.main!.bayes, g.many.bf, 1e-5); all([r.spread.stat, r.spread.p], g.many.levene)
+    all([r.ranks!.stat, r.ranks!.p], g.many.kw); near(r.main!.bayes, g.many.bf, 1e-5); all([r.spread!.stat, r.spread!.p], g.many.levene)
     all(r.pairs.map((p) => p.p).sort(), [...g.many.pares].sort())
   })
   it('dois fatores, controles e vários resultados de uma vez', () => {

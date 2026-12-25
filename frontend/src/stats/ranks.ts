@@ -31,7 +31,9 @@ export function mannWhitney(a: number[], b: number[]): { stat: number; p: number
 }
 /** Wilcoxon pareado, sem os pares iguais. */
 export function signedRank(d: number[]): { stat: number; p: number; effect: number; used: number } {
-  const x = d.filter((v) => v !== 0)
+  // 0,3 − 0,1 e 0,4 − 0,2 são a mesma mudança: o arredondamento da conta não pode desfazer o empate.
+  const unit = Math.max(...d.map(Math.abs)) * 1e-10
+  const x = d.map((v) => (unit ? Math.round(v / unit) : 0)).filter((v) => v !== 0)
   const n = x.length
   if (!n) return { stat: 0, p: 1, effect: 0, used: 0 }
   const { r, ties } = ranks(x.map(Math.abs))
@@ -75,9 +77,10 @@ export function kendall(x: ArrayLike<number>, y: ArrayLike<number>): { tau: numb
 }
 /** Correção de Holm. */
 export function holm(p: number[]): number[] {
-  const order = p.map((_, i) => i).sort((a, b) => p[a] - p[b])
+  // Uma comparação sem valor-p não conta entre as testadas, como no `p.adjust` do R.
+  const order = p.map((_, i) => i).filter((i) => !Number.isNaN(p[i])).sort((a, b) => p[a] - p[b])
   const out = [...p]
   let top = 0
-  order.forEach((i, k) => { top = Math.max(top, Math.min(1, p[i] * (p.length - k))); out[i] = top })
+  order.forEach((i, k) => { top = Math.max(top, Math.min(1, p[i] * (order.length - k))); out[i] = top })
   return out
 }

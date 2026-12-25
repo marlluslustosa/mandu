@@ -209,7 +209,7 @@ export const network = {
     const names = forces.map((f) => matched(f.groups, groups))
     const sizes = new Map<number, number>()
     for (const f of forces) { const c = teamsOf(f.groups).length; sizes.set(c, (sizes.get(c) ?? 0) + 1) }
-    const blocks = o.blocks && items.every((i) => o.blocks![i]) ? items.map((i) => o.blocks![i]) : undefined
+    const blocks = o.blocks && items.every((i) => Object.hasOwn(o.blocks!, i)) ? items.map((i) => o.blocks![i]) : undefined
     return {
       items, n: at.length, excluded: data[0].length - at.length, kind, search: o.search, samples: o.samples, failed: o.samples - good.length,
       ...(main.lambda === undefined ? {} : { lambda: main.lambda, dense: main.dense }), edges, strength: force, influence: reach, ...path,

@@ -1,6 +1,6 @@
 import { chiSquareUpper } from '../../core/distributions.ts'
 import type { Dif } from '../../stats/dif.ts'
-import type { Items, Types } from '../../stats/latent.ts'
+import { unsettled, type Items, type Types } from '../../stats/latent.ts'
 import type { Estimate, Growth, Panel, PanelModel, Stability, TimeFit } from '../../stats/longitudinal.ts'
 import type { Meta } from '../../stats/meta.ts'
 import type { Multilevel, MultilevelTerm } from '../../stats/multilevel.ts'
@@ -61,12 +61,13 @@ export const types: Writer<Types> = (k, r, s) => {
 export const items: Writer<Items> = (k, r, s) => {
   const { t, f, say, see, tab, stat, ref, explain, list } = k
   const word = (a: number) => (a <= 0 ? t('negativa', 'negative') : a < 0.35 ? t('muito baixa', 'very low') : a < 0.65 ? t('baixa', 'low') : a < 1.35 ? t('moderada', 'moderate') : a < 1.7 ? t('alta', 'high') : t('muito alta', 'very high'))
-  const [back, weak, rare, linked] = [r.items.filter((i) => i.a <= 0), r.items.filter((i) => i.a > 0 && i.a < 0.65), r.items.filter((i) => i.count.some((c) => c < 5)), r.linked.filter((l) => l.value > l.limit)]
+  const free = r.items.filter(unsettled)
+  const [back, weak, rare, linked] = [r.items.filter((i) => i.a <= 0 && !free.includes(i)), r.items.filter((i) => i.a > 0 && i.a < 0.65 && !free.includes(i)), r.items.filter((i) => i.count.some((c) => c < 5)), r.linked.filter((l) => l.value > l.limit)]
   const best = r.information.reduce((a, p) => (p[1] > a[1] ? p : a))
   const most = Math.max(...r.items.map((i) => i.b.length))
   /** "muito alta em v1 (2,10) e v3 (1,90); moderada em v2 (1,02)". */
   const levels = (of: (names: string) => string) => {
-    const order = [...r.items].sort((a, b) => b.a - a.a)
+    const order = r.items.filter((i) => !free.includes(i)).sort((a, b) => b.a - a.a)
     return [...new Set(order.map((i) => word(i.a)))].map((w) => `${w}${of(list(order.filter((i) => word(i.a) === w).map((i) => `${i.name} (${f(i.a, 2)})`)))}`).join('; ')
   }
   say(explain(r.binary ? 'binary' : 'graded'))
@@ -75,7 +76,8 @@ export const items: Writer<Items> = (k, r, s) => {
       : t(`Adotou-se o modelo com discriminação ${r.same ? 'comum a todos os itens' : 'própria de cada item'}.`, `The model with ${r.same ? 'discrimination common to all items' : 'item-specific discrimination'} was adopted.`))
   say(
     r.same ? t(`A discriminação comum foi de ${f(r.items[0].a, 2)}, nível classificado como ${word(r.items[0].a)} ${ref('baker2001')} (${see(`${s.key}#1`)}).`, `The common discrimination was ${f(r.items[0].a, 2)}, a level classified as ${word(r.items[0].a)} ${ref('baker2001')} (${see(`${s.key}#1`)}).`)
-      : t(`Pelas faixas de ${k.inline('baker2001')}, a discriminação foi classificada como ${levels((x) => ` em ${x}`)} (${see(`${s.key}#1`)}).`, `By the ranges of ${k.inline('baker2001')}, discrimination was classified as ${levels((x) => ` for ${x}`)} (${see(`${s.key}#1`)}).`),
+      : free.length === r.items.length ? '' : t(`Pelas faixas de ${k.inline('baker2001')}, a discriminação foi classificada como ${levels((x) => ` em ${x}`)} (${see(`${s.key}#1`)}).`, `By the ranges of ${k.inline('baker2001')}, discrimination was classified as ${levels((x) => ` for ${x}`)} (${see(`${s.key}#1`)}).`),
+    free.length ? t(`A discriminação de ${list(free.map((i) => i.name))} não pôde ser estimada: a verossimilhança cresce sem alcançar um máximo, e o erro-padrão não existe ou é da ordem do próprio valor. A solução é degenerada, e os demais parâmetros, assim como a confiabilidade, não devem ser interpretados sem rever os itens ou ampliar a amostra.`, `The discrimination of ${list(free.map((i) => i.name))} could not be estimated: the likelihood grows without reaching a maximum, and the standard error does not exist or is of the order of the value itself. The solution is degenerate, and the other parameters, as well as the reliability, should not be interpreted without revising the items or enlarging the sample.`) : '',
     back.length ? t(`A discriminação negativa em ${list(back.map((i) => i.name))} sugere item redigido em sentido inverso e não recodificado.`, `The negative discrimination in ${list(back.map((i) => i.name))} suggests a reverse-worded item that was not recoded.`) : '',
     weak.length ? t(`${list(weak.map((i) => i.name))} ${k.s(weak.length, 'pouco diferencia', 'pouco diferenciam')} indivíduos com níveis distintos do traço.`, `${list(weak.map((i) => i.name))} ${k.s(weak.length, 'differentiates', 'differentiate')} poorly between individuals with different levels of the trait.`) : '',
   )
@@ -86,7 +88,7 @@ export const items: Writer<Items> = (k, r, s) => {
     linked.length ? t(`A independência local foi questionada em ${linked.map((l) => `${l.a} e ${l.b}`).join('; ')}, cujos resíduos bivariados excedem o limite de 3,5 por combinação de respostas ${ref('rizopoulos2006')}.`, `Local independence was questioned for ${linked.map((l) => `${l.a} and ${l.b}`).join('; ')}, whose bivariate residuals exceed the limit of 3.5 per combination of responses ${ref('rizopoulos2006')}.`) : t(`Nenhum par de itens apresentou resíduo bivariado acima do limite de 3,5 por combinação de respostas ${ref('rizopoulos2006')}, resultado compatível com a independência local.`, `No pair of items had a bivariate residual above the limit of 3.5 per combination of responses ${ref('rizopoulos2006')}, a result compatible with local independence.`),
     rare.length ? t(`Há categorias com menos de cinco respostas em ${list(rare.map((i) => i.name))}, o que torna imprecisos os respectivos limiares.`, `There are categories with fewer than five responses in ${list(rare.map((i) => i.name))}, which makes the respective thresholds imprecise.`) : '',
   )
-  tab(`${s.key}#1`, t('Parâmetros dos itens', 'Item parameters'), t('Item', 'Item'), [t('Discriminação (a)', 'Discrimination (a)'), t('EP', 'SE'), ...Array.from({ length: most }, (_, i) => (r.binary ? t('Dificuldade (b)', 'Difficulty (b)') : `b${i + 1}`))], r.items.map((i): Line => [i.name, { v: i.a, digits: 2 }, { v: i.se, digits: 2 }, ...Array.from({ length: most }, (_, c): Value => (i.b[c] === undefined ? null : { v: i.b[c], digits: 2 }))]), t(`EP: erro-padrão da discriminação.${r.binary ? '' : ' b1, b2, …: limiares entre as categorias.'}`, `SE: standard error of the discrimination.${r.binary ? '' : ' b1, b2, …: thresholds between the categories.'}`))
+  tab(`${s.key}#1`, t('Parâmetros dos itens', 'Item parameters'), t('Item', 'Item'), [t('Discriminação (a)', 'Discrimination (a)'), t('EP', 'SE'), ...Array.from({ length: most }, (_, i) => (r.binary ? t('Dificuldade (b)', 'Difficulty (b)') : `b${i + 1}`))], r.items.map((i): Line => [i.name, { v: i.a, digits: 2 }, i.se >= 0 ? { v: i.se, digits: 2 } : null, ...Array.from({ length: most }, (_, c): Value => (i.b[c] === undefined ? null : { v: i.b[c], digits: 2 }))]), t(`EP: erro-padrão da discriminação.${r.binary ? '' : ' b1, b2, …: limiares entre as categorias.'}`, `SE: standard error of the discrimination.${r.binary ? '' : ' b1, b2, …: thresholds between the categories.'}`))
   k.figs(s.section, s.key, () => t('Função de informação do teste', 'Test information function'), { 'Quanto a pessoa tem do que se mede': 'Traço latente (θ)', [(s.section.scatters?.[0]?.x) ?? '']: t('Traço latente (θ)', 'Latent trait (θ)') })
 }
 
@@ -180,7 +182,7 @@ export const panel: Writer<Panel> = (k, r, s) => {
   say(...(['x', 'y'] as const).map((v) => { const o = v === 'x' ? 'y' : 'x'; return t(`O efeito cruzado de ${name[v]} em ${name[o]} no momento seguinte ${word(crossed(v))} (${crossed(v).map(each).join('; ')}).`, `The cross-lagged effect of ${name[v]} on ${name[o]} on the following occasion ${word(crossed(v))} (${crossed(v).map(each).join('; ')}).`) }),
     ...(['x', 'y'] as const).map((v) => t(`O efeito autorregressivo de ${name[v]} ${word(auto(v))} (${auto(v).map(each).join('; ')}).`, `The autoregressive effect of ${name[v]} ${word(auto(v))} (${auto(v).map(each).join('; ')}).`)),
     t(`A magnitude dos efeitos cruzados foi classificada pelos limites de 0,03, 0,07 e 0,12 ${ref('orth2024')} (${see(`${s.key}#1`)}).`, `The magnitude of the cross-lagged effects was classified by the thresholds of 0.03, 0.07 and 0.12 ${ref('orth2024')} (${see(`${s.key}#1`)}).`))
-  const table = (key: string, m: PanelModel, title: string) => tab(key, title, t('Efeito', 'Effect'), ['β', 'B', t('EP', 'SE'), t('Valor-p', 'p-value')], unique(m).map((e): Line => [head(e, m.same), { v: e.standard, strong: e.p < 0.05 }, e.b, e.se, { p: e.p }]), t(`β: coeficiente padronizado${m.same ? ' (primeiro intervalo)' : ''}; B: coeficiente não padronizado; EP: erro-padrão.`, `β: standardized coefficient${m.same ? ' (first interval)' : ''}; B: unstandardized coefficient; SE: standard error.`))
+  const table = (key: string, m: PanelModel, title: string) => tab(key, title, t('Efeito', 'Effect'), ['β', 'B', t('EP', 'SE'), t('Valor-p', 'p-value')], unique(m).map((e): Line => [head(e, m.same), { v: Number.isFinite(e.standard) ? e.standard : null, strong: e.p < 0.05 }, e.b, e.se, { p: e.p }]), t(`β: coeficiente padronizado${m.same ? ' (primeiro intervalo)' : ''}; B: coeficiente não padronizado; EP: erro-padrão.`, `β: standardized coefficient${m.same ? ' (first interval)' : ''}; B: unstandardized coefficient; SE: standard error.`))
   table(`${s.key}#1`, main, random ? t('Efeitos do modelo com interceptos aleatórios (RI-CLPM)', 'Effects of the model with random intercepts (RI-CLPM)') : t('Efeitos do modelo clássico (CLPM)', 'Effects of the classic model (CLPM)'))
   if (r.within) {
     const other = random ? r.classic : r.within

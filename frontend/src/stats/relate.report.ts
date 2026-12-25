@@ -37,7 +37,7 @@ export function relateSection(r: Relate, t: T): Section {
       {
         title: t('Cada par, do mais forte ao mais fraco', 'Each pair, from strongest to weakest'), corner: t('Par', 'Pair'), detail: r.variables.length > 2,
         columns: [t(`Correlação de ${methodName(r.method)}`, `${methodName(r.method)} correlation`), ...(ranged ? range95(t) : []), pvalue(t), ...(several ? [t('Valor-p ajustado', 'Adjusted p-value')] : []), ...(bayes ? [t('Fator de Bayes', 'Bayes factor')] : []), t('Casos', 'Cases')],
-        rows: sorted.map((l) => ({ head: `${l.a} – ${l.b}`, cells: [{ v: l.r, strong: l.holm < 0.05 }, ...(ranged ? [{ v: l.low ?? null }, { v: l.high ?? null }] : []), { v: l.p, p: true }, ...(several ? [{ v: l.holm, p: true }] : []), ...(bayes ? [bayesCell(l.bayes ?? NaN, t)] : []), { v: l.n, digits: 0 }] })),
+        rows: sorted.map((l) => ({ head: `${l.a} – ${l.b}`, cells: [{ v: l.r, strong: l.holm < 0.05 }, ...(ranged ? [{ v: l.low ?? null }, { v: l.high ?? null }] : []), { v: l.p, p: true }, ...(several ? [{ v: l.holm, p: true }] : []), ...(bayes ? [bayesCell(l.bayes, t)] : []), { v: l.n, digits: 0 }] })),
         note: several ? t('O valor-p ajustado desconta o número de pares testados (Holm).', 'The adjusted p-value discounts the number of pairs tested (Holm).') : undefined,
       },
     ],
