@@ -9,6 +9,8 @@ interface Reference {
   names: string[]
   year: number
   full: string
+  /** Distingue obras do mesmo autor e ano. */
+  letter?: string
   link?: string
 }
 
@@ -847,6 +849,215 @@ const list = {
     full: 'RAY, Soumya; DANKS, Nicholas P.; CALERO VALDEZ, André. **seminr**: building and estimating structural equation models. Version 2.5.0. [S. l.]: CRAN, 2026. R package.',
     link: 'https://cran.r-project.org/package=seminr',
   },
+  // ---- origem dos métodos, usada no relatório de análise (conferida no Crossref)
+  wright1934: {
+    names: ['Wright'], year: 1934,
+    full: 'WRIGHT, Sewall. The method of path coefficients. **The Annals of Mathematical Statistics**, v. 5, n. 3, p. 161-215, 1934. DOI: 10.1214/aoms/1177732676.',
+    link: 'https://doi.org/10.1214/aoms/1177732676',
+  },
+  cronbach1951: {
+    names: ['Cronbach'], year: 1951,
+    full: 'CRONBACH, Lee J. Coefficient alpha and the internal structure of tests. **Psychometrika**, v. 16, n. 3, p. 297-334, 1951. DOI: 10.1007/BF02310555.',
+    link: 'https://doi.org/10.1007/BF02310555',
+  },
+  joreskog1971: {
+    names: ['Jöreskog'], year: 1971,
+    full: 'JÖRESKOG, Karl G. Statistical analysis of sets of congeneric tests. **Psychometrika**, v. 36, n. 2, p. 109-133, 1971. DOI: 10.1007/BF02291393.',
+    link: 'https://doi.org/10.1007/BF02291393',
+  },
+  joreskog1970: {
+    names: ['Jöreskog'], year: 1970,
+    full: 'JÖRESKOG, Karl G. A general method for analysis of covariance structures. **Biometrika**, v. 57, n. 2, p. 239-251, 1970. DOI: 10.1093/biomet/57.2.239.',
+    link: 'https://doi.org/10.1093/biomet/57.2.239',
+  },
+  efron1979: {
+    names: ['Efron'], year: 1979,
+    full: 'EFRON, Bradley. Bootstrap methods: another look at the jackknife. **The Annals of Statistics**, v. 7, n. 1, p. 1-26, 1979. DOI: 10.1214/aos/1176344552.',
+    link: 'https://doi.org/10.1214/aos/1176344552',
+  },
+  marquardt1970: {
+    names: ['Marquardt'], year: 1970,
+    full: 'MARQUARDT, Donald W. Generalized inverses, ridge regression, biased linear estimation, and nonlinear estimation. **Technometrics**, v. 12, n. 3, p. 591-612, 1970. DOI: 10.1080/00401706.1970.10488699.',
+    link: 'https://doi.org/10.1080/00401706.1970.10488699',
+  },
+  stone1974: {
+    names: ['Stone'], year: 1974,
+    full: 'STONE, M. Cross-validatory choice and assessment of statistical predictions. **Journal of the Royal Statistical Society: Series B**, v. 36, n. 2, p. 111-133, 1974. DOI: 10.1111/j.2517-6161.1974.tb00994.x.',
+    link: 'https://doi.org/10.1111/j.2517-6161.1974.tb00994.x',
+  },
+  geisser1974: {
+    names: ['Geisser'], year: 1974,
+    full: 'GEISSER, Seymour. A predictive approach to the random effect model. **Biometrika**, v. 61, n. 1, p. 101-107, 1974. DOI: 10.1093/biomet/61.1.101.',
+    link: 'https://doi.org/10.1093/biomet/61.1.101',
+  },
+  shmueli2016: {
+    names: ['Shmueli', 'Ray', 'Velasquez Estrada', 'Chatla'], year: 2016,
+    full: 'SHMUELI, Galit; RAY, Soumya; VELASQUEZ ESTRADA, Juan Manuel; CHATLA, Suneel Babu. The elephant in the room: predictive performance of PLS models. **Journal of Business Research**, v. 69, n. 10, p. 4552-4564, 2016. DOI: 10.1016/j.jbusres.2016.03.049.',
+    link: 'https://doi.org/10.1016/j.jbusres.2016.03.049',
+  },
+  baron1986: {
+    names: ['Baron', 'Kenny'], year: 1986,
+    full: 'BARON, Reuben M.; KENNY, David A. The moderator-mediator variable distinction in social psychological research: conceptual, strategic, and statistical considerations. **Journal of Personality and Social Psychology**, v. 51, n. 6, p. 1173-1182, 1986. DOI: 10.1037/0022-3514.51.6.1173.',
+    link: 'https://doi.org/10.1037/0022-3514.51.6.1173',
+  },
+  campbell1959: {
+    names: ['Campbell', 'Fiske'], year: 1959,
+    full: 'CAMPBELL, Donald T.; FISKE, Donald W. Convergent and discriminant validation by the multitrait-multimethod matrix. **Psychological Bulletin**, v. 56, n. 2, p. 81-105, 1959. DOI: 10.1037/h0046016.',
+    link: 'https://doi.org/10.1037/h0046016',
+  },
+  wold1975: {
+    names: ['Wold'], year: 1975,
+    full: 'WOLD, Herman. Path models with latent variables: the NIPALS approach. In: BLALOCK, H. M. et al. (org.). **Quantitative sociology**. New York: Academic Press, 1975. p. 307-357. DOI: 10.1016/B978-0-12-103950-9.50017-4.',
+    link: 'https://doi.org/10.1016/B978-0-12-103950-9.50017-4',
+  },
+  lohmoller1989: {
+    names: ['Lohmöller'], year: 1989,
+    full: 'LOHMÖLLER, Jan-Bernd. **Latent variable path modeling with partial least squares**. Heidelberg: Physica, 1989. DOI: 10.1007/978-3-642-52512-4.',
+    link: 'https://doi.org/10.1007/978-3-642-52512-4',
+  },
+  student1908: {
+    names: ['Student'], year: 1908,
+    full: 'STUDENT. The probable error of a mean. **Biometrika**, v. 6, n. 1, p. 1-25, 1908. DOI: 10.2307/2331554.',
+    link: 'https://doi.org/10.2307/2331554',
+  },
+  welch1947: {
+    names: ['Welch'], year: 1947,
+    full: 'WELCH, B. L. The generalization of ‘Student’s’ problem when several different population variances are involved. **Biometrika**, v. 34, n. 1-2, p. 28-35, 1947. DOI: 10.1093/biomet/34.1-2.28.',
+    link: 'https://doi.org/10.1093/biomet/34.1-2.28',
+  },
+  fisher1925: {
+    names: ['Fisher'], year: 1925,
+    full: 'FISHER, R. A. **Statistical methods for research workers**. Edinburgh: Oliver and Boyd, 1925.',
+  },
+  fisher1922: {
+    names: ['Fisher'], year: 1922,
+    full: 'FISHER, R. A. On the interpretation of χ² from contingency tables, and the calculation of P. **Journal of the Royal Statistical Society**, v. 85, n. 1, p. 87-94, 1922. DOI: 10.2307/2340521.',
+    link: 'https://doi.org/10.2307/2340521',
+  },
+  mann1947: {
+    names: ['Mann', 'Whitney'], year: 1947,
+    full: 'MANN, H. B.; WHITNEY, D. R. On a test of whether one of two random variables is stochastically larger than the other. **The Annals of Mathematical Statistics**, v. 18, n. 1, p. 50-60, 1947. DOI: 10.1214/aoms/1177730491.',
+    link: 'https://doi.org/10.1214/aoms/1177730491',
+  },
+  wilcoxon1945: {
+    names: ['Wilcoxon'], year: 1945,
+    full: 'WILCOXON, Frank. Individual comparisons by ranking methods. **Biometrics Bulletin**, v. 1, n. 6, p. 80-83, 1945. DOI: 10.2307/3001968.',
+    link: 'https://doi.org/10.2307/3001968',
+  },
+  friedman1937: {
+    names: ['Friedman'], year: 1937,
+    full: 'FRIEDMAN, Milton. The use of ranks to avoid the assumption of normality implicit in the analysis of variance. **Journal of the American Statistical Association**, v. 32, n. 200, p. 675-701, 1937. DOI: 10.1080/01621459.1937.10503522.',
+    link: 'https://doi.org/10.1080/01621459.1937.10503522',
+  },
+  pearson1896: {
+    names: ['Pearson'], year: 1896,
+    full: 'PEARSON, Karl. Mathematical contributions to the theory of evolution. III. Regression, heredity, and panmixia. **Philosophical Transactions of the Royal Society of London. Series A**, v. 187, p. 253-318, 1896. DOI: 10.1098/rsta.1896.0007.',
+    link: 'https://doi.org/10.1098/rsta.1896.0007',
+  },
+  pearson1900: {
+    names: ['Pearson'], year: 1900,
+    full: 'PEARSON, Karl. On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. **The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science**, v. 50, n. 302, p. 157-175, 1900. DOI: 10.1080/14786440009463897.',
+    link: 'https://doi.org/10.1080/14786440009463897',
+  },
+  spearman1904a: {
+    names: ['Spearman'], year: 1904, letter: 'a',
+    full: 'SPEARMAN, C. The proof and measurement of association between two things. **The American Journal of Psychology**, v. 15, n. 1, p. 72-101, 1904a. DOI: 10.2307/1412159.',
+    link: 'https://doi.org/10.2307/1412159',
+  },
+  spearman1904b: {
+    names: ['Spearman'], year: 1904, letter: 'b',
+    full: 'SPEARMAN, C. “General intelligence,” objectively determined and measured. **The American Journal of Psychology**, v. 15, n. 2, p. 201-292, 1904b. DOI: 10.2307/1412107.',
+    link: 'https://doi.org/10.2307/1412107',
+  },
+  kendall1938: {
+    names: ['Kendall'], year: 1938,
+    full: 'KENDALL, M. G. A new measure of rank correlation. **Biometrika**, v. 30, n. 1-2, p. 81-93, 1938. DOI: 10.1093/biomet/30.1-2.81.',
+    link: 'https://doi.org/10.1093/biomet/30.1-2.81',
+  },
+  bartlett1950: {
+    names: ['Bartlett'], year: 1950,
+    full: 'BARTLETT, M. S. Tests of significance in factor analysis. **British Journal of Statistical Psychology**, v. 3, n. 2, p. 77-85, 1950. DOI: 10.1111/j.2044-8317.1950.tb00285.x.',
+    link: 'https://doi.org/10.1111/j.2044-8317.1950.tb00285.x',
+  },
+  shrout1979: {
+    names: ['Shrout', 'Fleiss'], year: 1979,
+    full: 'SHROUT, Patrick E.; FLEISS, Joseph L. Intraclass correlations: uses in assessing rater reliability. **Psychological Bulletin**, v. 86, n. 2, p. 420-428, 1979. DOI: 10.1037/0033-2909.86.2.420.',
+    link: 'https://doi.org/10.1037/0033-2909.86.2.420',
+  },
+  cohen1960: {
+    names: ['Cohen'], year: 1960,
+    full: 'COHEN, Jacob. A coefficient of agreement for nominal scales. **Educational and Psychological Measurement**, v. 20, n. 1, p. 37-46, 1960. DOI: 10.1177/001316446002000104.',
+    link: 'https://doi.org/10.1177/001316446002000104',
+  },
+  cox1958: {
+    names: ['Cox'], year: 1958,
+    full: 'COX, D. R. The regression analysis of binary sequences. **Journal of the Royal Statistical Society: Series B**, v. 20, n. 2, p. 215-232, 1958. DOI: 10.1111/j.2517-6161.1958.tb00292.x.',
+    link: 'https://doi.org/10.1111/j.2517-6161.1958.tb00292.x',
+  },
+  mccullagh1980: {
+    names: ['McCullagh'], year: 1980,
+    full: 'MCCULLAGH, Peter. Regression models for ordinal data. **Journal of the Royal Statistical Society: Series B**, v. 42, n. 2, p. 109-127, 1980. DOI: 10.1111/j.2517-6161.1980.tb01109.x.',
+    link: 'https://doi.org/10.1111/j.2517-6161.1980.tb01109.x',
+  },
+  galton1886: {
+    names: ['Galton'], year: 1886,
+    full: 'GALTON, Francis. Regression towards mediocrity in hereditary stature. **The Journal of the Anthropological Institute of Great Britain and Ireland**, v. 15, p. 246-263, 1886. DOI: 10.2307/2841583.',
+    link: 'https://doi.org/10.2307/2841583',
+  },
+  nelder1972: {
+    names: ['Nelder', 'Wedderburn'], year: 1972,
+    full: 'NELDER, J. A.; WEDDERBURN, R. W. M. Generalized linear models. **Journal of the Royal Statistical Society: Series A**, v. 135, n. 3, p. 370-384, 1972. DOI: 10.2307/2344614.',
+    link: 'https://doi.org/10.2307/2344614',
+  },
+  glass1976: {
+    names: ['Glass'], year: 1976,
+    full: 'GLASS, Gene V. Primary, secondary, and meta-analysis of research. **Educational Researcher**, v. 5, n. 10, p. 3-8, 1976. DOI: 10.3102/0013189X005010003.',
+    link: 'https://doi.org/10.3102/0013189X005010003',
+  },
+  rosenbaum1983: {
+    names: ['Rosenbaum', 'Rubin'], year: 1983,
+    full: 'ROSENBAUM, Paul R.; RUBIN, Donald B. The central role of the propensity score in observational studies for causal effects. **Biometrika**, v. 70, n. 1, p. 41-55, 1983. DOI: 10.1093/biomet/70.1.41.',
+    link: 'https://doi.org/10.1093/biomet/70.1.41',
+  },
+  hanley1982: {
+    names: ['Hanley', 'McNeil'], year: 1982,
+    full: 'HANLEY, J. A.; MCNEIL, B. J. The meaning and use of the area under a receiver operating characteristic (ROC) curve. **Radiology**, v. 143, n. 1, p. 29-36, 1982. DOI: 10.1148/radiology.143.1.7063747.',
+    link: 'https://doi.org/10.1148/radiology.143.1.7063747',
+  },
+  laird1982: {
+    names: ['Laird', 'Ware'], year: 1982,
+    full: 'LAIRD, Nan M.; WARE, James H. Random-effects models for longitudinal data. **Biometrics**, v. 38, n. 4, p. 963-974, 1982. DOI: 10.2307/2529876.',
+    link: 'https://doi.org/10.2307/2529876',
+  },
+  meredith1993: {
+    names: ['Meredith'], year: 1993,
+    full: 'MEREDITH, William. Measurement invariance, factor analysis and factorial invariance. **Psychometrika**, v. 58, n. 4, p. 525-543, 1993. DOI: 10.1007/BF02294825.',
+    link: 'https://doi.org/10.1007/BF02294825',
+  },
+  park2012: {
+    names: ['Park', 'Gupta'], year: 2012,
+    full: 'PARK, Sungho; GUPTA, Sachin. Handling endogenous regressors by joint estimation using copulas. **Marketing Science**, v. 31, n. 4, p. 567-586, 2012. DOI: 10.1287/mksc.1120.0718.',
+    link: 'https://doi.org/10.1287/mksc.1120.0718',
+  },
+  friedman2008: {
+    names: ['Friedman', 'Hastie', 'Tibshirani'], year: 2008,
+    full: 'FRIEDMAN, Jerome; HASTIE, Trevor; TIBSHIRANI, Robert. Sparse inverse covariance estimation with the graphical lasso. **Biostatistics**, v. 9, n. 3, p. 432-441, 2008. DOI: 10.1093/biostatistics/kxm045.',
+    link: 'https://doi.org/10.1093/biostatistics/kxm045',
+  },
+  hahn2002: {
+    names: ['Hahn', 'Johnson', 'Herrmann', 'Huber'], year: 2002,
+    full: 'HAHN, Carsten; JOHNSON, Michael D.; HERRMANN, Andreas; HUBER, Frank. Capturing customer heterogeneity using a finite mixture PLS approach. **Schmalenbach Business Review**, v. 54, n. 3, p. 243-269, 2002. DOI: 10.1007/BF03396655.',
+    link: 'https://doi.org/10.1007/BF03396655',
+  },
+  ragin2008: {
+    names: ['Ragin'], year: 2008,
+    full: 'RAGIN, Charles C. **Redesigning social inquiry**: fuzzy sets and beyond. Chicago: University of Chicago Press, 2008. DOI: 10.7208/chicago/9780226702797.001.0001.',
+    link: 'https://doi.org/10.7208/chicago/9780226702797.001.0001',
+  },
+  lazarsfeld1968: {
+    names: ['Lazarsfeld', 'Henry'], year: 1968,
+    full: 'LAZARSFELD, Paul F.; HENRY, Neil W. **Latent structure analysis**. Boston: Houghton Mifflin, 1968.',
+  },
 } satisfies Record<string, Reference>
 
 export type RefKey = keyof typeof list
@@ -863,7 +1074,7 @@ export interface Via {
 export type Call = [ref: RefKey, page?: string, via?: Via]
 
 const many = (r: { names: string[] }) => r.names.length > 3
-const at = (r: Reference, page?: string) => (page ? `${r.year}, p.\u00a0${page}` : String(r.year))
+const at = (r: Reference, page?: string) => (page ? `${r.year}${r.letter ?? ''}, p.\u00a0${page}` : `${r.year}${r.letter ?? ''}`)
 
 /** Como a fonte aparece na tela, igual nos dois idiomas. */
 export function screenCite(...[ref, page, via]: Call): string {

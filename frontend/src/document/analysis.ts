@@ -7,7 +7,7 @@ import type { Lang } from '../i18n.ts'
 import { buildReport, significant } from '../report/build.ts'
 import { figureSvg, sectionFigures } from '../report/figure.tsx'
 import { reportFacts } from '../report/facts.ts'
-import { references, sortRefs, type RefKey } from '../report/references.ts'
+import { inSentence, references, sortRefs, type RefKey } from '../report/references.ts'
 import { cellText } from '../report/render.ts'
 import type { Cell, Section, Status, Table } from '../report/types.ts'
 import type { Results } from '../state/analysis.ts'
@@ -18,6 +18,7 @@ import { describeSection } from '../stats/describe.report.ts'
 import { dataReport } from '../stats/index.ts'
 import { flat, listing, marked, plain, type Block, type Doc, type Rich } from './blocks.ts'
 import { acronyms, writer } from './build.ts'
+import { cited, concepts, conceptsOf, type ConceptId } from './concepts.ts'
 import { guide } from './guide.ts'
 import { TOOL, toolName } from './tool.ts'
 import { rewrites } from './rewrites.ts'
@@ -107,6 +108,10 @@ export function buildAnalysis({ project, results, cover, lang, now }: AnalysisIn
     pending.push({ block, raw })
     body.push(block)
   }
+  const told = new Set<ConceptId>()
+  /** Explica cada conceito uma só vez no documento inteiro. */
+  const explain = (...ids: ConceptId[]): string =>
+    ids.filter((id) => !told.has(id) && told.add(id)).map((id) => cited(t(...concepts[id]), (k, p) => `${OPEN}inline|${k}|${p ?? ''}${SHUT}`, ref)).join(' ')
   let [chapter, part] = [0, 0]
   const h1 = (id: string, text: string) => { part = 0; body.push({ kind: 'heading', level: 1, number: String(++chapter), text, id: chapter === 1 ? 'introducao' : id }) }
   const h2 = (id: string, text: string) => body.push({ kind: 'heading', level: 2, number: `${chapter}.${++part}`, text, id })
@@ -201,9 +206,10 @@ export function buildAnalysis({ project, results, cover, lang, now }: AnalysisIn
         : t(`Faltavam ${n(facts.lost)} respostas nesses indicadores (${f(100 * lost, 1)}% do total), e o tratamento foi ${settings.missing === 'mean' ? 'a substituição pela média da variável' : 'a exclusão dos casos incompletos'}.`, `${n(facts.lost)} answers were missing in these indicators (${f(100 * lost, 1)}% of the total), and they were handled by ${settings.missing === 'mean' ? 'replacement with the mean of the variable' : 'excluding the incomplete cases'}.`)
           + (lost > 0.05 ? t(` A proporção passa de 5%, faixa em que o tratamento escolhido pode pesar no resultado ${ref('hair2021', '18')}.`, ` The proportion exceeds 5%, a range in which the chosen treatment may affect the result ${ref('hair2021', '18')}.`) : ''),
     )
+    say(explain('power'))
     say(
-      t(`Para saber se a amostra basta, usa-se o menor efeito que ela consegue perceber. Com ${n(e.n)} casos, um caminho de ${f(least, 2)} ou mais tem 80% de chance de aparecer como significativo a 5%, em teste unicaudal, pelo método da raiz quadrada inversa ${ref('kock2018')} (${see('sample#0')}).`,
-        `To know whether the sample is enough, one uses the smallest effect it can detect. With ${n(e.n)} cases, a path of ${f(least, 2)} or more has an 80% chance of showing up as significant at 5%, in a one-tailed test, by the inverse square root method ${ref('kock2018')} (${see('sample#0')}).`),
+      t(`Com ${n(e.n)} casos, um caminho de ${f(least, 2)} ou mais tem 80% de chance de aparecer como significativo a 5%, em teste unicaudal (${see('sample#0')}).`,
+        `With ${n(e.n)} cases, a path of ${f(least, 2)} or more has an 80% chance of showing up as significant at 5%, in a one-tailed test (${see('sample#0')}).`),
       t('Um efeito menor que esse pode existir e passar despercebido.', 'An effect smaller than this may exist and go unnoticed.'),
     )
     table('sample')
@@ -223,6 +229,7 @@ export function buildAnalysis({ project, results, cover, lang, now }: AnalysisIn
       const [means, sds] = [by(main, 1), by(main, 2)]
       const bent = form.rows.filter((r) => r.cells.some((c) => c.status === 'warn')).map((r) => r.head)
       h2('descritivas', t('Descrição dos indicadores', 'Description of the indicators'))
+      say(explain('shape'))
       say(
         t(`As médias dos indicadores foram de ${f(means[0].v, 2)} (${means[0].name}) a ${f(means.at(-1)!.v, 2)} (${means.at(-1)!.name}), e os desvios-padrão, de ${f(sds[0].v, 2)} (${sds[0].name}) a ${f(sds.at(-1)!.v, 2)} (${sds.at(-1)!.name}) (${see('describe#0')}).`,
           `The means of the indicators ranged from ${f(means[0].v, 2)} (${means[0].name}) to ${f(means.at(-1)!.v, 2)} (${means.at(-1)!.name}), and the standard deviations from ${f(sds[0].v, 2)} (${sds[0].name}) to ${f(sds.at(-1)!.v, 2)} (${sds.at(-1)!.name}) (${see('describe#0')}).`),
@@ -237,13 +244,14 @@ export function buildAnalysis({ project, results, cover, lang, now }: AnalysisIn
 
     // ---- método
     h2('metodo', t('Método de análise', 'Method of analysis'))
+    say(explain('sem'))
     say(
       foreign
         ? t(`As relações entre as variáveis foram estimadas por um modelo de equações estruturais baseado em componentes, no ${toolName(t)}, versão ${TOOL.version} (${TOOL.call}, ${TOOL.year}). Os pesos dos indicadores vieram de outro método, e não do algoritmo PLS: ${estimationName(settings.estimation, t)}.`, `The relationships between the variables were estimated by a component-based structural equation model, in ${toolName(t)}, version ${TOOL.version} (${TOOL.call}, ${TOOL.year}). The weights of the indicators came from another method, not from the PLS algorithm: ${estimationName(settings.estimation, t)}.`)
         : t(`As relações entre as variáveis foram estimadas por modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM), no ${toolName(t)}, versão ${TOOL.version} (${TOOL.call}, ${TOOL.year}).`, `The relationships between the variables were estimated by partial least squares structural equation modeling (PLS-SEM), in ${toolName(t)}, version ${TOOL.version} (${TOOL.call}, ${TOOL.year}).`),
       settings.estimation !== 'pls' && !foreign ? t(`O estimador foi ${estimationName(settings.estimation, t)}.`, `The estimator was ${estimationName(settings.estimation, t)}.`) : '',
-      t(`O método estima, ao mesmo tempo, como cada constructo é medido pelos seus indicadores e quanto um constructo explica do outro. É indicado quando o objetivo é explicar e prever os constructos de interesse ${ref('hair2019')}.`, `The method estimates, at the same time, how each construct is measured by its indicators and how much one construct explains of another. It is suited to studies that aim to explain and predict the constructs of interest ${ref('hair2019')}.`),
     )
+    if (!foreign) say(explain('pls'))
     const pure = endogenous.filter((id) => !spec.paths.some(([a]) => a === id))
     say(
       t(`O modelo tem ${measured.length} constructos e ${plain_.length} ${s(plain_.length, 'caminho', 'caminhos')}${terms.size ? `, além de ${terms.size} ${s(terms.size, 'termo de moderação', 'termos de moderação')}` : ''} (${see('modelo', 'model!0')}).`, `The model has ${measured.length} constructs and ${plain_.length} ${s(plain_.length, 'path', 'paths')}${terms.size ? `, plus ${terms.size} ${s(terms.size, 'moderation term', 'moderation terms')}` : ''} (${see('modelo', 'model!0')}).`),
@@ -261,25 +269,58 @@ export function buildAnalysis({ project, results, cover, lang, now }: AnalysisIn
     }, t('Constructos do modelo', 'Constructs of the model'))
     draw('model!0', t('Modelo estimado', 'Estimated model'), figureSvg(model, diagramLabels(results, { edge: 'coefP', node: 'r2', item: 'loading' }, lang), input))
     const level = b ? Math.round((1 - (b.tails === 2 ? b.alpha : 2 * b.alpha)) * 100) : 95
+    if (b) say(explain('bootstrap'))
     say(b
-      ? t(`A significância foi avaliada por bootstrapping, com ${n(b.samples)} subamostras. O procedimento sorteia casos da própria amostra, com reposição, refaz a estimação a cada sorteio e observa quanto o resultado varia. O teste foi ${b.tails === 2 ? 'bicaudal' : 'unicaudal'}, a ${f(b.alpha * 100, 0)}%, com ${intervalName(b.interval, t)}.`, `Significance was assessed by bootstrapping, with ${n(b.samples)} subsamples. The procedure draws cases from the sample itself, with replacement, repeats the estimation at each draw and observes how much the result varies. The test was ${b.tails === 2 ? 'two' : 'one'}-tailed, at ${f(b.alpha * 100, 0)}%, with the ${intervalName(b.interval, t)}.`)
+      ? t(`Nesta análise, a significância foi avaliada por bootstrapping, com ${n(b.samples)} subamostras. O teste foi ${b.tails === 2 ? 'bicaudal' : 'unicaudal'}, a ${f(b.alpha * 100, 0)}%, com ${intervalName(b.interval, t)}.`, `In this analysis, significance was assessed by bootstrapping, with ${n(b.samples)} subsamples. The test was ${b.tails === 2 ? 'two' : 'one'}-tailed, at ${f(b.alpha * 100, 0)}%, with the ${intervalName(b.interval, t)}.`)
         + (b.samples < 5000 ? t(` O número de subamostras serve para uma leitura intermediária; no resultado final, recomendam-se 10.000 ${ref('hair2021', '65')}.`, ` The number of subsamples suits an intermediate reading; for the final result, 10,000 are recommended ${ref('hair2021', '65')}.`) : '')
       : t('A significância dos caminhos não foi avaliada, porque o bootstrapping não foi executado ou deixou de valer depois de uma mudança. Sem ele, os coeficientes descrevem a amostra, mas não permitem decidir sobre as hipóteses.', 'The significance of the paths was not assessed, because bootstrapping was not run or stopped being valid after a change. Without it, the coefficients describe the sample but do not allow a decision on the hypotheses.'))
-    say(t(`A leitura segue duas etapas ${ref('hair2019')}. A primeira verifica se os indicadores medem bem os constructos. Só com essa base faz sentido a segunda, que examina as relações entre eles.`, `The reading follows two stages ${ref('hair2019')}. The first checks whether the indicators measure the constructs well. Only on that basis does the second make sense, which examines the relationships between them.`))
+    // ---- roteiro: só as etapas que este modelo tem
+    const reflective = [...measured, ...dims].some((c) => c.mode === 'A' && c.items.length > 1)
+    const chained = spec.paths.some(([, m]) => spec.paths.some(([a]) => a === m))
+    h2('etapas', t('Etapas da avaliação', 'Stages of the assessment'))
+    say(
+      t(`Validar um modelo de equações estruturais exige vários passos, em uma ordem que não é arbitrária: cada etapa só faz sentido se a anterior se sustenta. Este relatório segue a sequência descrita por ${OPEN}inline|hair2021|${SHUT}. Primeiro se avalia a mensuração, isto é, se as perguntas medem bem os conceitos. Depois se avalia o modelo estrutural, isto é, se as relações propostas aparecem nos dados.`, `Validating a structural equation model requires several steps, in an order that is not arbitrary: each stage only makes sense if the previous one holds. This report follows the sequence described by ${OPEN}inline|hair2021|${SHUT}. First, the measurement is assessed, that is, whether the questions measure the concepts well. Then the structural model is assessed, that is, whether the proposed relationships appear in the data.`),
+      t(`O ${see('etapas')} resume o que cada passo pergunta e que medida responde. Cada um é explicado na sua seção, antes do resultado.`, `${see('etapas')} summarizes what each step asks and which measure answers it. Each one is explained in its section, before the result.`),
+    )
+    const [first_, second_, other_] = [t('Mensuração', 'Measurement'), t('Estrutural', 'Structural'), t('Complementar', 'Complementary')]
+    const steps: [string, string, string, string][] = [
+      ...(reflective ? [
+        [first_, t('Confiabilidade do indicador', 'Indicator reliability'), t('Cada pergunta reflete o seu constructo?', 'Does each question reflect its construct?'), t('Carga', 'Loading')],
+        [first_, t('Consistência interna', 'Internal consistency'), t('As perguntas de um constructo concordam entre si?', 'Do the questions of a construct agree with each other?'), t('Alfa, ρA e ρC', 'Alpha, ρA and ρC')],
+        [first_, t('Validade convergente', 'Convergent validity'), t('Elas convergem para o mesmo conceito?', 'Do they converge on the same concept?'), 'AVE'],
+        [first_, t('Validade discriminante', 'Discriminant validity'), t('Cada constructo é distinto dos outros?', 'Is each construct distinct from the others?'), 'HTMT'],
+      ] as [string, string, string, string][] : []),
+      ...(formative.length ? [
+        [first_, t('Validade convergente (formativa)', 'Convergent validity (formative)'), t('As partes cobrem o conceito inteiro?', 'Do the parts cover the whole concept?'), t('Redundância', 'Redundancy')],
+        [first_, t('Colinearidade dos indicadores', 'Collinearity of the indicators'), t('Os indicadores se repetem?', 'Do the indicators repeat each other?'), 'VIF'],
+        [first_, t('Contribuição dos indicadores', 'Contribution of the indicators'), t('Cada parte faz diferença?', 'Does each part make a difference?'), t('Pesos e cargas', 'Weights and loadings')],
+      ] as [string, string, string, string][] : []),
+      [second_, t('Colinearidade', 'Collinearity'), t('Os preditores repetem informação?', 'Do the predictors repeat information?'), 'VIF'],
+      [second_, t('Relações', 'Relationships'), t('Cada relação existe, e com que força?', 'Does each relationship exist, and how strongly?'), t('β e bootstrapping', 'β and bootstrapping')],
+      [second_, t('Poder explicativo', 'Explanatory power'), t('Quanto o modelo explica?', 'How much does the model explain?'), 'R² e f²'.replace(' e ', t(' e ', ' and '))],
+      [second_, t('Poder preditivo', 'Predictive power'), t('O modelo acerta em casos novos?', 'Is the model right about new cases?'), 'PLSpredict'],
+      ...(sec('mediation') || (chained && !b) ? [[second_, t('Mediação', 'Mediation'), t('Por que caminho o efeito acontece?', 'Through which path does the effect happen?'), t('Efeito indireto', 'Indirect effect')] as [string, string, string, string]] : []),
+      ...(terms.size ? [[second_, t('Moderação', 'Moderation'), t('Para quem, ou quando, o efeito muda?', 'For whom, or when, does the effect change?'), t('Termo de interação', 'Interaction term')] as [string, string, string, string]] : []),
+      ...(sec('fit') ? [[other_, t('Ajuste', 'Fit'), t('O modelo reproduz as correlações?', 'Does the model reproduce the correlations?'), 'SRMR'] as [string, string, string, string]] : []),
+      ...(sec('bias') ? [[other_, t('Viés do método comum', 'Common method bias'), t('O modo de coletar inflou as relações?', 'Did the way of collecting inflate the relationships?'), t('VIF completo', 'Full VIF')] as [string, string, string, string]] : []),
+    ]
+    show('etapas', { corner: t('Modelo', 'Model'), columns: [t('Etapa', 'Stage'), t('Pergunta', 'Question'), t('Medida', 'Measure')], rows: steps.map(([a, ...c]) => ({ head: a, cells: c.map((v) => ({ v })) })) }, t('Etapas da avaliação do modelo', 'Stages of the assessment of the model'))
 
     // ------------------------------------------------------------ 2 Mensuração
     const measurement = t('Mensuração', 'Measurement')
     h1('mensuracao', t('Modelo de mensuração', 'Measurement model'))
+    say(explain('measurement'))
+    if (reflective) say(explain('reflective'))
     const loadings = [
       ...(sec('loadings')?.tables[0].rows ?? []).filter((r) => r.cells[2].status).map((r) => ({ name: r.head, owner: String(r.cells[0].v), v: number(r.cells[2]), status: r.cells[2].status })),
       ...(sec('dimensions')?.tables[0].rows ?? []).filter((r) => r.cells[2].status).map((r) => ({ name: r.head, owner: String(r.cells[0].v), v: number(r.cells[2]), status: r.cells[2].status })),
     ]
     if (loadings.length) {
-      h2('cargas', t('Cargas dos indicadores', 'Indicator loadings'))
+      h2('cargas', t('Confiabilidade dos indicadores', 'Indicator reliability'))
+      say(explain('loading'))
       const [weak, poor] = [loadings.filter((x) => x.status === 'warn'), loadings.filter((x) => x.status === 'bad')]
       const each = (v: typeof loadings) => names(v.map((x) => `${x.name} (${near(x.v, 0.708)})`))
       say(
-        t(`A carga mostra o quanto o indicador acompanha o seu constructo. A partir de 0,708, o constructo explica ao menos metade da variação do indicador ${ref('hair2021', '77')}.`, `The loading shows how closely the indicator follows its construct. From 0.708 up, the construct explains at least half of the variation of the indicator ${ref('hair2021', '77')}.`),
         t(`As cargas foram ${ranged(loadings.map((x) => x.v))} (${see('loadings#0', ...(dims.length ? ['dimensions#0'] : []))}).`, `The loadings ${ranged(loadings.map((x) => x.v))} (${see('loadings#0', ...(dims.length ? ['dimensions#0'] : []))}).`),
         !weak.length && !poor.length ? t('Todos os indicadores atenderam ao critério.', 'All indicators met the criterion.') : t(`Atenderam ao critério ${loadings.length - weak.length - poor.length} dos ${loadings.length} indicadores.`, `The criterion was met by ${loadings.length - weak.length - poor.length} of the ${loadings.length} indicators.`),
       )
@@ -295,24 +336,27 @@ export function buildAnalysis({ project, results, cover, lang, now }: AnalysisIn
     const relTables = [sec('reliability')?.tables[0], sec('dimensions')?.tables.find((x) => x.columns.includes('ρC'))]
     const rel = relTables.flatMap((tb) => (tb?.rows ?? []).filter((r) => typeof r.cells[2].v === 'number').map((r) => ({ name: r.head, alpha: r.cells[0], rhoA: r.cells[1], rhoC: r.cells[2], ave: r.cells[3] })))
     if (rel.length) {
-      h2('confiabilidade', t('Confiabilidade e validade convergente', 'Reliability and convergent validity'))
+      h2('confiabilidade', t('Consistência interna', 'Internal consistency'))
+      say(explain('consistency', 'alpha'))
+      say(explain('composite'))
       const [low, high] = [rel.filter((x) => (number(x.rhoC) ?? 1) < 0.7), rel.filter((x) => (number(x.rhoC) ?? 0) > 0.95)]
       const alpha = rel.filter((x) => (number(x.alpha) ?? 1) < 0.7 && !low.includes(x))
       const thin = rel.filter((x) => x.ave.status === 'bad')
       const dimAt = sec('dimensions')?.tables.findIndex((x) => x.columns.includes('ρC')) ?? -1
       say(
-        t(`A confiabilidade verifica se os indicadores de um mesmo constructo respondem de modo coerente entre si. Espera-se um valor entre 0,70 e 0,95 ${ref('hair2021', '77-80')}.`, `Reliability checks whether the indicators of the same construct respond consistently with each other. A value between 0.70 and 0.95 is expected ${ref('hair2021', '77-80')}.`),
         t(`O alfa de Cronbach foi ${ranged(rel.map((x) => number(x.alpha)))} e a confiabilidade composta (ρC), ${ranged(rel.map((x) => number(x.rhoC)))} (${see('reliability#0', ...(dimAt >= 0 ? [`dimensions#${dimAt}`] : []))}).`, `Cronbach’s alpha ${ranged(rel.map((x) => number(x.alpha)))} and composite reliability (ρC) ${ranged(rel.map((x) => number(x.rhoC)))} (${see('reliability#0', ...(dimAt >= 0 ? [`dimensions#${dimAt}`] : []))}).`),
         low.length ? t(`A confiabilidade composta ficou abaixo do mínimo em ${names(low.map((x) => `${x.name} (${near(number(x.rhoC), 0.7)})`))}, o que indica respostas pouco coerentes entre os indicadores.`, `Composite reliability was below the minimum in ${names(low.map((x) => `${x.name} (${near(number(x.rhoC), 0.7)})`))}, which indicates answers that are not very consistent across the indicators.`) : t('Todos os constructos atingiram o mínimo na confiabilidade composta.', 'All constructs reached the minimum in composite reliability.'),
         alpha.length ? t(`O alfa ficou abaixo de 0,70 em ${names(alpha.map((x) => x.name))}, mas ele é o limite inferior da confiabilidade, e o ρC desses constructos atende ao critério.`, `Alpha was below 0.70 in ${names(alpha.map((x) => x.name))}, but it is the lower bound of reliability, and the ρC of these constructs meets the criterion.`) : '',
         high.length ? t(`Acima de 0,95 ${s(high.length, 'ficou', 'ficaram')} ${names(high.map((x) => x.name))}, sinal de perguntas quase repetidas.`, `Above 0.95 ${s(high.length, 'was', 'were')} ${names(high.map((x) => x.name))}, a sign of nearly repeated questions.`) : '',
       )
-      say(
-        t(`A variância média extraída (AVE) mede a parte da variação dos indicadores que vem do constructo, e não do erro. O mínimo é 0,50 ${ref('hair2021', '78')}. ${values(rel.map((x) => number(x.ave)))}.`, `The average variance extracted (AVE) measures the share of the variation of the indicators that comes from the construct, and not from error. The minimum is 0.50 ${ref('hair2021', '78')}. ${values(rel.map((x) => number(x.ave)))}.`),
-        thin.length ? t(`Não atingiram o mínimo: ${names(thin.map((x) => `${x.name} (${near(number(x.ave), 0.5)})`))}. Nesses casos, há mais erro que conteúdo comum, e a validade convergente não foi sustentada.`, `The minimum was not reached by: ${names(thin.map((x) => `${x.name} (${near(number(x.ave), 0.5)})`))}. In these cases, there is more error than common content, and convergent validity was not supported.`) : t('A validade convergente foi sustentada em todos eles.', 'Convergent validity was supported in all of them.'),
-      )
       table('reliability')
       if (dimAt >= 0) table('dimensions', dimAt)
+      h2('convergente', t('Validade convergente', 'Convergent validity'))
+      say(explain('convergent'))
+      say(
+        t(`A AVE dos constructos foi ${ranged(rel.map((x) => number(x.ave)))} (${see('reliability#0', ...(dimAt >= 0 ? [`dimensions#${dimAt}`] : []))}).`, `The AVE of the constructs ${ranged(rel.map((x) => number(x.ave)))} (${see('reliability#0', ...(dimAt >= 0 ? [`dimensions#${dimAt}`] : []))}).`),
+        thin.length ? t(`Não atingiram o mínimo: ${names(thin.map((x) => `${x.name} (${near(number(x.ave), 0.5)})`))}. Nesses casos, há mais erro que conteúdo comum, e a validade convergente não foi sustentada.`, `The minimum was not reached by: ${names(thin.map((x) => `${x.name} (${near(number(x.ave), 0.5)})`))}. In these cases, there is more error than common content, and convergent validity was not supported.`) : t('A validade convergente foi sustentada em todos eles.', 'Convergent validity was supported in all of them.'),
+      )
       checks.push(
         { step: measurement, what: t('Confiabilidade composta', 'Composite reliability'), found: span(rel.map((x) => number(x.rhoC))), grade: worst(rel.map((x) => x.rhoC.status)) },
         { step: measurement, what: t('Validade convergente (AVE)', 'Convergent validity (AVE)'), found: span(rel.map((x) => number(x.ave))), grade: worst(rel.map((x) => x.ave.status)) })
@@ -329,13 +373,13 @@ export function buildAnalysis({ project, results, cover, lang, now }: AnalysisIn
     const pairs = [...disc.pairs, ...dimDisc.pairs].sort((a, z) => z.v! - a.v!)
     if (pairs.length) {
       h2('discriminante', t('Validade discriminante', 'Discriminant validity'))
+      say(explain('discriminant'))
       const [mid, over] = [pairs.filter((x) => x.status === 'warn'), pairs.filter((x) => x.status === 'bad')]
       const each = (v: typeof pairs) => names(v.map((x) => t(`${x.b} e ${x.a} (${near(x.v, x.status === 'bad' ? 0.9 : 0.85)})`, `${x.b} and ${x.a} (${near(x.v, x.status === 'bad' ? 0.9 : 0.85)})`).replaceAll(',', '\u0003'))).replaceAll('\u0003', ',')
       const bounds = sec('boot-htmt')?.tables[0].rows ?? []
       const loose = bounds.filter((r) => r.cells[4].status === 'bad').map((r) => r.head)
       say(
-        t(`A validade discriminante verifica se cada constructo mede algo distinto dos outros. O critério é a razão heterotraço-monotraço (HTMT), que deve ficar abaixo de 0,85, ou de 0,90 quando os constructos são parecidos em conceito ${ref('henseler2015')}.`, `Discriminant validity checks whether each construct measures something distinct from the others. The criterion is the heterotrait-monotrait ratio (HTMT), which should stay below 0.85, or below 0.90 when the constructs are conceptually similar ${ref('henseler2015')}.`),
-        t(`O maior valor foi ${f(pairs[0].v)}, entre ${pairs[0].b} e ${pairs[0].a} (${see(...(disc.i >= 0 ? [`discriminant#${disc.i}`] : []), ...(dimDisc.i >= 0 ? [`dimensions#${dimDisc.i}`] : []))}).`, `The highest value was ${f(pairs[0].v)}, between ${pairs[0].b} and ${pairs[0].a} (${see(...(disc.i >= 0 ? [`discriminant#${disc.i}`] : []), ...(dimDisc.i >= 0 ? [`dimensions#${dimDisc.i}`] : []))}).`),
+        t(`O maior HTMT foi ${f(pairs[0].v)}, entre ${pairs[0].b} e ${pairs[0].a} (${see(...(disc.i >= 0 ? [`discriminant#${disc.i}`] : []), ...(dimDisc.i >= 0 ? [`dimensions#${dimDisc.i}`] : []))}).`, `The highest HTMT was ${f(pairs[0].v)}, between ${pairs[0].b} and ${pairs[0].a} (${see(...(disc.i >= 0 ? [`discriminant#${disc.i}`] : []), ...(dimDisc.i >= 0 ? [`dimensions#${dimDisc.i}`] : []))}).`),
         !mid.length && !over.length ? t('Todos os pares ficaram abaixo de 0,85, e os constructos se distinguem uns dos outros.', 'All pairs stayed below 0.85, and the constructs are distinct from one another.') : '',
         mid.length ? t(`Entre 0,85 e 0,90 ${s(mid.length, 'ficou o par', 'ficaram os pares')}: ${each(mid)}. O valor só é aceitável se a teoria tratar esses constructos como próximos.`, `Between 0.85 and 0.90 ${s(mid.length, 'was the pair', 'were the pairs')}: ${each(mid)}. The value is acceptable only if theory treats these constructs as close.`) : '',
         over.length ? t(`Chegaram a 0,90 ou mais: ${each(over)}. Para os dados, esses constructos quase não se separam, e efeitos atribuídos a um podem pertencer ao outro.`, `At 0.90 or more were: ${each(over)}. For the data, these constructs are hardly separable, and effects attributed to one may belong to the other.`) : '',
@@ -357,36 +401,51 @@ export function buildAnalysis({ project, results, cover, lang, now }: AnalysisIn
       const not = weights.filter((r) => number(r.cells[4]) === null || number(r.cells[4])! >= (b?.alpha ?? 0.05))
       const held = not.map((r) => ({ head: r.head, v: number(sec('loadings')?.tables[0].rows.find((x) => `${x.head} (${String(x.cells[0].v)})` === r.head)?.cells[2]) }))
       const [firm, soft] = [held.filter((x) => (x.v ?? 0) >= 0.5), held.filter((x) => x.v !== null && x.v < 0.5)]
-      const low = (firm.length ? t(` É o caso de ${names(firm.map((x) => `${x.head} (${f(x.v)})`.replaceAll(',', '\u0003'))).replaceAll('\u0003', ',')}.`, ` This applies to ${names(firm.map((x) => `${x.head} (${f(x.v)})`))}.`) : '')
+      const low = (firm.length ? t(` A carga chega a 0,50 e justifica manter ${names(firm.map((x) => `${x.head} (${f(x.v)})`.replaceAll(',', '\u0003'))).replaceAll('\u0003', ',')}.`, ` The loading reaches 0.50 and justifies keeping ${names(firm.map((x) => `${x.head} (${f(x.v)})`))}.`) : '')
         + (soft.length ? t(` Têm carga menor ${names(soft.map((x) => `${x.head} (${f(x.v)})`.replaceAll(',', '\u0003'))).replaceAll('\u0003', ',')}: só devem ficar se a teoria os considerar parte indispensável do conceito.`, ` Loadings are lower in ${names(soft.map((x) => `${x.head} (${f(x.v)})`))}: they should stay only if theory considers them an indispensable part of the concept.`) : '')
-      say(
-        t(`Em ${names([...mine])}, os indicadores formam o constructo, em vez de refleti-lo. Por isso a coerência entre eles não é exigida; importa que não se repitam e que cada um contribua ${ref('hair2021', '95-96')}.`, `In ${names([...mine])}, the indicators form the construct instead of reflecting it. For this reason, consistency among them is not required; what matters is that they do not repeat one another and that each one contributes ${ref('hair2021', '95-96')}.`),
-        vifs.length ? t(`O fator de inflação da variância (VIF) foi ${ranged(vifs.map((x) => number(x.c)))}; `, `The variance inflation factor (VIF) ${ranged(vifs.map((x) => number(x.c)))}; `) + (tooHigh.length ? t(`chegaram a 5 ou mais ${names(tooHigh.map((x) => x.name))}, com informação repetida.`, `at 5 or more were ${names(tooHigh.map((x) => x.name))}, with repeated information.`) : t('nenhum indicador chegou a 5, o limite crítico.', 'no indicator reached 5, the critical limit.')) : '',
-        !weights.length ? t('A significância dos pesos não foi avaliada, por falta do bootstrapping.', 'The significance of the weights was not assessed, for lack of bootstrapping.')
-          : not.length ? t(`Não foram significativos os pesos de ${names(not.map((r) => r.head))}. Nesse caso, olha-se a carga: o indicador fica quando ela é de 0,50 ou mais.`, `The weights of ${names(not.map((r) => r.head))} were not significant. In this case, one looks at the loading: the indicator stays when it is 0.50 or more.`) + low
-            : t('Todos os pesos foram significativos.', 'All weights were significant.'),
-      )
+      say(t(`Em ${names([...mine])}, os indicadores formam o constructo, em vez de refleti-lo.`, `In ${names([...mine])}, the indicators form the construct instead of reflecting it.`), explain('formative'))
+      const red = sec('redundancy')
+      const reach = red?.tables[0].rows.find((r) => [...mine].some((m) => r.head.startsWith(`${m} → `)))
+      const wide = number(reach?.cells[0])
+      say(explain('redundancy'))
+      say(reach && wide !== null
+        ? t(`O caminho ${reach.head} foi de ${near(wide, 0.7)}. ${wide >= 0.7 ? 'A validade convergente foi sustentada nesse constructo.' : 'O valor não chega ao mínimo, e pode faltar uma parte do conceito nesses indicadores.'}`, `The path ${reach.head} was ${near(wide, 0.7)}. ${wide >= 0.7 ? 'Convergent validity was supported in this construct.' : 'The value does not reach the minimum, and part of the concept may be missing from these indicators.'}`)
+          + (mine.size > 1 ? t(' Os demais constructos formativos não passaram por essa análise.', ' The other formative constructs did not go through this analysis.') : '')
+        : t('Essa etapa não foi avaliada, porque depende de uma pergunta geral sobre o mesmo conceito, prevista no questionário, e da análise de redundância. Sem ela, a cobertura do conceito se apoia só na teoria.', 'This step was not assessed, because it depends on a global question about the same concept, planned in the questionnaire, and on redundancy analysis. Without it, the coverage of the concept rests on theory alone.'))
+      if (vifs.length) {
+        say(explain('vif'))
+        say(t(`Entre os indicadores formativos, o VIF foi ${ranged(vifs.map((x) => number(x.c)))}; `, `Among the formative indicators, the VIF ${ranged(vifs.map((x) => number(x.c)))}; `) + (tooHigh.length ? t(`chegaram a 5 ou mais ${names(tooHigh.map((x) => x.name))}, com informação repetida.`, `at 5 or more were ${names(tooHigh.map((x) => x.name))}, with repeated information.`) : t('nenhum indicador chegou a 5, o limite crítico.', 'no indicator reached 5, the critical limit.')))
+      }
+      say(explain('weight'))
+      say(!weights.length ? t('A significância dos pesos não foi avaliada, por falta do bootstrapping.', 'The significance of the weights was not assessed, for lack of bootstrapping.')
+        : not.length ? t(`Não foram significativos os pesos de ${names(not.map((r) => r.head))} (${see('pesos')}).`, `The weights of ${names(not.map((r) => r.head))} were not significant (${see('pesos')}).`) + low
+          : t(`Todos os pesos foram significativos (${see('pesos')}).`, `All weights were significant (${see('pesos')}).`))
       if (weights.length) show('pesos', { ...sec('boot-measurement')!.tables[0], rows: weights }, t('Pesos dos indicadores formativos', 'Weights of the formative indicators'))
+      if (wide !== null) checks.push({ step: measurement, what: t('Validade convergente formativa', 'Formative convergent validity'), found: near(wide, 0.7), grade: wide >= 0.7 ? 'ok' : 'bad' })
       checks.push({ step: measurement, what: t('Indicadores formativos', 'Formative indicators'), found: !weights.length ? t('pesos não testados', 'weights not tested') : t(`${weights.length - not.length} de ${weights.length} pesos significativos`, `${weights.length - not.length} of ${weights.length} weights significant`), grade: tooHigh.length ? 'bad' : !weights.length ? 'none' : not.length ? 'warn' : 'ok' })
     }
+    if (single.length) h2('unico', t('Constructos de item único', 'Single-item constructs'))
     if (single.length) say(t(`${names(single.map((c) => L(c.id)))} ${s(single.length, 'tem um só indicador', 'têm um só indicador cada')}. Nesse caso, não há como medir confiabilidade nem validade, e a qualidade da medida depende da pergunta usada.`, `${names(single.map((c) => L(c.id)))} ${s(single.length, 'has a single indicator', 'have a single indicator each')}. In this case, reliability and validity cannot be measured, and the quality of the measure depends on the question used.`))
 
     const stage = checks.filter((c) => c.step === measurement)
     const failing = stage.filter((c) => c.grade === 'bad')
+    h2('sintese-mensuracao', t('Síntese da mensuração', 'Summary of the measurement'))
     say(failing.length
-      ? t(`Em síntese, a mensuração não atendeu a estes critérios: ${names(failing.map((c) => c.what.toLowerCase().replace('ave', 'AVE').replace('htmt', 'HTMT')))}. As relações apresentadas a seguir dependem dessas medidas e devem ser lidas com essa reserva.`, `In summary, the measurement did not meet these criteria: ${names(failing.map((c) => c.what.toLowerCase().replace('ave', 'AVE').replace('htmt', 'HTMT')))}. The relationships presented below depend on these measures and must be read with this caveat.`)
+      ? t(`A mensuração não atendeu a estes critérios: ${names(failing.map((c) => c.what.toLowerCase().replace('ave', 'AVE').replace('htmt', 'HTMT')))}. As relações apresentadas a seguir dependem dessas medidas e devem ser lidas com essa reserva.`, `The measurement did not meet these criteria: ${names(failing.map((c) => c.what.toLowerCase().replace('ave', 'AVE').replace('htmt', 'HTMT')))}. The relationships presented below depend on these measures and must be read with this caveat.`)
       : stage.some((c) => c.grade === 'warn' || c.grade === 'none')
-        ? t('Em síntese, a mensuração sustenta a etapa seguinte, com os pontos de atenção indicados acima.', 'In summary, the measurement supports the next stage, with the points of attention indicated above.')
-        : stage.length ? t('Em síntese, os indicadores medem os constructos de forma adequada, e as relações entre eles podem ser examinadas.', 'In summary, the indicators measure the constructs adequately, and the relationships between them can be examined.') : '')
+        ? t('A mensuração sustenta a etapa seguinte, com os pontos de atenção indicados acima.', 'The measurement supports the next stage, with the points of attention indicated above.')
+        : stage.length ? t('Os indicadores medem os constructos de forma adequada, e as relações entre eles podem ser examinadas.', 'The indicators measure the constructs adequately, and the relationships between them can be examined.') : '')
 
     // ------------------------------------------------------------ 3 Estrutural
     const structural = t('Relações', 'Relationships')
     h1('estrutural', t('Modelo estrutural', 'Structural model'))
+    say(explain('structural'))
     h2('colinearidade', t('Colinearidade entre os preditores', 'Collinearity among the predictors'))
     const inner = (sec('vif')?.tables[0].rows ?? []).map((r) => ({ name: r.head, c: r.cells[0] }))
     const [tight, risky] = [inner.filter((x) => x.c.status === 'bad'), inner.filter((x) => x.c.status === 'warn')]
+    say(told.has('vif') ? t('A mesma verificação feita entre os indicadores formativos é repetida aqui entre os constructos que explicam um mesmo resultado.', 'The same check made among the formative indicators is repeated here among the constructs that explain the same outcome.') : explain('vif'))
     say(
-      t(`Quando dois preditores repetem a mesma informação, os coeficientes ficam distorcidos. O VIF mede essa repetição: abaixo de 3 não há problema, e a partir de 5 ela é crítica ${ref('hair2021', '96, 123')}. ${values(inner.map((x) => number(x.c)))}.`, `When two predictors repeat the same information, the coefficients become distorted. The VIF measures this repetition: below 3 there is no problem, and from 5 up it is critical ${ref('hair2021', '96, 123')}. ${values(inner.map((x) => number(x.c)))}.`),
+      t(`Entre os preditores do modelo, o VIF foi ${ranged(inner.map((x) => number(x.c)))}.`, `Among the predictors of the model, the VIF ${ranged(inner.map((x) => number(x.c)))}.`),
       tight.length ? t(`Há colinearidade crítica em ${names(tight.map((x) => x.name))}, e esses coeficientes não devem ser interpretados isoladamente.`, `There is critical collinearity in ${names(tight.map((x) => x.name))}, and these coefficients should not be interpreted in isolation.`)
         : risky.length ? t(`Entre 3 e 5 ${s(risky.length, 'ficou', 'ficaram')} ${names(risky.map((x) => x.name))}, faixa em geral não crítica.`, `Between 3 and 5 ${s(risky.length, 'was', 'were')} ${names(risky.map((x) => x.name))}, a range that is usually not critical.`) : t('Não há sinal de colinearidade entre os preditores.', 'There is no sign of collinearity among the predictors.'),
     )
@@ -402,8 +461,9 @@ export function buildAnalysis({ project, results, cover, lang, now }: AnalysisIn
     const word = { yes: t('apoiada', 'supported'), no: t('não apoiada', 'not supported'), edge: t('limítrofe', 'borderline'), none: t('não testada', 'not tested') }
     const all = spec.paths.map(([a, c], i) => ({ a, c, i, d: decision(a, c), v: value(a, c), stat: row(a, c) }))
     const yes = all.filter((x) => x.d === 'yes')
+    say(explain('path'))
     say(
-      t(`Cada seta do modelo corresponde a uma hipótese, numerada de ${code(0)} a ${code(all.length - 1)}. O coeficiente (β) vai, em geral, de −1 a +1: o sinal mostra a direção e o tamanho, a força da relação, descontados os demais preditores do mesmo constructo.`, `Each arrow of the model corresponds to a hypothesis, numbered from ${code(0)} to ${code(all.length - 1)}. The coefficient (β) usually ranges from −1 to +1: the sign shows the direction and the size shows the strength of the relationship, net of the other predictors of the same construct.`),
+      all.length === 1 ? t('A seta do modelo corresponde a uma hipótese, H1.', 'The arrow of the model corresponds to one hypothesis, H1.') : t(`Cada seta do modelo corresponde a uma hipótese, numerada de ${code(0)} a ${code(all.length - 1)}.`, `Each arrow of the model corresponds to a hypothesis, numbered from ${code(0)} to ${code(all.length - 1)}.`),
       b ? t(`Uma hipótese foi considerada apoiada quando o coeficiente difere de zero no bootstrapping. Isso ocorreu em ${yes.length} de ${all.length} (${see('hipoteses')}). A direção esperada de cada uma vem da teoria: um efeito significativo com o sinal contrário ao previsto não apoia a hipótese.`, `A hypothesis was considered supported when the coefficient differs from zero in bootstrapping. This happened in ${yes.length} of ${all.length} (${see('hipoteses')}). The expected direction of each one comes from theory: a significant effect with the sign opposite to that predicted does not support the hypothesis.`)
         : t(`Sem o bootstrapping, os coeficientes da ${see('hipoteses')} apenas descrevem a amostra.`, `Without bootstrapping, the coefficients in ${see('hipoteses')} only describe the sample.`),
     )
@@ -436,43 +496,80 @@ export function buildAnalysis({ project, results, cover, lang, now }: AnalysisIn
       const v = number(c?.[0])
       return v === null || typeof c?.[1].v !== 'string' ? '' : c[1].v === t('sem efeito', 'no effect') ? t(`O tamanho do efeito é desprezível (f² = ${f(v)}).`, `The effect size is negligible (f² = ${f(v)}).`) : t(`O tamanho do efeito é ${c[1].v} (f² = ${f(v)}).`, `The effect size is ${c[1].v} (f² = ${f(v)}).`)
     }
-    let first = true
     for (const to of endogenous) {
       const into = all.filter((x) => x.c === to)
-      const r2 = sec('r2')?.tables[0].rows.find((r) => r.head === L(to))
-      const q = number(r2?.cells[0])
-      const lead = [...into].filter((x) => !terms.has(x.a) && (b ? x.d === 'yes' : true)).sort((x, y) => Math.abs(y.v) - Math.abs(x.v))
-      say(
-        q === null ? '' : t(`Os preditores explicam ${f(100 * q, 1)}% da variação de ${L(to)} (R² = ${f(q)}), nível ${String(r2!.cells[2].v)} pelos cortes gerais ${ref('hair2021', '118')}.`, `The predictors explain ${f(100 * q, 1)}% of the variation of ${L(to)} (R² = ${f(q)}), a ${String(r2!.cells[2].v)} level by the general cutoffs ${ref('hair2021', '118')}.`),
-        first && q !== null ? t('O que conta como alto depende da área.', 'What counts as high depends on the field.') : '',
-        (q ?? 0) >= 0.9 ? t('Um valor assim tão alto pode indicar que os constructos medem quase a mesma coisa.', 'Such a high value may indicate that the constructs measure almost the same thing.') : '',
-        lead.length > 1 ? t(`Entre eles, o de maior peso é ${L(lead[0].a)} (β = ${f(lead[0].v)}).`, `Among them, the one with the greatest weight is ${L(lead[0].a)} (β = ${f(lead[0].v)}).`) : '',
-      )
-      first = false
       const leading = into.find((x) => !terms.has(x.a) && x.d !== 'no' && x.d !== 'edge')
       for (const x of into) {
         const [X, Y] = [L(x.a), L(x.c)]
         if (terms.has(x.a)) continue
-        if (x.d === 'yes') say(t(`${code(x.i)} foi apoiada: ${X} tem efeito ${x.v > 0 ? 'positivo' : 'negativo'} e significativo em ${Y} ${stats(x)}.`, `${code(x.i)} was supported: ${X} has a ${x.v > 0 ? 'positive' : 'negative'} and significant effect on ${Y} ${stats(x)}.`), meaning(x, x === leading), size(x))
+        if (x.d === 'yes') say(t(`${code(x.i)} foi apoiada: ${X} tem efeito ${x.v > 0 ? 'positivo' : 'negativo'} e significativo em ${Y} ${stats(x)}.`, `${code(x.i)} was supported: ${X} has a ${x.v > 0 ? 'positive' : 'negative'} and significant effect on ${Y} ${stats(x)}.`), meaning(x, x === leading))
         else if (x.d === 'no') say(
           t(`${code(x.i)} não foi apoiada: não se detectou efeito de ${X} em ${Y} ${stats(x)}.`, `${code(x.i)} was not supported: no effect of ${X} on ${Y} was detected ${stats(x)}.`),
           Math.abs(x.v) < least ? t(`O coeficiente está abaixo do que esta amostra consegue perceber (${f(least, 2)}). O resultado não prova que a relação não exista.`, `The coefficient is below what this sample can detect (${f(least, 2)}). The result does not prove that the relationship does not exist.`) : t('Isso não prova que a relação não exista, e sim que os dados não permitem afirmá-la.', 'This does not prove that the relationship does not exist, only that the data do not allow it to be claimed.'))
         else if (x.d === 'edge') say(t(`${code(x.i)} ficou no limite: o valor-p e o intervalo de confiança divergem no efeito de ${X} em ${Y} ${stats(x)}. Convém não tratá-la como apoiada antes de repetir o bootstrapping com mais subamostras.`, `${code(x.i)} was borderline: the p-value and the confidence interval disagree on the effect of ${X} on ${Y} ${stats(x)}. It should not be treated as supported before repeating bootstrapping with more subsamples.`))
-        else say(t(`${X} e ${Y}: ${stats(x).slice(1, -1)}.`, `${X} and ${Y}: ${stats(x).slice(1, -1)}.`), meaning(x, x === leading), size(x))
+        else say(t(`${X} e ${Y}: ${stats(x).slice(1, -1)}.`, `${X} and ${Y}: ${stats(x).slice(1, -1)}.`), meaning(x, x === leading))
       }
     }
     checks.push({ step: structural, what: t('Hipóteses apoiadas', 'Supported hypotheses'), found: b ? t(`${yes.length} de ${all.length}`, `${yes.length} of ${all.length}`) : t('não avaliadas', 'not assessed'), grade: b ? 'info' : 'none' })
+
+    // ---- poder explicativo
+    h2('explicacao', t('Poder explicativo', 'Explanatory power'))
+    say(explain('r2'))
+    say(explain('f2'))
+    endogenous.forEach((to, i) => {
+      const into = all.filter((x) => x.c === to && !terms.has(x.a))
+      const r2 = sec('r2')?.tables[0].rows.find((r) => r.head === L(to))
+      const q = number(r2?.cells[0])
+      if (q === null) return
+      const sized = into.map((x) => ({ x, v: number(f2(x.a, x.c)?.[0]), size: String(f2(x.a, x.c)?.[1].v ?? '') })).filter((k) => k.v !== null && k.size).sort((x, y) => y.v! - x.v!)
+      say(
+        t(`${into.length === 1 ? 'O preditor explica' : 'Os preditores explicam'} ${f(100 * q, 1)}% da variação de ${L(to)} (R² = ${f(q)}), nível ${String(r2!.cells[2].v)}${i ? '' : ' pelos cortes gerais'}. Os outros ${f(100 - 100 * q, 1)}% ficam por conta do que o modelo não inclui.`, `The ${into.length === 1 ? 'predictor explains' : 'predictors explain'} ${f(100 * q, 1)}% of the variation of ${L(to)} (R² = ${f(q)}), a ${String(r2!.cells[2].v)} level${i ? '' : ' by the general cutoffs'}. The other ${f(100 - 100 * q, 1)}% is due to what the model does not include.`),
+        q >= 0.9 ? t('Um valor assim tão alto pode indicar que os constructos medem quase a mesma coisa.', 'Such a high value may indicate that the constructs measure almost the same thing.') : '',
+        sized.length ? t(`Tamanho do efeito: ${sized.map((k) => `${L(k.x.a)}, ${k.size} (f² = ${f(k.v)})`).join('; ')}.`, `Effect size: ${sized.map((k) => `${L(k.x.a)}, ${k.size} (f² = ${f(k.v)})`).join('; ')}.`) : '',
+      )
+    })
+    table('r2')
     checks.push({ step: structural, what: t('Variação explicada (R²)', 'Variation explained (R²)'), found: span(endogenous.map((id) => e.r2[at(id)])), grade: 'info' })
+
+    // ---- predição
+    const pred = sec('predict-items')
+    h2('predicao', t('Poder preditivo', 'Predictive power'))
+    say(explain('predict'))
+    if (!pred || !prediction) {
+      say(t('Essa etapa não foi avaliada, porque o PLSpredict não foi executado ou deixou de valer depois de uma mudança. O que se pode afirmar do modelo se limita, por enquanto, a esta amostra.', 'This stage was not assessed, because PLSpredict was not run or stopped being valid after a change. What can be claimed about the model is limited, for now, to this sample.'))
+      checks.push({ step: t('Previsão', 'Prediction'), what: t('Previsão fora da amostra', 'Out-of-sample prediction'), found: t('não avaliada', 'not assessed'), grade: 'none' })
+    } else {
+      const tb = pred.tables[0]
+      say(explain('q2'))
+      say(
+t(`Foram usados ${prediction.folds} grupos e ${prediction.reps} ${s(prediction.reps, 'repetição', 'repetições')}, e os resultados estão na ${see('predict-items#0')}.`, `${prediction.folds} folds and ${prediction.reps} ${s(prediction.reps, 'repetition', 'repetitions')} were used, and the results are in ${see('predict-items#0')}.`),
+      )
+      for (const r of tb.rows) {
+        const q2 = number(r.cells[2])
+        const judged = r.cells[1].status
+        say(judged
+          ? t(`${r.head}: o modelo errou menos que a regressão em ${String(r.cells[0].v)} indicadores. Poder preditivo: ${String(r.cells[1].v)}.`, `${r.head}: the model erred less than the regression in ${String(r.cells[0].v)} indicators. Predictive power: ${String(r.cells[1].v)}.`)
+          : t(`${r.head}: Q²predict de ${f(q2)}, ${(q2 ?? 0) > 0 ? 'melhor que usar a média' : 'sem ganho sobre a média'}.`, `${r.head}: Q²predict of ${f(q2)}, ${(q2 ?? 0) > 0 ? 'better than using the mean' : 'with no gain over the mean'}.`))
+      }
+      show('predict-items#0', tb, t('Previsão fora da amostra', 'Out-of-sample prediction'))
+      const grades = tb.rows.map((r) => r.cells[1].status ?? r.cells[2].status)
+      checks.push({ step: t('Previsão', 'Prediction'), what: t('Previsão fora da amostra', 'Out-of-sample prediction'), found: tb.rows.map((r) => `${r.head}: ${typeof r.cells[1].v === 'string' && r.cells[1].status ? r.cells[1].v.split(':')[0] : f(number(r.cells[2]))}`).slice(0, 3).join('; '), grade: worst(grades.map((x) => (x === 'bad' ? 'warn' : x))) })
+    }
+
+    if (sec('models')) {
+      h2('rivais', t('Comparação de modelos', 'Model comparison'))
+      say(t('A última etapa, opcional, confronta o modelo com alternativas que a teoria também admite. O resultado está nas análises complementares.', 'The last stage, which is optional, sets the model against alternatives that theory also admits. The result is in the additional analyses.'))
+    }
 
     // ---- mediação
     const med = sec('mediation')
     if (med) {
       h2('mediacao', t('Efeitos indiretos e mediação', 'Indirect effects and mediation'))
+      say(explain('mediation'))
       const rows = med.tables[0].rows.map((r) => ({ name: r.head, v: number(r.cells[0]) ?? 0, p: number(r.cells[1]), vaf: r.cells[4].v, type: String(r.cells[5].v), about: String(r.cells[6].v) }))
       const real = rows.filter((r) => r.p !== null && r.p < b!.alpha).sort((x, y) => Math.abs(y.v) - Math.abs(x.v))
       say(
-        t(`Há mediação quando um constructo influencia outro por meio de um terceiro. O teste olha primeiro o efeito indireto e depois o direto, que diz se a mediação é parcial ou total ${ref('hair2021', '142-143')}.`, `There is mediation when one construct influences another through a third. The test looks first at the indirect effect and then at the direct one, which tells whether mediation is partial or full ${ref('hair2021', '142-143')}.`),
-        real.length ? t(`${s(real.length, 'Foi significativo', 'Foram significativos')} ${real.length} de ${rows.length} trajetos (${see('mediation#0')}).`, `${real.length} of ${rows.length} routes ${s(real.length, 'was', 'were')} significant (${see('mediation#0')}).`) : t(`Nenhum dos ${rows.length} trajetos foi significativo (${see('mediation#0')}): não há indício de mediação.`, `None of the ${rows.length} routes was significant (${see('mediation#0')}): there is no evidence of mediation.`),
+        real.length ? t(`Dos ${rows.length} trajetos indiretos do modelo, ${real.length} ${s(real.length, 'foi significativo', 'foram significativos')} (${see('mediation#0')}).`, `${real.length} of ${rows.length} routes ${s(real.length, 'was', 'were')} significant (${see('mediation#0')}).`) : t(`${rows.length === 1 ? 'O único trajeto indireto do modelo não foi significativo' : `Nenhum dos ${rows.length} trajetos indiretos do modelo foi significativo`} (${see('mediation#0')}): não há indício de mediação.`, `${rows.length === 1 ? 'The only indirect route of the model was not significant' : `None of the ${rows.length} indirect routes of the model was significant`} (${see('mediation#0')}): there is no evidence of mediation.`),
       )
       const kept = real.slice(0, MOST)
       const one = (r: (typeof rows)[number]) => `${r.name} (${f(r.v)}; ${pv(r.p)})`
@@ -490,7 +587,7 @@ export function buildAnalysis({ project, results, cover, lang, now }: AnalysisIn
     const mod = sec('moderation')
     if (mod) {
       h2('moderacao', t('Moderação', 'Moderation'))
-      say(t(`Há moderação quando a força de uma relação muda conforme o valor de outra variável. Ela existe se o termo de interação for significativo ${ref('hair2021', '162')}.`, `There is moderation when the strength of a relationship changes with the value of another variable. It exists if the interaction term is significant ${ref('hair2021', '162')}.`))
+      say(explain('moderation'))
       for (const x of all.filter((y) => terms.has(y.a))) {
         const { iv, moderator } = terms.get(x.a)!
         const lines = mod.plots?.find((k) => k.x === L(iv) && k.y === L(x.c) && k.moderator === L(moderator))?.lines
@@ -508,51 +605,26 @@ export function buildAnalysis({ project, results, cover, lang, now }: AnalysisIn
     // ---- ajuste
     const fit = sec('fit')
     if (fit) {
-      h2('ajuste', t('Ajuste do modelo', 'Model fit'))
+      h2('ajuste', t('Verificação complementar: ajuste do modelo', 'Additional check: model fit'))
+      say(explain('srmr'))
       const [sat, est] = fit.tables[0].rows[0].cells
       const ok = est.status === 'ok'
       say(
-        t(`O SRMR compara as correlações observadas com as que o modelo produziria se estivesse certo. Até 0,08, a diferença é considerada pequena ${ref('hu1999')}.`, `The SRMR compares the observed correlations with those the model would produce if it were right. Up to 0.08, the difference is considered small ${ref('hu1999')}.`),
-        t(`O valor foi ${near(number(est), 0.08)} no modelo estimado e ${near(number(sat), 0.08)} no saturado.`, `The value was ${near(number(est), 0.08)} in the estimated model and ${near(number(sat), 0.08)} in the saturated one.`),
+        t(`O SRMR foi ${near(number(est), 0.08)} no modelo estimado e ${near(number(sat), 0.08)} no saturado.`, `The SRMR was ${near(number(est), 0.08)} in the estimated model and ${near(number(sat), 0.08)} in the saturated one.`),
         ok ? t('O modelo reproduz bem as correlações.', 'The model reproduces the correlations well.')
           : sat.status !== 'ok' ? t('O limite foi ultrapassado já no modelo saturado, o que aponta para a mensuração, e não para os caminhos.', 'The limit was already exceeded in the saturated model, which points to the measurement and not to the paths.')
             : t('A mensuração se ajusta, mas o modelo estimado passa do limite. Pode faltar algum caminho entre os constructos, a ser incluído apenas se a teoria o justificar.', 'The measurement fits, but the estimated model exceeds the limit. Some path between the constructs may be missing, to be included only if theory justifies it.'),
-        t(`Em PLS-SEM, essa medida serve de alerta e não decide sozinha sobre o modelo ${ref('henseler2014')}.`, `In PLS-SEM, this measure serves as a warning and does not decide on the model by itself ${ref('henseler2014')}.`),
       )
       checks.push({ step: structural, what: t('Ajuste (SRMR)', 'Fit (SRMR)'), found: near(number(est), 0.08), grade: ok ? 'ok' : 'warn' })
-    }
-
-    // ---- predição
-    const pred = sec('predict-items')
-    h2('predicao', t('Capacidade de previsão', 'Predictive ability'))
-    if (!pred || !prediction) {
-      say(t('A capacidade de previsão não foi avaliada, porque o PLSpredict não foi executado ou deixou de valer depois de uma mudança. O R² diz quanto o modelo explica desta amostra, e não se ele acerta em casos novos.', 'Predictive ability was not assessed, because PLSpredict was not run or stopped being valid after a change. The R² tells how much the model explains of this sample, not whether it is right about new cases.'))
-      checks.push({ step: t('Previsão', 'Prediction'), what: t('Previsão fora da amostra', 'Out-of-sample prediction'), found: t('não avaliada', 'not assessed'), grade: 'none' })
-    } else {
-      const tb = pred.tables[0]
-      say(
-        t(`Explicar a amostra não é o mesmo que prever casos novos. O PLSpredict estima o modelo com uma parte dos casos e tenta acertar os que ficaram de fora ${ref('shmueli2019')}. Foram usados ${prediction.folds} grupos e ${prediction.reps} ${s(prediction.reps, 'repetição', 'repetições')}.`, `Explaining the sample is not the same as predicting new cases. PLSpredict estimates the model with part of the cases and tries to get the held-out ones right ${ref('shmueli2019')}. ${prediction.folds} folds and ${prediction.reps} ${s(prediction.reps, 'repetition', 'repetitions')} were used.`),
-        t('O modelo tem poder preditivo quando o Q²predict é positivo, isto é, quando erra menos do que usar a média, e quando erra menos que uma regressão linear com os mesmos indicadores.', 'The model has predictive power when Q²predict is positive, that is, when it errs less than using the mean, and when it errs less than a linear regression with the same indicators.'),
-      )
-      for (const r of tb.rows) {
-        const q2 = number(r.cells[2])
-        const judged = r.cells[1].status
-        say(judged
-          ? t(`${r.head}: o modelo errou menos que a regressão em ${String(r.cells[0].v)} indicadores. Poder preditivo: ${String(r.cells[1].v)}.`, `${r.head}: the model erred less than the regression in ${String(r.cells[0].v)} indicators. Predictive power: ${String(r.cells[1].v)}.`)
-          : t(`${r.head}: Q²predict de ${f(q2)}, ${(q2 ?? 0) > 0 ? 'melhor que usar a média' : 'sem ganho sobre a média'}.`, `${r.head}: Q²predict of ${f(q2)}, ${(q2 ?? 0) > 0 ? 'better than using the mean' : 'with no gain over the mean'}.`))
-      }
-      show('predict-items#0', tb, t('Previsão fora da amostra', 'Out-of-sample prediction'))
-      const grades = tb.rows.map((r) => r.cells[1].status ?? r.cells[2].status)
-      checks.push({ step: t('Previsão', 'Prediction'), what: t('Previsão fora da amostra', 'Out-of-sample prediction'), found: tb.rows.map((r) => `${r.head}: ${typeof r.cells[1].v === 'string' && r.cells[1].status ? r.cells[1].v.split(':')[0] : f(number(r.cells[2]))}`).slice(0, 3).join('; '), grade: worst(grades.map((x) => (x === 'bad' ? 'warn' : x))) })
     }
 
     // ---- viés
     const bias = sec('bias')
     if (bias) {
-      h2('vies', t('Viés do método comum', 'Common method bias'))
+      h2('vies', t('Verificação complementar: viés do método comum', 'Additional check: common method bias'))
+      say(explain('bias'))
       const over = bias.tables[0].rows.filter((r) => r.cells[0].status === 'warn')
       say(
-        t(`Quando a mesma pessoa responde a tudo no mesmo questionário, parte da relação entre os constructos pode vir do modo de responder. Um sinal disso é o VIF de colinearidade completa acima de 3,3 ${ref('kock2015')}.`, `When the same person answers everything in the same questionnaire, part of the relationship between the constructs may come from the way of answering. One sign of this is a full collinearity VIF above 3.3 ${ref('kock2015')}.`),
         over.length ? t(`O limite foi ultrapassado em ${names(over.map((r) => `${r.head} (${near(number(r.cells[0]), 3.3)})`))}. O valor também sobe quando os constructos são apenas parecidos, e a forma de coleta ajuda a separar os dois casos.`, `The limit was exceeded in ${names(over.map((r) => `${r.head} (${near(number(r.cells[0]), 3.3)})`))}. The value also rises when the constructs are merely similar, and the form of collection helps separate the two cases.`)
           : t(`${values(bias.tables[0].rows.map((r) => number(r.cells[0])))}, sem sinal desse viés.`, `${values(bias.tables[0].rows.map((r) => number(r.cells[0])))}, with no sign of this bias.`),
       )
@@ -677,7 +749,8 @@ export function buildAnalysis({ project, results, cover, lang, now }: AnalysisIn
     const keys = x.tables.map((_, i) => `${x.id}#${i}`)
     const main = x.criteria.filter((c) => !c.other)
     const k = lang === 'pt' ? 0 : 1
-    if (first) say(guide[id].ask[k])
+    say(first && guide[id].ask[k])
+    say(explain(...conceptsOf(id, x)))
     say(subject(impersonal(x.lead), lang), keys.length ? t(`Os números estão ${see('@', ...keys)}.`, `The numbers are ${see('@', ...keys)}.`) : '')
     const { found, next } = sortAdvice(x.advice, lang)
     say(...meanings(id, x, options), ...readings(id, x))
@@ -737,6 +810,7 @@ export function buildAnalysis({ project, results, cover, lang, now }: AnalysisIn
     if (!i) return plain(piece)
     const [mark, rest] = piece.split(SHUT)
     const [kind, ...args] = mark.split('|')
+    if (kind === 'inline') { w.used.add(args[0] as RefKey); return [...marked(inSentence(args[0] as RefKey, lang, args[1] || undefined)), ...plain(rest)] }
     if (kind === 'ref') return [...w.cite([args[0] as RefKey, args[1] || undefined]), ...plain(rest)]
     const inside = args[0] === '@'
     const found = args.flatMap((k) => labels.get(k) ?? [])

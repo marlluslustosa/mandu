@@ -18,6 +18,8 @@ const { descriptors, membership } = await import('../src/analyses/groupings.ts')
 const { anyCompute } = await import('../src/stats/compute.ts')
 const { dataDefinition } = await import('../src/stats/index.ts')
 const { dataKey, gather } = await import('../src/stats/columns.ts')
+const { concepts, conceptsOf, origins } = await import('../src/document/concepts.ts')
+const { references } = await import('../src/report/references.ts')
 import { asksReader } from './report.ts'
 import type { Block, Doc } from '../src/document/blocks.ts'
 import type { Construct, Dataset, Model } from '../src/model/types.ts'
@@ -72,6 +74,47 @@ describe('relatório de análise por regras', () => {
     expect(x).toMatch(/O modelo (atendeu a todos os critérios|atende aos critérios com ressalvas)/)
     expect(x).toContain('A validade convergente foi sustentada em todos eles.')
   })
+  it('as etapas seguem a ordem do livro, só com o que o modelo tem', () => {
+    const heads = (p: Project, o: object) => report(p, solve(p, o)).body.flatMap((b) => (b.kind === 'heading' ? [b.text] : []))
+    const inOrder = (all: string[], want: string[]) => expect(all.filter((x) => want.includes(x))).toEqual(want)
+    const end = ['Colinearidade entre os preditores', 'Relações entre os constructos', 'Poder explicativo', 'Poder preditivo']
+    const steps = ['Confiabilidade dos indicadores', 'Consistência interna', 'Validade convergente', 'Validade discriminante']
+    inOrder(heads(made(), { boot: 60, pred: true }), [...steps, ...end])
+    expect(heads(made(), {})).not.toContain('Constructos formativos')
+    inOrder(heads(made({ mode: 'B' }), { boot: 60 }), [...steps, 'Constructos formativos', ...end])
+  })
+  it('cada conceito é explicado no máximo uma vez, e toda fonte citada está nas referências', () => {
+    for (const lang of ['pt', 'en'] as const) for (const mode of ['A', 'B'] as const) {
+      const d = report(made({ mode }), solve(made({ mode }), { boot: 60, pred: true }), lang)
+      const x = prose(d), first = Object.entries(concepts).map(([id, v]) => [id, v[lang === 'pt' ? 0 : 1].split(/[[{]/)[0].slice(0, 60)])
+      for (const [id, start] of first) if (start.length > 25) expect(x.split(start).length, id).toBeLessThan(3)
+      expect(x).not.toMatch(/[[{][a-z]+\d{4}/)
+      const list = d.body.flatMap((b) => (b.kind === 'ref' ? [flat(b.text)] : [])).join('\n')
+      for (const name of ['CRONBACH', 'EFRON', 'WRIGHT', 'FORNELL', 'WOLD', 'MARQUARDT', 'SHMUELI']) expect(list, name).toContain(name)
+      expect(list.includes('CHIN, Wynne')).toBe(mode === 'B')
+    }
+  })
+  it('todo conceito tem fonte cadastrada, dois idiomas e uso; nenhum dá ordens', () => {
+    const inModel = ['shape', 'power', 'sem', 'pls', 'bootstrap', 'measurement', 'reflective', 'loading', 'consistency', 'composite', 'convergent', 'discriminant', 'formative', 'vif', 'weight', 'structural', 'path', 'r2', 'f2', 'predict', 'q2', 'mediation', 'moderation', 'srmr', 'bias']
+    const used = new Set([...inModel, ...Object.values(origins).flat().map((r) => (typeof r === 'string' ? r : r[0]))])
+    expect(Object.keys(concepts).filter((id) => !used.has(id))).toEqual([])
+    for (const [id, [pt, en]] of Object.entries(concepts)) {
+      const keys = (v: string) => [...v.matchAll(/[[{]([a-z]+\d{4}[a-z]?)/g)].map((m) => m[1]).sort()
+      expect(keys(pt), id).toEqual(keys(en))
+      for (const k of keys(pt)) expect(references, id).toHaveProperty(k)
+      expect(asksReader(pt), id).toEqual([]); expect(asksReader(en), id).toEqual([])
+    }
+  })
+  it('a origem citada é a do teste que foi feito', () => {
+    const of = (id: 'compare' | 'agreement' | 'relate' | 'regression' | 'repeated', lead: string, heads: string[], columns: string[] = []) => conceptsOf(id, { id, group: 'data', title: '', lead, criteria: [], advice: [], tables: [{ title: '', corner: '', columns, rows: heads.map((head) => ({ head, cells: [] })) }] } as never)
+    expect(of('compare', '', ['Teste t de Welch', 'Mann-Whitney (só a ordem)'])).toEqual(['ttest', 'mann'])
+    expect(of('compare', '', ["Welch's ANOVA", 'Kruskal-Wallis (order only)'])).toEqual(['anova', 'welch', 'kruskal'])
+    expect(of('agreement', '', ['Kappa de Cohen'])).toEqual(['kappa'])
+    expect(of('agreement', '', ["Fleiss' kappa"])).toEqual(['kappa', 'fleiss'])
+    expect(of('relate', '', [], ['Correlação de Spearman'])).toEqual(['spearman'])
+    expect(of('regression', 'Foi usada a regressão ordinal.', [], ['Razão de chances'])).toEqual(['ordinal'])
+    expect(of('repeated', '', ['Paired t-test (20 degrees of freedom)', 'Wilcoxon (order only)'])).toEqual(['paired', 'wilcoxon'])
+  })
   it('efeito negativo e efeito nulo', () => {
     const p = made({ b1: -0.5, b2: 0 })
     const x = prose(report(p, solve(p, { boot: 200 })))
@@ -104,6 +147,15 @@ describe('relatório de análise por regras', () => {
     const d = report(p, solve(p, { boot: 200 })); clean(d)
     expect(prose(d)).toContain('Em Variável 1, os indicadores formam o constructo')
   })
+  it('formativo com redundância: a validade convergente entra na etapa certa', () => {
+    const p = made({ mode: 'B' }), r = solve(p, { boot: 60 }), { spec, data } = r.input!
+    const c = computeOf('redundancy'), o = { ...describeAnalyses((a) => a).redundancy.defaults, samples: 60, construct: spec.constructs[0].id, column: 'v3_1', values: p.dataset!.columns.find((x) => x.name === 'v3_1')!.values } as never
+    const n = c.total(o)
+    const d = report(p, { ...r, analyses: { redundancy: c.finish(spec, data, o, c.chunk(spec, data, o, 1, n)) } } as Results); clean(d)
+    expect(prose(d)).toMatch(/O caminho Variável 1 → v3_1 foi de 0,\d+\./)
+    expect(prose(d)).not.toContain('Essa etapa não foi avaliada, porque depende de uma pergunta geral')
+    expect(whole(d)).toContain('Validade convergente formativa')
+  })
   it('com moderação, texto e quadro contam as mesmas hipóteses', async () => {
     const p = await openExample(examples.find((x) => x.id === 'influencer')!, 'pt')
     const d = report(p, solve(p, { boot: 100 }))
@@ -116,6 +168,8 @@ describe('relatório de análise por regras', () => {
     const x = (estimation: 'sum' | 'pls') => { const q = { ...p, settings: { ...p.settings, estimation } } as Project; return prose(report(q, solve(q))) }
     expect(x('sum')).toContain('Os pesos dos indicadores vieram de outro método, e não do algoritmo PLS: soma dos itens.')
     expect(x('sum')).not.toContain('por mínimos quadrados parciais')
+    expect(x('sum')).not.toContain('Wold')
+    expect(x('pls')).toContain('criado por Wold (1975)')
     expect(x('pls')).toContain('por mínimos quadrados parciais')
   })
   it('as 17 análises do modelo entram, nos dois idiomas, sem dar ordens a quem lê', async () => {

@@ -618,7 +618,7 @@ export const help: Record<string, HelpTopic> = {
     steps: [
       { pt: 'Exportar, Projeto completo: um arquivo .plsweb com dados, desenho, resultados, código R e passos.', en: 'Export, Whole project: one .plsweb file with data, drawing, results, R code and steps.' },
       { pt: 'Em outro computador, Importar, Projeto completo: a tela volta igual.', en: 'On another computer, Import, Whole project: the screen comes back the same.' },
-      { pt: 'Exportar, Relatório de análise: o texto pronto dos resultados, com tabelas e figuras. Leia na tela, copie ou baixe em Word, PDF ou ODT.', en: 'Export, Analysis report: the finished text of the results, with tables and figures. Read it on screen, copy it or download it in Word, PDF or ODT.' },
+      { pt: 'Exportar, Relatório de análise: o texto pronto dos resultados, com a explicação de cada etapa e indicador, tabelas e figuras. Leia na tela, copie ou baixe em Word, PDF ou ODT.', en: 'Export, Analysis report: the finished text of the results, with an explanation of each stage and indicator, tables and figures. Read it on screen, copy it or download it in Word, PDF or ODT.' },
       { pt: 'Exportar, Passos da execução: um documento em PDF ou ODT, no formato ABNT, com o que cada passo resolve, por que se executa e o que você fez.', en: 'Export, Execution steps: a PDF or ODT document, in the Brazilian ABNT format, with what each step solves, why it is done and what you did.' },
       { pt: 'Preencha a capa e baixe. O ODT é editável no LibreOffice e em outros editores que leem o formato.', en: 'Fill in the cover and download. The ODT can be edited in LibreOffice and other editors that read the format.' },
     ],
