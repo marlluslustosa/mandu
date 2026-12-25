@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import type { Dataset } from '../src/model/types.ts'
 import { buildAnalysis } from '../src/document/analysis.ts'
 import { flat } from '../src/document/blocks.ts'
+import { conceptsOf } from '../src/document/concepts.ts'
 import { newProject, projectSchema } from '../src/state/project.ts'
 import { allData, dataKey, gather } from '../src/stats/columns.ts'
 import { anyCompute, dataAnalysisIds, type DataAnalysisId, type DataRun } from '../src/stats/compute.ts'
@@ -75,14 +76,15 @@ interface Runner { total(o: unknown): number; chunk(s: null, d: unknown, o: unkn
 /** Como o navegador: linhas de 1 ao total, em blocos com as duas pontas incluídas. */
 const inBlocks = (f: Runner, data: unknown, o: unknown, total: number, size = 7) =>
   Float64Array.from(Array.from({ length: Math.ceil(total / size) }, (_, k) => [...f.chunk(null, data, o, k * size + 1, Math.min(total, (k + 1) * size))]).flat())
-const runs: DataRun[] = cases.map(([id, roles, more], i) => {
+const runOf = ([id, roles, more]: (typeof cases)[number], i: number): DataRun => {
   const options = { ...dataDefinition(id, (pt) => pt).defaults, roles, ...more }
   const { variables, data } = gather(dataset, options)
   const f = anyCompute(id) as unknown as Runner
   const full = { ...options, variables }
   const total = f.total(full)
   return { uid: `r${i}`, id, key: dataKey(dataset, id, options), options, value: f.finish(null, data, full, total ? inBlocks(f, data, full, total) : new Float64Array()) }
-})
+}
+const runs = cases.map(runOf)
 
 describe('análises estatísticas gerais, como o usuário as vê', () => {
   it('dividir o trabalho em blocos, como o navegador faz, não perde nem desloca linhas', () => {
@@ -110,6 +112,26 @@ describe('análises estatísticas gerais, como o usuário as vê', () => {
     }
     if (process.env.GUARDA_R) writeFileSync(join(process.env.GUARDA_R, 'tela.txt'), dataReport(runs, dataset, (pt) => pt).sections.map((x) => [`## ${x.title}`, x.lead, ...x.tables.flatMap((y) => [`# ${y.title}`, ['', ...y.columns].join(' | '), ...y.rows.map((r) => [r.head, ...r.cells.map((c) => (typeof c.v === 'number' ? Number(c.v.toFixed(4)) : c.v ?? '–'))].join(' | ')), y.note ?? '']), ...(x.advice ?? []).map((a) => `* ${typeof a === 'string' ? a : JSON.stringify(a)}`)].join('\n')).join('\n\n'))
     expect(new Set(runs.map((r) => r.id)).size).toBe(dataAnalysisIds.length - 2)
+  })
+  it('a origem explicada é a do cálculo que a ferramenta de fato fez', () => {
+    const told = (id: DataAnalysisId, roles: Record<string, string[]>, more?: object) => ['pt', 'en'].map((lang) => {
+      const { sections } = dataReport([runOf([id, roles, more], 0)], dataset, lang === 'pt' ? (a) => a : (_, b) => b)
+      return conceptsOf(id, sections[0]).join()
+    })
+    const twice = (x: string) => [x, x]
+    const predictors = ['comp_2', 'like_1']
+    expect(told('regression', { outcome: ['cusa'], predictors, controls: [] })).toEqual(twice('galton'))
+    expect(told('regression', { outcome: ['nota A'], predictors: ['like_1'], controls: [] })).toEqual(twice('logistic'))
+    expect(told('regression', { outcome: ['cusa'], predictors, controls: [] }, { type: 'ordinal' })).toEqual(twice('ordinal'))
+    expect(told('regression', { outcome: ['trio'], predictors, controls: [] }, { type: 'multinomial' })).toEqual(twice('multinomial'))
+    expect(told('regression', { outcome: ['par 1 r'], predictors, controls: [] }, { type: 'count' })).toEqual(twice('count'))
+    const few = { samples: 20 }
+    expect(told('process', { outcome: ['cusa'], predictor: ['comp_1'], mediators: ['like_1'], moderator: [], covariates: [] }, few)).toEqual(twice('indirect'))
+    expect(told('process', { outcome: ['cusa'], predictor: ['comp_1'], mediators: [], moderator: ['like_1'], covariates: [] }, few)).toEqual(twice('condition'))
+    expect(told('process', { outcome: ['cusa'], predictor: ['comp_1'], mediators: ['like_1'], moderator: ['qual_1'], covariates: [] }, few)).toEqual(twice('indirect,condition'))
+    expect(told('agreement', { raters: ['comp_1', 'comp_2', 'comp_3'] })).toEqual(twice('icc'))
+    expect(told('agreement', { raters: ['nota A', 'nota B'] }, { scale: 'category' })).toEqual(twice('kappa'))
+    expect(told('crosstab', { row: ['cidade "A"'], column: ['sexo'] })).toEqual(twice('chisquare'))
   })
   it('entram no relatório de análise com explicação, números e limites, sem falar da tela', () => {
     const project = { ...newProject('p', 'm'), dataset, dataRuns: runs }

@@ -63,9 +63,14 @@ const list = {
     full: 'HU, Li-tze; BENTLER, Peter M. Cutoff criteria for fit indexes in covariance structure analysis: conventional criteria versus new alternatives. **Structural Equation Modeling**, v. 6, n. 1, p. 1-55, 1999. DOI: 10.1080/10705519909540118.',
     link: 'https://doi.org/10.1080/10705519909540118',
   },
+  dijkstra2015a: {
+    names: ['Dijkstra', 'Henseler'], year: 2015, letter: 'a',
+    full: 'DIJKSTRA, Theo K.; HENSELER, Jörg. Consistent and asymptotically normal PLS estimators for linear structural equations. **Computational Statistics & Data Analysis**, v. 81, p. 10-23, 2015a. DOI: 10.1016/j.csda.2014.07.008.',
+    link: 'https://doi.org/10.1016/j.csda.2014.07.008',
+  },
   dijkstra2015: {
-    names: ['Dijkstra', 'Henseler'], year: 2015,
-    full: 'DIJKSTRA, Theo K.; HENSELER, Jörg. Consistent partial least squares path modeling. **MIS Quarterly**, v. 39, n. 2, p. 297-316, 2015. DOI: 10.25300/MISQ/2015/39.2.02.',
+    names: ['Dijkstra', 'Henseler'], year: 2015, letter: 'b',
+    full: 'DIJKSTRA, Theo K.; HENSELER, Jörg. Consistent partial least squares path modeling. **MIS Quarterly**, v. 39, n. 2, p. 297-316, 2015b. DOI: 10.25300/MISQ/2015/39.2.02.',
     link: 'https://doi.org/10.25300/MISQ/2015/39.2.02',
   },
   henseler2013: {
@@ -929,10 +934,10 @@ const list = {
     names: ['Fisher'], year: 1925,
     full: 'FISHER, R. A. **Statistical methods for research workers**. Edinburgh: Oliver and Boyd, 1925.',
   },
-  fisher1922: {
-    names: ['Fisher'], year: 1922,
-    full: 'FISHER, R. A. On the interpretation of χ² from contingency tables, and the calculation of P. **Journal of the Royal Statistical Society**, v. 85, n. 1, p. 87-94, 1922. DOI: 10.2307/2340521.',
-    link: 'https://doi.org/10.2307/2340521',
+  fisher1935: {
+    names: ['Fisher'], year: 1935,
+    full: 'FISHER, R. A. The logic of inductive inference. **Journal of the Royal Statistical Society**, v. 98, n. 1, p. 39-82, 1935. DOI: 10.2307/2342435.',
+    link: 'https://doi.org/10.2307/2342435',
   },
   mann1947: {
     names: ['Mann', 'Whitney'], year: 1947,
@@ -1107,3 +1112,13 @@ export const sortRefs = (keys: Iterable<RefKey>): RefKey[] =>
 /** Trechos da referência completa, com o destaque separado. */
 export const refParts = (full: string): { text: string; strong: boolean }[] =>
   full.split('**').map((text, i) => ({ text, strong: i % 2 === 1 })).filter((p) => p.text)
+
+/** Tira a letra do ano ("2015b") quando a outra obra do mesmo autor e ano não foi citada. */
+export function withoutLoneLetters<T>(value: T, used: Iterable<RefKey>): T {
+  const all = [...new Set(used)].map((k) => references[k])
+  const lone = all.filter((r) => r.letter && !all.some((o) => o !== r && o.year === r.year && o.names.join() === r.names.join()))
+  const clean = (text: string) => lone.reduce((out, r) => out.replaceAll(`${r.year}${r.letter}`, String(r.year)), text)
+  const walk = (v: unknown): unknown => typeof v === 'string' ? clean(v) : Array.isArray(v) ? v.map(walk)
+    : v && Object.getPrototypeOf(v) === Object.prototype ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, ['text', 'items', 'note', 'rows', 'caption'].includes(k) ? walk(x) : x])) : v
+  return lone.length ? (walk(value) as T) : value
+}

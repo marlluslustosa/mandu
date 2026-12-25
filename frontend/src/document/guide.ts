@@ -132,7 +132,7 @@ export const guide: Record<DataAnalysisId | AnalysisId, Guide> = {
     limit: ['Em amostras grandes, o teste reprova até desvios sem importância. Ajustar-se aos dados também não prova que o modelo seja o verdadeiro.', 'In large samples, the test rejects even unimportant deviations. Fitting the data also does not prove that the model is the true one.'],
   },
   redundancy: {
-    ask: ['A análise de redundância verifica a validade convergente de um constructo formativo: os seus indicadores, juntos, devem se relacionar fortemente com uma pergunta geral sobre o mesmo conceito.', 'Redundancy analysis checks the convergent validity of a formative construct: its indicators, together, should relate strongly to an overall question on the same concept.'],
+    ask: ['Esta análise verifica se as perguntas de um constructo formativo cobrem o conceito inteiro.', 'This analysis checks whether the questions of a formative construct cover the whole concept.'],
     limit: ['O resultado depende da qualidade da pergunta geral usada como referência.', 'The result depends on the quality of the overall question used as reference.'],
   },
   cta: {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { inSentence, parenthesis, references, screenCite, sortRefs, type RefKey } from '../src/report/references.ts'
+import { inSentence, parenthesis, references, screenCite, sortRefs, type RefKey, withoutLoneLetters } from '../src/report/references.ts'
 
 describe('citações', () => {
   it('tela, parênteses e frase', () => {
@@ -17,5 +17,13 @@ describe('citações', () => {
       expect(full.toUpperCase().startsWith(names[0].toUpperCase()), k).toBe(true)
       expect(full, k).toContain(String(year))
     }
+  })
+})
+
+describe('duas obras do mesmo autor e ano', () => {
+  const body = [{ kind: 'p', text: [{ text: 'Dijkstra e Henseler (2015b, p. 3) e (Dijkstra; Henseler, 2015a)' }] }]
+  it('a letra do ano só fica quando as duas são citadas', () => {
+    expect(withoutLoneLetters(body, ['dijkstra2015', 'dijkstra2015a'])).toEqual(body)
+    expect(withoutLoneLetters([{ text: 'Dijkstra e Henseler (2015b)' }], ['dijkstra2015', 'hair2021'])).toEqual([{ text: 'Dijkstra e Henseler (2015)' }])
   })
 })

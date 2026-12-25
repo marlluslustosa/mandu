@@ -17,7 +17,7 @@ import { shapeFigures } from '../report/ShapeChart.tsx'
 import { graphSvg } from '../report/GraphChart.tsx'
 import { barSvg } from '../report/BarChart.tsx'
 import { rScript } from '../report/rcode.ts'
-import { parenthesis, references, sortRefs, type RefKey } from '../report/references.ts'
+import { parenthesis, references, sortRefs, withoutLoneLetters, type RefKey } from '../report/references.ts'
 import { cellText, isTextColumn } from '../report/render.ts'
 import type { Criterion, Section, Table } from '../report/types.ts'
 import type { Results } from '../state/analysis.ts'
@@ -673,7 +673,7 @@ export function buildDocument({ project, cover, lang, now }: DocumentInput): Doc
       `This document records, in the order in which they took place, the steps of the analysis of the project ${quote(project.name)}, carried out ${only ? '' : 'with partial least squares structural equation modeling (PLS-SEM) '}in the tool ${toolName(t)}. The aim is to allow the analysis to be repeated, checked and reported precisely.${data ? ` The data ${quote(data.name)} have ${n(data.rows)} cases and ${data.columns} columns.` : ''}${model?.constructs.length ? ` The final model, ${quote(model.name)}, has ${model.constructs.length} constructs and ${model.paths.length} paths.` : ''} ${steps.length} steps and ${n(actions)} actions were recorded ${period}. For each step, the text explains what it solves, why it is done and what it is for in the paper, and shows the data, the names, the tables and the figures of that moment.${lastSnap && current(lastSnap) ? ` In the last calculation viewed, the model explains ${w.explained(lastSnap)}.` : ''}${b ? ` Significance was tested with bootstrapping, with ${n(b.samples)} subsamples.` : ''} The document also brings the script to repeat the analysis, how to cite the tool, the complete record of actions and the equivalent R code.`)),
     keywords: only ? [t('análise de dados', 'data analysis'), t('estatística', 'statistics'), t('reprodutibilidade', 'reproducibility')] : [t('modelagem de equações estruturais', 'structural equation modeling'), t('mínimos quadrados parciais', 'partial least squares'), 'PLS-SEM', t('reprodutibilidade', 'reproducibility')],
     acronyms: acronyms(lang).filter(([k]) => new RegExp(`(^|[^\\p{L}\\p{N}])${k}(?![\\p{L}\\p{N}])`, 'u').test(text)),
-    body,
+    body: withoutLoneLetters(body, w.used),
   }
 }
 

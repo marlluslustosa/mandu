@@ -7,7 +7,7 @@ import type { Lang } from '../i18n.ts'
 import { buildReport, significant } from '../report/build.ts'
 import { figureSvg, sectionFigures } from '../report/figure.tsx'
 import { reportFacts } from '../report/facts.ts'
-import { inSentence, references, sortRefs, type RefKey } from '../report/references.ts'
+import { inSentence, references, sortRefs, withoutLoneLetters, type RefKey } from '../report/references.ts'
 import { cellText } from '../report/render.ts'
 import type { Cell, Section, Status, Table } from '../report/types.ts'
 import type { Results } from '../state/analysis.ts'
@@ -399,10 +399,11 @@ export function buildAnalysis({ project, results, cover, lang, now }: AnalysisIn
       const tooHigh = vifs.filter((x) => x.c.status === 'bad')
       const weights = (sec('boot-measurement')?.tables[0].rows ?? []).filter((r) => [...mine].some((m) => r.head.endsWith(`(${m})`)))
       const not = weights.filter((r) => number(r.cells[4]) === null || number(r.cells[4])! >= (b?.alpha ?? 0.05))
-      const held = not.map((r) => ({ head: r.head, v: number(sec('loadings')?.tables[0].rows.find((x) => `${x.head} (${String(x.cells[0].v)})` === r.head)?.cells[2]) }))
-      const [firm, soft] = [held.filter((x) => (x.v ?? 0) >= 0.5), held.filter((x) => x.v !== null && x.v < 0.5)]
-      const low = (firm.length ? t(` A carga chega a 0,50 e justifica manter ${names(firm.map((x) => `${x.head} (${f(x.v)})`.replaceAll(',', '\u0003'))).replaceAll('\u0003', ',')}.`, ` The loading reaches 0.50 and justifies keeping ${names(firm.map((x) => `${x.head} (${f(x.v)})`))}.`) : '')
-        + (soft.length ? t(` Têm carga menor ${names(soft.map((x) => `${x.head} (${f(x.v)})`.replaceAll(',', '\u0003'))).replaceAll('\u0003', ',')}: só devem ficar se a teoria os considerar parte indispensável do conceito.`, ` Loadings are lower in ${names(soft.map((x) => `${x.head} (${f(x.v)})`))}: they should stay only if theory considers them an indispensable part of the concept.`) : '')
+      const held = not.map((r) => ({ head: r.head, v: number(sec('loadings')?.tables[0].rows.find((x) => `${x.head} (${String(x.cells[0].v)})` === r.head)?.cells[2]), p: number(sec('boot-measurement')?.tables[1].rows.find((x) => x.head === r.head)?.cells[4]) }))
+      const stays = (x: { v: number | null; p: number | null }) => (x.v ?? 0) >= 0.5 && x.p !== null && x.p < (b?.alpha ?? 0.05)
+      const [firm, soft] = [held.filter(stays), held.filter((x) => x.v !== null && !stays(x))]
+      const low = (firm.length ? t(` A carga é significativa, chega a 0,50 e justifica manter ${names(firm.map((x) => `${x.head} (${f(x.v)})`.replaceAll(',', '\u0003'))).replaceAll('\u0003', ',')}.`, ` The loading is significant, reaches 0.50 and justifies keeping ${names(firm.map((x) => `${x.head} (${f(x.v)})`))}.`) : '')
+        + (soft.length ? t(` Têm carga menor ou não significativa ${names(soft.map((x) => `${x.head} (${f(x.v)})`.replaceAll(',', '\u0003'))).replaceAll('\u0003', ',')}: só devem ficar se a teoria os considerar parte indispensável do conceito.`, ` Loadings are lower or not significant in ${names(soft.map((x) => `${x.head} (${f(x.v)})`))}: they should stay only if theory considers them an indispensable part of the concept.`) : '')
       say(t(`Em ${names([...mine])}, os indicadores formam o constructo, em vez de refleti-lo.`, `In ${names([...mine])}, the indicators form the construct instead of reflecting it.`), explain('formative'))
       const red = sec('redundancy')
       const reach = red?.tables[0].rows.find((r) => [...mine].some((m) => r.head.startsWith(`${m} → `)))
@@ -421,7 +422,7 @@ export function buildAnalysis({ project, results, cover, lang, now }: AnalysisIn
         : not.length ? t(`Não foram significativos os pesos de ${names(not.map((r) => r.head))} (${see('pesos')}).`, `The weights of ${names(not.map((r) => r.head))} were not significant (${see('pesos')}).`) + low
           : t(`Todos os pesos foram significativos (${see('pesos')}).`, `All weights were significant (${see('pesos')}).`))
       if (weights.length) show('pesos', { ...sec('boot-measurement')!.tables[0], rows: weights }, t('Pesos dos indicadores formativos', 'Weights of the formative indicators'))
-      if (wide !== null) checks.push({ step: measurement, what: t('Validade convergente formativa', 'Formative convergent validity'), found: near(wide, 0.7), grade: wide >= 0.7 ? 'ok' : 'bad' })
+      checks.push({ step: measurement, what: t('Validade convergente formativa', 'Formative convergent validity'), ...(wide === null ? { found: t('não avaliada', 'not assessed'), grade: 'none' as const } : { found: near(wide, 0.7), grade: wide >= 0.7 ? 'ok' as const : 'bad' as const }) })
       checks.push({ step: measurement, what: t('Indicadores formativos', 'Formative indicators'), found: !weights.length ? t('pesos não testados', 'weights not tested') : t(`${weights.length - not.length} de ${weights.length} pesos significativos`, `${weights.length - not.length} of ${weights.length} weights significant`), grade: tooHigh.length ? 'bad' : !weights.length ? 'none' : not.length ? 'warn' : 'ok' })
     }
     if (single.length) h2('unico', t('Constructos de item único', 'Single-item constructs'))
@@ -842,6 +843,6 @@ t(`Foram usados ${prediction.folds} grupos e ${prediction.reps} ${s(prediction.r
     ].filter(Boolean).join(' ')),
     keywords: pls ? [t('análise de dados', 'data analysis'), t('modelagem de equações estruturais', 'structural equation modeling'), 'PLS-SEM'] : [t('análise de dados', 'data analysis'), t('estatística', 'statistics')],
     acronyms: acronyms(lang).filter(([k]) => new RegExp(`(^|[^\\p{L}\\p{N}])${k}(?![\\p{L}\\p{N}-])`, 'u').test(text.replaceAll(toolName(t), ''))),
-    body: body.map((x) => (x.kind === 'heading' && x.level === 1 ? { ...x, newPage: true } : x)),
+    body: withoutLoneLetters(body.map((x) => (x.kind === 'heading' && x.level === 1 ? { ...x, newPage: true } : x)), w.used),
   }
 }

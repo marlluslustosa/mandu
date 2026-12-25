@@ -747,12 +747,12 @@ export function sectionIntro(id: string, lang: Lang, c: Cite): Intro | null {
     'exact-fit': () => intro(lang, () => [
       'Teste de ajuste exato',
       R`Este passo verifica se a distância entre o modelo e os dados cabe no que o acaso da amostra produziria.`,
-      R`Os dados são transformados para que o modelo seja verdadeiro neles e, em seguida, reamostrados muitas vezes. Assim se obtém a distribuição do desajuste sob um modelo correto; se o desajuste observado passa do limite de 95%, o modelo é rejeitado ${c(['dijkstra2015'])}.`,
+      R`Os dados são transformados para que o modelo seja verdadeiro neles e, em seguida, reamostrados muitas vezes. Assim se obtém a distribuição do desajuste sob um modelo correto; se o desajuste observado passa do limite de 95%, o modelo é rejeitado ${c(['dijkstra2015a'])}.`,
       R`No trabalho, complementa o SRMR com um teste estatístico do ajuste.`,
     ], () => [
       'Exact fit test',
       R`This step checks whether the distance between the model and the data fits within what sampling chance would produce.`,
-      R`The data are transformed so that the model is true in them, and then resampled many times. This gives the distribution of the misfit under a correct model; if the observed misfit exceeds the 95% bound, the model is rejected ${c(['dijkstra2015'])}.`,
+      R`The data are transformed so that the model is true in them, and then resampled many times. This gives the distribution of the misfit under a correct model; if the observed misfit exceeds the 95% bound, the model is rejected ${c(['dijkstra2015a'])}.`,
       R`In the paper, it complements the SRMR with a statistical test of fit.`,
     ]),
     ipma: () => intro(lang, () => [
