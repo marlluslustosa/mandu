@@ -25,21 +25,31 @@ export function Scatter({ plot, lang }: { plot: ScatterPlot; lang: Lang }) {
   const many = plot.points.length > 40
   // Cada rótulo ocupa o primeiro lugar livre em volta do ponto, sem sair do gráfico nem cobrir outro.
   type Spot = { x: number; y: number; w: number; h: number }
-  const taken: Spot[] = plot.points.length > 40 ? [] : plot.points.map((q) => ({ x: px(q.x) - 6, y: py(q.y) - 6, w: 12, h: 12 }))
-  const labels = plot.points.filter((q) => q.name).map((q) => {
-    const [x, y, w] = [px(q.x), py(q.y), q.name!.length * 6.1]
-    const spots = [0, -15, 15, -29, 29, -43, 43].flatMap((d) => [
-      { x: x + 9, y: y + d, anchor: 'start' as const, left: x + 9 }, { x: x - 9, y: y + d, anchor: 'end' as const, left: x - 9 - w },
-      ...(d ? [{ x, y: y + d, anchor: 'middle' as const, left: x - w / 2 }] : []),
-    ])
-    const box = (s: (typeof spots)[number]): Spot => ({ x: s.left, y: s.y - 7, w, h: 14 })
-    const inside = (s: Spot) => s.x >= M.left - 6 && s.x + s.w <= W - 2 && s.y >= 0 && s.y + s.h <= H - M.bottom
-    const own = { x: x - 6, y: y - 6 }
-    const free = (s: Spot) => !taken.some((k) => !(k.x === own.x && k.y === own.y) && s.x < k.x + k.w && k.x < s.x + s.w && s.y < k.y + k.h && k.y < s.y + s.h)
-    const at = spots.find((s) => inside(box(s)) && free(box(s))) ?? spots.find((s) => inside(box(s))) ?? spots[0]
-    taken.push(box(at))
-    return { q, at }
-  })
+  const place = (named: ScatterPlot['points']) => {
+    const taken: Spot[] = many ? [] : plot.points.map((q) => ({ x: px(q.x) - 6, y: py(q.y) - 6, w: 12, h: 12 }))
+    let far = 0
+    const labels = named.map((q) => {
+      const [x, y, w] = [px(q.x), py(q.y), q.name!.length * 6.1]
+      const spots = [0, -15, 15, -29, 29, -43, 43].flatMap((d) => [
+        { x: x + 9, y: y + d, d, anchor: 'start' as const, left: x + 9 }, { x: x - 9, y: y + d, d, anchor: 'end' as const, left: x - 9 - w },
+        ...(d ? [{ x, y: y + d, d, anchor: 'middle' as const, left: x - w / 2 }] : []),
+      ])
+      const box = (s: (typeof spots)[number]): Spot => ({ x: s.left, y: s.y - 7, w, h: 14 })
+      const inside = (s: Spot) => s.x >= M.left - 6 && s.x + s.w <= W - 2 && s.y >= 0 && s.y + s.h <= H - M.bottom
+      const own = { x: x - 6, y: y - 6 }
+      const free = (s: Spot) => !taken.some((k) => !(k.x === own.x && k.y === own.y) && s.x < k.x + k.w && k.x < s.x + s.w && s.y < k.y + k.h && k.y < s.y + s.h)
+      const spot = spots.find((s) => inside(box(s)) && free(box(s)))
+      const at = spot ?? spots.find((s) => inside(box(s))) ?? spots[0]
+      far += spot ? Math.abs(at.d) : 200
+      taken.push(box(at))
+      return { q, at }
+    })
+    return { labels, far }
+  }
+  // Com poucos nomes, vale a ordem que os deixa mais perto dos seus pontos.
+  const named = plot.points.filter((q) => q.name)
+  const orders = (v: ScatterPlot['points']): ScatterPlot['points'][] => (v.length < 2 ? [v] : v.flatMap((q, i) => orders(v.filter((_, k) => k !== i)).map((o) => [q, ...o])))
+  const { labels } = (named.length <= 5 ? orders(named) : [named]).map(place).reduce((best, o) => (o.far < best.far ? o : best))
   return (
     <>
       {plot.cross && plot.zone ? <rect x={px(plot.cross.x)} y={py(plot.cross.y)} width={W - M.right - px(plot.cross.x)} height={H - M.bottom - py(plot.cross.y)} fill="#f8ead9" opacity="0.6" /> : null}
@@ -63,6 +73,7 @@ export function Scatter({ plot, lang }: { plot: ScatterPlot; lang: Lang }) {
       {plot.cross && plot.zone ? <text x={W - M.right - 6} y={H - M.bottom - 8} textAnchor="end" fontSize="11" fill="#9a5b13">{plot.zone}</text> : null}
       {plot.points.map((q, i) => <circle key={i} cx={px(q.x)} cy={py(q.y)} r={many ? 2.6 : 5} fill={reflective.stroke} fillOpacity={many ? 0.45 : 1}>{q.name ? <title>{`${q.name}: ${formatNumber(q.x, lang, 3)}; ${formatNumber(q.y, lang, 1)}`}</title> : null}</circle>)}
       {plot.lines?.map((l, i) => <polyline key={i} points={l.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="none" stroke={styleOf(plot, i).color} strokeWidth="2" strokeDasharray={styleOf(plot, i).dash} />)}
+      {labels.map(({ q, at }, i) => (Math.abs(at.d) > 15 ? <line key={i} x1={px(q.x)} y1={py(q.y) + Math.sign(at.d) * 6} x2={at.x} y2={at.y - Math.sign(at.d) * 7} stroke={muted} strokeWidth="0.8" /> : null))}
       {labels.map(({ q, at }, i) => <text key={i} x={at.x} y={at.y + 4} textAnchor={at.anchor} fontSize="11.5" fill={ink} stroke="#fff" strokeWidth="3" paintOrder="stroke">{q.name}</text>)}
     </>
   )

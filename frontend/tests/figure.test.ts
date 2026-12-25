@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import { along, bounds, insideEllipse, labelStops, nameLines, pathSegment } from '../src/model/geometry.ts'
 import { autoLayout } from '../src/model/layout.ts'
 import type { Construct, Model } from '../src/model/types.ts'
+import { scatterSvg } from '../src/report/ScatterChart.tsx'
 
 const build = (names: string[], links: [number, number][]): Model => ({
   id: 'm', name: 'Modelo', notes: [], moderations: [],
@@ -36,4 +37,19 @@ it('nome longo do constructo em duas linhas, sem perder palavras', () => {
     expect(nameLines(n).length).toBeLessThan(3)
     for (const l of nameLines(n)) expect(l.length).toBeLessThan(26)
   }
+})
+
+it('mapa de importância: cada nome fica junto do seu ponto, e não do vizinho', () => {
+  const points = [{ name: 'Autonomia no teletrabalho', x: -0.201, y: 62.2 }, { name: 'Apoio da liderança', x: -0.267, y: 58.1 }, { name: 'Equilíbrio entre trabalho e vida pessoal', x: -0.385, y: 54.8 }, { name: 'Satisfação no trabalho', x: -0.436, y: 62 }]
+  const { svg } = scatterSvg({ title: '', x: 'Importância', y: 'Desempenho', points, xRange: [-0.48, 0.026], yRange: [0, 100] }, 'pt')
+  const dots = [...svg.matchAll(/<circle[^>]*cx="([\d.]+)"[^>]*cy="([\d.]+)"/g)].map((m) => [Number(m[1]), Number(m[2])])
+  points.forEach((q, i) => {
+    const m = svg.match(new RegExp(`<text x="([\\d.]+)" y="([\\d.]+)" text-anchor="(\\w+)"[^>]*>${q.name}<`))!
+    const w = q.name.length * 6.1, left = Number(m[1]) - { start: 0, middle: w / 2, end: w }[m[3] as 'start']
+    const gap = ([x, y]: number[]) => Math.hypot(Math.max(left - x, 0, x - left - w), y - Number(m[2]) + 4)
+    const mine = gap(dots[i])
+    // Longe do ponto, só com o traço que liga os dois; e nunca encostado em ponto alheio.
+    if (mine > 18) expect(svg).toContain(`x1="${dots[i][0]}"`)
+    for (const [k, d] of dots.entries()) if (k !== i) expect(gap(d), `${q.name} × ${points[k].name}`).toBeGreaterThan(12)
+  })
 })
