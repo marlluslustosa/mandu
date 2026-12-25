@@ -413,9 +413,14 @@ test('descritivas: por grupo, com raincloud e histograma, e imagem salva', async
   await expect(app.locator('.report h1')).toHaveText('Descritivas: age, por gender')
   // describe() do R: média 28,78 e mediana 26 nos 2.800 casos.
   await expect(app.getByRole('row', { name: /age: todos/ }).first()).toContainText('28,78')
-  await expect(app.locator('.shapes svg[role=img] text', { hasText: /^n = |1n = / })).toHaveCount(2)
+  await expect(app.locator('.shapes svg[role=img] text', { hasText: /n = \d/ })).toHaveCount(2)
   await app.getByLabel('Histograma').check()
   await app.locator('.shapes').getByRole('button', { name: 'Salvar imagem' }).click()
   const [d] = await Promise.all([app.waitForEvent('download'), app.getByRole('menuitem', { name: /^PNG/ }).click()])
   expect(d.suggestedFilename()).toBe('Distribuição de age por gender.png')
+  // O relatório de análise vale também sem modelo.
+  await app.getByRole('button', { name: 'Exportar', exact: true }).click()
+  await app.getByRole('menuitem', { name: /Relatório de análise/ }).click()
+  await expect(app.locator('.paper')).toContainText('As descritivas mostram como as respostas se distribuem')
+  await expect(app.locator('.paper')).toContainText('Limites da análise')
 })

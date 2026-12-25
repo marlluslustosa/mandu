@@ -35,6 +35,7 @@ export type DialogId =
   | { id: 'local' }
   | { id: 'about' }
   | { id: 'steps' }
+  | { id: 'analysis-report' }
 
 /** O que volta igual depois de recarregar a página ou de importar o projeto. */
 export const screenSchema = z.object({

@@ -1,30 +1,25 @@
 import { FileText } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import type { Cover } from '../audit/log.ts'
 import { describeEntry } from '../audit/phrases.ts'
 import { stepLines } from '../document/build.ts'
 import { useT } from '../i18n.ts'
 import { useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { Modal } from '../ui/Modal.tsx'
+import { CoverFields } from './CoverFields.tsx'
+import { useCover } from './cover.ts'
 
 /** O registro do que foi feito, com a exportação em ABNT. */
 export function Steps() {
   const { t, lang } = useT()
   const project = useProject((s) => s.project!)
-  const setCover = useProject((s) => s.setCover)
   const toast = useUi((s) => s.toast)
   const [busy, setBusy] = useState<'pdf' | 'odt' | null>(null)
   const [tab, setTab] = useState<'steps' | 'all'>('steps')
   // Digitar na capa não muda os passos: a lista só se refaz quando o registro cresce.
   const { audit, name, models } = project
   const lines = useMemo(() => stepLines(useProject.getState().project!, lang), [audit, name, models, lang]) // eslint-disable-line react-hooks/exhaustive-deps
-  const cover: Cover = project.cover ?? { title: t('Sumário executivo da análise', 'Executive summary of the analysis'), author: '', institution: '', program: '', city: '', year: String(new Date().getFullYear()) }
-  const field = (key: keyof Cover, label: string, hint?: string) => (
-    <label className="field">{label}
-      <input value={cover[key]} placeholder={hint} onChange={(e) => setCover({ ...cover, [key]: e.target.value })} />
-    </label>
-  )
+  const cover = useCover()
   const save = async (kind: 'pdf' | 'odt') => {
     setBusy(kind)
     try {
@@ -49,16 +44,7 @@ export function Steps() {
         </>
       }
     >
-      <fieldset className="cover-fields" data-private>
-        <legend>{t('Capa', 'Cover')}</legend>
-        {field('institution', t('Instituição', 'Institution'), t('Universidade…', 'University…'))}
-        {field('program', t('Programa ou curso', 'Program or course'))}
-        {field('author', t('Autoria', 'Author'), t('Seu nome completo', 'Your full name'))}
-        {field('title', t('Título', 'Title'))}
-        {field('city', t('Cidade', 'City'))}
-        {field('year', t('Ano', 'Year'))}
-        <p className="hint">{t('Campos em branco ficam fora da capa. O que você digitar aqui é lembrado neste projeto.', 'Blank fields are left out of the cover. What you type here is remembered in this project.')}</p>
-      </fieldset>
+      <CoverFields cover={cover} title="title" />
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'steps'} onClick={() => setTab('steps')}>{t('Passos', 'Steps')} <small>{lines.length}</small></button>
         <button role="tab" aria-selected={tab === 'all'} onClick={() => setTab('all')}>{t('Registro completo', 'Complete record')} <small>{audit.entries.length}</small></button>

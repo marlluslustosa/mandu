@@ -12,7 +12,9 @@ const clip = (s: string) => (s.length > 26 ? `${s.slice(0, 25)}…` : s)
 
 /** Barras, ou pontos com o intervalo quando ele existe. Tela e exportações usam o mesmo desenho. */
 export function Bars({ plot, lang }: { plot: BarPlot; lang: Lang }) {
-  const left = Math.min(200, Math.max(...plot.rows.map((r) => clip(r.name).length)) * 7 + 14)
+  // Maiúsculas ocupam mais: nomes como QUAL → COMP saíam cortados na imagem.
+  const wide = (s: string) => [...clip(s)].reduce((n, c) => n + (/[\p{Lu}→×]/u.test(c) ? 9.2 : 6.8), 0)
+  const left = Math.min(230, Math.max(...plot.rows.map((r) => wide(r.name))) + 14)
   const all = [0, ...plot.rows.flatMap((r) => [r.v, r.low ?? r.v, r.high ?? r.v]), ...(plot.limit === undefined ? [] : [plot.limit])]
   const [lo, hi] = [Math.min(...all), Math.max(...all)]
   const room = 52

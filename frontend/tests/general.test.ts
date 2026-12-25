@@ -1,10 +1,13 @@
+import { asksReader } from './report.ts'
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Dataset } from '../src/model/types.ts'
-import { projectSchema } from '../src/state/project.ts'
+import { buildAnalysis } from '../src/document/analysis.ts'
+import { flat } from '../src/document/blocks.ts'
+import { newProject, projectSchema } from '../src/state/project.ts'
 import { allData, dataKey, gather } from '../src/stats/columns.ts'
 import { anyCompute, dataAnalysisIds, type DataAnalysisId, type DataRun } from '../src/stats/compute.ts'
 import { dataDefinition, dataReport, dataScript } from '../src/stats/index.ts'
@@ -107,6 +110,19 @@ describe('análises estatísticas gerais, como o usuário as vê', () => {
     }
     if (process.env.GUARDA_R) writeFileSync(join(process.env.GUARDA_R, 'tela.txt'), dataReport(runs, dataset, (pt) => pt).sections.map((x) => [`## ${x.title}`, x.lead, ...x.tables.flatMap((y) => [`# ${y.title}`, ['', ...y.columns].join(' | '), ...y.rows.map((r) => [r.head, ...r.cells.map((c) => (typeof c.v === 'number' ? Number(c.v.toFixed(4)) : c.v ?? '–'))].join(' | ')), y.note ?? '']), ...(x.advice ?? []).map((a) => `* ${typeof a === 'string' ? a : JSON.stringify(a)}`)].join('\n')).join('\n\n'))
     expect(new Set(runs.map((r) => r.id)).size).toBe(dataAnalysisIds.length - 2)
+  })
+  it('entram no relatório de análise com explicação, números e limites, sem falar da tela', () => {
+    const project = { ...newProject('p', 'm'), dataset, dataRuns: runs }
+    const results = { input: null, estimate: null, failure: null, staleBootstrap: false, stalePrediction: false, bootstrap: null, prediction: null }
+    for (const lang of ['pt', 'en'] as const) {
+      const doc = buildAnalysis({ project, results, cover: { title: '', author: '', institution: '', program: '', city: '', year: '2026' }, lang, now: new Date(2026, 11, 25) })
+      const text = doc.body.map((b) => (b.kind === 'p' ? flat(b.text) : b.kind === 'heading' ? `\n# ${b.text}` : '')).filter(Boolean).join('\n')
+      if (process.env.GUARDA_R) writeFileSync(join(process.env.GUARDA_R, `relatorio-${lang}.txt`), text)
+      // eslint-disable-next-line no-control-regex
+      expect(text).not.toMatch(/undefined|NaN|\bnull\b(?! or even)|[\u0001-\u0003]|\[object|Mais opções|More options|no texto\)|in the text\)/)
+      expect(asksReader(text)).toEqual([])
+      for (const x of dataReport(runs, dataset, lang === 'pt' ? (a) => a : (_, b) => b).sections) expect(text).toContain(`# ${x.title}`)
+    }
   })
   it('todo resultado resiste a salvar e abrir', () => {
     const back = projectSchema.shape.dataRuns.parse(JSON.parse(JSON.stringify(runs))) as DataRun[]

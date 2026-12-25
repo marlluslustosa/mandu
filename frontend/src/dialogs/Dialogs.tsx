@@ -15,6 +15,7 @@ import { SampleSize } from './SampleSize.tsx'
 import { BootstrapDialog, PredictDialog, SettingsDialog } from './Runs.tsx'
 
 // Só quem exporta os passos carrega os textos do documento.
+const AnalysisReport = lazy(() => import('./AnalysisReport.tsx').then((m) => ({ default: m.AnalysisReport })))
 const Steps = lazy(() => import('./Steps.tsx').then((m) => ({ default: m.Steps })))
 
 export function Dialogs() {
@@ -47,6 +48,7 @@ export function Dialogs() {
     case 'verify': return <Verify />
     case 'local': return <LocalR />
     case 'about': return <About />
+    case 'analysis-report': return <Suspense><AnalysisReport /></Suspense>
     case 'steps': return <Suspense><Steps /></Suspense>
   }
 }

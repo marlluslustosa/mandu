@@ -169,7 +169,7 @@ export function About() {
   const { t } = useT()
   return (
     <Modal title={toolName(t)}>
-      <p>{t('Modelagem de equações estruturais por mínimos quadrados parciais no navegador. Versão 3.0.', 'Partial least squares structural equation modeling in the browser. Version 3.0.')}</p>
+      <p>{t('Análise de dados no navegador: modelagem de equações estruturais (PLS-SEM), descritivas, comparações, regressões, redes psicológicas e outras. Versão 4.0.', 'Data analysis in the browser: structural equation modeling (PLS-SEM), descriptives, comparisons, regressions, psychological networks and more. Version 4.0.')}</p>
       <p>{t('O núcleo rápido foi conferido número a número com o pacote seminr 2.5.0 do R, que também pode rodar aqui dentro (menu R, Conferir com o seminr).', 'The fast core was checked number by number against the R package seminr 2.5.0, which can also run in here (R menu, Check against seminr).')}</p>
       <p>
         {t('Software livre, distribuído sob a licença ', 'Free software, distributed under the ')}

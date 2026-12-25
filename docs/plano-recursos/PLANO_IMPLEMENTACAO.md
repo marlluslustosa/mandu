@@ -318,6 +318,16 @@ Detalhes de cada item: `recursos.py` ou a planilha. Depois de tudo pronto, escre
 
 `cSEM`, `seminrExtras` e `lavaan` instalaram e calcularam no webR, com R 4.6.0. O `NCA` não terminou no tempo dado. `blavaan` e `OpenMx` não existem no repositório para navegador. Os demais pacotes não foram executados.
 
+## Versão 4.0: além do PLS
+
+**Situação em 25/12/2026: implementada no ramo `feat/v4`, sem envio.**
+
+- **Imagens:** a rede e os demais gráficos ampliam na página e são salvos em PNG, SVG, PDF, TIFF e JPG. Na rede, os círculos podem ser arrastados.
+- **Descritivas:** média, mediana, desvio-padrão, quartis, assimetria e curtose, conferidos com o R; raincloud, histograma e barras, por grupo.
+- **Relatório de análise:** texto escrito por regras, sem inteligência artificial, em `src/document/analysis.ts` e `guide.ts`. Lê os números das mesmas tabelas da tela. Cada análise precisa de uma explicação em `guide.ts`, ou o programa não compila. Sai na tela, em Word, PDF e ODT.
+
+Falta: vídeos dessas telas.
+
 ## 9. Decisões de Marllus
 
 1. **Itens com servidor** (R097 a R100): contrariam “os dados não saem do computador”, têm custo e envolvem a LGPD. Recomendação: deixar para depois.

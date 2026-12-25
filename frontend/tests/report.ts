@@ -1,0 +1,4 @@
+/** Ordens a quem analisa, ou nomes de telas, soltas no meio dos achados do relatório de análise. */
+const ASKS = /(?:[:;,] |[.!?] |^)(?:(?:[Pp]ense|[Rr]elate|[Rr]eleia|[Ee]screva|[Vv]eja|[Uu]se|[Pp]rocure|[Cc]onfira|[Cc]ompare|[Tt]rate|[Dd]iga|[Rr]eveja|[Oo]lhe|[Pp]laneje|[Pp]refira|exija|calcule|[Mm]antenha)\b|[Nn]ão (?:escreva|diga|use|compare|mude|planeje|interprete|tire)\b|(?:[Tt]hink of|[Rr]eport the|[Rr]eread|[Ww]rite that|[Ll]ook (?:at|for)|[Tt]reat|[Ss]ay so|[Rr]eview|[Pp]lan (?:for|the)|[Pp]refer the|require a|[Dd]o not (?:write|say|use|compare|change|plan|interpret|draw))\b)[^.]*\./gu
+export const asksReader = (text: string): string[] =>
+  text.split('\n').filter((x) => !/^(Critérios de leitura|Reading criteria|Recomendações|Recommendations)/.test(x)).flatMap((x) => x.match(ASKS) ?? [])

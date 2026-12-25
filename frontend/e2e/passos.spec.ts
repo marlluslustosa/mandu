@@ -130,3 +130,30 @@ async function calcFromMenu(app: Page, item: RegExp) {
   await app.getByRole('menuitem', { name: 'Calcular' }).click()
   await app.getByRole('menuitem', { name: item }).click()
 }
+
+test('relatório de análise: lido na tela, com objetivo do estudo, e baixado nos três formatos', async ({ app }) => {
+  test.setTimeout(120_000)
+  await example(app, 'modelo simples')
+  await calc(app, /Bootstrapping/)
+  await app.getByRole('dialog').getByRole('button', { name: /^(Iniciar|Rodar)/ }).click()
+  await expect(app.locator('.report h1')).toBeVisible({ timeout: 60_000 })
+  await app.getByRole('button', { name: 'Exportar', exact: true }).click()
+  await app.getByRole('menuitem', { name: /Relatório de análise/ }).click()
+  const paper = app.locator('.paper')
+  await expect(paper).toContainText('foi apoiada')
+  await expect(paper).toContainText('Avaliação do modelo')
+  await app.getByText('Capa e dados do estudo (opcional)').click()
+  await app.getByLabel('Objetivo do estudo').fill('verificar o que explica a lealdade')
+  await expect(paper).toContainText('Objetivo da análise, conforme informado: verificar o que explica a lealdade.')
+  const get = async (kind: string) => {
+    const [d] = await Promise.all([app.waitForEvent('download', { timeout: 50_000 }), app.getByRole('button', { name: `Baixar ${kind}` }).click()])
+    return { name: d.suggestedFilename(), bytes: await readFile(await d.path()) }
+  }
+  const word = await get('Word')
+  expect(word.name).toMatch(/relatório de análise\.docx$/)
+  const parts = unzipSync(new Uint8Array(word.bytes))
+  expect(strFromU8(parts['word/document.xml'])).toContain('verificar o que explica a lealdade')
+  expect(Object.keys(parts).filter((k) => k.startsWith('word/media/')).length).toBeGreaterThan(1)
+  expect((await get('PDF')).bytes.subarray(0, 5).toString()).toBe('%PDF-')
+  expect(strFromU8(unzipSync(new Uint8Array((await get('ODT')).bytes))['content.xml'])).toContain('foi apoiada')
+})

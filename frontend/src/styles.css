@@ -439,6 +439,16 @@ body:has(.modal) .toasts { right: auto; left: 16px; }
 .cover-fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 14px; padding: 10px 14px 12px; border: 1px solid var(--line); border-radius: 6px; }
 .cover-fields legend { padding: 0 6px; font-weight: 600; }
 .cover-fields .hint { grid-column: 1 / -1; }
+.cover-fields.wide { grid-template-columns: 1fr; margin-top: 12px; }
+.paper { width: 100%; min-width: 0; max-width: 76ch; margin: 14px auto 0; line-height: 1.6; }
+.paper .table-scroll { max-width: 100%; overflow-x: auto; }
+.paper h3 { margin: 28px 0 8px; font-size: 18px; }
+.paper h4 { margin: 20px 0 6px; font-size: 15px; }
+.paper p { margin: 0 0 10px; overflow-wrap: anywhere; }
+.paper figure { margin: 14px 0 18px; }
+.paper figcaption { margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+.paper img { display: block; max-width: 100%; height: auto; background: #fff; }
+.paper .reference { font-size: 13px; }
 .steps-list { max-height: 34vh; }
 .steps-list td { white-space: nowrap; }
 .steps-list td.long { white-space: normal; min-width: 26ch; }

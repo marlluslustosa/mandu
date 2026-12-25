@@ -23,7 +23,7 @@ export interface OpenState {
   active: string
 }
 export type JobName = 'estimate' | 'bootstrap' | 'predict' | AnalysisId | DataAnalysisId
-export type FileKind = 'xlsx' | 'docx' | 'tex' | 'csv' | 'json' | 'html' | 'scores' | 'replication' | 'svg' | 'png' | 'chart' | 'project' | 'rscript' | 'rdata' | 'steps-pdf' | 'steps-odt'
+export type FileKind = 'xlsx' | 'docx' | 'tex' | 'csv' | 'json' | 'html' | 'scores' | 'replication' | 'svg' | 'png' | 'chart' | 'project' | 'rscript' | 'rdata' | 'steps-pdf' | 'steps-odt' | 'analysis-pdf' | 'analysis-odt' | 'analysis-docx'
 
 /** De onde o projeto veio. `first`: já existia antes de haver registro. */
 export type How = 'new' | 'example' | 'tutorial' | 'file' | 'copy' | 'list' | 'r' | 'first'
@@ -96,8 +96,11 @@ export const emptyAudit = (): Audit => ({ entries: [], snapshots: {} })
 /** Dados da capa do documento de passos. Quem assina é o usuário da ferramenta. */
 export const coverSchema = z.object({
   title: z.string(), author: z.string(), institution: z.string(), program: z.string(), city: z.string(), year: z.string(),
+  /** Título do relatório de análise e o que o usuário contou sobre o estudo (desde a 4.0). */
+  report: z.string().optional(), study: z.object({ goal: z.string(), who: z.string(), how: z.string() }).partial().optional(),
 })
 export type Cover = z.infer<typeof coverSchema>
+export type Study = NonNullable<Cover['study']>
 
 /** Só na trilha literal; não viram passo. */
 export const TRAIL: ReadonlySet<Entry['kind']> = new Set(['click', 'key', 'field', 'rejected', 'resume'])

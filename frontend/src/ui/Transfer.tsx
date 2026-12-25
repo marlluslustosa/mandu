@@ -49,11 +49,14 @@ export function Transfer() {
           <Entry onSelect={() => exportProject()} keys="Ctrl S" about={t('Tudo em um arquivo: dados, desenho, resultados, código R e passos', 'Everything in one file: data, drawing, results, R code and steps')}>
             {t('Projeto completo (.plsweb)', 'Whole project (.plsweb)')}
           </Entry>
+          <Entry onSelect={() => set({ dialog: { id: 'analysis-report' } })} disabled={!estimate && !extra} about={t('O texto pronto, como um estatístico escreveria: Word, PDF ou ODT', 'The text ready, as a statistician would write it: Word, PDF or ODT')}>
+            {t('Relatório de análise…', 'Analysis report…')}
+          </Entry>
           <Entry onSelect={() => set({ dialog: { id: 'steps' } })} about={t('PDF ou ODT em ABNT, com tudo o que você fez, passo a passo', 'PDF or ODT in ABNT format, with everything you did, step by step')}>
             {t('Passos da execução…', 'Execution steps…')}
           </Entry>
           <DropdownMenu.Separator className="menu-line" />
-          <Entry onSelect={() => void exportWord()} disabled={!estimate && !extra}>{t('Relatório em Word', 'Report in Word')}</Entry>
+          <Entry onSelect={() => void exportWord()} disabled={!estimate && !extra} about={t('As mesmas partes da tela, com todas as tabelas', 'The same parts as on the screen, with all the tables')}>{t('Relatório em Word', 'Report in Word')}</Entry>
           <Entry onSelect={() => void exportWorkbook()} disabled={!estimate && !extra}>{t('Relatório em Excel', 'Report in Excel')}</Entry>
           <Entry onSelect={exportHtml} disabled={!estimate && !extra}>{t('Relatório em HTML', 'Report in HTML')}</Entry>
           <Entry onSelect={() => exportFigure('svg')} disabled={!drawn}>{t('Figura em SVG', 'Figure in SVG')}</Entry>

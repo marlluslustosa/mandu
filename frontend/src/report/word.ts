@@ -7,8 +7,8 @@ import type { Section, Table } from './types.ts'
 const esc = (s: string) =>
   // eslint-disable-next-line no-control-regex
   s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
-const run = (text: string, props = '') => `<w:r>${props ? `<w:rPr>${props}</w:rPr>` : ''}<w:t xml:space="preserve">${esc(text)}</w:t></w:r>`
-const p = (inner: string, style = '', props = '') => `<w:p><w:pPr>${style ? `<w:pStyle w:val="${style}"/>` : ''}${props}</w:pPr>${inner}</w:p>`
+export const run = (text: string, props = '') => `<w:r>${props ? `<w:rPr>${props}</w:rPr>` : ''}<w:t xml:space="preserve">${esc(text)}</w:t></w:r>`
+export const p = (inner: string, style = '', props = '') => `<w:p><w:pPr>${style ? `<w:pStyle w:val="${style}"/>` : ''}${props}</w:pPr>${inner}</w:p>`
 /** Largura útil da página A4, em vigésimos de ponto. */
 const WIDTH = 9070
 
@@ -33,6 +33,15 @@ function grid(tb: Table, lang: Lang, t: T): string {
     ].join(''))).join('')}</w:tbl>`
 }
 
+export interface Picture { png: Uint8Array; width: number; height: number }
+/** Guarda a imagem e devolve o parágrafo que a mostra. */
+export function drawingOf(media: Uint8Array[], f: Picture, alt: string, t: T): string {
+  const k = Math.min(5760000 / f.width, 6800000 / f.height, 9525)
+  const [cx, cy] = [Math.round(f.width * k), Math.round(f.height * k)]
+  const id = media.push(f.png)
+  return p(`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="${esc(t('Figura', 'Figure'))} ${id}" descr="${esc(alt)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${id}" name="figura${id}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rImg${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`, '', '<w:jc w:val="center"/>')
+}
+
 export interface WordInput {
   title: string
   subtitle: string
@@ -40,9 +49,9 @@ export interface WordInput {
   author: string
   sections: Section[]
   /** Ausente quando não há desenho. */
-  figure?: { png: Uint8Array; width: number; height: number }
+  figure?: Picture
   /** Gráficos de cada parte do relatório, pela chave da parte. */
-  figures?: Map<string, { title: string; png: Uint8Array; width: number; height: number }[]>
+  figures?: Map<string, (Picture & { title: string })[]>
   lang: Lang
   t: T
 }
@@ -52,12 +61,7 @@ export function toDocx({ title, subtitle, author, sections, figure, figures, lan
   const refs = new Set<RefKey>()
   let tables = 0
   const media: Uint8Array[] = []
-  const picture = (f: { png: Uint8Array; width: number; height: number }, alt: string) => {
-    const k = Math.min(5760000 / f.width, 6800000 / f.height, 9525)
-    const [cx, cy] = [Math.round(f.width * k), Math.round(f.height * k)]
-    const id = media.push(f.png)
-    return p(`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="${esc(t('Figura', 'Figure'))} ${id}" descr="${esc(alt)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${id}" name="figura${id}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rImg${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`, '', '<w:jc w:val="center"/>')
-  }
+  const picture = (f: Picture, alt: string) => drawingOf(media, f, alt, t)
   const drawing = figure ? picture(figure, title) : ''
   const bullet = (s: string) => p(run(s), 'Item')
   // O texto pronto vem primeiro: é o que quase todo mundo procura no Word.
@@ -78,8 +82,12 @@ export function toDocx({ title, subtitle, author, sections, figure, figures, lan
     ].join('')
   }).join('')
   const list = sortRefs(refs).map((k) => p(refParts(references[k].full).map((x) => run(x.text, x.strong ? '<w:b/>' : '')).join(''), 'Referencia')).join('')
-  const document = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${
-    p(run(title), 'Title')}${p(run(subtitle), 'Nota')}${drawing}${body}${list ? p(run(t('Referências', 'References')), 'Heading1') + list : ''}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1418" w:right="1418" w:bottom="1418" w:left="1418" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>`
+  return pack(`${p(run(title), 'Title')}${p(run(subtitle), 'Nota')}${drawing}${body}${list ? p(run(t('Referências', 'References')), 'Heading1') + list : ''}`, media, title, author, lang)
+}
+
+/** Fecha o arquivo .docx em volta do texto já montado. */
+export function pack(inner: string, media: Uint8Array[], title: string, author: string, lang: Lang): Uint8Array {
+  const document = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${inner}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1418" w:right="1418" w:bottom="1418" w:left="1418" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>`
   const style = (id: string, name: string, ppr: string, rpr = '', extra = '<w:basedOn w:val="Normal"/>') =>
     `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/>${extra}<w:qFormat/><w:pPr>${ppr}</w:pPr><w:rPr>${rpr}</w:rPr></w:style>`
   const language = lang === 'pt' ? 'pt-BR' : 'en-US'

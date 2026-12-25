@@ -116,6 +116,14 @@ describe('documento de passos', () => {
     expect(document_().body.some((b) => b.kind === 'heading' && b.text === 'Revisão do modelo')).toBe(true)
     expect(document_().body.some((b) => b.kind === 'heading' && b.text === 'Especificação do modelo')).toBe(false)
   })
+  it('só com análises de dados, não diz que o método foi o PLS-SEM', () => {
+    record({ kind: 'data-analysis', id: 'compare', title: 'Comparar médias: cusa', result: 'x' })
+    const head = (d: Doc) => [d.nature, flat(d.abstract), d.keywords.join(' '), part(d, 'introducao'), part(d, 'citar')].join('\n').replaceAll('PLS-SEM Web', '')
+    expect(head(document_())).toContain('Foi feita uma análise com os dados, sem modelo: “Comparar médias: cusa”.')
+    expect(head(document_())).not.toMatch(/PLS-SEM|mínimos quadrados/)
+    calculate()
+    expect(head(document_())).toContain('O método é a modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM)')
+  })
   it('traz como citar a ferramenta antes das referências, e só referências citadas', () => {
     calculate()
     const doc = document_()
