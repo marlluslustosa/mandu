@@ -517,3 +517,88 @@ X reference
 who said that
 what is the source
 where does that come from
+[oque]
+what information does X provide
+idea behind X
+what are the X
+[ler]
+X includes zero
+X not significant but Y significant
+X insignificant, Y significant
+low X with significant Y
+high X and low Y
+X is significant with non significant Y
+understanding X when looking at Y
+interpreting X with Y
+X and Y contradict each other
+relationship between X and Y
+partial or full X
+[quando]
+X for Y data
+X with Y data
+requirements for the X
+is it meaningful to test for X with very small sample
+different X used in analysis
+X on Y data
+running X on Y
+should I be using X
+X with missing data
+why does X assume that
+do I need to list all X
+combining X with Y
+X across groups
+X across time
+[fazer]
+performing X
+performing a X
+setting up X
+setting up a X
+adding X
+add a X
+choosing variables for X
+removal of X
+removing X from data
+X calculation in Y
+X imputation
+multiple imputation of X
+regression imputation of X
+how to determine X
+what test should I use to check X
+testing my data for X
+Y X tests
+estimation of X
+same people Y what do I do
+[melhorar]
+how to cure X
+how to cure poor X
+poor X what to do
+X in residuals
+non X in residuals
+nothing is X help
+my X is not significant now what
+one X is num
+X takes forever
+[relatar]
+presenting X in a table
+does one still need to report X
+showing X in a paper
+[fonte]
+theoretical backing for X
+good literature on X
+papers about X
+further reading on X
+[corte]
+cutoff values for X
+X guidelines size
+what percentage of X is tolerable
+what percentage of X is acceptable
+is X lower better
+is a lower X better
+can I publish with num X
+[meu]
+do I have X
+do I have Y X
+which X fail
+which constructs fail X
+is any X above the limit
+does any X exceed the limit

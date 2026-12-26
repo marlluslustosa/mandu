@@ -13,6 +13,9 @@ import { normalize } from '../../src/chat/text.ts'
 import { intents, type Intent } from '../../src/chat/types.ts'
 
 const root = new URL('../../', import.meta.url).pathname
+/** `--dobra k`: deixa de fora uma pergunta em cada cinco, para a validação cruzada. */
+const fold = process.argv.includes('--dobra') ? Number(process.argv[process.argv.indexOf('--dobra') + 1]) : -1
+const target = fold >= 0 ? process.argv[process.argv.indexOf('--dobra') + 2] : `${root}src/chat`
 const skip = process.argv.includes('--sem') ? process.argv[process.argv.indexOf('--sem') + 1] : ''
 const out: Record<string, Record<string, number[]>> = {}
 for (const lang of ['pt', 'en'] as const) {
@@ -24,13 +27,14 @@ for (const lang of ['pt', 'en'] as const) {
     const text = normalize(line.replace(/\bX\b/g, ' qwx ').replace(/\bY\b/g, ' qwy ').replace(/\bnum\b/g, '0.5')).replace(/qwx/g, 'assunto').replace(/qwy/g, 'outro')
     rows.push({ f: features(text, lang), y: [intents.indexOf(now)], w: 1 })
   }
-  const files = ['treino', 'treino2', 'treino3', 'treino4', 'treino5'].map((n) => `${n}.${lang}.tsv`)
+  const files = ['treino', 'treino2', 'treino3', 'treino4', 'treino5', 'conferencia', 'final'].map((n) => `${n}.${lang}.tsv`)
   if (lang === 'en') files.push('treino.real.en.tsv')
   for (const file of files) {
     if (file.startsWith(skip) && skip) continue
     const path = `${root}tests/chat/${file}`
     if (!existsSync(path)) continue
-    for (const line of readFileSync(path, 'utf8').split('\n')) {
+    for (const [at, line] of readFileSync(path, 'utf8').split('\n').entries()) {
+      if (at % 5 === fold) continue
       if (!line.includes('\t') || line.startsWith('#')) continue
       const [label, asked] = line.split('\t')
       const options = label.split('|').map((x) => x.split(':')).filter(([t, i]) => i && t !== 'dif' && cards[t] && !cards[t].only)
@@ -62,7 +66,7 @@ for (const lang of ['pt', 'en'] as const) {
   out[lang] = Object.fromEntries([...table].map(([f, x]) => [f, x.map((v) => Math.round(v * 100))] as const).filter(([f, x]) => f === '*' || x.some((v) => Math.abs(v) >= 6)).sort(([a], [b]) => (a < b ? -1 : 1)))
   console.log(lang, rows.length, 'exemplos,', Object.keys(out[lang]).length, 'pistas')
 }
-writeFileSync(`${root}src/chat/weights.json`, `{${Object.entries(out).map(([l, t]) => `"${l}":{\n${Object.entries(t).map(([f, x]) => `${JSON.stringify(f)}:[${x}]`).join(',\n')}\n}`).join(',\n')}}\n`)
+writeFileSync(`${target}/weights.json`, `{${Object.entries(out).map(([l, t]) => `"${l}":{\n${Object.entries(t).map(([f, x]) => `${JSON.stringify(f)}:[${x}]`).join(',\n')}\n}`).join(',\n')}}\n`)
 
 // Segunda tabela: o assunto. Aprende com as situações, os nomes de cada ficha e as perguntas de treino.
 const topicsOut: Record<string, unknown> = {}
@@ -72,10 +76,11 @@ for (const lang of ['pt', 'en'] as const) {
   for (const line of situations[lang].trim().split('\n')) { const [head, ...list] = line.split(' | '); for (const p of list) add(p, head.split(':')[0], 1) }
   for (const [id, c] of Object.entries(cards)) for (const w of c.words[lang === 'pt' ? 0 : 1]) add(w, id, 0.6)
   for (const line of readFileSync(`${root}scripts/chat/fora.${lang}.txt`, 'utf8').trim().split('\n')) add(line, 'nada', 1)
-  for (const n of ['treino', 'treino2', 'treino3', 'treino4', 'treino5', ...(lang === 'en' ? ['treino.real'] : [])]) {
+  for (const n of ['treino', 'treino2', 'treino3', 'treino4', 'treino5', 'conferencia', 'final', ...(lang === 'en' ? ['treino.real'] : [])]) {
     const file = `${n}.${lang}.tsv`
     if ((skip && file.startsWith(skip)) || !existsSync(`${root}tests/chat/${file}`)) continue
-    for (const line of readFileSync(`${root}tests/chat/${file}`, 'utf8').split('\n')) {
+    for (const [at, line] of readFileSync(`${root}tests/chat/${file}`, 'utf8').split('\n').entries()) {
+      if (at % 5 === fold) continue
       if (!line.includes('\t') || line.startsWith('#') || line.includes(' >> ')) continue
       const [label, asked] = line.split('\t')
       const y = label.split('|')[0].split(':')[0]
@@ -104,4 +109,4 @@ for (const lang of ['pt', 'en'] as const) {
   topicsOut[lang] = { topics: names, table: Object.fromEntries([...table].map(([f, v]) => [f, [...v].flatMap((n, j) => (Math.abs(n) >= 0.12 ? [j, Math.round(n * 100)] : []))] as const).filter(([, v]) => v.length).sort(([a], [b]) => (a < b ? -1 : 1))) }
   console.log(lang, rows.length, 'frases,', names.length, 'assuntos')
 }
-writeFileSync(`${root}src/chat/topics.json`, `${JSON.stringify(topicsOut).replace(/\],"/g, '],\n"')}\n`)
+writeFileSync(`${target}/topics.json`, `${JSON.stringify(topicsOut).replace(/\],"/g, '],\n"')}\n`)

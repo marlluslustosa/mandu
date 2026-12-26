@@ -830,3 +830,87 @@ qual a referência
 quem propôs isso
 quem disse isso
 de onde vem isso
+[oque]
+qual a ideia por trás de X
+X e Y o que são
+quais são os X
+[ler]
+X inclui o zero
+X passa pelo zero significa o quê
+X não significativo mas Y significativo
+X significativo com Y não significativo
+X não significativo e Y não significativo
+X alto e Y baixo
+X baixo e Y alto
+entender X significativo com Y
+dúvida sobre X
+X deu negativo o que é isso
+X quer dizer que tem problema
+o que indica X
+relação entre X e Y
+[quando]
+X com variável dependente binária
+X para tabelas maiores
+X com mais de num grupos
+X sem Y
+sou obrigado a fazer X
+sou obrigado a usar X
+devo testar X se Y não passou
+X atrapalha
+isso atrapalha X
+quando é X e quando é Y
+preciso testar X com num casos
+X com dados ausentes
+X com dados pareados
+quais as exigências de X
+posso relatar X sem Y
+[fazer]
+como escolho entre X
+como decido X
+como comparo dois X
+X de dados ausentes como faço
+cálculo de X
+X com o spss
+X no spss
+X no r
+imputação de X
+identificação de X
+o que faço para ter X
+apliquei Y que X faço
+adicionar X
+incluir X
+colocar X no modelo
+que análise faço para X
+[melhorar]
+X violada em Y
+suposição de X violada
+X não significativo nos meus dados
+X não deu nada
+X não deu certo
+nada de X
+minhas X não estão combinando
+X piorou
+[relatar]
+apresentando o resultado de X em tabela
+X em uma tabela
+descrição de X
+como falo do X na discussão
+X na discussão
+devo colocar X no texto
+[fonte]
+boa literatura sobre X
+literatura sobre X
+base teórica para X
+leitura sobre X
+[corte]
+X menor é melhor
+X maior é melhor
+quanto X é tolerável
+qual X é aceitável em administração
+quantos X preciso para Y
+[meu]
+algum X passou do limite
+qual X tem o maior Y no meu modelo
+quais X estão muito parecidos
+nada de X no meu modelo
+quais X carregam mal

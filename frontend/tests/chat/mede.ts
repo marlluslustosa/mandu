@@ -5,12 +5,14 @@ import type { Intent } from '../../src/chat/types.ts'
 
 /** Mede o chat contra um arquivo de perguntas rotuladas. */
 export interface Result { file: string; origin: string; label: string; question: string; got: string; ok: boolean; also: boolean; kind: 'certo' | 'tres' | 'recusa' | 'errado' }
+/** Validação cruzada: só as perguntas que ficaram fora do treino. */
+const fold = process.argv.includes('--dobra') ? Number(process.argv[process.argv.indexOf('--dobra') + 1]) : -1
 const names = ['COMP', 'LIKE', 'CUSA', 'CUSL', 'QUAL', 'PERF', 'CSOR', 'ATTR']
 
 /** Rótulo do que o chat respondeu; sem texto próprio para a intenção, a resposta não conta. */
 export function labelOf(m: Match): string {
   if (m.kind === 'topic') return cards[m.topic].only ? m.topic : `${m.topic}:${m.intent}`
-  if (m.kind === 'difference') return `dif:${[m.a, m.b].sort().join('+')}`
+  if (m.kind === 'difference') return `dif:${(m.key ?? `${m.a}+${m.b}`).split('+').sort().join('+')}`
   if (m.kind === 'choices') return `escolha:${m.topics.join(',')}`
   return { hello: 'oi', thanks: 'obrigado', none: 'nada' }[m.kind]
 }
@@ -18,9 +20,10 @@ export function measure(path: string): Result[] {
   const lang = path.includes('.en.') ? 'en' : 'pt'
   let origin = ''
   const out: Result[] = []
-  for (const line of readFileSync(path, 'utf8').split('\n')) {
+  for (const [at, line] of readFileSync(path, 'utf8').split('\n').entries()) {
     if (!line.trim()) continue
     if (line.startsWith('#')) { origin = line.slice(1).trim(); continue }
+    if (fold >= 0 && at % 5 !== fold) continue
     const [label, asked] = line.split('\t')
     const [before, question] = asked.includes(' >> ') ? asked.split(' >> ') : [null, asked]
     let context: { topic?: string; intent?: Intent; names: string[] } = { names }
@@ -44,7 +47,7 @@ export function table(rows: Result[]): string {
 }
 if (process.argv[1]?.endsWith('mede.ts')) {
   const show = process.argv.includes('--erros')
-  for (const f of process.argv.slice(2).filter((a) => !a.startsWith('--'))) {
+  for (const f of process.argv.slice(2).filter((a) => a.endsWith('.tsv'))) {
     const rows = measure(f)
     console.log(f.split('/').pop(), table(rows))
     for (const o of new Set(rows.map((r) => r.origin))) if (o) console.log('   ', o, table(rows.filter((r) => r.origin === o)))

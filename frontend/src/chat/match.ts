@@ -239,8 +239,8 @@ function clean(normal: string, hits: Hit[], plain: string[]): string {
 
 /** Pedidos de outro mundo que usam palavras daqui: tempo, peso, equação, celular. */
 const outside: Record<Lang, RegExp> = {
-  pt: /\b(previsao do tempo|vai chover|clima (de|em|para)|perder peso|emagrec\w+|senha d[oa]|wi ?fi|resolv\w+ (essa |esta |a |uma )?(equacao|conta)|quanto e [\d.]+ (x|vezes|mais|menos|dividido)|(melhor|comprar|qual) (um )?(celular|carro|notebook|time)|receita de|piada|poema|horoscopo|futebol|presidente|capital d[aeo]|sentido da vida|prova de (historia|matematica|portugues|geografia|quimica|fisica|biologia)|cotacao|dolar)\b/,
-  en: /\b(weather|lose weight|wifi|password|solve [\dxy]|solve (this |the |an )?equation|what is \d+ (plus|times|minus|divided)|(best|buy) (a |an )?(phone|car|laptop|team)|recipe|joke|poem|horoscope|football|soccer|president|capital of|meaning of life|exchange rate|stock price)\b/,
+  pt: /\b(previsao do tempo|vai chover|clima (de|em|para)|perder peso|emagrec\w+|senha d[oa]|wi ?fi|resolv\w+ (essa |esta |a |uma )?(equacao|conta)|quanto e [\d.]+ (x|vezes|mais|menos|dividido)|(melhor|comprar|qual) (um )?(celular|carro|notebook|time)|receita de|piada|poema|horoscopo|futebol|presidente|capital d[aeo]|sentido da vida|prova de (historia|matematica|portugues|geografia|quimica|fisica|biologia)|cotacao|dolar|iphone|traduz\w*|wordpress|(minha|a) tese (para|pra) mim|instal\w+ o (windows|office|linux)|redes? neura(l|is)|machine learning|deep learning|aprendizado de maquina|k ?means|lasso|ridge|naive bayes|random forest|florestas? aleatorias?|svm|xgboost|python|cadeias? de markov)\b/,
+  en: /\b(weather|lose weight|wifi|password|solve [\dxy]|solve (this |the |an )?equation|what is \d+ (plus|times|minus|divided)|(best|buy) (a |an )?(phone|car|laptop|team)|recipe|joke|poem|horoscope|football|soccer|president|capital of|meaning of life|exchange rate|stock price|translate|neural networks?|machine learning|deep learning|k ?means|lasso|ridge|naive bayes|random forests?|svm|svd|xgboost|keras|python|markov chain|gaussian process|multi class|classifiers?|recommender)\b/,
 }
 /**
  * Três leituras, da mais segura para a mais aberta: o nome do assunto, uma
@@ -337,6 +337,13 @@ function attempt(question: string, context: Context, lang: Lang, forced?: string
     if (asksDifference[lang].test(bare) && solid.length > 1) return { kind: 'difference', a: solid[0][0], b: solid[1][0], key: null }
   }
 
+  // "Pearson e Spearman", "valor-p e intervalo": irmãos citados juntos, sem outro pedido.
+  if (!forced && / assunto (assunto )*(e|and|v|with|com) ((o|a|os|as|de|do|da|the) )*assunto /.test(bare) && !strong[lang].some(([, re]) => re.test(normal)) && !/\b(como (faco|fazer|calcul\w+|rod\w+)|how (do|to|can)|onde|where)\b/.test(normal)) {
+    const pair = ranked.slice(0, 3).filter(([k]) => !tool.has(k)).map(([k]) => k)
+    if (pair.length > 1 && siblings.has([pair[0], pair[1]].sort().join('+'))) return { kind: 'difference', a: pair[0], b: pair[1], key: differenceOf(pair[0], pair[1])?.key ?? null }
+  }
+  if (!forced && score.has('indireto') && /\b(direto|direct)\b/.test(normal.replace(/\b(in(direct|direto))\b/g, '')) && /\b(signific\w+|parcial|total|partial|full)\b/.test(normal)) { score.set('mediacao', 99); ranked.unshift(['mediacao', 99]) }
+
   let topic = ranked[0]?.[0]
   let sure = true
   const unknown = plain.filter((w, i) => w !== 'nomedoprojeto' && !commonSet[lang].has(w) && !commonSet[lang].has(words[i]) && !index.vocabulary.has(words[i]) && !index.known.has(words[i]) && !/^[\d.<>=%+]+$/.test(w))
@@ -363,14 +370,24 @@ function attempt(question: string, context: Context, lang: Lang, forced?: string
   return { kind: 'topic', topic, intent, ...(also ? { also } : {}), ...(judged ? { verdict: judged } : {}), values, names: found, sure, masked }
 }
 
+const siblings = new Set(['pearson+spearman', 'ic+valorp', 'alfa+ave', 'alfa+rhoc', 'rhoa+rhoc', 'odds+cox', 'cox+odds', 'efeito+valorp', 'micom+grupos', 'grupos+micom', 'mediacao+moderacao', 'kappa+icc', 'icc+kappa', 'did+propensao', 'fatorial+tri', 'poder+amostra', 'amostra+poder'])
+/** "É aceitável?", "posso manter?": pede um julgamento, e não um conserto. */
+const judging: Record<Lang, RegExp> = {
+  pt: /\b(e|esta|ta|to|posso|pode|serve|passa|conta|considera\w*|preocupa|da para|bom|boa|ruim|alt[oa]|baix[oa]|aceit\w+|suficiente|ok|razoavel)\b(?!.*\b(o que|como|tir\w+|fac?o|fazer|socorro|sugere|agora|resolv\w+)\b)/,
+  en: /\b(is|are|would|does|do|can|good|bad|ok|okay|acceptable|high|low|enough|pass|fine)\b(?!.*\b(what|how|remove|fix|now|help|suggest\w*|should)\b)/,
+}
 /** Palavras que quase sempre decidem a intenção. */
 const strong: Record<Lang, [Intent, RegExp][]> = {
   pt: [
+    ['oque', /^(e |mas )?(o que (e|sao|significa|quer dizer)|me explica( o que e)?|explique|defina|conceito de|definicao de) (o |a |os |as |um |uma |esse |essa )*(teste |metodo |analise |indice |coeficiente |tal )*(de |do |da )?assunto( (e|ou) (o |a )?(assunto|outro))?$|^(o |a )?assunto (e|significa|quer dizer) o que$/],
+    ['ler', /\b(contem|inclui|passa pelo|cruza|tem) (o |um )?zero\b/],
     ['relatar', /\b(relat(o|ar|amos|ei|a)|report(o|ar)|redi[jg]\w+|escrev\w+|descrev\w+|(no|na|para o|para a) (texto|artigo|tese|dissertacao|metodo|metodologia))\b/],
     ['fonte', /\b(autor(es)?|referencias?|quem (disse|diz|propos|criou|fala|falou|inventou|recomenda|definiu)|de onde (vem|saiu|tiraram)|cito|citar|fonte)\b/],
     ['meu', /\b(algum\w*|quais|qual|houve|teve|tem) .*(no|do) meu modelo\b|\balgu(m|ma) (par|assunto|item|constructo|indicador)\b/],
   ],
   en: [
+    ['oque', /^(and |so |but )?(what (is|are|does)|explain|define|meaning of|definition of) (an? |the )*(test of |analysis of )?assunto( mean| stand for| measure)?$|^assunto (meaning|definition)$/],
+    ['ler', /\b(includes?|contains?|cross(es)?) zero\b/],
     ['relatar', /\b(report(ing|ed)?|write( up)?|wording|describe|in (my|the) (paper|thesis|text|methods?))\b/],
     ['fonte', /\b(authors?|references?|citation|cite|who (said|says|proposed|recommends|came|invented)|come from|came from|source)\b/],
     ['meu', /\b(is|are|was|were|do|does|did) (there |any |i have )*.*\b(in|of) my (model|data)\b|\bis any (pair|item|construct)\b/],
@@ -393,12 +410,12 @@ function pickIntent(topic: string, masked: string, read: Map<Intent, number>, co
   const p = scoreIntent(masked, lang)
   if (named || (read.get('meu') ?? 0) >= 8) p.set('meu', (p.get('meu') ?? 0) * 2.5)
   for (const [k, n] of p) if (!has(topic, k)) p.set(k, k === 'meu' ? 0 : n * 0.3)
-  for (const [k, re] of strong[lang]) if (re.test(masked)) p.set(k, (p.get(k) ?? 0) * 5 + 0.05)
+  for (const [k, re] of strong[lang]) if (re.test(masked)) for (const [j, v] of p) p.set(j, j === k ? v * 6 + 0.3 : v * 0.5)
   const cited = values.map((v) => verdict(topic, v)).find((v) => v !== null)
   const asked = [...p].sort((a, b) => b[1] - a[1])[0][0]
   if (cited && ['corte', 'ler', 'melhorar', 'meu', 'oque', 'quando'].includes(asked)) {
     // Valor fora da faixa: a resposta é o que fazer. Dentro: o que ele quer dizer.
-    if (!cited.good && has(topic, 'melhorar')) return { intent: 'melhorar', also: 'corte', verdict: true }
+    if (!cited.good && has(topic, 'melhorar')) return judging[lang].test(masked) ? { intent: 'corte', also: 'melhorar', verdict: true } : { intent: 'melhorar', also: 'corte', verdict: true }
     return { intent: asked === 'ler' && has(topic, 'ler') ? 'ler' : 'corte', also: 'ler', verdict: true }
   }
   // Quem cita um valor quer saber se ele passa e o que ele diz: vão os dois.

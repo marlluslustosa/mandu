@@ -141,6 +141,25 @@ bootstrap:quando | preciso rodar algo além do calcular | falta a coluna de sign
 celular | usar no telefone | tela pequena | dá para montar no celular
 privacidade | o que acontece com meus dados | os dados saem do computador | comitê de ética | lgpd
 contato | falar com o suporte | reportar erro | sugerir recurso | e-mail do autor
+importar | meu csv abriu tudo numa coluna só | os dados ficaram todos em uma coluna | a primeira linha tem que ter os nomes | acentos saíram errados no arquivo | separador do csv
+calcular | terminei como rodo tudo | roda pra mim | executar o modelo | rodar a análise
+sinal | o que significa o vermelho no relatório | sinal vermelho no relatório | o que são essas cores
+semente | por que o p muda quando rodo de novo | o bootstrap dá diferente toda vez | valores mudam a cada rodada
+moderacao:ler | gráfico das inclinações | linhas cruzadas no gráfico de interação
+tri:ler | curva característica do item | curva de informação do teste
+carga:meu | quais itens carregam mal | qual item está ruim no meu modelo | quais perguntas estão fracas
+htmt:meu | quais constructos estão muito parecidos no meu modelo | meus constructos se confundem
+antesdepois:fazer | mesmas pessoas medidas três vezes | comparar três momentos | medidas repetidas
+relatorio:ler | não entendi nada do relatório | explica o relatório para mim
+valorp:melhorar | nada deu significativo no meu modelo socorro | minhas setas não deram significativas
+nfatores:melhorar | deram 2 fatores e eu esperava 3
+conferir | esses cálculos são confiáveis | posso acreditar no resultado
+propensao:corte | diferença média padronizada aceitável | smd aceitável
+bootstrap:fazer | como gero os valores de p | como faço aparecer a significância | como obtenho valor p
+bloqueado | mensagem vermelha dizendo que falta coisa | falta algo para calcular
+filtrar | excluir quem respondeu errado | tirar quem não prestou atenção
+relatorioanalise | gera um relatório para eu mandar ao orientador
+dif_item:oque | a pergunta favorece um grupo
 mandu | por que esse nome | de onde vem o nome | quem é o índio do nome | o que quer dizer mandu
 `,
   en: `
@@ -270,6 +289,18 @@ conferir | do the numbers match smartpls | why is the value slightly different f
 bootstrap:quando | my report has no p value column | significance column is missing
 privacidade | what happens to my data | does the data leave my computer | gdpr
 contato | report an error | contact support
+semente | why does p change when I run again | bootstrap gives different values each time
+bootstrap:fazer | how do I get p values | how do I get the significance
+relatorio:ler | explain the report to me
+sinal | what does the red mark mean | what are these colors
+privacidade | is my data uploaded anywhere | is my data uploaded
+versoes | can I have two models | two models in the same project
+valorp:melhorar | nothing is significant help | my path is not significant now what
+carga:melhorar | one item loads at 0.38 | item with a low loading
+antesdepois:fazer | same people before and after the course | same people measured three times | repeated measures
+htmt:meu | which constructs are too similar in my model
+demora | bootstrapping takes forever | it takes too long
+calcular | how do I run it | run the model for me
 mandu | why this name | where does the name come from
 `,
 }
