@@ -68,6 +68,16 @@ export interface Doc {
 }
 
 type Value = string | number | Rich
+/** Texto e marcas, alternados. Sem a expressão que olha para trás: o Safari anterior ao 16.4 não a entende. */
+const marks = (s: string) => {
+  const out = ['']
+  s.split(/(\*\*|_)/).forEach((x, k, all) => {
+    const inWord = x === '_' && /[\p{L}\p{N}]$/u.test(all[k - 1]) && /^[\p{L}\p{N}]/u.test(all[k + 1])
+    if (k % 2 && !inWord) out.push(x, '')
+    else out[out.length - 1] += x
+  })
+  return out
+}
 /** `_itálico_` e `**negrito**` valem só no texto fixo: um indicador chamado `comp_1` entra como está. Dentro de uma palavra, como em um DOI, o sublinhado é só um sublinhado. */
 export function rich(fixed: TemplateStringsArray | string[], ...values: Value[]): Rich {
   const out: Rich = []
@@ -76,7 +86,7 @@ export function rich(fixed: TemplateStringsArray | string[], ...values: Value[])
     if (text) out.push({ text, ...(italic ? { italic } : {}), ...(bold ? { bold } : {}) })
   }
   fixed.forEach((s, i) => {
-    for (const part of s.split(/(\*\*|(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}]))/u)) {
+    for (const part of marks(s)) {
       if (part === '_') italic = !italic
       else if (part === '**') bold = !bold
       else add(part)
@@ -111,7 +121,7 @@ for (const [w, chars] of [
 /** Largura de um texto em pontos, com corpo 1. */
 const measure = (s: string) => [...s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')].reduce((w, c) => w + (TIMES.get(c) ?? 540), 0) / 1000
 /** O espaço que não quebra faz parte da palavra; depois do hífen, a linha pode mudar. */
-const longest = (s: string) => Math.max(0, ...s.split(/[ \n]+|(?<=\p{L}-)(?=\p{L}{4})/u).map(measure))
+const longest = (s: string) => Math.max(0, ...s.replace(/(\p{L}-)(?=\p{L}{4})/gu, '$1\n').split(/[ \n]+/).map(measure))
 const BOLD = 1.08
 
 /**

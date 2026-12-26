@@ -6,6 +6,7 @@ import type { DataAnalysisId } from '../stats/compute.ts'
 export type ModelTask = 'pls' | 'formative' | 'moderation' | 'higher' | 'bootstrap' | 'predict' | 'ipma' | 'sample'
 /** Análise do modelo ou só com os dados. */
 export type Key = `model:${ModelTask | AnalysisId}` | `data:${DataAnalysisId}`
+export const idOf = (key: Key) => key.slice(key.indexOf(':') + 1)
 
 /** Uma análise pronta para um exemplo. Colunas, constructos e respostas entram pelo identificador, igual nos dois idiomas. */
 export interface Recipe {

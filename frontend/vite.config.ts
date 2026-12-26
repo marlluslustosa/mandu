@@ -14,7 +14,8 @@ export default defineConfig({
     writeBundle: { order: 'post', sequential: true, handler: (o) => writeWorker(resolve(o.dir!)) },
   }],
   worker: { format: 'es' },
-  build: { reportCompressedSize: false, target: 'es2022', chunkSizeWarningLimit: 2000 },
+  // iPhones antigos param no Safari 15.
+  build: { reportCompressedSize: false, target: ['es2022', 'safari15.4'], chunkSizeWarningLimit: 2000 },
   // O bootstrap de 10.000 subamostras passa dos 5 s padrão em máquina ocupada.
   test: { include: ['tests/**/*.test.ts'], testTimeout: 60_000 },
 })

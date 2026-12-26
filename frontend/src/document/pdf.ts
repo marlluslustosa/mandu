@@ -36,7 +36,7 @@ function engine() {
  * desenho na fonte, e `HYPHENS` faz o arquivo guardar sempre o comum: buscar e
  * copiar "PLS-SEM" continua funcionando.
  */
-const solid = (s: string) => s.replace(/(?<=[\p{L}\p{N}])-(?=\p{L})/gu, '\u2011')
+const solid = (s: string) => s.replace(/([\p{L}\p{N}])-(?=\p{L})/gu, '$1\u2011')
 const HYPHENS: Node = { text: ['-', { text: '-', bold: true }, { text: '-', italics: true }, { text: '-', bold: true, italics: true }], absolutePosition: { x: -99, y: -99 } }
 
 const spans = (r: Rich): Node[] => r.map((x) => ({ text: solid(x.text), ...(x.bold ? { bold: true } : {}), ...(x.italic ? { italics: true } : {}), ...(x.link ? { link: x.link } : {}) }))

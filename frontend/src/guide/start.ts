@@ -1,15 +1,16 @@
 import { openExample } from '../data/examples.ts'
 import { exampleOf } from '../data/prefill.ts'
-import type { Key, Recipe } from '../data/recipes.ts'
+import { idOf, type Key, type Recipe } from '../data/recipes.ts'
 import { translator, useLangStore } from '../i18n.ts'
 import type { Model } from '../model/types.ts'
 import { currentResults } from '../state/analysis.ts'
 import { useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { openProject } from '../ui/files.ts'
-import { idOf, type Guide } from './steps.ts'
+import { storedOf } from './keep.ts'
+import type { Guide } from './steps.ts'
 
-/** Resultados desta análise no projeto aberto. */
+/** Resultados desta análise que valem para o projeto aberto. */
 export function resultsOf(key: Key, project = useProject.getState().project, r = currentResults()): unknown[] {
   const id = idOf(key)
   if (key.startsWith('data:')) return (project?.dataRuns ?? []).filter((x) => x.id === id).map((x) => x.uid)
@@ -56,7 +57,7 @@ export function guideMine(key: Key, file: boolean): void {
   if (file) useProject.getState().close()
   useUi.getState().set({
     tutorial: null, selection: [], dialog: file ? { id: 'import' } : null, ...(file ? {} : { view: 'data' as const }),
-    guide: { key, seen: [], before: file ? [] : resultsOf(key), ...(file ? { wait: '' } : {}) },
+    guide: { key, seen: [], before: file ? [] : storedOf(key, useProject.getState().project), ...(file ? { wait: '' } : {}) },
   })
 }
 /** A janela abriu de novo, vazia: os campos voltam a ser passos por fazer. */

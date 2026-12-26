@@ -586,3 +586,5 @@ dl.legend dd { margin: 0; }
 .crash h1 { font: 600 26px/1.25 var(--display); }
 .crash-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .crash pre { max-height: 32vh; overflow: auto; padding: 10px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 5px; font: 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* O iPhone amplia a página ao tocar em um campo com letra menor que 16 px, e não volta sozinho. */
+@supports (-webkit-touch-callout: none) { input, select, textarea { font-size: 16px !important; } }

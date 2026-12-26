@@ -1,5 +1,5 @@
 import type { AnalysisId } from '../analyses/compute.ts'
-import type { Key, ModelTask, Recipe } from '../data/recipes.ts'
+import { idOf, type Key, type ModelTask, type Recipe } from '../data/recipes.ts'
 import { describe } from '../dialogs/topics.ts'
 import type { T } from '../i18n.ts'
 import type { Model } from '../model/types.ts'
@@ -102,7 +102,6 @@ export interface GuideStep {
 }
 
 const DRAWN: Partial<Record<ModelTask, string>> = { formative: 'weights', moderation: 'moderation', higher: 'dimensions' }
-export const idOf = (key: Key) => key.slice(key.indexOf(':') + 1)
 /** Análises de modelo cuja janela pede uma escolha, além dos números. */
 const ASKS: Partial<Record<AnalysisId, true>> = { groups: true, invariance: true, nested: true, redundancy: true, qca: true }
 

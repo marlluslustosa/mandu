@@ -1,4 +1,5 @@
 import { localStore, sessionStore } from './browserStore.ts'
+import { keepGuide, keptGuideSchema, type KeptGuide } from '../guide/keep.ts'
 import { useProject } from './project.ts'
 import { currentScreen, screenSchema, useUi, type Screen } from './ui.ts'
 
@@ -11,12 +12,14 @@ const KEY = 'plsweb.tela'
 interface Place {
   project: string | null
   screen: Screen
+  /** Análise guiada em andamento. */
+  guide?: KeptGuide
 }
 
 export function readPlace(): Place | null {
   try {
     const raw = JSON.parse(sessionStore.get(KEY) ?? localStore.get(KEY) ?? 'null') as Place | null
-    if (raw) return { project: raw.project ?? null, screen: screenSchema.parse(raw.screen) }
+    if (raw) return { project: raw.project ?? null, screen: screenSchema.parse(raw.screen), guide: keptGuideSchema.optional().catch(undefined).parse(raw.guide) }
   } catch {
     // De outra versão: abre como na primeira vez.
   }
@@ -27,7 +30,9 @@ export function readPlace(): Place | null {
 export function startPlace(): void {
   let last = ''
   const save = () => {
-    const text = JSON.stringify({ project: useProject.getState().project?.id ?? null, screen: currentScreen() } satisfies Place)
+    const { project } = useProject.getState()
+    const { guide } = useUi.getState()
+    const text = JSON.stringify({ project: project?.id ?? null, screen: currentScreen(), ...(guide ? { guide: keepGuide(guide, project) } : {}) } satisfies Place)
     if (text === last) return
     last = text
     sessionStore.set(KEY, text)

@@ -112,7 +112,7 @@ export function didSection(of: Did, t: T): Section {
       {
         title: t('Qual é o efeito?', 'What is the effect?'), corner: t('Medida', 'Measure'), columns: [...lineColumns(t), t('Em desvios-padrão', 'In standard deviations')],
         rows: [{ head: t('Diferença entre as mudanças', 'Difference between the changes'), cells: [...line(e, true), { v: r.size, digits: 2 }] }],
-        ...(r.covariates.length ? { note: t(`Descontando ${r.covariates.join(', ')}. Erro-padrão robusto (HC3).`, `Discounting ${r.covariates.join(', ')}. Robust standard error (HC3).`) } : { note: t('Erro-padrão robusto (HC3).', 'Robust standard error (HC3).') }),
+        note: `${r.covariates.length ? t(`Descontando ${r.covariates.join(', ')}. `, `Discounting ${r.covariates.join(', ')}. `) : ''}${t(`Erro-padrão robusto (HC3). Em desvios-padrão: quanto as respostas de “${r.control}” variavam antes da mudança.`, `Robust standard error (HC3). In standard deviations: how much the answers of “${r.control}” varied before the change.`)}`,
       },
       ...(r.path.length > 2 ? [{
         title: t('Como a diferença evoluiu?', 'How did the difference evolve?'), corner: t('Momento', 'Moment'), columns: lineColumns(t),

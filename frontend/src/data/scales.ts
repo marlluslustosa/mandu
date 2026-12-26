@@ -13,7 +13,7 @@ export interface WordScale {
 const [LEAST, MOST] = [3, 11]
 /** “Satisfeito(a)” e “satisfeito/a” valem “satisfeito”. */
 const plain = (s: string) =>
-  s.replace(/\((?:a|o)s?\)|(?<=\p{L}{3})\/(?:a|o)s?(?!\p{L})/giu, '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+  s.replace(/\((?:a|o)s?\)|(\p{L}{3})\/(?:a|o)s?(?!\p{L})/giu, '$1').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 const only = (s: string) => new RegExp(`^(?:${s})$`)
 const word = (s: string) => new RegExp(`(?:^| )(?:${s})(?= |$)`)
 

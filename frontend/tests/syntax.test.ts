@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { crc32 } from 'node:zlib'
 import { modelText, parseModel } from '../src/model/syntax.ts'
@@ -62,4 +62,11 @@ describe('figura para revista', () => {
     const out = restyle('<ellipse fill="#e4eff0" stroke="#1f5c66"/><ellipse fill="#f8ead9" stroke="#9a5b13"/><path stroke="#6b4a8a"/>', { tone: 'grey', font: 'sans' })
     for (const [, r, g, b] of out.matchAll(/#(..)(..)(..)/g)) expect([g, b]).toEqual([r, r])
   })
+})
+
+it('nenhuma expressão regular olha para trás: o Safari anterior ao 16.4 não abriria a página', () => {
+  const root = new URL('../src/', import.meta.url)
+  const files = readdirSync(root, { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f))
+  expect(files.length).toBeGreaterThan(150)
+  expect(files.filter((f) => /\(\?<[=!]/.test(readFileSync(new URL(f, root), 'utf8')))).toEqual([])
 })

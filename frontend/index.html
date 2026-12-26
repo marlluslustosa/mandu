@@ -11,7 +11,21 @@
     <title>PLS-SEM Web</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><p id="abrindo"></p></div>
+    <noscript><p>A ferramenta precisa do JavaScript, que está desligado neste navegador. The tool needs JavaScript, which is turned off in this browser.</p></noscript>
+    <script>
+      // Em conexão lenta, navegador antigo ou arquivo que não chega, a página explica em vez de ficar em branco. A ferramenta apaga este texto ao abrir.
+      (function () {
+        var p = document.getElementById('abrindo'), pt = /^pt/i.test(navigator.language || '')
+        function say(a, b) { p.textContent = pt ? a : b }
+        var wait = setTimeout(function () { say('Abrindo a ferramenta…', 'Opening the tool…') }, 1500)
+        addEventListener('error', function (e) {
+          clearTimeout(wait)
+          if (e.target && e.target.tagName) say('A ferramenta não terminou de carregar. Confira a internet e recarregue a página.', 'The tool did not finish loading. Check the internet and reload the page.')
+          else say('Este navegador não conseguiu abrir a ferramenta. Se ele for antigo, atualize-o ou use uma versão recente do Chrome, Edge, Firefox ou Safari.', 'This browser could not open the tool. If it is old, update it or use a recent version of Chrome, Edge, Firefox or Safari.')
+        }, true)
+      })()
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

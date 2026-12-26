@@ -3,9 +3,11 @@ import './recipes.ts'
 import { openExample } from '../src/data/examples.ts'
 import { exampleOf } from '../src/data/prefill.ts'
 import { keys, recipes, type Key, type Recipe } from '../src/data/recipes.ts'
+import { keepGuide, keptGuideSchema, storedOf, wakeGuide } from '../src/guide/keep.ts'
 import { undo } from '../src/guide/start.ts'
 import { guidedRoles, guideSteps, targets, type Guide, type GuideForm, type Scene } from '../src/guide/steps.ts'
 import { translator } from '../src/i18n.ts'
+import { newProject, type Project } from '../src/state/project.ts'
 
 const guide = (key: Key, recipe?: Recipe): Guide => ({ key, seen: [], before: [], ...(recipe ? { recipe } : {}) })
 const scene: Scene = { revision: 'd1', model: null, view: 'data', section: '', dialog: null, selection: [], busy: false, results: [], fits: true }
@@ -88,5 +90,32 @@ describe('análise guiada', () => {
       expect(now(g, { view: 'model', model, selection: [redo!.on] })).toBe('feature')
       expect(now(g, { view: 'model', model: full })).toBe('calculate')
     })
+  })
+  it('recarregar a página não encerra o guia nem confunde o resultado antigo com o novo', () => {
+    const base = newProject('P', 'M')
+    const boot = (n: number) => ({ key: 'k', value: { samples: n } }) as never
+    const withBoot = (n: number): Project => ({ ...base, results: { [base.activeModel]: { bootstrap: boot(n) } } })
+    /** O que volta do navegador são cópias: nenhum objeto é o mesmo de antes. */
+    const reload = (g: Guide, p: Project) => {
+      const [kept, back] = [keptGuideSchema.parse(JSON.parse(JSON.stringify(keepGuide(g, p)))), JSON.parse(JSON.stringify(p)) as Project]
+      const g2 = wakeGuide(kept, back)
+      return { g: g2, step: now(g2, { model: null, results: storedOf(g2.key, back) }) }
+    }
+    const old = withBoot(500)
+    const g: Guide = { key: 'model:bootstrap', seen: ['look'], before: storedOf('model:bootstrap', old) }
+    expect(g.before).toHaveLength(1)
+    const waiting = now(g, { results: storedOf(g.key, old) })
+    expect(reload(g, old).step).toBe(waiting)
+    // Calculou de novo e só depois recarregou: segue na leitura do resultado.
+    const done = now(g, { results: storedOf(g.key, withBoot(1000)) })
+    expect(done).not.toBe(waiting)
+    expect(reload(g, withBoot(1000)).step).toBe(done)
+    // Nas análises de dados vale o identificador, que não muda.
+    const run = (uid: string) => ({ uid, id: 'compare', key: 'k', value: {}, options: { roles: {} } })
+    const data: Guide = { key: 'data:compare', recipe: recipes['data:compare'][0], seen: ['look'], before: ['a'] }
+    expect(reload(data, { ...base, dataRuns: [run('a')] }).step).toBe('open')
+    expect(reload(data, { ...base, dataRuns: [run('a'), run('b')] }).step).toBe(now(data, { results: ['a', 'b'] }))
+    // De uma versão em que a análise não existe, ou estragado: o guia não volta, e a página abre.
+    expect(keptGuideSchema.safeParse({ ...keepGuide(data, base), key: 'data:nada' }).success).toBe(false)
   })
 })

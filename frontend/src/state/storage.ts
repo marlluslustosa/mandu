@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie'
 import { record, recordOpen } from '../audit/record.ts'
 import { translator, useLangStore } from '../i18n.ts'
+import { wakeGuide } from '../guide/keep.ts'
 import { uid } from '../model/types.ts'
 import { localStore } from './browserStore.ts'
 import { fromFile, toFile } from './fileText.ts'
@@ -220,6 +221,8 @@ export async function restoreLast(): Promise<void> {
   const place = readPlace()
   const id = place ? place.project : localStore.get('plsweb.last')
   const p = id ? await loadProject(id) : null
+  // Sem projeto, o guia espera o arquivo da pessoa; se o projeto dele sumiu, não há o que guiar.
+  if (place?.guide && (p || !id)) useUi.setState({ guide: wakeGuide(place.guide, p) })
   if (!p) return
   useProject.getState().open(p)
   if (place) useUi.setState(place.screen)

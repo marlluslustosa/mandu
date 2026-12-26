@@ -3,18 +3,20 @@ import { useEffect, useRef } from 'react'
 import { useFits } from '../dialogs/useFits.ts'
 import { describe } from '../dialogs/topics.ts'
 import { useT } from '../i18n.ts'
-import type { Key } from '../data/recipes.ts'
+import { idOf, type Key } from '../data/recipes.ts'
 import { useAnalysis, useResults } from '../state/analysis.ts'
 import { useModel, useProject } from '../state/project.ts'
 import { useUi, type DialogId } from '../state/ui.ts'
 import { useIssues } from '../ui/CalculateButton.tsx'
+import { storedOf } from './keep.ts'
 import { guideMine, resultsOf } from './start.ts'
-import { guideSteps, idOf, targets, type GuideForm, type GuideStep } from './steps.ts'
+import { guideSteps, targets, type GuideForm, type GuideStep } from './steps.ts'
 
 /** Janelas em que o guia acompanha; nas outras, ele espera. */
 const WITH: DialogId['id'][] = ['import', 'data-more', 'data-analysis', 'more', 'analysis', 'bootstrap', 'predict', 'sample', 'analysis-report', 'fromData', 'newConstruct']
 
-const seen = (e: Element) => ('checkVisibility' in e ? e.checkVisibility() : (e as Element).getClientRects().length > 0)
+/** Navegadores de 2022 não têm `checkVisibility`, e alguns dão tamanho ao que está dentro de um bloco fechado. */
+const seen = (e: Element) => ('checkVisibility' in e ? e.checkVisibility() : (e as Element).getClientRects().length > 0 && !(e as Element).closest('details:not([open]) > :not(summary)'))
 const locate = (s: GuideStep) => {
   if (!s.target) return null
   for (const q of targets[s.target]) for (const e of document.querySelectorAll(q.replaceAll('{}', s.on ?? ''))) if (seen(e)) return e
@@ -88,7 +90,7 @@ function Panel({ form, inside }: { form?: GuideForm; inside?: boolean }) {
     {header(t('Análise guiada', 'Guided analysis'))}
     <h2>{t('Esta é outra análise', 'This is another analysis')}</h2>
     <p>{t(`O guia está em “${describe(g.key, t).question}”. Cancele esta janela para voltar a ele.`, `The guide is on “${describe(g.key, t).question}”. Cancel this window to go back to it.`)}</p>
-    {other ? <footer><button className="button" onClick={() => set({ guide: { ...g, key: other, before: resultsOf(other, project, results), seen: g.seen.filter((x) => x === 'look') } })}>{t('Seguir com esta', 'Continue with this one')}</button></footer> : null}
+    {other ? <footer><button className="button" onClick={() => set({ guide: { ...g, key: other, before: storedOf(other, project), seen: g.seen.filter((x) => x === 'look') } })}>{t('Seguir com esta', 'Continue with this one')}</button></footer> : null}
   </>)
   if (!step) return box(<>
     {header(t('Análise guiada', 'Guided analysis'))}

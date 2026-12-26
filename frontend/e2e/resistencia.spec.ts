@@ -193,3 +193,14 @@ test('respostas em palavras entram como números, e uma base sem nenhum número 
   await app.getByText('Preparo feito (1)').click()
   await expect(app.getByText(/Respostas em palavras trocadas por números em É fácil, É rápido, É claro/)).toBeVisible()
 })
+
+base('navegador antigo ou conexão cortada: a página explica em vez de ficar em branco', async ({ page }) => {
+  const main = /\/(src\/main\.tsx|assets\/index-[^/]*\.js)/
+  await page.route(main, (r) => r.fulfill({ contentType: 'text/javascript', body: 'let = = 1' }))
+  await page.goto('./')
+  await expect(page.getByText(/Este navegador não conseguiu abrir a ferramenta/)).toBeVisible()
+  await page.unroute(main)
+  await page.route(main, (r) => r.abort())
+  await page.goto('./')
+  await expect(page.getByText(/não terminou de carregar/)).toBeVisible()
+})
