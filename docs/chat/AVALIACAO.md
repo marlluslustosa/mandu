@@ -52,3 +52,20 @@ Quem ajustar o chat olhando os erros desta prova precisa escrever outra para vol
 
 `npx tsx scripts/chat/treina.ts` refaz `src/chat/weights.json` e `src/chat/topics.json`; o resultado é sempre o mesmo.
 `npx tsx tests/chat/mede.ts tests/chat/guardada.pt.tsv --erros` mede um arquivo e lista as falhas.
+
+## Mil dúvidas simuladas de alunos
+
+`alunos-treino` (800) e `alunos-prova` (200, separadas por sorteio antes de qualquer medida) imitam mensagens de aluno:
+gíria, erro de digitação, frase pela metade, situação sem o nome da análise. São perguntas escritas para este teste, só em
+português. Os temas saíram de títulos do Cross Validated e das listas pls-sem, dataanalysistraining e lavaan do Google
+Groups; nenhuma mensagem foi copiada. O fórum do SmartPLS recusou a leitura automática.
+
+| Medida nas 200 separadas | Antes das 800 | Depois das 800 |
+|---|---|---|
+| Certo | 52,5% | 55,0% |
+| Certo com o complemento | 60,0% | 61,5% |
+| Errado sem aviso | 18,5% | 16,0% |
+
+Na `guardada`, o conjunto ficou em 82,7%, antes e depois. O ganho nas 200 equivale a 5 perguntas, dentro da margem de erro.
+Mesmo nas 800 que estudou, o chat acerta 78,6%. Uma tabela com pedaços de palavra, testada em validação cruzada, achou o
+assunto em 69% das vezes, o mesmo que a atual (68,8%). O limite é do método de contar palavras, e não da quantidade de frases.

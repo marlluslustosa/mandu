@@ -31,7 +31,7 @@ for (const lang of ['pt', 'en'] as const) {
     if (!line.trim()) continue
     rows.push({ f: features(plain(line), lang), y: [intents.indexOf(now)], w: 1 })
   }
-  const files = ['treino', 'treino2', 'treino3', 'treino4', 'treino5', 'treino6', 'conferencia', 'final', 'prova2', 'prova3', 'prova4', 'prova5', 'prova6', 'prova7'].map((n) => `${n}.${lang}.tsv`)
+  const files = ['treino', 'treino2', 'treino3', 'treino4', 'treino5', 'treino6', 'alunos-treino', 'conferencia', 'final', 'prova2', 'prova3', 'prova4', 'prova5', 'prova6', 'prova7'].map((n) => `${n}.${lang}.tsv`)
   if (lang === 'en') files.push('treino.real.en.tsv')
   for (const file of files) {
     if (file.startsWith(skip) && skip) continue
@@ -81,7 +81,7 @@ for (const lang of ['pt', 'en'] as const) {
   for (const [id, c] of Object.entries(cards)) for (const w of c.words[lang === 'pt' ? 0 : 1]) add(w, id, 0.6)
   for (const line of readFileSync(`${root}scripts/chat/fora.${lang}.txt`, 'utf8').trim().split('\n')) add(line, 'nada', 1)
   for (const g of generated(lang)) add(g.text, g.topic, 0.3)
-  for (const n of ['treino', 'treino2', 'treino3', 'treino4', 'treino5', 'treino6', 'conferencia', 'final', 'prova2', 'prova3', 'prova4', 'prova5', 'prova6', 'prova7', ...(lang === 'en' ? ['treino.real'] : [])]) {
+  for (const n of ['treino', 'treino2', 'treino3', 'treino4', 'treino5', 'treino6', 'alunos-treino', 'conferencia', 'final', 'prova2', 'prova3', 'prova4', 'prova5', 'prova6', 'prova7', ...(lang === 'en' ? ['treino.real'] : [])]) {
     const file = `${n}.${lang}.tsv`
     if ((skip && file.startsWith(skip)) || !existsSync(`${root}tests/chat/${file}`)) continue
     for (const [at, line] of readFileSync(`${root}tests/chat/${file}`, 'utf8').split('\n').entries()) {

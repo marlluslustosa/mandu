@@ -1,0 +1,801 @@
+# escrita: dúvidas de aluno
+ave:corte	minha ave deu 0,48 ta mt longe do aceitavel?
+inverter	a questão 5 é "não gosto da empresa" e o resto é positivo
+heterogeneidade:corte	I2 de 63%
+testet:ler	teste t deu t(48) = 2,31, p = 0,025, traduz
+logistica:relatar	tabela da logística, o que coloco
+cox:quando	cox ou logística pra recaída?
+oquefaz	isso substitui o SPSS?
+correlacao:quando	peguei horas no celular e horas de sono de 200 adolescentes, quero ver se tem ligação
+rede:corte	gama do EBIC, que valor uso?
+smartpls	minha licença do smartpls venceu, isso aqui substitui?
+quantositens	2 itens por fator é pouco?
+redeestavel:fazer	bootnet, onde faço
+pearson:quando	pearson exige normalidade?
+peso:oque	outer weight é o que em português claro
+rhoc:oque	CR na tabela é confiabilidade composta? o que ela diz
+relatorio:relatar	qual a ordem dos resultados na dissertação?
+alfa:melhorar	deu alfa negativo, que bruxaria é essa
+padronizado:quando	relato padronizado ou não padronizado?
+fatorial:oque|fatorial:ler	variância explicada total de 58% na fatorial, o que é
+fornell:ler	na tabela do fornell-larcker os números da diagonal são o quê?
+regressao:corte	quantas variáveis posso pôr na regressão com 90 casos?
+dif:anova+kruskal	anova ou kruskal, minha variável é ordinal
+propensao:quando	quem aderiu ao programa já era mais motivado
+nfatores:melhorar	esperava 5 dimensões e só apareceram 3
+fatorial:oque	AFE serve pra juntar perguntas parecidas?
+alfa:melhorar	socorro meu alfa deu 0,52 e a entrega é sexta
+formativo:quando	posso misturar formativo e reflexivo no mesmo modelo?
+trocarvalores	renda tá em reais e quero classes A B C
+grupos:meu	os caminhos mudam entre meus grupos?
+grupos:melhorar	um grupo tem 200 e o outro 35, posso comparar?
+fornell:quando	ainda aceitam fornell-larcker ou só htmt agora?
+valort:oque	t estatístico é o quê e por que é o p tem ele do lado
+discriminanteanalise:fazer	separar bons e maus pagadores
+testet:corte	o teste t é significativo com p menor que quanto?
+sobre	tem limite de respondentes na versão grátis?
+srmr:oque	esse SRMR mede o que afinal
+r2:corte	R² 0,18 em ciências sociais é vergonhoso?
+cbsem:relatar	quais índices de ajuste coloco no artigo?
+plsc:fonte	quem criou o pls consistente
+ordem:fazer	tenho 4 dimensões que formam capital social, como desenho?
+cbsem:melhorar	RMSEA não baixa de jeito nenhum
+fisher:oque	exato de fisher por que exato?
+fimix:corte	EN de 0,4 no fimix, presta?
+dif:htmt+fornell	o fornell passou e o htmt não, em qual acredito?
+micom:oque	pra que esse MICOM antes do multigrupo
+importar	baixei do google forms, e agora?
+caminho:ler	significa que uma causa a outra?
+crescimento:oque	latent growth, o que é
+pls:oque	PLS-SEM, o que o partial quer dizer?
+total:ler	direto não significativo mas total significativo, como explico?
+copula:oque	revisor 2 falou em endogeneidade, me ajuda
+qualteste	tem uma tabelinha de qual teste usar pra cada caso?
+juntar	somar q1 até q8 numa coluna nova
+conferir	no smartpls deu 0,412 e aqui 0,411
+invariancia:quando	apliquei a escala em dois países
+versoes	comparar o antes e depois de tirar os itens
+moderacao:melhorar|moderacao:relatar	moderação deu p 0,4, o que eu escrevo?
+curvas:fazer	acho que estresse ajuda até certo ponto e depois atrapalha, como testo?
+bootstrap:ler	rodei o bootstrap, e agora o que eu olho?
+invariancia:fazer	como testo invariância aqui
+tri:oque	como o ENEM calcula nota diferente pra mesmo número de acertos?
+alfa:meu	qual das minhas escalas ficou com o alfa pior
+fatorial:quando	faço exploratória se a escala já foi validada em outro país?
+relatorioanalise	ele escreve o capítulo 4 pra mim?
+wilcoxon:oque	o que o wilcoxon pareado compara
+wilcoxon:quando	mesmos 12 funcionários, escala de 1 a 5, antes e depois da mudança
+ave:corte	o que é ave >> tem que dar quanto?
+redeestavel:melhorar	minha rede não é estável
+hipotese:melhorar	minha hipótese deu significativa só que ao contrário
+logistica:ler	sinal negativo no B da logística
+nada	como sorteio cinco cidades de cada região?
+efeito:fonte	cohen 1988 pra pequeno médio e grande?
+logistica:melhorar	a logística acerta 95% mas só porque quase ninguém comprou
+pos:oque	PLS-POS, nunca ouvi falar
+quiquadrado:quando	marcaram várias opções na mesma pergunta, dá pra fazer qui-quadrado?
+fimix:ler	no fimix um segmento ficou com 6% das pessoas
+indireto:relatar	como escrevo os efeitos indiretos específicos
+nca:ler	efeito d de 0,12 na NCA, é condição necessária?
+indicador:oque	indicador, item, variável manifesta, qual a definição
+pls:quando	a banca vai perguntar por que PLS, o que respondo?
+fisher:relatar	no fisher não tem estatística de teste, relato só o p?
+meta:melhorar	um estudo só puxa todo o resultado
+valorp:fonte	de onde saiu essa história de 5%?
+multinivel:ler	ICC de 0,18, preciso de multinível?
+plspredict:corte	quantos folds e repetições no plspredict?
+mediacao:fonte	zhao ou baron e kenny pra mediação?
+centralidade:meu	qual o nó mais forte da minha rede?
+amostra:oque	tamanho da amostra é o número de pessoas ou de respostas?
+convergente:melhorar	um dos meus constructos não tem validade convergente, posso seguir assim mesmo?
+total:relatar	como mostro os efeitos totais no artigo
+redundancia:corte	redundância de 0,643 no meu formativo, atinge?
+quiquadrado:quando	quero ver se homem e mulher escolhem cursos diferentes
+exportar	tem como baixar em excel?
+logistica:quando	desfecho é internou/não internou
+hipotese:oque	hipótese nula é qual das duas?
+nada	me indica um restaurante em fortaleza
+nada	como faço citação no word
+ancova:quando	comparar turmas descontando a nota que elas já tinham
+bayes:ler	BF10 = 0,3, evidência de quê?
+moderacao:quando	moderadora pode ser categórica tipo sexo?
+normalidade:quando	likert precisa testar normalidade?
+q2predict:meu|plspredict:meu	meu modelo tem poder preditivo?
+invariancia:quando	comparar brasileiros e portugueses com a mesma escala, preciso testar o que antes?
+caminho:melhorar	deu sinal contrário do que a teoria diz
+pls:fonte	hair 2017, 2019 ou 2022, qual cito pro PLS?
+grupos:oque	o que é MGA
+manova:quando	depressão, ansiedade e estresse juntos em 3 grupos
+bloqueado	o botão calcular tá apagadinho
+srmr:quando	PLS precisa de índice de ajuste? já ouvi que não
+mediacao:oque	mediadora é a do meio, né? o que ela faz
+plsc:quando	reflexivo puro, uso PLS normal ou consistente?
+contagem:ler	IRR 1,15 na poisson
+antesdepois:quando	dieta de 3 meses, peso inicial e peso final, qual o teste?
+fatorial:quando|fatorial:fazer	inventei um questionário de 40 perguntas sobre medo de dirigir e quero saber em que grupos elas se juntam
+carga:fazer	onde ficam as cargas dos itens depois que calcula
+q2:corte	Q² maior que zero já basta?
+sinal	significado das cores
+classes:ler	uma classe ficou com 4% da amostra
+quiquadrado:quando	será que time do coração tem a ver com a cidade onde a pessoa mora?
+ordem:melhorar	uma das dimensões da segunda ordem ficou fraca
+roc:oque	curva roc é de que área? pra que serve
+classes:quando	perfil latente ou k-means?
+fornell:melhorar	no fornell um número de fora da diagonal ficou maior, ferrou?
+did:fazer	a escola A recebeu tablet e a B não, comparei antes e depois
+sumiu	o resultado do bootstrap desapareceu depois que mudei uma seta
+substituir	chegaram mais 40 respostas, preciso desenhar de novo?
+vies:relatar	como escrevo que não teve viés de método comum
+htmt:ler	htmt 0,45 é bom ou ruim, quanto menor melhor?
+ipma:quando	IPMA ajuda numa pesquisa pra empresa?
+ordem:oque	segunda ordem é constructo que não tem pergunta própria?
+kmo:corte	KMO 0,58, abandono a fatorial?
+bayes:quando	quero provar que NÃO tem diferença, dá?
+valorp:melhorar	nada deu significativo, minha pesquisa foi pro lixo?
+dif:anova+manova	anova três vezes ou uma manova?
+moderacao:meu	a minha moderadora funcionou?
+semente	toda vez que rodo muda um pouquinho o valor, é bug?
+mann:oque	mann-whitney U, o que ele compara
+bootstrap:fonte	que autor manda usar 10 mil subamostras?
+dif:moderacao+grupos	comparar homens e mulheres é moderação ou multigrupo?
+bayes:oque	bayesiano é outra religião da estatística? o que é o fator de Bayes
+itemunico:quando	intenção de voto medida com uma pergunta só, posso?
+roc:ler	AUC 0,5
+conectar	não consigo fazer a flecha
+descritivas:ler	desvio padrão de 1,8 numa escala de 1 a 5
+rede:quando	rede com 150 pessoas e 20 itens, dá?
+efeito:quando	qual tamanho de efeito vai com cada teste?
+testet:quando	dá pra usar teste t com nota de 0 a 10?
+modelotexto	já tenho o modelo escrito em lavaan
+srmr:corte	srmr 0,092 passa ou não passa?
+anova:melhorar|levene:melhorar	violei a homogeneidade na anova
+redes:fazer	a rede de quem fez terapia é diferente da de quem não fez?
+ancova:ler	o grupo deixou de ser significativo quando entrou a covariável
+dif:valorp+efeito	deu significativo com 5000 pessoas mas o efeito é minúsculo, qual vale?
+atipicos:melhorar	sem os outliers o resultado muda completamente
+hipotese:relatar	falo hipótese aceita, suportada ou confirmada?
+rede:oque	network analysis em psicologia, o que é
+sobrevivencia:ler	não aparece a mediana de sobrevida
+pls:quando	PLS prova causa e efeito?
+modelotexto	dá pra digitar Y ~ X em vez de desenhar?
+cruzada:oque	cross loading é o quê
+odds:ler	minha OR deu 0,02, como leio isso
+caminho:relatar	como escrevo β = 0,34 no texto direitinho
+correlacao:fazer	quero aquela tabela triangular com asteriscos
+roc:corte	área de 0,74 é boa?
+caminho:meu	qual seta é a mais forte no meu modelo
+regressao:meu	quais variáveis entraram como significativas na regressão?
+superficie:oque	ajuste entre o que a pessoa quer e o que o emprego dá, tem análise pra isso?
+q2:melhorar	meu Q² deu negativo
+antesdepois:melhorar	alguns alunos fizeram o pré mas faltaram no pós
+kmo:ler	bartlett p 0,000 é bom?
+relatorio:ler	tanta tabela, olho qual primeiro?
+rhoc:meu	a confiabilidade composta dos meus constructos tá ok?
+dif:fisher+quiquadrado	fisher ou qui quadrado com amostra pequena
+reflexivo:oque	reflexivo é quando a seta vai do constructo pro item?
+funil:ler	falta bolinha do lado esquerdo do funil
+nada	o que é epistemologia?
+editardado	digitei idade 220
+montar	tenho 60 perguntas, vou ter que arrastar uma por uma?
+alfa:quando	faz sentido calcular alfa com só duas perguntas?
+oquefaz	o que dá pra fazer aqui além de PLS?
+ave:fonte	preciso da referencia do 0,50 da AVE pra ontem
+centralidade:quando	ainda se usa betweenness e closeness?
+crescimento:quando	três ondas bastam pra curva de crescimento?
+correlacao:quando	horas de estudo e nota na prova, o que uso?
+pearson:melhorar	o gráfico faz uma curva, pearson serve?
+srmr:fazer	onde acho os índices de ajuste
+atipicos:quando	tiro outlier antes de rodar o PLS?
+moderacao:fazer	quero ver se a renda muda o efeito do preço na compra
+roc:relatar	como relato sensibilidade e especificidade
+icc:quando	três nutricionistas estimaram as calorias do mesmo prato
+carga:meu	qual a carga mínima? >> tenho alguma abaixo disso?
+rede:fazer	o que é rede psicológica? >> como faço uma
+contagem:oque	regressão de poisson, pra que
+testet:melhorar	as médias são diferentes mas o teste t não deu nada
+serie:quando	tenho o número de atendimentos de cada mês desde 2020 e queria saber o próximo semestre
+canonica:ler	só a primeira função canônica deu significativa
+curvas:ler	o termo quadrático deu negativo
+nada	traduz meu resumo pro inglês
+rhoa:corte	rho_a de 0,71 serve?
+odds:oque	chance e probabilidade não é igual?
+grupos:quando|grupos:fazer	quero saber se o que gera lealdade em jovens é diferente do que gera em idosos
+likert:quando	pode tirar média de concordo e discordo?
+dif_item:melhorar	três itens com DIF
+cruzada:relatar|cruzada:quando	preciso mostrar cargas cruzadas no artigo ou é exagero?
+htmt:melhorar	dois constructos meus são quase iguais pelo htmt, junto eles?
+plspredict:ler	RMSE maior no PLS do que no LM em 4 de 6 itens, como classifico?
+mediacao:quando	dá pra ter mediação sem efeito direto?
+spearman:ler	rho 0,51 no spearman
+nca:corte	d mínimo na nca
+likert:oque	concordo totalmente a discordo totalmente tem nome?
+moderacao:melhorar	centralizar as variáveis resolve a colinearidade da interação?
+posthoc:ler	a anova deu significativa mas nenhum par deu no post hoc
+dif:r2+f2	qual a diferença do f2 pro r2 na prática
+fatorial:quando	rotação varimax ou oblimin?
+discriminante:oque	validade discriminante é provar que não perguntei a mesma coisa duas vezes?
+estabilidade:fazer	como sei se a escala continua medindo igual no segundo ano
+poder:oque	poder do teste é tipo a força dele?
+ordem:relatar	como apresento os resultados de um constructo de segunda ordem
+bloqueado	diz que falta resolver antes de calcular
+atipicos:quando	antes do bootstrapping eu tiro os outliers?
+anova:relatar	como escrevo o resultado da anova com graus de liberdade
+correlacao:relatar	como descrevo a matriz de correlação
+bootstrap:corte	500 subamostras é pouco?
+bayes:corte	a partir de que BF é evidência forte?
+heterogeneidade:quando	preciso testar heterogeneidade em toda metanálise?
+salvar	comecei no pc da faculdade, como continuo em casa?
+antesdepois:quando	oi, fiz uma intervenção com 25 idosos, medi equilíbrio no primeiro dia e no último, que teste eu uso?
+rede:ler	aresta vermelha entre insônia e energia
+dif:testet+mann	o que é mann-whitney? >> qual a diferença pro teste t
+regressao:fazer	quero prever o salário por idade, estudo e experiência
+ic:oque	IC 95% quer dizer 95% de chance de quê?
+dif_item:fazer	como testo se item é injusto com um grupo
+vif:oque	meu vif deu 6 >> pera, o que é vif mesmo?
+importar	como coloco meu excel aqui dentro
+configurar	path weighting ou factor weighting?
+discriminante:relatar	redação da validade discriminante pro capítulo 4
+qualteste	paramétrico ou não paramétrico, como escolho?
+grupos:fazer	quero saber se o modelo muda entre escola pública e particular
+mann:quando	dois grupos pequenos e uma pergunta de 1 a 5
+quiquadrado:ler	qual célula da tabela causou a significância?
+regressao:melhorar	resíduo em forma de funil
+hipotese:relatar|hipotese:melhorar	que desculpa acadêmica dou pra hipótese que não deu certo
+nfatores:oque	análise paralela de Horn, o que é
+meta:fazer	juntei 12 artigos, como combino os resultados
+bootstrap:quando	preciso rodar bootstrapping toda vez que mudo o modelo?
+dif:caminho+correlacao	se eu já tenho a correlação, pra que o coeficiente de caminho?
+fatorial:relatar	tabela da fatorial, coloco comunalidade?
+valorp:fazer	onde vejo o p das relações?
+hipotese:melhorar	meu orientador falou que se a hipótese não der eu tenho que mudar o modelo, é verdade isso?
+amostra:ler	o cálculo deu 158, isso é mínimo ou ideal?
+sobrevivencia:quando	tem paciente que sumiu do acompanhamento
+efeito:oque	effect size, o periódico tá exigindo
+dif:nca+qca	nca e qca são concorrentes ou se completam?
+caminho:corte	coeficiente de 0,08 com p significativo, presta?
+vif:meu	tem colinearidade no que eu montei?
+did:ler	o coeficiente da interação do did foi 3,2
+vif:corte	vif 3,8 é aceitavel?
+amostra:corte	aquela regra de 10 vezes ainda vale?
+processo:fazer	mediação moderada sem ter constructo
+dif:convergente+discriminante	sempre confundo convergente com discriminante
+antesdepois:relatar	como apresento pré e pós-teste
+r2:ler	várias variáveis significativas e R² de 5%, faz sentido?
+likert:fonte	autor que defende tratar likert como intervalar
+comparar:quando	quero saber se turma da manhã vai melhor que a da noite
+nada	tem bolsa de doutorado aberta?
+antesdepois:corte	quanto tem que mudar entre antes e depois pra valer?
+mediacao:ler	o efeito direto é negativo e o indireto positivo, que mediação é essa?
+anova:fazer	tenho 4 cursos e quero comparar a ansiedade deles
+dif:constructo+indicador	qual a diferença entre constructo e indicador?
+moderacao:ler	como faço moderação? >> como leio o gráfico
+dif:alfa+rhoc	o professor pediu confiabilidade composta e eu só tinha feito alfa, não é a mesma coisa?
+r2:ler	r2 de 0,67 na intenção de compra, traduz isso pra mim
+funil:corte	egger com p 0,08
+centralidade:relatar	como relato a centralidade
+ancova:oque	ANCOVA é anova com um C no meio de quê?
+testet:ler	t negativo é problema?
+privacidade	a LGPD deixa usar isso?
+superficie:quando	o chefe se dá uma nota de liderança e a equipe dá outra, quero ver o efeito da diferença
+exame:oque	o exame dos dados procura o quê?
+posthoc:quando	tukey, bonferroni, scheffe… qual uso?
+anova:meu	teve diferença entre meus grupos na anova?
+icc:corte	ICC 0,68 bom?
+rhoc:melhorar	confiabilidade composta passou de 0,95, tenho que mexer?
+dif:carga+peso	outer loading e outer weight, nunca sei qual é qual
+grupos:relatar	como escrevo que o efeito foi maior nos jovens
+cbsem:melhorar	variância negativa no meu modelo de covariância
+kruskal:oque	pra que serve o kruskal wallis
+atipicos:melhorar	um cara de 98 anos no meio dos universitários, apago?
+moderacao:corte	tamanho de efeito da interação, quanto é grande?
+nada	estou com ansiedade por causa do mestrado
+correlacao:oque	correlação é quando duas coisas andam juntas?
+serie:oque	sazonalidade, o que é
+r2:oque	r quadrado é a nota do modelo?
+mediacao:corte	o que define que teve mediação?
+qualteste	minha pesquisa é quantitativa descritiva, uso que teste?
+contato	queria sugerir uma função nova
+sem:relatar	roteiro dos resultados de um SEM no artigo
+ipma:oque	ipma é aquele quadrante de importância e desempenho?
+dif:correlacao+regressao	já fiz correlação, pra que regressão?
+kruskal:relatar	escrever kruskal wallis no artigo
+icc:oque	correlação intraclasse, o que é
+poder:fazer	aqui tem algo tipo o G*Power?
+mediacao:relatar	como relato mediação parcial complementar
+tri:quando	200 alunos bastam pra TRI?
+instalar	cadê o download do programa
+demora	vai demorar quanto pra 10 mil?
+relatorio:meu	faz um resumo do que deu no meu modelo
+r2:melhorar	por que o r2 caiu quando tirei uma variável?
+atipicos:relatar	como justifico que excluí 6 questionários
+modelos:ler	BIC -120 contra -98, qual ganha?
+rotulos	dá pra pôr o t em cima da seta?
+instalar	funciona no linux?
+sem:oque	modelagem de equações estruturais em uma frase
+normalidade:fonte	autor que aceita assimetria até 2
+painel:fazer	autoestima causa nota ou nota causa autoestima? medi 3 vezes
+likert:quando	5 pontos ou 7 pontos, qual é melhor?
+qca:ler	deu duas receitas com cobertura 0,4, o que digo?
+logistica:quando	quero descobrir o que faz uma pessoa contratar seguro ou não, com idade, renda e filhos
+did:corte	tendências paralelas, como confirmo?
+seminternet	dá pra usar no sítio sem sinal?
+nca:fazer	como rodo a NCA do Dul
+padronizado:oque	o que quer dizer coeficiente padronizado
+indireto:oque	efeito indireto é quando passa por outra variável?
+qca:fazer	como calibro as variáveis pro fsQCA
+ordem:fonte	sarstedt tem artigo de ordem superior, qual?
+valorp:quando	o p é unilateral ou bilateral, quando uso cada um?
+contagem:quando	poisson ou binomial negativa?
+correlacao:melhorar	esperava correlação e deu 0,04
+did:quando	um município proibiu canudo e o vizinho não, quero saber se a lei funcionou
+testet:fazer	onde rodo teste t independente
+roc:melhorar	meu teste não separa doentes de saudáveis
+nada	me faz um café
+multinivel:quando	alunos de 30 turmas diferentes na mesma pesquisa
+efeito:ler	d = 0,45 é o que na prática?
+bootstrap:relatar	o que conto sobre o bootstrapping na metodologia?
+figura	como colo o desenho no word
+alfa:ler	alfa 0,97 é bom demais ou tem coisa errada?
+controle:quando	preciso mesmo de variável de controle?
+plspredict:relatar	como descrevo o poder preditivo médio do modelo
+relatorio:meu	meu modelo passou em tudo?
+vif:quando	VIF importa em constructo reflexivo?
+tri:ler	parâmetro a de 0,3 num item
+htmt:oque	HTMT é a sigla de que?
+htmt:meu	quais pares meus estouraram o htmt?
+efeito:corte	eta quadrado de 0,04 é pequeno?
+bootstrap:oque	bootstraping é aquele negócio que fica rodando um tempão?
+exemplos	tem uma base pra eu treinar antes?
+kruskal:ler	H de 11,4 no kruskal, o que concluo
+exame:fazer	dá uma olhada geral na minha planilha antes de eu começar
+manova:oque	o que a manova tem que a anova não tem
+peso:ler	um dos pesos deu negativo no formativo, o que isso me diz?
+wilcoxon:quando	antes e depois com nota de dor de 0 a 10 e 14 pacientes
+kmo:melhorar	como aumento o KMO
+r2aj:quando	coloco o r2 normal ou o ajustado na tabela?,dif:r2+r2aj
+ausentes:melhorar	15% da pergunta de renda veio vazia
+ipma:fazer	onde gero o mapa de importância
+semente	eu e meu colega rodamos o mesmo modelo e deu p diferente
+kappa:quando	kappa pra mais de dois avaliadores?
+comparar:oque	comparar média não é só olhar qual é maior?
+indireto:fazer	onde vejo a significância do efeito indireto
+carga:melhorar	carga maior que 1, como pode?
+funil:quando	com 6 estudos faço funil?
+sobrevivencia:fazer	quanto tempo o cliente fica até cancelar
+descritivas:quando|likert:quando	em likert relato média ou mediana?
+correlacao:ler	se sorvete e afogamento têm correlação, um causa o outro?
+ajusteexato:oque	o que são aqueles d_ULS e d_G que ninguém explica
+ipma:ler	no IPMA um constructo ficou embaixo à direita, faço o quê?
+descritivas:fazer	média, moda, mediana e desvio, tudo de uma vez
+serie:relatar	escrever a previsão no relatório
+discriminanteanalise:oque	análise discriminante é a mesma da validade discriminante?
+tri:fazer	analisar as questões de uma prova minha
+wilcoxon:relatar	escrever o Z do wilcoxon
+icc:ler|multinivel:ler	ICC 0,12 no nulo do multinível
+citar	no método eu digo que usei qual software e versão?
+nada	quanto cobra um estatístico?
+organizar	o modelo não cabe na tela
+mann:melhorar|dif:testet+mann	o mann whitney não deu mas o teste t deu, qual uso?
+escores	baixar os scores das variáveis latentes
+pearson:ler|dif:pearson+spearman	pearson positivo e spearman negativo com os mesmos dados
+dif:testet+mann	teste t ou mann whitney com escala likert?
+vies:quando	se as pessoas responderam tudo no mesmo dia preciso checar viés?
+conectar	a seta saiu pro lado errado
+arvore:oque	pathmox é árvore de decisão?
+constructo:melhorar	um constructo inteiro ficou ruim, elimino do modelo?
+escala:quando	posso fazer média dos itens e usar na regressão?
+relatorioanalise|passos	tem relatório no formato ABNT?
+codigor	meu professor só aceita R
+qualteste	tenho questionário com 30 perguntas e perfil, por onde vou na análise?
+heterogeneidade:oque	o que é tau ao quadrado
+spearman:fonte	spearman 1904, é essa a referência?
+r2:fonte	tabela do chin ou do hair pro r2?
+montar	minhas colunas são SAT1 SAT2 LEA1 LEA2, ele separa sozinho?
+qualteste	já coletei tudo e só agora fui pensar na análise
+vif:melhorar	VIF deu 12, qual variável eu elimino?
+omega:oque	ômega de mcdonald tem a ver com hambúrguer? rs o que é
+hipotese:quando	posso incluir hipótese nova depois de ver os resultados?
+vif:relatar	como digo que não teve multicolinearidade
+ordem:quando	vale a pena usar segunda ordem ou deixo as dimensões soltas?
+kruskal:quando	kruskal precisa de quantas pessoas por grupo?
+antesdepois:fazer	mesmas pacientes em 3 consultas, que análise
+normalidade:meu	meus dados são normais ou anormais? kkk
+smartpls	consigo abrir meu .splsm aqui?
+vif:oque	explica VIF como se eu tivesse 10 anos
+sem:ler	como leio um diagrama de caminhos
+regressao:ler	o B de escolaridade é 230, quer dizer 230 reais?
+rhoa:quando|dif:rhoa+rhoc	reporto rho_A ou rho_C?
+ave:meu	olha ai minhas aves e me diz se passou
+meta:fazer	os artigos dão média e desvio, não o tamanho de efeito
+ausentes:fazer	usei 99 pra não respondeu, tem que avisar o programa?
+celular	to só com o celular, consigo fazer?
+testet:oque	teste t de student, quem é esse student kkk e pra que serve
+meta:quando	meus estudos usaram escalas diferentes, posso fazer meta-análise?
+processo:ler	índice de mediação moderada com intervalo de 0,01 a 0,09
+caminho:oque	o que são os números em cima das setas
+dif:mann+kruskal	com 3 grupos ainda é mann whitney?
+mann:relatar	no mann whitney relato média ou mediana?
+mediacao:fazer	como faço pra testar se confiança medeia qualidade e lealdade
+htmt:quando|htmt:corte	uso 0,85 ou 0,90 no htmt, quando é cada um?
+srmr:relatar	como falo do ajuste no texto em pls
+painel:ler	só um dos caminhos cruzados deu significativo
+atipicos:oque	outlier é erro?
+odds:ler	o intervalo da odds ratio vai de 0,8 a 3,1
+fatorial:quando	90 pessoas e 25 itens dá pra fazer AFE?
+hipotese:quando|caminho:melhorar	tenho que retirar do modelo os caminhos que não deram significativos?
+anova:oque	ANOVA compara média mas se chama variância, por quê?
+kappa:quando	dois radiologistas disseram se tem ou não tem fratura
+passos	o orientador quer saber exatamente o que eu cliquei
+dif:mann+wilcoxon	mann whitney e wilcoxon é a mesma coisa?
+exportar	quero entregar o relatório em pdf pro orientador
+propensao:oque	PSM, propensity score
+regressao:oque	pra que serve uma regressão múltipla
+carga:quando|carga:corte	dá pra manter carga entre 0,4 e 0,7 se a AVE tá boa?
+amostra:melhorar	o prazo acabou e só 60 responderam
+amostra:quando	calculo a amostra antes ou depois da coleta?
+dif:testet+anova	por que não faço vários testes t em vez de anova?
+ordem:corte|ordem:relatar	preciso relatar AVE da dimensão ou do constructo geral?
+alfa:melhorar	no artigo original o alfa era 0,9 e no meu deu 0,6, por quê?
+qca:quando	40 empresas, dá pra fazer QCA?
+f2:relatar	como relato o f² na tabela do estrutural
+plspredict:fazer	como rodo a predição fora da amostra?
+modelos:quando	comparo modelos com BIC ou com R2?
+total:oque	efeito total é a soma do que com o que?
+fatorial:corte	carga 0,35 na exploratória, corto?
+nfatores:ler	scree plot, onde é o cotovelo?
+passos	registro do que foi feito na análise pra pôr no anexo
+correlacao:ler	r = -0,62 entre sono e estresse
+indicador:corte|carga:corte	critério pra manter ou tirar um indicador
+wilcoxon:ler	wilcoxon p 0,02, melhorou ou piorou?
+diades:fazer	respostas de namorado e namorada sobre o relacionamento
+sem:quando	por que usar equação estrutural e não regressão?
+tri:corte	dificuldade de -3 a 3, o que é fácil demais?
+idioma	minha coorientadora é americana, tem em inglês?
+desenhar	onde fica o botão de criar variável latente
+escala:fazer	somar as 21 perguntas da DASS pra ter um escore
+odds:corte	OR de 1,2 é relevante?
+regressao:ler	sozinha a variável é significativa, junto com as outras não é mais
+nada	revisa minha introdução
+pcm:oque	PCM, contribuição preditiva do mediador?
+vif:ler	VIF baixo mas as variáveis só são significativas separadas
+rhoc:fazer	como que calcula a confiabilidade composta, no spss não tem
+semente	ontem era significativo e hoje não é mais, com os mesmos dados
+concordancia:relatar	como relato a concordância entre codificadores
+hipotese:meu	das minhas 7 hipóteses quantas passaram?
+testet:fonte|levene:fonte	referência do teste t de welch
+ave:melhorar	minha ave tá boa? >> e a que deu ruim, como arrumo?
+q2:fazer	onde rodo o blindfolding?
+chat	o que eu posso te perguntar?
+qualteste	o orientador mandou "fazer a estatística" e sumiu
+normalidade:oque	curva de sino, dados normais, que papo é esse
+heterogeneidade:relatar	escrevo I² e Q como?
+alfa:oque	alfa de combrach é tipo uma nota do questionário?
+amostra:corte	consegui 87 respostas, dá pra usar?
+tri:relatar	o que relato da TRI
+salvar	onde salva? não achei o disquete
+caminho:ler	o coeficiente deu -0,21, então quanto mais um, menos o outro?
+concordancia:melhorar	nós duas quase não concordamos
+desfazer	mexi onde não devia
+smartpls|conferir	dá o mesmo resultado do SmartPLS 4?
+diades:quando	mãe e filho respondem o mesmo questionário
+multinivel:melhorar	só tenho 6 escolas
+indireto:ler	o indireto foi 0,05 com p 0,01, é relevante?
+r2:corte	o que é r2? >> 0,3 tá bom?
+processo:fazer	modelo 4 do process, tem aqui?
+nca:oque	o que é necessário mas não suficiente, tipo oxigênio pro fogo?
+kruskal:fazer	satisfação de 1 a 5 em cinco lojas, sem normalidade
+constructo:fazer	como transformo minhas perguntas num constructo
+invariancia:oque	invariância configural, métrica e escalar, o que é isso
+multinivel:oque	HLM, modelo hierárquico
+normalidade:ler	no histograma parece normal mas o teste diz que não
+convergente:quando	validade convergente vale pra constructo formativo também?
+palavras	no forms saiu texto e não número
+curvas:oque	relação em U invertido, o que é
+escores	quero usar o constructo depois numa anova
+contagem:melhorar	tem zero demais nos meus dados de contagem
+alfa:relatar	coloco o alfa de cada dimensão ou só o geral no artigo?
+nca:quando	faz sentido juntar NCA com PLS?
+nada	quanto tempo dura a defesa?
+correlacao:meu	o que mais se correlaciona com desempenho nos meus dados?
+estabilidade:quando	comparar a média da escala em 2023 e 2025 com o mesmo questionário
+manova:ler	wilks 0,91 e p 0,03
+ave:oque	gente esse AVE aí é o que mesmo, o orientador só jogou a sigla
+exportar	dá pra gerar em latex?
+multinivel:relatar	tabela do multinível
+quiquadrado:ler	qui-quadrado significativo mas quem é maior que quem?
+comparar:fazer	comparar a média de satisfação entre quem é cliente novo e antigo
+formativo:corte	como avalio constructo formativo se não tem alfa?
+sumiu	abri em outro navegador e meu projeto não está
+rede:melhorar	minha rede ficou um emaranhado
+fornell:fonte	referencia do fornell e larcker pra colocar na lista
+trocarvalores	juntar solteiro, divorciado e viúvo num grupo só
+fatorial:melhorar	comunalidade de 0,2
+constructo:oque	a professora fala constructo, variável latente, fator… é tudo igual?
+normalidade:melhorar	nada é normal nos meus dados, e agora?
+qca:quando	acho que existem vários jeitos diferentes de uma startup dar certo
+cbsem:fonte	hu e bentler, é deles o CFI 0,95?
+reflexivo:quando	como sei se minha escala de satisfação é reflexiva
+nada	gera um tema de tcc pra mim
+ave:fazer	cadê a tal da variância extraída, não acho em lugar nenhum
+sobrevivencia:ler	as curvas se cruzam no kaplan meier
+srmr:melhorar	srmr estourou, dá pra ajustar o modelo?
+formativo:oque|dif:reflexivo+formativo	índice formado por renda, escolaridade e bairro é formativo?
+quantositens	depois de tirar os ruins sobrou só 2 perguntas no constructo
+discriminante:melhorar	falhou a validade discriminante e a qualificação é segunda-feira
+plspredict:oque	pls predict serve pra que se já tenho o r2?
+dif:kappa+icc	nota de 0 a 100 de dois avaliadores, kappa ou icc?
+serie:melhorar	a previsão errou feio
+alfa:fazer	só tenho um questionário no excel, onde vejo o alfa?
+convergente:corte	o que tenho que olhar pra dizer que tem validade convergente
+mediacao:ler	direto sumiu quando coloquei a mediadora, é total ou parcial?
+efeito:fazer	qual o tamanho do efeito que eu achei?
+moderacao:relatar	como explico o gráfico de inclinações no artigo
+concordancia:fazer	eu e minha colega classificamos as mesmas entrevistas
+carga:relatar	tabela de cargas vai no corpo do texto ou no apêndice?
+rede:quando	quero ver como os sintomas se ligam em vez de somar tudo num escore
+carga:melhorar	carga saiu negativa em dois itens, será que esqueci de inverter?
+rlocal	já tenho o rstudio, dá pra ligar aqui?
+propensao:melhorar	perdi metade da amostra no pareamento
+kruskal:quando	nota de dor de 0 a 10 em três tratamentos com 9 pacientes cada
+redeestavel:ler	CS 0,36
+exportar	como mando essas tabelas pro word
+ancova:melhorar	as retas não são paralelas na ancova
+painel:relatar	descrever os caminhos cruzados
+testet:quando	15 pessoas em cada grupo, posso usar teste t?
+guiada	tem tutorial?
+f2:meu	o que é f2? >> e nos meus dados?
+celular	funciona no ipad?
+classes:melhorar	o BIC só cai quando aumento as classes
+curvas:quando|curvas:fazer	mais opções no cardápio ajuda só até certo ponto, é o que eu suspeito
+correlacao:ler	a correlação é significativa mas é 0,12, comemoro?
+kappa:ler	concordamos em 90% mas o kappa deu 0,2
+amostra:fazer	quantas pessoas tenho que entrevistar pro meu modelo de 5 constructos
+spearman:quando	ranking de preferência com idade
+kmo:corte	o que é kmo? >> qual valor é bom
+cbsem:melhorar	modelo não converge no lavaan
+hipotese:melhorar	metade das minhas hipóteses não foi suportada, vou reprovar?
+editardado	corrigir uma resposta direto aqui
+cta:ler	cta-pls com intervalo que não tem zero
+rotulos	como escondo as cargas do desenho
+valorp:ler	p alto quer dizer que H0 é verdadeira?
+pls:quando	posso usar pls com dados que não são normais?
+nca:quando	sem confiança ninguém compra, mas confiança sozinha não garante a compra
+rhoa:fonte	de onde vem esse rho_A, quem inventou
+filtrar	só quero quem respondeu sim na primeira pergunta
+padronizado:ler	por que os coeficientes estão todos entre -1 e 1?
+kappa:fonte	landis e koch
+anova:quando	a mesma pessoa aparece em mais de um grupo, anova serve?
+contagem:quando	número de acidentes por mês
+r2:melhorar	meu r2 tá baixíssimo, coloco mais variável?
+chat	estou falando com uma pessoa?
+dif:reflexivo+formativo	não faço ideia se o meu é reflexivo ou formativo
+peso:fazer	como vejo se os pesos são significativos?
+sobre	quem fez isso aqui? tá de parabéns
+ave:melhorar	então, é o seguinte, eu tenho 5 constructos, 4 passaram na AVE e o de cultura organizacional não passou de jeito nenhum, o que eu posso fazer?
+quiquadrado:meu	a tabela cruzada que fiz deu associação?
+posthoc:oque	depois da anova tem que fazer o quê pra saber quem é diferente de quem?
+nada	qual a diferença entre mestrado e doutorado?
+sem:fazer	nunca fiz SEM, qual o primeiro passo aqui?
+importar	arrastei o arquivo e nada
+anova:quando	um grupo tem 12 e outro 80, anova aguenta?
+dif:mediacao+moderacao	minha orientadora corrigiu mediação pra moderação e não entendi
+r2:fazer	cadê o r2
+desenhar	quero desenhar satisfação com as 4 perguntas dela
+rede:fonte	epskamp, qual artigo de redes cito?
+vif:fazer	onde vejo a colinearidade
+dif:pls+regressao	se só tenho uma dependente, pls ou regressão múltipla?
+filtrar	tirar os menores de idade da análise
+superficie:fazer	polynomial regression com superfície
+likert:relatar	como mostro as respostas da likert em gráfico
+calcular	como rodo isso
+logistica:ler	o exp(B) deu 2,4
+nfi:corte	nfi 0,71 é muito ruim?
+oquefaz	tem teste de hipótese, anova, essas coisas?
+escores	preciso da nota de cada pessoa em cada constructo
+efeito:fazer	onde vejo o d de cohen
+cox:oque	hazard é perigo? o que é isso no cox
+bootstrap:fazer	calculei o modelo mas não apareceu p valor
+dif:cbsem+fatorial	exploratória ou confirmatória, qual eu faço primeiro?
+anova:fazer	dois fatores, sexo e turno, ao mesmo tempo na anova
+htmt:fonte	artigo do henseler sobre htmt é de que ano?
+constructo:quando	posso repetir a mesma pergunta em dois constructos?
+classes:relatar	como dou nome pras classes no artigo
+indireto:meu	algum caminho indireto meu deu significativo?
+cox:ler	HR 1,7 pra fumantes
+poder:corte	poder de 0,71 é suficiente?
+palavras	as respostas estão "concordo", "discordo", ele lê?
+privacidade	os dados são de pacientes, posso subir aqui?
+renomear	o constructo tá com nome de VAR1, quero mudar
+mediacao:fazer	tenho duas mediadoras em sequência, dá pra testar?
+videos	tem aula mostrando na prática?
+hipotese:corte	o que faz uma hipótese ser suportada, p ou t?
+painel:quando	medi solidão e uso de redes sociais em três anos e quero saber o que vem primeiro
+cvpat:quando	cvpat ou plspredict, preciso dos dois?
+crescimento:fazer	mesmas crianças medidas aos 6, 7, 8 e 9 anos
+replicacao	como outra pessoa refaz minha análise igualzinho?
+cbsem:ler	o que significam qui-quadrado, CFI e RMSEA no ajuste
+carga:corte	tenho um item com carga 0,58, mato ou deixo?
+mediacao:relatar	relato mediação com coeficiente padronizado ou não padronizado?
+testet:relatar	formato APA do teste t
+concordancia:quando	três juízes avaliaram o conteúdo da escala
+atipicos:corte	mahalanobis, qual o ponto de corte?
+grupos:quando	posso comparar grupos em pls se um tem 50 pessoas?
+pls:relatar	o que não pode faltar num artigo com PLS
+quantositens	quantas perguntas coloco pra medir motivação?
+sem:fonte	livro bom pra citar sobre equações estruturais
+sobrevivencia:relatar	como apresento a curva de sobrevida
+ic:quando	revisor pediu intervalo de confiança no lugar do p, faz sentido?
+controle:fazer	quero controlar idade e tempo de empresa, como coloco
+escala:melhorar	um item estraga a escala toda
+videos	sou mais de vídeo, tem?
+formativo:relatar	o que vai na tabela do modelo formativo?
+nfatores:fazer	quantos fatores eu extraio?
+canonica:quando	vários hábitos de um lado e vários exames de sangue do outro
+exemplos	quero ver como fica um modelo pronto
+funil:oque	funnel plot pra que
+antesdepois:fazer	apliquei o questionário antes e depois da oficina, mesmos alunos
+levene:ler|levene:melhorar	levene deu 0,003, não posso fazer anova?
+spearman:corte	rho de quanto é forte
+discriminante:fazer	como que eu testo se dois conceitos são mesmo diferentes
+centralidade:ler	strength maior em cansaço
+mandu	mandu é nome de quê?
+regressao:melhorar	a constante não deu significativa
+salvar	como mando meu projeto pra minha dupla
+vif:fonte|vif:corte	cada site fala um limite de VIF, qual autor uso?
+anova:quando	os dados não são normais, ainda posso fazer anova?
+htmt:corte	htmt deu 0,92 entre satisfação e lealdade, reprovei?
+serie:fazer	prever as vendas de dezembro
+invariancia:corte	delta CFI de 0,012, passou?
+nada	como faço slide bonito pra defesa
+q2predict:ler	q2 predict de 0,12 em todos, bom?
+valorp:ler	apareceu p 0,000, é zero mesmo?
+ausentes:relatar	como conto na metodologia que imputei
+q2:quando	ainda preciso reportar Q2?
+rhoa:oque	que raios é o rho A que aparece do lado do alfa
+dif:fimix+pos	fimix ou pos, qual rodo?
+dif:mediacao+moderacao	como faço moderação? >> isso é diferente de mediação?
+plspredict:melhorar	perdi pro modelo linear em quase tudo
+inverter	como faço item reverso
+controle:ler	o controle deu significativo, isso atrapalha?
+anova:quando	pessoal, medi satisfação em quatro filiais da empresa e quero saber se tem diferença, qual análise?
+omega:corte	ômega 0,74 passa?
+meta:quando	li 20 estudos sobre meditação e quero saber o efeito geral
+amostra:relatar	quantas pessoas preciso? >> como justifico isso no texto
+ic:corte	o intervalo pode encostar no zero?
+peso:quando|dif:carga+peso	olho peso ou carga no meu caso, que é tudo formativo?
+q2:oque	Q2 do stone geisser é pra que?
+f2:fonte	0,02 0,15 e 0,35 é cohen de que ano?
+escala:meu	esse conjunto de perguntas forma uma escala boa?
+tirarindicador	quero tirar o SAT3 do modelo
+ipma:meu	em que a empresa deve investir primeiro, pelos meus dados?
+valort:relatar|dif:valorp+valort	coloco t ou p na tabela?
+omega:fonte	referência pro ômega no lugar do alfa
+quiquadrado:fazer	cruzar sexo com ter ou não ter plano de saúde
+levene:oque	homocedasticidade, só o nome já assusta, o que é
+moderacao:ler	com a interação no modelo o efeito direto mudou de sinal
+odds:ler	OR 0,4, protege ou prejudica?
+micom:melhorar	não passei no passo 3 do MICOM, posso comparar mesmo assim?
+carga:oque	carga externa é a correlação do item com o constructo?
+nada	como transcrever entrevistas?
+likert:fazer	como analiso pergunta de 1 a 5
+concordancia:quando	eu mesmo codifiquei duas vezes, meço o quê?
+peso:melhorar	o peso não foi significativo mas a carga é alta, tiro o indicador?
+fatorial:fazer	criei um questionário do zero, como vejo as dimensões
+exame:quando	preciso limpar os dados antes?
+ic:relatar	como coloco o IC entre colchetes no artigo?
+convergente:relatar	como começo o parágrafo da validade convergente
+rede:fazer	quero aquelas bolinhas ligadas dos sintomas de depressão
+nfatores:quando	autovalor maior que 1 ainda se usa?
+conferir	como provo pra banca que esses números estão certos?
+fatorial:melhorar	minha fatorial misturou tudo num fator só
+kmo:relatar	escrever KMO e Bartlett
+sobre	isso é pago?
+privacidade	vocês veem minha pesquisa?
+apagar	como deleto uma hipótese do desenho
+configurar	onde mudo pra 5000 iterações
+fatorial:ler	o item 7 carregou em dois fatores
+nfi:quando	preciso colocar o NFI no artigo?
+logistica:corte	quantos eventos por variável na logística?
+roc:quando	qual pontuação do teste indica que a pessoa tem o transtorno?
+r2:quando|r2:ler	r2 alto demais é problema?
+diades:oque	APIM, ator parceiro
+nada	meu computador não liga
+likert:ler	média 3,4 numa likert de 5, é alta?
+nca:relatar	como apresento a tabela de gargalo
+propensao:corte	diferença padronizada depois do matching, quanto pode?
+versoes	como volto pro modelo de ontem
+cta:oque	teste que diz se é formativo ou reflexivo
+cbsem:fazer	dá pra fazer a confirmatória aqui?
+nada	qual a melhor faculdade de administração do brasil?
+multinivel:corte	quantos grupos no mínimo pra multinível?
+vif:melhorar	minhas variáveis independentes são muito correlacionadas entre si, o que faço
+quiquadrado:relatar	escrever χ² no texto
+valorp:corte	uso 1%, 5% ou 10% de significância na área de administração?
+diades:quando	perguntei a mesma coisa pro vendedor e pro cliente dele
+relatorioanalise	quero o texto dos resultados já pronto
+mann:quando	comparar nível de concordância (1 a 5) de professores e alunos
+dif:regressao+logistica	por que não posso usar regressão normal pra sim e não?
+anova:melhorar|posthoc:quando	anova não significativa, faço o post hoc mesmo assim?
+kappa:corte	kappa 0,55
+alfa:quando	preciso rodar o alfa no pré-teste com 20 pessoas?
+rotulos	quero mostrar o p valor na figura
+dif:pls+plsc	diferença do pls pro plsc
+alfa:fonte	qual alfa é aceitável? >> quem falou isso
+alfa:ler|alfa:corte	alfa igual a 1,00 seria o ideal?
+painel:oque	cross lagged panel, explica
+moderacao:ler	no gráfico da moderação uma reta sobe e a outra fica parada
+pls:melhorar	meu modelo pls ficou horrível, por onde conserto?
+ausentes:oque	o que é dado faltante MCAR, MAR…
+posthoc:relatar	como coloco aquelas letrinhas a, b, ab na tabela
+centralidade:oque	sintoma central, o que é isso
+rhoc:relatar	como apresento a confiabilidade composta junto com o alfa na tabela
+descritivas:oque	estatística descritiva é só porcentagem?
+htmt:quando	faço htmt com constructo de segunda ordem?
+mediacao:melhorar	a mediação não deu, tiro a variável?
+odds:oque	OR é a razão de chances? explica com exemplo
+peso:corte	existe valor mínimo pra peso?
+classes:quando	imagino que existam tipos diferentes de turistas nos meus dados
+kmo:oque	KMO, Kaiser alguma coisa, o que é
+amostra:corte	o orientador insiste em 384, precisa mesmo?
+testet:meu	deu diferença entre os meus dois grupos?
+amostra:fonte	autor pra defender amostra pequena em PLS
+superficie:ler	a4 negativo
+meta:quando	efeito fixo ou aleatório?
+ausentes:quando	apago a pessoa que deixou 2 perguntas em branco?
+exame:meu	tem algum problema nos meus dados?
+antesdepois:oque	medidas repetidas é medir a mesma pessoa mais de uma vez?
+meta:ler	diamante encostando na linha do zero
+inverter	1 virar 5 e 5 virar 1
+multinivel:quando	meus participantes são enfermeiros de 25 hospitais e acho que o hospital influencia
+pearson:oque	r de pearson é o quê
+demora	travou no 40%
+bootstrap:oque	ele inventa gente nova nessa reamostragem?
+discriminanteanalise:quando	com as medidas da flor quero acertar a espécie
+importar	aceita .sav do spss?
+bloqueado	clico pra rodar e fica me mandando arrumar o modelo
+meta:relatar	o que o PRISMA pede no relato da metanálise
+propensao:quando	quem fez cursinho já era melhor aluno antes, como comparo justo?
+ave:relatar	oq eu escrevo na tese qnd a ave deu boa em tudo
+dif:did+propensao	psm ou did?
+cox:melhorar	schoenfeld deu significativo
+juntar	quero uma variável que seja a média das 4 de satisfação
+sobrevivencia:quando	quero ver quanto tempo leva até o funcionário pedir demissão
+icc:quando	qual ICC eu uso, 2,1 ou 3,k?
+processo:oque	macro PROCESS do hayes, o que é?
+carga:melhorar	um item ficou com carga de 0,31 e é o mais importante da teoria, e agora?
+fisher:quando	só 18 pacientes, sim ou não nos dois lados
+aninhado:quando	peguei professores de 12 escolas, isso estraga o PLS?
+dif:indireto+total	indireto e total não é tudo a mesma coisa?
+ic:fazer	como peço o intervalo de confiança
+vif:ler	VIF 1,00 em tudo, tá certo isso?
+manova:melhorar	box's M deu significativo
+heterogeneidade:melhorar	I² de 92%, não posso nem fazer a metanálise?
+plsc:oque	PLSc com c no final é o quê?
+organizar	as setas estão todas embaralhadas
+figura	preciso da figura do modelo em 300 dpi pra revista
+classes:corte	entropia de quanto?
+descritivas:fazer	frequência e porcentagem de sexo e escolaridade
+ave:melhorar	tirei 3 itens e a AVE continua em 0,44
+meta:oque	meta-análise é revisão sistemática com conta?
+roc:fazer	achar o ponto de corte de um teste de depressão
+dif:pls+cbsem	amos ou pls, como decido?
+normalidade:corte	assimetria de 1,4 e curtose 2,3, tá dentro?
+filtrar	como rodo só com a região nordeste
+micom:fonte	artigo do micom
+plspredict:quando	o revisor pediu PLSpredict, quando isso é necessário?
+serie:quando	18 meses de dados, consigo prever?
+ausentes:ler	teste de Little deu significativo
+cbsem:oque	o que é CFA, análise fatorial confirmatória?
+srmr:meu	qual o limite do srmr? >> o meu passou?
+omega:fazer	onde sai o ômega
+sobrevivencia:oque	kaplan meier serve só pra morte?
+regressao:melhorar	minha regressão deu r2 0,09
+meta:ler	o que é meta-análise? >> como leio o gráfico
+processo:quando	PROCESS ou SEM pra minha mediação?
+ancova:quando	os grupos já começaram com notas diferentes no pré-teste
+amostra:fazer	minha população é de 3000 funcionários, quantos eu pesquiso?
+vies:fazer	onde faço o teste de Harman?
+moderacao:fonte	autor base pra moderação em PLS
+calcular	mudei uma seta, ele recalcula sozinho?
+quiquadrado:oque	v de cramer o que é
+vif:quando	preciso olhar o VIF mesmo se só tenho duas variáveis independentes?
