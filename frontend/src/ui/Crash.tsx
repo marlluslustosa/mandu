@@ -50,7 +50,7 @@ export class Guarded extends Component<{ children: ReactNode; dialog?: boolean; 
   componentDidCatch(error: unknown) {
     if (!this.props.dialog) return
     const { set, toast } = useUi.getState()
-    set({ dialog: null })
+    set({ dialog: null, chat: false })
     toast(wentWrong(error, this.props.t), 'error')
     this.setState({ error: null })
   }

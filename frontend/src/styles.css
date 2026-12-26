@@ -588,3 +588,39 @@ dl.legend dd { margin: 0; }
 .crash pre { max-height: 32vh; overflow: auto; padding: 10px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 5px; font: 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 /* O iPhone amplia a página ao tocar em um campo com letra menor que 16 px, e não volta sozinho. */
 @supports (-webkit-touch-callout: none) { input, select, textarea { font-size: 16px !important; } }
+
+/* Perguntas e respostas: a tela encolhe para o lado, sem nada por baixo do painel. */
+.chat { position: fixed; z-index: 35; top: 0; right: 0; bottom: 0; width: 380px; display: flex; flex-direction: column; background: var(--paper); border-left: 1px solid var(--line-strong); }
+.chat > header { display: flex; align-items: center; gap: 2px; padding: 7px 8px 7px 16px; border-bottom: 1px solid var(--line); flex: none; }
+.chat h2 { flex: 1; font-size: 16px; font-weight: 600; }
+.chat-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+.chat-hello { color: var(--muted); font-size: 13px; }
+.chat-turn { display: flex; flex-direction: column; gap: 9px; scroll-margin-top: 10px; }
+.chat-turn:last-of-type { min-height: 100%; }
+.chat-question { align-self: flex-end; max-width: 88%; padding: 7px 12px; background: var(--accent-soft); border-radius: 12px 12px 3px 12px; overflow-wrap: anywhere; }
+.chat-answer { display: flex; flex-direction: column; gap: 9px; line-height: 1.5; overflow-wrap: anywhere; }
+.chat-answer ul { padding-left: 18px; display: grid; gap: 4px; }
+.chat-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.chat-buttons .button { white-space: normal; text-align: left; }
+.chat-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+.chat-table table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.chat-table th, .chat-table td { padding: 5px 9px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: normal; }
+.chat-table td { font-variant-numeric: tabular-nums; }
+.chat-table td:not(:last-child) { white-space: nowrap; }
+.chat-table tbody th { font-weight: 500; }
+.chat-table thead th { background: var(--ground); font-weight: 600; }
+.chat-table tr:last-child > * { border-bottom: 0; }
+.chat-table .hint { padding: 5px 9px; border-top: 1px solid var(--line); }
+.chat > form { display: flex; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); flex: none; }
+.chat > form input { flex: 1; min-width: 0; }
+@media (min-width: 1000px) {
+  .app.has-chat { padding-right: 380px; }
+  .app.has-chat .toasts { right: 396px; }
+  .app.has-chat .topbar-end .tool span { display: none; }
+}
+@media (max-width: 760px) {
+  .chat { width: 100%; border: 0; padding-bottom: env(safe-area-inset-bottom); }
+  .chat > form input { font-size: 16px; }
+  .chat .button.small { padding: 8px 12px; }
+  .topbar-end .ask span { display: none; }
+}

@@ -73,6 +73,8 @@ interface UiState extends Screen {
   /** Primeiro clique da ferramenta Conectar. */
   connectFrom: string | null
   dialog: DialogId | null
+  /** Painel de perguntas aberto. */
+  chat: boolean
   /** Análise guiada em andamento. */
   guide: Guide | null
   clipboard: { constructs: Construct[]; paths: Path[] } | null
@@ -95,6 +97,7 @@ export const useUi = create<UiState>((set) => ({
   selection: [],
   connectFrom: null,
   dialog: null,
+  chat: false,
   guide: null,
   clipboard: null,
   toasts: [],

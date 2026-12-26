@@ -21,7 +21,7 @@ export function has(topic: string, intent: Intent): boolean {
   const c = cards[topic]
   if (c.only) return true
   if (intent === 'fonte') return !!(c.by || c.limit)
-  if (intent === 'meu') return !!c.section || topic === 'constructo'
+  if (intent === 'meu') return !!c.section || !!c.run?.startsWith('data:') || topic === 'constructo'
   if (intent === 'fazer') return !!(c.fazer || c.run || c.go || c.section)
   if (intent === 'oque') return !!(c.oque || c.run)
   return !!c[intent]

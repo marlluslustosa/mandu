@@ -1,6 +1,6 @@
 import { ReactFlowProvider } from '@xyflow/react'
 import { Tooltip } from 'radix-ui'
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { record } from './audit/record.ts'
 import { Dialogs } from './dialogs/Dialogs.tsx'
 import { copySelection, pasteSelection, removeSelection } from './editor/actions.ts'
@@ -21,6 +21,9 @@ import { MenuBar } from './ui/MenuBar.tsx'
 import { DataView } from './views/DataView.tsx'
 import { ReportView } from './views/ReportView.tsx'
 import { Start } from './views/Start.tsx'
+
+// As respostas só são carregadas por quem abre o painel.
+const Chat = lazy(() => import('./chat/Chat.tsx').then((m) => ({ default: m.Chat })))
 
 const TOOL_KEYS: Record<string, Tool> = { v: 'select', n: 'construct', c: 'connect', t: 'note' }
 
@@ -96,6 +99,7 @@ function onKey(e: KeyboardEvent) {
 export function App() {
   const open = useProject((s) => !!s.project)
   const view = useUi((s) => s.view)
+  const chat = useUi((s) => s.chat)
   const { t } = useT()
   useEffect(() => {
     window.addEventListener('keydown', onKey)
@@ -103,7 +107,7 @@ export function App() {
   }, [])
   return (
     <Tooltip.Provider delayDuration={400}>
-      <div className="app">
+      <div className={`app ${chat ? 'has-chat' : ''}`}>
         <MenuBar />
         {!open ? <Start /> : (
           <>
@@ -118,6 +122,7 @@ export function App() {
           </>
         )}
         <Guarded dialog t={t}><Dialogs /></Guarded>
+        {chat ? <Guarded dialog t={t}><Suspense><Chat /></Suspense></Guarded> : null}
         <Tutorial />
         <GuideCard />
         <Toasts />

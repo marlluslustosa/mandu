@@ -1,4 +1,4 @@
-import { Languages, Play } from 'lucide-react'
+import { Languages, MessageCircleQuestionMark, Play } from 'lucide-react'
 import { Menubar } from 'radix-ui'
 import type { ReactNode } from 'react'
 import { useStore } from 'zustand'
@@ -113,6 +113,7 @@ export function MenuBar() {
         ) : null}
         <Menu label={t('Ajuda', 'Help')}>
           <Item onSelect={() => set({ dialog: { id: 'help', screen: has ? ui.view : 'start' } })} keys="F1">{t('Como usar esta tela', 'How to use this screen')}</Item>
+          <Item onSelect={() => set({ chat: true })}>{t('Pergunte ao Mandu', 'Ask Mandu')}</Item>
           <Item onSelect={() => set({ dialog: { id: 'videos' } })}>{t('Vídeos', 'Videos')}</Item>
           <Item onSelect={() => set({ dialog: { id: 'guide' } })}>{t('Fazer análise guiada…', 'Take a guided analysis…')}</Item>
           <Item onSelect={() => void startTutorial()}>{t('Tutorial guiado', 'Guided tutorial')}</Item>
@@ -137,6 +138,7 @@ export function MenuBar() {
       <div className="topbar-end">
         {has && engine !== 'core' ? <button className="engine" onClick={() => useAnalysis.getState().setEngine('core')} title={t('Voltar ao núcleo rápido', 'Back to the fast core')}>{engineName(engine, t)}</button> : null}
         <Transfer />
+        <button className="tool ask" aria-label={t('Perguntar', 'Ask')} aria-pressed={ui.chat} onClick={() => set({ chat: !ui.chat })}><MessageCircleQuestionMark /><span>{t('Perguntar', 'Ask')}</span></button>
         <button className="tool videos" onClick={() => set({ dialog: { id: 'videos' } })}><Play /><span>{t('Vídeos', 'Videos')}</span></button>
         <button className="tool" onClick={() => setLang(lang === 'pt' ? 'en' : 'pt')} aria-label={t('Mudar para inglês', 'Switch to Portuguese')}><Languages /><span>{lang === 'pt' ? 'EN' : 'PT'}</span></button>
       </div>
