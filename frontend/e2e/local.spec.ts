@@ -2,10 +2,10 @@ import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import { expect, test as base } from '@playwright/test'
 
 /**
- * R local de verdade: precisa do pacote plsweb instalado (dist/plsweb.tar.gz).
+ * R local de verdade: precisa do pacote mandu instalado (dist/mandu.tar.gz).
  * Sem ele, o teste é pulado e aparece como pulado no relatório.
  */
-const installed = spawnSync('Rscript', ['-e', 'stopifnot(requireNamespace("plsweb", quietly = TRUE), nzchar(system.file("app", package = "plsweb")))']).status === 0
+const installed = spawnSync('Rscript', ['-e', 'stopifnot(requireNamespace("mandu", quietly = TRUE), nzchar(system.file("app", package = "mandu")))']).status === 0
 
 const test = base.extend<object, { address: string }>({
   address: [
@@ -14,7 +14,7 @@ const test = base.extend<object, { address: string }>({
     async ({}, run) => {
       let r: ChildProcess | null = null
       const address = await new Promise<string>((ok, fail) => {
-        r = spawn('Rscript', ['-e', 'plsweb::abrir(navegador = FALSE, nucleos = 2)'])
+        r = spawn('Rscript', ['-e', 'mandu::abrir(navegador = FALSE, nucleos = 2)'])
         r.stderr!.on('data', (d) => {
           const m = /http:\/\/127\.0\.0\.1:\d+\/\?chave=\w+/.exec(String(d))
           if (m) ok(m[0])
@@ -28,7 +28,7 @@ const test = base.extend<object, { address: string }>({
   ],
 })
 
-test.skip(!installed, 'pacote plsweb não instalado neste R')
+test.skip(!installed, 'pacote mandu não instalado neste R')
 
 test('R local: conecta, calcula, faz bootstrap e roda o console', async ({ page, address }) => {
   await page.goto(address)
@@ -70,6 +70,6 @@ test('a API recusa quem não tem a chave ou vem de outro endereço', async ({ re
   const url = new URL('/api/estado', address).href
   expect((await request.post(url, { data: {} })).status()).toBe(403)
   const chave = new URL(address).searchParams.get('chave')!
-  expect((await request.post(url, { data: {}, headers: { 'X-Plsweb-Chave': chave, Host: 'exemplo.com' } })).status()).toBe(403)
-  expect((await request.post(url, { data: {}, headers: { 'X-Plsweb-Chave': chave } })).status()).toBe(200)
+  expect((await request.post(url, { data: {}, headers: { 'X-Mandu-Chave': chave, Host: 'exemplo.com' } })).status()).toBe(403)
+  expect((await request.post(url, { data: {}, headers: { 'X-Mandu-Chave': chave } })).status()).toBe(200)
 })

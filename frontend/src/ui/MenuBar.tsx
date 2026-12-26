@@ -67,8 +67,8 @@ export function MenuBar() {
             <Item onSelect={() => set({ dialog: { id: 'import' } })}>{project.dataset ? t('Substituir dados…', 'Replace data…') : t('Importar dados…', 'Import data…')}</Item>
             <Item onSelect={() => set({ dialog: { id: 'prepare' } })} disabled={!project.dataset}>{t('Preparar os dados…', 'Prepare the data…')}</Item>
             <Line />
-            <Item onSelect={() => openProjectFile(t)}>{t('Abrir arquivo .plsweb…', 'Open .plsweb file…')}</Item>
-            <Item onSelect={() => exportProject()} keys="Ctrl S">{t('Salvar arquivo .plsweb', 'Save .plsweb file')}</Item>
+            <Item onSelect={() => openProjectFile(t)}>{t('Abrir arquivo .mandu…', 'Open .mandu file…')}</Item>
+            <Item onSelect={() => exportProject()} keys="Ctrl S">{t('Salvar arquivo .mandu', 'Save .mandu file')}</Item>
           </Menu>
         ) : null}
         {has ? (

@@ -40,7 +40,7 @@ self.addEventListener('fetch', (e) => {
 })
 `
 export function writeWorker(dist) {
-  const skip = /^(webr|webr-repo|r)\/|^(sw\.js|404\.html|_headers|index\.html|abrir\.R|plsweb.*|LICENSE\.txt)$/
+  const skip = /^(webr|webr-repo|r)\/|^(sw\.js|404\.html|_headers|index\.html|abrir\.R|mandu.*|LICENSE\.txt)$/
   const files = readdirSync(dist, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => relative(dist, join(f.parentPath, f.name)).replaceAll('\\', '/')).filter((f) => !skip.test(f)).sort()
   const hash = createHash('sha256')
   for (const f of ['index.html', ...files]) hash.update(f).update(readFileSync(join(dist, f)))

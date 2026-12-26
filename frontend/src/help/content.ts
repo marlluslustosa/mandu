@@ -619,7 +619,7 @@ export const help: Record<string, HelpTopic> = {
     title: { pt: 'Guardar, levar e relatar o que você fez', en: 'Keep, take along and report what you did' },
     intro: { pt: 'Tudo fica salvo neste navegador e registrado, passo a passo. Recarregar a página continua de onde parou.', en: 'Everything is saved in this browser and recorded, step by step. Reloading the page continues where you left off.' },
     steps: [
-      { pt: 'Exportar, Projeto completo: um arquivo .plsweb com dados, desenho, resultados, código R e passos.', en: 'Export, Whole project: one .plsweb file with data, drawing, results, R code and steps.' },
+      { pt: 'Exportar, Projeto completo: um arquivo .mandu com dados, desenho, resultados, código R e passos.', en: 'Export, Whole project: one .mandu file with data, drawing, results, R code and steps.' },
       { pt: 'Em outro computador, Importar, Projeto completo: a tela volta igual.', en: 'On another computer, Import, Whole project: the screen comes back the same.' },
       { pt: 'Exportar, Relatório de análise: o texto pronto dos resultados, com a explicação de cada etapa e indicador, tabelas e figuras. Leia na tela, copie ou baixe em Word, PDF ou ODT.', en: 'Export, Analysis report: the finished text of the results, with an explanation of each stage and indicator, tables and figures. Read it on screen, copy it or download it in Word, PDF or ODT.' },
       { pt: 'Exportar, Passos da execução: um documento em PDF ou ODT, no formato ABNT, com o que cada passo resolve, por que se executa e o que você fez.', en: 'Export, Execution steps: a PDF or ODT document, in the Brazilian ABNT format, with what each step solves, why it is done and what you did.' },
@@ -672,7 +672,7 @@ export const shortcuts: { keys: string; what: Text }[] = [
   { keys: 'Ctrl Z / Ctrl Y', what: { pt: 'Desfazer e refazer', en: 'Undo and redo' } },
   { keys: 'Ctrl C / Ctrl V', what: { pt: 'Copiar e colar constructos', en: 'Copy and paste constructs' } },
   { keys: 'Ctrl A', what: { pt: 'Selecionar todos os constructos', en: 'Select all constructs' } },
-  { keys: 'Ctrl S', what: { pt: 'Salvar o arquivo .plsweb', en: 'Save the .plsweb file' } },
+  { keys: 'Ctrl S', what: { pt: 'Salvar o arquivo .mandu', en: 'Save the .mandu file' } },
   { keys: 'Ctrl Enter', what: { pt: 'Calcular', en: 'Calculate' } },
   { keys: 'F1', what: { pt: 'Ajuda desta tela', en: 'Help for this screen' } },
 ]

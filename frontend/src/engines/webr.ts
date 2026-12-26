@@ -64,7 +64,7 @@ export async function stopWebR(): Promise<void> {
 }
 
 /** Executa um pedido do contrato no motor.R. */
-async function call(entry: 'plsweb_executar' | 'plsweb_console', request: unknown, signal?: AbortSignal): Promise<unknown> {
+async function call(entry: 'mandu_executar' | 'mandu_console', request: unknown, signal?: AbortSignal): Promise<unknown> {
   signal?.throwIfAborted()
   const r = await startWebR()
   signal?.throwIfAborted()
@@ -90,7 +90,7 @@ async function call(entry: 'plsweb_executar' | 'plsweb_console', request: unknow
   return reply.result
 }
 
-export const runMotor = (request: unknown, signal?: AbortSignal) => call('plsweb_executar', request, signal)
+export const runMotor = (request: unknown, signal?: AbortSignal) => call('mandu_executar', request, signal)
 
 export interface ConsoleReply {
   output: string
@@ -99,7 +99,7 @@ export interface ConsoleReply {
 /** Código do usuário. Interromper é fechar o R: a promessa pendente precisa terminar. */
 export async function runWebrCode(code: string, request: object): Promise<ConsoleReply> {
   consoleStop = new AbortController()
-  return (await call('plsweb_console', { ...request, code }, consoleStop.signal)) as ConsoleReply
+  return (await call('mandu_console', { ...request, code }, consoleStop.signal)) as ConsoleReply
 }
 let consoleStop: AbortController | null = null
 export const interruptConsole = () => consoleStop?.abort()

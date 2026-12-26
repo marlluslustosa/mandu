@@ -44,7 +44,7 @@ writeFileSync(join(repo, 'PACKAGES.gz'), gzipSync(index))
 cpSync(join(root, 'vendor/r-wasm/PACKAGES.rds'), join(repo, 'PACKAGES.rds'))
 
 mkdirSync(join(pub, 'r'), { recursive: true })
-cpSync(join(root, '../r/plsweb/inst/motor/motor.R'), join(pub, 'r/motor.R'))
+cpSync(join(root, '../r/mandu/inst/motor/motor.R'), join(pub, 'r/motor.R'))
 // Script que o R do usuário lê pelo endereço da página. Vai em ASCII, porque
 // versões antigas do R no Windows não supõem UTF-8.
 writeFileSync(join(pub, 'abrir.R'), readFileSync(join(root, '../r/abrir.R'), 'utf8')

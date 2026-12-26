@@ -72,8 +72,8 @@ export function exportProject(): void {
   if (!project) return
   const t = translator(useLangStore.getState().lang)
   // Antes de ler: o próprio arquivo registra que foi exportado.
-  record({ kind: 'file', what: 'project', name: `${safeName(project.name)}.plsweb` })
-  download(`${safeName(project.name)}.plsweb`, projectJson(), 'application/json')
+  record({ kind: 'file', what: 'project', name: `${safeName(project.name)}.mandu` })
+  download(`${safeName(project.name)}.mandu`, projectJson(), 'application/json')
   useUi.getState().toast(t('Projeto completo salvo na pasta de downloads. Use Importar para continuar em outro computador.', 'Whole project saved to the downloads folder. Use Import to continue on another computer.'), 'ok')
 }
 
@@ -251,7 +251,7 @@ export async function exportReplication(): Promise<void> {
     ...(input ? [`${o.dataFile}: ${t('as colunas usadas no modelo', 'the columns used in the model')}`] : []),
     ...(free ? [`${allName(t).file}: ${t('a base inteira, para as análises sem modelo', 'the whole data, for the analyses without a model')}`] : []),
     `${script}: ${t('o código R', 'the R code')}`, `${page}: ${t('o relatório completo', 'the full report')}`, `${tables}: ${t('as tabelas, com todas as casas decimais', 'the tables, with all decimal places')}`,
-    t('projeto.plsweb: abre a análise inteira na ferramenta, em Importar', 'project.plsweb: opens the whole analysis in the tool, under Import'),
+    t('projeto.mandu: abre a análise inteira na ferramenta, em Importar', 'project.mandu: opens the whole analysis in the tool, under Import'),
     `${session}: ${t('criado quando o script roda; traz as versões do R e dos pacotes', 'created when the script runs; holds the versions of R and of the packages')}`, '',
     t('ATENÇÃO: os dados vão junto. Antes de publicar, confira se nenhuma coluna identifica as pessoas.', 'NOTE: the data are included. Before publishing, check that no column identifies people.'),
   ]
@@ -259,7 +259,7 @@ export async function exportReplication(): Promise<void> {
     [t('LEIA-ME.txt', 'README.txt')]: about.join('\r\n'),
     ...(input ? { [o.dataFile]: rData(input) } : {}), ...(free ? { [allName(t).file]: allData(project.dataset!) } : {}),
     [script]: `${code}\n# ${t('Guarda as versões usadas', 'Stores the versions used')}\nwriteLines(capture.output(sessionInfo()), "${session}")\n`,
-    [page]: reportHtml(), [tables]: toJson(sections, model.name), [t('projeto.plsweb', 'project.plsweb')]: projectJson(),
+    [page]: reportHtml(), [tables]: toJson(sections, model.name), [t('projeto.mandu', 'project.mandu')]: projectJson(),
   }
   download(file, new Blob([zipSync(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, strToU8(v)]))) as Uint8Array<ArrayBuffer>], { type: 'application/zip' }))
   toast(t('Pacote salvo na pasta de downloads. Ele contém os dados: confira antes de publicar.', 'Package saved to the downloads folder. It contains the data: check before publishing.'), 'ok')

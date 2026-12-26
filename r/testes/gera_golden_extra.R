@@ -2,7 +2,7 @@
 # motor.R) e índices de ajuste e HTMT2 (cSEM). Usa os casos de gera_golden.R,
 # que não são alterados.
 # Uso, na raiz do repositório: Rscript r/testes/gera_golden_extra.R
-source("r/plsweb/inst/motor/motor.R"); suppressPackageStartupMessages(library(cSEM))
+source("r/mandu/inst/motor/motor.R"); suppressPackageStartupMessages(library(cSEM))
 pasta <- "frontend/tests/golden"
 le <- function(n) jsonlite::fromJSON(file.path(pasta, paste0(n, ".json")), simplifyVector = FALSE)
 grava <- function(x, n) writeLines(.pw_json(x), file.path(pasta, paste0(n, ".json")))
@@ -10,7 +10,7 @@ nomes <- sub("\\.json$", "", list.files(pasta, "^[^_].*json$"))
 
 variante <- function(n, mudar) {
   g <- le(n); g$spec <- utils::modifyList(g$spec, c(mudar, list(stopCriterion = 10, maxIterations = 1000)))
-  roda <- function(...) { r <- jsonlite::fromJSON(plsweb_executar(.pw_json(c(list(engine = "core", spec = g$spec, data = g$data), list(...)))), simplifyVector = FALSE)
+  roda <- function(...) { r <- jsonlite::fromJSON(mandu_executar(.pw_json(c(list(engine = "core", spec = g$spec, data = g$data), list(...)))), simplifyVector = FALSE)
     if (!r$ok) { cat(n, ":", r$error, "\n"); return(NULL) }; r$result }
   e <- roda(action = "estimate"); if (is.null(e)) return(NULL)
   list(name = n, change = c(mudar, list(stopCriterion = 10, maxIterations = 1000)), estimate = e, rows = roda(action = "bootstrap", seed = 123, from = 1, to = 2)$rows)

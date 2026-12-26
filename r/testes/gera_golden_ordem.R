@@ -2,7 +2,7 @@
 # `native` vem de higher_composite(), do seminr, sem passar pelo motor.R;
 # o restante, de motor.R, que o programa também usa.
 # Uso, na raiz do repositório: Rscript r/testes/gera_golden_ordem.R
-source("r/plsweb/inst/motor/motor.R")
+source("r/mandu/inst/motor/motor.R")
 mi <- function(p, n) paste0(p, seq_len(n))
 liga <- function(de, para) unlist(lapply(de, function(a) lapply(para, function(b) c(a, b))), recursive = FALSE)
 
@@ -19,7 +19,7 @@ caso <- function(nome, dados, medida, dim, caminhos, B = character(), inter = li
     paths = c(lapply(caminhos, function(p) list(id[[p[1]]], id[[p[2]]])), lapply(seq_along(inter), function(j) list(paste0("i", j), id[[inter[[j]][3]]]))),
     scheme = esquema, missing = ausentes, maxIterations = 1000, stopCriterion = 10)
   col <- lapply(itens, function(i) { v <- as.numeric(dados[[i]]); v[v == -99] <- NA; v })
-  roda <- function(...) { r <- jsonlite::fromJSON(plsweb_executar(.pw_json(c(list(engine = "core", spec = spec, data = col), list(...)))), simplifyVector = FALSE)
+  roda <- function(...) { r <- jsonlite::fromJSON(mandu_executar(.pw_json(c(list(engine = "core", spec = spec, data = col), list(...)))), simplifyVector = FALSE)
     if (!r$ok) stop(nome, ": ", r$error); r$result }
   # O mesmo modelo escrito por um usuário do seminr.
   d <- as.data.frame(col); names(d) <- x; if (ausentes == "casewise") d <- stats::na.omit(d)

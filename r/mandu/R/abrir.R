@@ -18,7 +18,7 @@
 .carrega_motor <- function() {
   # Mesmo arquivo que roda no navegador.
   motor <- new.env(parent = globalenv())
-  sys.source(system.file("motor", "motor.R", package = "plsweb", mustWork = TRUE), envir = motor, keep.source = FALSE)
+  sys.source(system.file("motor", "motor.R", package = "mandu", mustWork = TRUE), envir = motor, keep.source = FALSE)
   motor
 }
 
@@ -49,13 +49,13 @@
     if (!isTRUE(req$HTTP_HOST %in% donos)) return(negado(403L, "endereço não permitido"))
     if (!startsWith(req$PATH_INFO, "/api/")) return(negado(404L, "não encontrado"))
     if (!identical(req$REQUEST_METHOD, "POST")) return(negado(405L, "use POST"))
-    if (!identical(req$HTTP_X_PLSWEB_CHAVE, chave)) return(negado(403L, "chave inválida; abra de novo com plsweb::abrir()"))
+    if (!identical(req$HTTP_X_MANDU_CHAVE, chave)) return(negado(403L, "chave inválida; abra de novo com mandu::abrir()"))
     corpo <- rawToChar(req$rook.input$read()); Encoding(corpo) <- "UTF-8"
     saida <- tryCatch(switch(sub("^/api/", "", req$PATH_INFO),
       estado = as.character(jsonlite::toJSON(list(ok = TRUE, result = list(
         r = as.character(getRversion()), seminr = as.character(utils::packageVersion("seminr")), cores = nucleos)), auto_unbox = TRUE)),
-      executar = motor$plsweb_executar(corpo, aplicar),
-      console = motor$plsweb_console(corpo),
+      executar = motor$mandu_executar(corpo, aplicar),
+      console = motor$mandu_console(corpo),
       NULL),
       error = function(e) as.character(jsonlite::toJSON(list(ok = FALSE, error = conditionMessage(e)), auto_unbox = TRUE)))
     if (is.null(saida)) negado(404L, "não encontrado") else .resposta(200L, enc2utf8(saida))
@@ -68,8 +68,8 @@
 abrir <- function(porta = NULL, nucleos = max(1L, parallel::detectCores() - 1L, na.rm = TRUE), navegador = TRUE) {
   fechar()
   nucleos <- max(1L, as.integer(nucleos))
-  pagina <- system.file("app", package = "plsweb")
-  if (!nzchar(pagina)) stop("Este pacote foi montado sem a interface. Baixe o plsweb.tar.gz pela própria ferramenta (menu R, R local).")
+  pagina <- system.file("app", package = "mandu")
+  if (!nzchar(pagina)) stop("Este pacote foi montado sem a interface. Baixe o mandu.tar.gz pela própria ferramenta (menu R, R local).")
   chave <- .nova_chave(); motor <- .carrega_motor()
   servir <- function(p) httpuv::startServer("127.0.0.1", p, list(
     call = .atender(motor, chave, p, nucleos),
@@ -82,7 +82,7 @@ abrir <- function(porta = NULL, nucleos = max(1L, parallel::detectCores() - 1L, 
     .sessao$servidor <- tryCatch(suppressWarnings(servir(porta)), error = function(e) NULL)
     if (is.null(.sessao$servidor)) {
       porta <- httpuv::randomPort(min = 20000L, max = 48000L, host = "127.0.0.1")
-      message(if (isTRUE(getOption("plsweb.ingles")))
+      message(if (isTRUE(getOption("mandu.ingles")))
         paste0("Port ", .porta_padrao, " is busy; using ", porta, ". Projects saved on the usual port are not shown in this session.")
       else paste0("A porta ", .porta_padrao, " está ocupada; usando a ", porta, ". Os projetos salvos na porta habitual não aparecem nesta sessão."))
     }
@@ -91,10 +91,10 @@ abrir <- function(porta = NULL, nucleos = max(1L, parallel::detectCores() - 1L, 
   if (is.null(.sessao$servidor)) .sessao$servidor <- servir(porta)
   endereco <- sprintf("http://127.0.0.1:%d/?chave=%s", porta, chave)
   # Quem abre pelo site em inglês recebe as mensagens em inglês (ver r/abrir.R).
-  ingles <- isTRUE(getOption("plsweb.ingles"))
+  ingles <- isTRUE(getOption("mandu.ingles"))
   message(if (ingles) "Mandu is open at " else "Mandu aberto em ", endereco)
   message(if (ingles) "Only this computer has access. To quit: " else "Só este computador tem acesso. Para encerrar: ",
-          if (interactive()) "plsweb::fechar()" else if (ingles) "close this window or press Ctrl+C" else "feche esta janela ou pressione Ctrl+C")
+          if (interactive()) "mandu::fechar()" else if (ingles) "close this window or press Ctrl+C" else "feche esta janela ou pressione Ctrl+C")
   if (isTRUE(navegador)) utils::browseURL(endereco)
   if (!interactive()) {
     on.exit(fechar())

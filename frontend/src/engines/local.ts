@@ -3,15 +3,15 @@ import { EngineError } from './types.ts'
 import { sessionStore } from '../state/browserStore.ts'
 
 /**
- * R instalado no computador, aberto por `plsweb::abrir()`. A página e a API
+ * R instalado no computador, aberto por `mandu::abrir()`. A página e a API
  * vêm do mesmo endereço (127.0.0.1), e a chave da sessão chega na URL.
  */
 const params = typeof location === 'undefined' ? new URLSearchParams() : new URLSearchParams(location.search)
-const key = params.get('chave') ?? sessionStore.get('plsweb.chave')
+const key = params.get('chave') ?? sessionStore.get('mandu.chave')
 // A chave não precisa ficar visível nem ir para o histórico. Sem onde guardá-la, ela continua no endereço: recarregar ainda funciona.
-if (key && sessionStore.set('plsweb.chave', key) && params.has('chave')) history.replaceState(null, '', location.pathname)
+if (key && sessionStore.set('mandu.chave', key) && params.has('chave')) history.replaceState(null, '', location.pathname)
 
-/** Página aberta pelo pacote plsweb: tem o R local à mão e não traz o R do navegador. */
+/** Página aberta pelo pacote mandu: tem o R local à mão e não traz o R do navegador. */
 export const openedByR = !!key
 
 export interface LocalInfo {
@@ -25,7 +25,7 @@ async function call(path: string, body: unknown, signal?: AbortSignal): Promise<
   try {
     res = await fetch(new URL(`api/${path}`, document.baseURI), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Plsweb-Chave': key ?? '' },
+      headers: { 'Content-Type': 'application/json', 'X-Mandu-Chave': key ?? '' },
       body: JSON.stringify(body),
       signal,
     })

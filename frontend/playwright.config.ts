@@ -4,8 +4,8 @@ import { defineConfig, devices } from '@playwright/test'
 // Usa o Chromium do sistema quando houver; senão, o que o Playwright instala.
 const system = ['/usr/bin/chromium', '/usr/bin/google-chrome'].find((p) => existsSync(p))
 const port = 5181
-// PLSWEB_URL aponta os testes para um servidor já aberto, sem compilar antes.
-const external = process.env.PLSWEB_URL
+// MANDU_URL aponta os testes para um servidor já aberto, sem compilar antes.
+const external = process.env.MANDU_URL
 
 const viewport = { width: 1440, height: 860 }
 const chrome = {

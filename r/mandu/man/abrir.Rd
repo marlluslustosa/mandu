@@ -25,6 +25,6 @@ Não compartilhe o endereço exibido, porque ele contém a chave.
 }
 \examples{
 if (interactive()) {
-  plsweb::abrir()
+  mandu::abrir()
 }
 }

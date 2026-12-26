@@ -14,7 +14,7 @@ const saveProject = async (page: Page) => {
   return file.path()
 }
 const openFile = async (page: Page, path: string) => {
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Importar projeto (.plsweb)' }).click()])
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Importar projeto (.mandu)' }).click()])
   await chooser.setFiles(path)
 }
 
@@ -64,7 +64,7 @@ base('um erro ao desenhar mostra a saída, e não uma página em branco', async 
   await expect(page.getByRole('heading', { name: 'Um erro parou esta tela' })).toBeVisible()
   await expect(page.locator('.crash pre')).toContainText('quebrou de propósito')
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Baixar o projeto' }).click()])
-  expect(file.suggestedFilename()).toBe('Reputação corporativa.plsweb')
+  expect(file.suggestedFilename()).toBe('Reputação corporativa.mandu')
   await page.getByRole('button', { name: 'Voltar ao Início' }).click()
   // Não reabre sozinho o projeto que falhou, mas ele continua na lista e o arquivo abre.
   await expect(page.getByRole('button', { name: /Abrir o exemplo do livro/ })).toBeVisible()

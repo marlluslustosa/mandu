@@ -30,7 +30,7 @@ type ModerationEdgeT = Edge<{ iv: string; stop: number; label: string }, 'modera
 type DimensionEdgeT = Edge<{ label: string }, 'dimension'>
 type AnyEdge = PathEdgeT | ModerationEdgeT | DimensionEdgeT
 
-export const ITEM_MIME = 'application/x-plsweb-items'
+export const ITEM_MIME = 'application/x-mandu-items'
 
 function ConstructNode({ data, selected }: NodeProps<ConstructNodeT>) {
   const { c, inner, items, invalid } = data

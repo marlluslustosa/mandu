@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { uid, type Construct, type Dataset, type Model } from './types.ts'
 
-/** Descrição de um modelo do seminr, feita por `plsweb_descrever()` no motor.R. */
+/** Descrição de um modelo do seminr, feita por `mandu_descrever()` no motor.R. */
 export const rModelSchema = z.object({
   constructs: z.array(z.object({ name: z.string(), mode: z.enum(['A', 'B']), items: z.array(z.string()), /** Nomes das dimensões, se for de ordem superior. */ dimensions: z.array(z.string()).optional() })).min(1),
   paths: z.array(z.tuple([z.string(), z.string()])),

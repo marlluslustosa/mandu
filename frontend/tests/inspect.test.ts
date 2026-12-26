@@ -38,7 +38,7 @@ describe('exame dos dados', () => {
   })
   it('o texto sai inteiro nos dois idiomas, e o script R roda com os mesmos números', () => {
     for (const t of [(pt: string) => pt, (_: string, en: string) => en]) expect(JSON.stringify(inspectSection(r, t))).not.toMatch(/undefined|NaN/)
-    const dir = mkdtempSync(join(tmpdir(), 'plsweb-r-'))
+    const dir = mkdtempSync(join(tmpdir(), 'mandu-r-'))
     try {
       writeFileSync(join(dir, 'd.csv'), allData({ revision: 'r', name: 'd', rows: r.n, missingCodes: [], columns: names.map((name, i) => ({ name, kind: 'number', values: data[i] })) }))
       writeFileSync(join(dir, 'm.R'), `todos <- read.csv("d.csv", check.names = FALSE, na.strings = "")\n${inspectScript(r, (pt) => pt, 'todos')}\ncat("M:", format(c(n * assimetria / 6, curtose), digits = 12), "\\n")`)

@@ -90,7 +90,7 @@ export function Projects() {
     <Modal
       title={t('Meus projetos', 'My projects')}
       lead={t('Os projetos são salvos sozinhos neste navegador. Para levar a outro computador, use Exportar, Projeto completo.', 'Projects are saved automatically in this browser. To take one to another computer, use Export, Whole project.')}
-      footer={<button className="button" onClick={() => openProjectFile(t)}><FolderOpen />{t('Importar projeto (.plsweb)', 'Import project (.plsweb)')}</button>}
+      footer={<button className="button" onClick={() => openProjectFile(t)}><FolderOpen />{t('Importar projeto (.mandu)', 'Import project (.mandu)')}</button>}
     >
       <ProjectList />
     </Modal>

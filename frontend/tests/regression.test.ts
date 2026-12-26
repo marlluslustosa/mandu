@@ -127,7 +127,7 @@ describe('regressão como o usuário a vê', () => {
   })
   const hasR = spawnSync('Rscript', ['-e', 'library(MASS);library(nnet);library(sandwich);library(lmtest)']).status === 0
   it.skipIf(!hasR)('o script R roda e dá os mesmos coeficientes', { timeout: 60_000 }, () => {
-    const dir = mkdtempSync(join(tmpdir(), 'plsweb-r-'))
+    const dir = mkdtempSync(join(tmpdir(), 'mandu-r-'))
     try {
       const script = dataScript(runs, dataset, (pt) => pt)
       writeFileSync(join(dir, 'dados_completos.csv'), allData(dataset))

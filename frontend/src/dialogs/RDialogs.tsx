@@ -300,7 +300,7 @@ export function LocalR() {
           </div>
           {windows ? (
             <>
-              <button className="button primary" onClick={() => download('abrir-plsweb.cmd', windowsLauncher(site, t), 'application/octet-stream')}><Download />{t('Baixar abrir-plsweb.cmd', 'Download abrir-plsweb.cmd')}</button>
+              <button className="button primary" onClick={() => download('abrir-mandu.cmd', windowsLauncher(site, t), 'application/octet-stream')}><Download />{t('Baixar abrir-mandu.cmd', 'Download abrir-mandu.cmd')}</button>
               <ol className="howto">
                 <li>{t('Dê dois cliques no arquivo baixado.', 'Double-click the downloaded file.')}</li>
                 <li>{t('Se aparecer o aviso azul do Windows, clique em Mais informações e em Executar assim mesmo. Ele surge porque o arquivo não tem certificado pago.', 'If the blue Windows warning appears, click More info and then Run anyway. It shows up because the file has no paid certificate.')}</li>

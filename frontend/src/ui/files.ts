@@ -6,7 +6,7 @@ import { loadProject, parseProjectFile } from '../state/storage.ts'
 import { useProject, type Project } from '../state/project.ts'
 import { firstScreen, useUi } from '../state/ui.ts'
 
-export const safeName = (s: string) => s.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'pls-sem'
+export const safeName = (s: string) => s.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'mandu'
 
 export function download(name: string, content: Blob | string, type = 'text/plain;charset=utf-8'): void {
   const url = URL.createObjectURL(typeof content === 'string' ? new Blob([content], { type }) : content)
@@ -20,7 +20,8 @@ export function download(name: string, content: Blob | string, type = 'text/plai
 export function openProjectFile(t: T): void {
   const input = document.createElement('input')
   input.type = 'file'
-  input.accept = '.plsweb,.json'
+  // Até a versão 3.0 o projeto se chamava .plsweb.
+  input.accept = '.mandu,.plsweb,.json'
   input.onchange = async () => {
     const f = input.files?.[0]
     if (!f) return

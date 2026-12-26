@@ -41,7 +41,7 @@ if errorlevel 3 goto erro
 rem ${t('Sem internet: usa o que a primeira vez deixou instalado.', 'No internet: use what the first run left installed.')}
 echo.
 echo ${t('Sem acesso ao site. Abrindo a copia instalada neste computador.', 'The site is out of reach. Opening the copy installed on this computer.')}
-"%RSCRIPT%" -e "options(plsweb.ingles=${t('FALSE', 'TRUE')});plsweb::abrir()"
+"%RSCRIPT%" -e "options(mandu.ingles=${t('FALSE', 'TRUE')});mandu::abrir()"
 if not errorlevel 1 goto fim
 
 :erro

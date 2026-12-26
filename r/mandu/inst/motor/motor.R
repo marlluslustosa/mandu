@@ -1,6 +1,6 @@
 # Motor estatístico do Mandu.
 #
-# Este arquivo é o mesmo no navegador (webR) e no R local (plsweb::abrir()).
+# Este arquivo é o mesmo no navegador (webR) e no R local (mandu::abrir()).
 # Recebe e devolve texto JSON no contrato de frontend/src/contract/engine.ts.
 # Constructos chegam como c1, c2, ...; interações como i1, i2, ...; indicadores
 # como x1, x2, .... Os nomes digitados pelo usuário nunca são avaliados.
@@ -225,7 +225,7 @@ suppressPackageStartupMessages(library(seminr))
 }
 
 # Descreve um modelo do seminr para ser desenhado na tela.
-plsweb_descrever <- function(obj, ingles = FALSE) {
+mandu_descrever <- function(obj, ingles = FALSE) {
   if (!inherits(obj, "seminr_model")) stop(if (ingles) "The object is not a seminr PLS model." else "O objeto não é um modelo PLS do seminr.")
   mm <- obj$mmMatrix; sm <- obj$smMatrix; k <- unique(mm[, "construct"]); k <- k[!grepl("*", k, fixed = TRUE)]
   tipos <- vapply(k, function(x) mm[mm[, "construct"] == x, "type"][1], "")
@@ -246,7 +246,7 @@ plsweb_descrever <- function(obj, ingles = FALSE) {
 
 # Console: avalia o código do usuário com `dados` e `modelo` disponíveis, como no
 # R interativo. Um erro no meio não descarta a saída anterior.
-plsweb_console <- function(json) {
+mandu_console <- function(json) {
   .pw_json(tryCatch({
     p <- jsonlite::fromJSON(json, simplifyVector = FALSE)
     amb <- new.env(parent = globalenv()); ingles <- identical(p$lang, "en")
@@ -267,13 +267,13 @@ plsweb_console <- function(json) {
       warning = function(w) { cat(if (ingles) "Warning:" else "Aviso:", conditionMessage(w), "\n"); invokeRestart("muffleWarning") }),
       error = function(e) cat(if (ingles) "Error:" else "Erro:", conditionMessage(e), "\n")))
     novo <- if (!is.null(amb$modelo) && inherits(amb$modelo, "seminr_model") && !identical(amb$modelo, antes)) amb$modelo else if (!identical(ultimo, antes)) ultimo
-    desenho <- if (!is.null(novo)) tryCatch(plsweb_descrever(novo, ingles), error = function(e) { saida <<- c(saida, conditionMessage(e)); NULL })
+    desenho <- if (!is.null(novo)) tryCatch(mandu_descrever(novo, ingles), error = function(e) { saida <<- c(saida, conditionMessage(e)); NULL })
     list(ok = TRUE, result = list(output = paste(saida, collapse = "\n"), model = desenho))
   }, error = function(e) list(ok = FALSE, error = conditionMessage(e))))
 }
 
 # Ponto de entrada: texto JSON com `action`, `spec` e `data`.
-plsweb_executar <- function(json, aplicar = lapply) {
+mandu_executar <- function(json, aplicar = lapply) {
   .pw_json(tryCatch({
     m <- .pw_ler(json)
     list(ok = TRUE, result = switch(m$action, estimate = c(.pw_seminr(m), if (!is.null(m$baixo)) list(lower = .pw_seminr(m$baixo))), bootstrap = .pw_bootstrap(m, aplicar),

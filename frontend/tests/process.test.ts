@@ -101,7 +101,7 @@ describe('mediação e moderação como o usuário as vê', () => {
     expect(ask({ mediators: [M1], moderator: ['tipo'] })!.text).toContain(`tipo pode mudar o efeito de ${X} em ${M1}`)
   })
   it('o script R roda e repete os efeitos indiretos, inclusive as faixas', { timeout: 60_000 }, () => {
-    const dir = mkdtempSync(join(tmpdir(), 'plsweb-r-'))
+    const dir = mkdtempSync(join(tmpdir(), 'mandu-r-'))
     try {
       writeFileSync(join(dir, 'dados_completos.csv'), allData(dataset))
       writeFileSync(join(dir, 'm.R'), dataScript(runs, dataset, (pt) => pt).replace(/^print\(efeitos\)$/gm, 'cat("E:", format(c(t(efeitos)), digits = 14), "\\n")'))

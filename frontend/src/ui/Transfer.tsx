@@ -38,7 +38,7 @@ export function Transfer() {
     <>
       <Drop icon={<FolderOpen />} label={t('Importar', 'Import')}>
         <Entry onSelect={() => openProjectFile(t)} about={t('Continua um trabalho exportado: dados, desenho, resultados e passos', 'Continues an exported work: data, drawing, results and steps')}>
-          {t('Projeto completo (.plsweb)', 'Whole project (.plsweb)')}
+          {t('Projeto completo (.mandu)', 'Whole project (.mandu)')}
         </Entry>
         <Entry onSelect={() => set({ dialog: { id: 'import' } })} about={t('Excel, CSV, SPSS, Stata ou LibreOffice, com um caso por linha', 'Excel, CSV, SPSS, Stata or LibreOffice, one case per row')}>
           {project?.dataset ? t('Dados, no lugar dos atuais…', 'Data, replacing the current ones…') : t('Dados…', 'Data…')}
@@ -47,7 +47,7 @@ export function Transfer() {
       {project ? (
         <Drop tour="export" icon={<Download />} label={t('Exportar', 'Export')}>
           <Entry onSelect={() => exportProject()} keys="Ctrl S" about={t('Tudo em um arquivo: dados, desenho, resultados, código R e passos', 'Everything in one file: data, drawing, results, R code and steps')}>
-            {t('Projeto completo (.plsweb)', 'Whole project (.plsweb)')}
+            {t('Projeto completo (.mandu)', 'Whole project (.mandu)')}
           </Entry>
           <Entry tour="analysis-report" onSelect={() => set({ dialog: { id: 'analysis-report' } })} disabled={!estimate && !extra} about={t('O texto pronto, como um estatístico escreveria: Word, PDF ou ODT', 'The text ready, as a statistician would write it: Word, PDF or ODT')}>
             {t('Relatório de análise…', 'Analysis report…')}

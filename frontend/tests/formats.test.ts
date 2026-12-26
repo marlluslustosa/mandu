@@ -22,8 +22,8 @@ import type { Results } from '../src/state/analysis.ts'
 vi.stubGlobal('document', { baseURI: 'http://teste/' })
 vi.stubGlobal('fetch', async (u: URL) => new Response(readFileSync(new URL(`../public${u.pathname}`, import.meta.url))))
 
-/** Com PLSWEB_SAIDA, grava os arquivos para abrir em outros programas. */
-const folder = process.env.PLSWEB_SAIDA
+/** Com MANDU_SAIDA, grava os arquivos para abrir em outros programas. */
+const folder = process.env.MANDU_SAIDA
 const save = (name: string, v: Uint8Array | string) => {
   if (!folder) return
   mkdirSync(folder, { recursive: true })

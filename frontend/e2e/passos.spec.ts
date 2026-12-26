@@ -15,8 +15,8 @@ const openSteps = async (app: Page) => {
 }
 const save = async (app: Page, kind: 'PDF' | 'ODT') => {
   const [d] = await Promise.all([app.waitForEvent('download', { timeout: 50_000 }), app.getByRole('button', { name: `Baixar ${kind}` }).click()])
-  // Para conferir o documento com os olhos: PLSWEB_SAIDA=pasta.
-  if (process.env.PLSWEB_SAIDA) copyFileSync(await d.path(), `${process.env.PLSWEB_SAIDA}/${d.suggestedFilename()}`)
+  // Para conferir o documento com os olhos: MANDU_SAIDA=pasta.
+  if (process.env.MANDU_SAIDA) copyFileSync(await d.path(), `${process.env.MANDU_SAIDA}/${d.suggestedFilename()}`)
   return { name: d.suggestedFilename(), bytes: await readFile(await d.path()) }
 }
 const textOf = (xml: string) => xml.replace(/<text:(p|h|table-cell)[ >]/g, '\n$&').replace(/<[^>]+>/g, '').replace(/&#(\d+);/g, (_, c) => String.fromCharCode(Number(c)))
@@ -66,10 +66,10 @@ test('passos da execução guardam cada momento como ele foi', async ({ app }) =
   const after = await app.locator('.report-table').first().innerText()
   expect(after).not.toBe(before)
 
-  if (process.env.PLSWEB_SAIDA) {
+  if (process.env.MANDU_SAIDA) {
     await app.getByRole('button', { name: 'Exportar', exact: true }).click()
     const [d] = await Promise.all([app.waitForEvent('download'), app.getByRole('menuitem', { name: /Projeto completo/ }).click()])
-    copyFileSync(await d.path(), `${process.env.PLSWEB_SAIDA}/sessao.plsweb`)
+    copyFileSync(await d.path(), `${process.env.MANDU_SAIDA}/sessao.mandu`)
   }
   await openSteps(app)
   const dialog = app.getByRole('dialog')

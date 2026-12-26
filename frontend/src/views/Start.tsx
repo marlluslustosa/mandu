@@ -30,7 +30,7 @@ export function Start() {
         <section>
           <h2>{t('Continuar um projeto', 'Continue a project')}</h2>
           <ProjectList limit={5} />
-          <button className="button" onClick={() => openProjectFile(t)}><FolderOpen />{t('Importar projeto (.plsweb)', 'Import project (.plsweb)')}</button>
+          <button className="button" onClick={() => openProjectFile(t)}><FolderOpen />{t('Importar projeto (.mandu)', 'Import project (.mandu)')}</button>
           <p><button className="link" onClick={() => set({ dialog: { id: 'projects' } })}>{t('Todos os projetos', 'All projects')}</button></p>
           <p className="aside">{t('Usa SmartPLS?', 'Do you use SmartPLS?')} <button className="link" onClick={() => set({ dialog: { id: 'smartpls' } })}>{t('Veja onde fica cada comando', 'See where each command is')}</button></p>
         </section>

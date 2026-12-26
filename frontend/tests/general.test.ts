@@ -197,7 +197,7 @@ describe('análises estatísticas gerais, como o usuário as vê', () => {
   })
   const hasR = spawnSync('Rscript', ['-e', 'library(MASS);library(survival)']).status === 0
   it.skipIf(!hasR)('o script R de todas roda do começo ao fim', { timeout: 240_000 }, () => {
-    const dir = mkdtempSync(join(tmpdir(), 'plsweb-r-'))
+    const dir = mkdtempSync(join(tmpdir(), 'mandu-r-'))
     try {
       writeFileSync(join(dir, 'dados_completos.csv'), allData(dataset))
       writeFileSync(join(dir, 'm.R'), dataScript(runs, dataset, (pt) => pt))

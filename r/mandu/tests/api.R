@@ -1,9 +1,9 @@
 # Testa a API sem navegador: regras de acesso e uma estimação do livro.
-library(plsweb)
-motor <- plsweb:::.carrega_motor()
-atender <- plsweb:::.atender(motor, "segredo", 9999L, 1L)
+library(mandu)
+motor <- mandu:::.carrega_motor()
+atender <- mandu:::.atender(motor, "segredo", 9999L, 1L)
 pedir <- function(rota, corpo = "{}", chave = "segredo", host = "127.0.0.1:9999", metodo = "POST")
-  atender(list(HTTP_HOST = host, PATH_INFO = paste0("/api/", rota), REQUEST_METHOD = metodo, HTTP_X_PLSWEB_CHAVE = chave,
+  atender(list(HTTP_HOST = host, PATH_INFO = paste0("/api/", rota), REQUEST_METHOD = metodo, HTTP_X_MANDU_CHAVE = chave,
                rook.input = list(read = function() charToRaw(corpo))))
 stopifnot(pedir("estado")$status == 200L, pedir("estado", chave = "outra")$status == 403L, pedir("estado", chave = NULL)$status == 403L,
           pedir("estado", host = "exemplo.com")$status == 403L, pedir("estado", metodo = "GET")$status == 405L, pedir("nada")$status == 404L)
@@ -16,4 +16,4 @@ corpo <- jsonlite::toJSON(list(action = "estimate", engine = "local", data = lap
 r <- jsonlite::fromJSON(pedir("executar", corpo)$body)
 stopifnot(r$ok, abs(r$result$r2[3] - 0.295) < 5e-4, abs(r$result$r2[4] - 0.562) < 5e-4)
 # A chave não pode mexer na semente do usuário.
-set.seed(1); a <- runif(1); set.seed(1); invisible(plsweb:::.nova_chave()); stopifnot(identical(a, runif(1)), nchar(plsweb:::.nova_chave()) == 48)
+set.seed(1); a <- runif(1); set.seed(1); invisible(mandu:::.nova_chave()); stopifnot(identical(a, runif(1)), nchar(mandu:::.nova_chave()) == 48)

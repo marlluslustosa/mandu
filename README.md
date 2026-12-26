@@ -23,7 +23,7 @@ Análise de dados no navegador, com a modelagem de equações estruturais por m�
 | Relatório | Coeficientes, efeitos indiretos e totais, cargas, pesos, R², f², confiabilidade, AVE, HTMT, Fornell-Larcker, cargas cruzadas, VIF, ajuste do modelo (SRMR, d_ULS, d_G, NFI), HTMT2, Q², importância e desempenho, mediação, moderação (com faixa de Johnson-Neyman e mediação moderada) e um rascunho do texto dos resultados; critérios de Hair et al. (2021), com a página, e limites de outras fontes para comparar; Word, Excel, HTML, LaTeX, CSV, JSON, SVG e PNG; figura para revista em 300 ou 600 dpi, lista para revisores e pacote de replicação |
 | Relatório de análise | **Exportar, Relatório de análise** escreve o texto dos resultados, por regras e sem inteligência artificial, na ordem das etapas do livro de Hair et al.: o que é cada etapa e cada indicador, quem o propôs, o que cada teste responde, a decisão, o que ela significa para as variáveis pelo nome, os limites e um parecer sobre o modelo. Vale para o PLS-SEM e para as análises só com os dados; sai em Word, PDF ou ODT |
 | Registro | Tudo o que o usuário faz fica guardado, passo a passo; **Exportar, Passos da execução** gera um documento em PDF ou ODT, no formato ABNT |
-| Projeto | Recarregar a página continua de onde parou; **Exportar, Projeto completo** leva tudo em um arquivo `.plsweb`, e **Importar** continua em outro computador |
+| Projeto | Recarregar a página continua de onde parou; **Exportar, Projeto completo** leva tudo em um arquivo `.mandu`, e **Importar** continua em outro computador (os `.plsweb` antigos também abrem) |
 | Exemplos | Pelo menos dois para cada análise, na página inicial: escolha a pergunta, e os dados abrem com a análise preenchida. Os dados vêm de estudos publicados e de pacotes do R, com a fonte na tela; três conjuntos são simulados e dizem isso |
 | Análise guiada | **Fazer análise guiada**, na página inicial: escolha a pergunta, e a ferramenta mostra onde clicar em cada passo, até o relatório. Vale para todas as análises, com um exemplo ou com os dados de quem usa |
 | Ajuda | Tutorial guiado, vídeo e passo a passo por tela |
@@ -44,10 +44,10 @@ Na primeira vez, o comando instala as dependências e compila. Depois, abra `htt
 
 É opcional. Na ferramenta, abra o menu **R, Motor de cálculo, R local**:
 
-- **Windows:** baixe `abrir-plsweb.cmd` e dê dois cliques. Ele acha o R instalado e abre a ferramenta.
+- **Windows:** baixe `abrir-mandu.cmd` e dê dois cliques. Ele acha o R instalado e abre a ferramenta.
 - **Mac, Linux ou RStudio:** cole no console do R a linha que a tela mostra, `source("endereço/abrir.R")`.
 
-Os dois instalam na primeira vez o que falta (`seminr`, `jsonlite`, `httpuv` e o pacote `plsweb`, gerado na compilação) e depois só atualizam o `plsweb` quando o site muda. Sem internet, `plsweb::abrir()` abre a versão já instalada.
+Os dois instalam na primeira vez o que falta (`seminr`, `jsonlite`, `httpuv` e o pacote `mandu`, gerado na compilação) e depois só atualizam o `mandu` quando o site muda. Sem internet, `mandu::abrir()` abre a versão já instalada.
 
 A página e os cálculos são servidos só em `127.0.0.1`, com uma chave por sessão. A porta é a 27613 ou, se ela estiver ocupada, outra livre. O navegador guarda os projetos por porta.
 
@@ -58,7 +58,7 @@ graph LR
     UI[Interface<br>React, React Flow] --> C{Contrato JSON}
     C --> N[Núcleo rápido<br>TypeScript em Web Workers]
     C --> W[R no navegador<br>webR + seminr]
-    C --> L[R local<br>pacote plsweb]
+    C --> L[R local<br>pacote mandu]
 ```
 
 Os três motores recebem o mesmo pedido e devolvem o mesmo formato. O núcleo rápido é o padrão. Ele reproduz o `seminr` 2.5.0 em 21 modelos de referência, com diferença relativa máxima de 1e-7, e usa o mesmo gerador aleatório do R, por isso a mesma semente dá as mesmas subamostras. O menu **R, Conferir com o seminr** repete essa comparação com o modelo do usuário.
@@ -73,7 +73,7 @@ npm ci
 npm run dev        # http://localhost:5173, sem o R local
 npm run lint
 npm test           # cálculo, importação, código R, registro e documento
-npm run build      # gera dist/ e dist/plsweb.tar.gz
+npm run build      # gera dist/ e dist/mandu.tar.gz
 npm run e2e        # interface e motores em R; precisa de dist/ e de um Chromium
 ```
 
@@ -88,7 +88,7 @@ npm run e2e        # interface e motores em R; precisa de dist/ e de um Chromium
 | `frontend/public/fonts` | Fontes livres do PDF, preparadas por `frontend/scripts/fontes.py` |
 | `frontend/public/videos.json` | Endereço (MP4) e duração do vídeo de cada tela |
 | `frontend/vendor/r-wasm` | Pacotes R compilados para o navegador |
-| `r/plsweb` | Pacote R; `inst/motor/motor.R` é o mesmo arquivo usado no navegador |
+| `r/mandu` | Pacote R; `inst/motor/motor.R` é o mesmo arquivo usado no navegador |
 | `r/abrir.R` | Instala o que falta e abre o R local; publicado com a página |
 | `frontend/src/analyses` | Análises complementares: cálculo, opções e seção do relatório |
 | `r/testes` | Geram os valores de referência dos testes, com `seminr`, `cSEM` e `haven` |

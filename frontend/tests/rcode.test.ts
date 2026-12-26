@@ -58,7 +58,7 @@ describe('código R gerado', () => {
     const input = toEngine(model, dataset, { ...defaultSettings, missing })
     const o = { samples: 30, seed: 7, column: 'g', a: '1', b: '2', member: input.data[0].map((_, i) => (i % 7 === 0 ? 0 : i % 2 ? 1 : 2)) }
     const g = groups.finish(input.spec, input.data, o, groups.chunk(input.spec, input.data, o, 1, 30))
-    const dir = mkdtempSync(join(tmpdir(), 'plsweb-r-'))
+    const dir = mkdtempSync(join(tmpdir(), 'mandu-r-'))
     try {
       const t = (pt: string) => pt
       const script = rScript(input, { modelName: 'm', bootstrap: { samples: 10, seed: 7, alpha: 0.05, tails: 2 } as BootstrapSummary, analyses: { groups: g } }, t)
@@ -82,7 +82,7 @@ describe('código R gerado', () => {
     const plain: Model = { ...model, moderations: [], constructs: model.constructs.filter((k) => k.id !== 'm' && k.id !== 'w').map((k) => ({ ...k, mode: 'A' })), paths: model.paths.filter((k) => k.source !== 'm' && k.target !== 'w') }
     const input = toEngine(plain, dataset, { ...defaultSettings, estimation, stopCriterion: 9 })
     const e = estimate(input.spec, input.data)
-    const dir = mkdtempSync(join(tmpdir(), 'plsweb-r-'))
+    const dir = mkdtempSync(join(tmpdir(), 'mandu-r-'))
     try {
       writeFileSync(join(dir, 'dados.csv'), rData(input))
       writeFileSync(join(dir, 'm.R'), `${rScript(input, { modelName: 'm', bootstrap: null }, (pt) => pt)}\ncat("P:", format(modelo$Estimates$Path_estimates[modelo$Estimates$Path_estimates != 0], digits = 12), "\\n")`)
@@ -110,7 +110,7 @@ describe('código R gerado', () => {
     const n = input.data[0].length
     const o = { column: 'g', a: '1', b: '2', member: Array.from({ length: n }, (_, i) => (i % 2 ? 2 : 1)) } as never
     const steps = kind !== 'simples' ? null : invariance.finish(input.spec, input.data, o)
-    const dir = mkdtempSync(join(tmpdir(), 'plsweb-r-'))
+    const dir = mkdtempSync(join(tmpdir(), 'mandu-r-'))
     try {
       const code = rScript(input, { modelName: 'm', bootstrap: { samples: 10, seed: 7, alpha: 0.05, tails: 2 } as BootstrapSummary, analyses: { cbsem: r, ...(steps ? { invariance: steps } : {}) } }, (pt) => pt)
       // O trecho da invariância sai comentado, à espera da coluna de grupo; aqui ele roda como o usuário o rodaria.
@@ -152,7 +152,7 @@ ${steps ? 'for (e in niveis) cat("I:", format(as.numeric(fitMeasures(cfa(fatores
     const prediction = predict(input.spec, input.data, { folds: 10, reps: 1, seed: 7, technique: 'direct' })
     const boot = { samples: 10, seed: 7, alpha: 0.05, tails: 2 } as BootstrapSummary
     const t = (pt: string) => pt
-    const dir = mkdtempSync(join(tmpdir(), 'plsweb-r-'))
+    const dir = mkdtempSync(join(tmpdir(), 'mandu-r-'))
     try {
       // Na conferência, a NCA só precisa dos tamanhos de efeito: o teste completo leva minutos.
       const script = rScript(input, { modelName: 'm', bootstrap: boot, prediction, analyses: { curves: bent, nca: required, copula: cop, fimix: hidden, cta: tetrads, qca: sets, pcm: via, simulation: power } }, t).replace('test.rep = 1000), plots', 'test.rep = 0), plots')
@@ -196,7 +196,7 @@ ${steps ? 'for (e in niveis) cat("I:", format(as.numeric(fitMeasures(cfa(fatores
     const input = toEngine(model, dataset, { ...defaultSettings, estimation })
     const e = estimate(input.spec, input.data)
     const B = 30
-    const dir = mkdtempSync(join(tmpdir(), 'plsweb-r-'))
+    const dir = mkdtempSync(join(tmpdir(), 'mandu-r-'))
     try {
       const script = rScript(input, { modelName: model.name, bootstrap: { samples: B, seed: 7, alpha: 0.05, tails: 2 } as BootstrapSummary }, t)
       writeFileSync(join(dir, o.dataFile), rData(input))

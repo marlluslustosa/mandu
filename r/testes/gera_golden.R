@@ -1,6 +1,6 @@
 # Gera os valores de referência dos testes do núcleo, calculados pelo seminr.
 # Uso, na raiz do repositório: Rscript r/testes/gera_golden.R
-source("r/plsweb/inst/motor/motor.R")
+source("r/mandu/inst/motor/motor.R")
 saida <- "frontend/tests/golden"
 
 # caso(): medida = lista nome -> itens; formativos em `B`; inter = lista de c(iv, moderador, alvo).
@@ -16,7 +16,7 @@ caso <- function(nome, dados, medida, caminhos, B = character(), inter = list(),
     paths = c(lapply(caminhos, function(p) list(k[[p[1]]], k[[p[2]]])), lapply(inter, function(i) list(idi(i), k[[i[3]]]))),
     scheme = esquema, missing = ausentes, maxIterations = 300, stopCriterion = 7)
   col <- lapply(itens, function(i) { v <- as.numeric(dados[[i]]); v[v == -99] <- NA; v })
-  roda <- function(...) { r <- jsonlite::fromJSON(plsweb_executar(.pw_json(c(list(engine = "core", spec = spec, data = col), list(...)))), simplifyVector = FALSE)
+  roda <- function(...) { r <- jsonlite::fromJSON(mandu_executar(.pw_json(c(list(engine = "core", spec = spec, data = col), list(...)))), simplifyVector = FALSE)
     if (!r$ok) stop(nome, ": ", r$error); r$result }
   out <- list(name = nome, spec = spec, data = col, estimate = roda(action = "estimate"),
     bootstrap = list(seed = 123, rows = roda(action = "bootstrap", seed = 123, from = 1, to = boot)$rows),

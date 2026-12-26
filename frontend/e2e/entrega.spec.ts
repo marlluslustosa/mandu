@@ -52,10 +52,10 @@ test('figura para revista, lista para revisores e pacote de replicação', async
   const [zip] = await Promise.all([app.waitForEvent('download'), app.getByRole('menuitem', { name: /Pacote de replicação/ }).click()])
   if (process.env.GUARDA) await zip.saveAs(process.env.GUARDA)
   const files = unzipSync(new Uint8Array(await readFile(await zip.path())))
-  expect(Object.keys(files).sort()).toEqual(['LEIA-ME.txt', 'dados.csv', 'modelo.R', 'projeto.plsweb', 'relatorio.html', 'resultados.json'])
+  expect(Object.keys(files).sort()).toEqual(['LEIA-ME.txt', 'dados.csv', 'modelo.R', 'projeto.mandu', 'relatorio.html', 'resultados.json'])
   expect(strFromU8(files['modelo.R'])).toContain('sessionInfo()')
   expect(strFromU8(files['relatorio.html'])).toContain('Lista para revisores')
-  expect(JSON.parse(strFromU8(files['projeto.plsweb'])).dataset.columns.length).toBeGreaterThan(20)
+  expect(JSON.parse(strFromU8(files['projeto.mandu'])).dataset.columns.length).toBeGreaterThan(20)
 })
 
 test('depois da primeira visita, abre e calcula sem internet', async ({ app }) => {

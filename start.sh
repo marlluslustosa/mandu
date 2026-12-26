@@ -7,8 +7,8 @@ cd "$(dirname "$0")/frontend"
 command -v node > /dev/null || { echo "Node.js não encontrado. Instale a versão 20.19 ou mais nova: https://nodejs.org"; exit 1; }
 [ -d node_modules ] || npm ci
 
-pacote=dist/plsweb.tar.gz
-if [ ! -f "$pacote" ] || [ -n "$(find src public/videos.json index.html package.json vite.config.ts ../r/plsweb -newer "$pacote" -print -quit)" ]; then
+pacote=dist/mandu.tar.gz
+if [ ! -f "$pacote" ] || [ -n "$(find src public/videos.json index.html package.json vite.config.ts ../r/mandu -newer "$pacote" -print -quit)" ]; then
   echo "Compilando. Leva cerca de um minuto."
   npm run build
 fi

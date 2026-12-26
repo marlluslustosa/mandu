@@ -150,7 +150,7 @@ test('mediação e moderação: a janela escreve o caminho e só pede a decisão
 const open = async (page: Page, buffer: Buffer) => {
   await page.getByRole('button', { name: 'Importar', exact: true }).click()
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('menuitem', { name: /Projeto completo/ }).click()])
-  await chooser.setFiles({ name: 'x.plsweb', mimeType: 'application/json', buffer })
+  await chooser.setFiles({ name: 'x.mandu', mimeType: 'application/json', buffer })
 }
 
 test('salvar e abrir em outro computador mantém as análises só com os dados, e o documento sai de lá', async ({ app, browser, baseURL }) => {

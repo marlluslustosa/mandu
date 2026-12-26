@@ -207,13 +207,13 @@ test('projeto completo: exporta tudo em um arquivo e importa sem apagar o que j�
   const importar = async (page: Page, buffer: Buffer) => {
     await page.getByRole('button', { name: 'Importar', exact: true }).click()
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('menuitem', { name: /Projeto completo/ }).click()])
-    await chooser.setFiles({ name: 'x.plsweb', mimeType: 'application/json', buffer })
+    await chooser.setFiles({ name: 'x.mandu', mimeType: 'application/json', buffer })
   }
   await app.getByRole('navigation', { name: 'Telas do projeto' }).getByRole('button', { name: 'Relatório' }).click()
   await app.getByRole('button', { name: 'Cargas externas' }).click()
   await app.getByRole('button', { name: 'Exportar', exact: true }).click()
   const [d] = await Promise.all([app.waitForEvent('download'), app.getByRole('menuitem', { name: /Projeto completo/ }).click()])
-  expect(d.suggestedFilename()).toBe('Reputação corporativa.plsweb')
+  expect(d.suggestedFilename()).toBe('Reputação corporativa.mandu')
   const file = await readFile(await d.path())
   const json = JSON.parse(file.toString()) as { derived: { script: string; svg: string }[]; dataset: { columns: unknown[] }; models: unknown[] }
   expect(json.derived[0].script).toContain('estimate_pls(')
@@ -306,13 +306,13 @@ test('R local: arquivo para Windows e linha única para os outros', async ({ app
   await app.getByRole('menuitem', { name: 'R', exact: true }).click()
   await app.getByRole('menuitemradio', { name: /R local/ }).click()
   await app.getByRole('tab', { name: 'Windows' }).click()
-  const [file] = await Promise.all([app.waitForEvent('download'), app.getByRole('button', { name: /Baixar abrir-plsweb.cmd/ }).click()])
-  expect(file.suggestedFilename()).toBe('abrir-plsweb.cmd')
+  const [file] = await Promise.all([app.waitForEvent('download'), app.getByRole('button', { name: /Baixar abrir-mandu.cmd/ }).click()])
+  expect(file.suggestedFilename()).toBe('abrir-mandu.cmd')
   expect(readFileSync(await file.path(), 'utf8')).toContain(`set "SCRIPT=${baseURL}abrir.R"`)
   await app.getByRole('tab', { name: /RStudio/ }).click()
   await expect(app.locator('.modal .code')).toHaveText(`source("${baseURL}abrir.R")`)
   // O que o R vai buscar existe neste endereço.
-  for (const f of ['abrir.R', 'plsweb-versao.txt', 'plsweb.tar.gz']) expect((await app.request.get(f)).status(), f).toBe(200)
+  for (const f of ['abrir.R', 'mandu-versao.txt', 'mandu.tar.gz']) expect((await app.request.get(f)).status(), f).toBe(200)
 })
 
 test('o nome é o mesmo nos dois idiomas, e a Ajuda conta quem foi Mandu Ladino', async ({ app }) => {
@@ -336,7 +336,7 @@ test.describe('em inglês', () => {
     const portuguese = /[ãõçáéíóúâêôà]|\b(de|da|das|dos|não|para|com|uma|ou|dados|modelo|ajuda|abrir|cada|pelo|pela|mais|seta|carga|peso)\b/i
     const check = async () => {
       const text = await app.evaluate(() => [document.body.innerText, ...[...document.querySelectorAll('[title],[aria-label],[placeholder]')].map((e) => ['title', 'aria-label', 'placeholder'].map((a) => e.getAttribute(a) ?? '').join(' '))].join('\n'))
-      expect(text.split('\n').filter((l) => portuguese.test(l.replace(/(marllus|github)\.com/g, '')) && !l.includes('plsweb::abrir()'))).toEqual([])
+      expect(text.split('\n').filter((l) => portuguese.test(l.replace(/(marllus|github)\.com/g, '')) && !l.includes('mandu::abrir()'))).toEqual([])
     }
     await check()
     await app.locator('.cards button', { hasText: 'influencers' }).click()

@@ -10,6 +10,8 @@ import { readPlace } from './screen.ts'
 import { useUi } from './ui.ts'
 
 /** Projetos ficam no navegador do usuário; nada é enviado para fora. */
+// Banco, chaves e marca do arquivo guardam o nome anterior da ferramenta (`plsweb`):
+// trocá-los faria sumir os projetos de quem já usava.
 const db = new Dexie('plsweb') as Dexie & { projects: EntityTable<Project, 'id'> }
 db.version(1).stores({ projects: 'id, updatedAt' })
 

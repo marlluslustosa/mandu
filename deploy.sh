@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# Script de deploy para PLS-SEM Web (WebR)
+# Script de deploy para o Mandu
 
 set -e
 
-echo "🔬 PLS-SEM Web - Deploy Script"
+echo "🔬 Mandu: publicação"
 echo "================================"
 echo ""
 
