@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { diffProject } from '../src/audit/diff.ts'
 import { describeEntry } from '../src/audit/phrases.ts'
-import { prepareData, preparedText, type Recipe } from '../src/data/prepare.ts'
+import { prepareData, preparedText, type Recipe, scaleEnds } from '../src/data/prepare.ts'
 import { datasetSchema, sameOrigin, type Dataset } from '../src/model/types.ts'
 import type { Project } from '../src/state/project.ts'
 
@@ -36,6 +36,12 @@ describe('preparar os dados', () => {
     expect(col(go(base, { kind: 'recode', column: 'g', name: 'n', map: [['x', '1'], ['y', '2,5']] }).dataset, 'n')).toEqual([1, 2.5, 1, 2.5, 1, 2.5])
     expect(col(go(base, { kind: 'recode', column: 'a', name: 'n', map: [['1', 'pouco'], ['2', 'pouco'], ['5', '']] }).dataset, 'n')).toEqual(['pouco', 'pouco', '3', '4', null, null])
     expect(col(go(base, { kind: 'cut', column: 'c', name: 'f', limits: [4, 2] }).dataset, 'f')).toEqual(['1: ≤ 2', '2: 2 < x ≤ 4', '1: ≤ 2', '3: > 4', '2: 2 < x ≤ 4', '2: 2 < x ≤ 4'])
+  })
+  it('a escala sugerida para inverter ignora os valores previstos no preenchimento', () => {
+    const d: Dataset = { ...base, columns: base.columns.map((c) => (c.name === 'a' ? { ...c, values: [1, 2, 3, 4, 5, 0.91] } as typeof c : c)) }
+    expect(scaleEnds(d, ['a'])).toEqual([0.91, 5])
+    expect(scaleEnds({ ...d, prepared: [{ id: 'p', kind: 'fill', made: [], count: 1, from: ['a'], how: 'em' }] }, ['a'])).toEqual([1, 5])
+    expect(scaleEnds(d, [])).toBeNull()
   })
   it('casos de fora voltam ao lugar, com o que foi criado enquanto estavam fora', () => {
     const out = go(base, { kind: 'keep', column: 'g', values: ['x'] })

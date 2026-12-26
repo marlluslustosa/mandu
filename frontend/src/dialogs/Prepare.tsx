@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { scoredRows } from '../analyses/scores.ts'
 import { constructScores } from '../core/estimate.ts'
-import { freeName, prepareData, type Recipe } from '../data/prepare.ts'
+import { freeName, prepareData, scaleEnds, type Recipe } from '../data/prepare.ts'
 import { parseNumber } from '../data/import.ts'
 import { useT, type T } from '../i18n.ts'
 import { useModel, useProject } from '../state/project.ts'
@@ -90,9 +90,9 @@ function Form({ task }: { task: Task }) {
   const few = levels.length <= 12 || info.find((x) => x.c.name === column)?.c.kind === 'text'
   // A escala é a da pergunta, e não a do que as pessoas marcaram: 1 a 5 mesmo que ninguém tenha marcado 1.
   const ends = useMemo((): [string, string] => {
-    const v = info.filter((x) => chosen.includes(x.c.name)).flatMap((x) => x.levels.map(Number))
-    return v.length ? [String(Math.min(...v)), String(Math.max(...v))] : ['', '']
-  }, [chosen, info])
+    const e = scaleEnds(d, chosen)
+    return e ? [String(e[0]), String(e[1])] : ['', '']
+  }, [chosen, d])
   const [low, high] = (scale ?? ends).map((v) => parseNumber(v))
 
   const recipe = (): Recipe | null => {

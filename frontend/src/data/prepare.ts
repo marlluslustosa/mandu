@@ -52,6 +52,19 @@ function split(d: Dataset, out: Set<number>): Dataset {
   return { ...d, rows: d.rows - cases.length, columns: part(true), excluded: { cases, columns: part(false) } }
 }
 
+/** Menor e maior resposta destas perguntas. Um valor previsto no preenchimento, como 0,91, não faz parte da escala. */
+export function scaleEnds(d: Dataset, names: string[]): [number, number] | null {
+  const filled = new Set((d.prepared ?? []).flatMap((p) => (p.kind === 'fill' ? (p.from ?? []) : [])))
+  let [min, max] = [Infinity, -Infinity]
+  for (const c of d.columns) {
+    if (!names.includes(c.name)) continue
+    const all = valuesOf(d, c).filter((v): v is number => typeof v === 'number')
+    const whole = filled.has(c.name) ? all.filter(Number.isInteger) : all
+    for (const v of whole.length ? whole : all) { min = Math.min(min, v); max = Math.max(max, v) }
+  }
+  return min <= max ? [min, max] : null
+}
+
 /** Refaz a base com o pedido. Colunas novas não mudam os resultados do modelo; trocar valores ou casos, sim. */
 export function prepareData(d: Dataset, r: Recipe): { dataset: Dataset; made: string[]; count: number } | PrepareError {
   const { d: full, out } = whole(d)

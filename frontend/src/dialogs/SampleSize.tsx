@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { detectable, requiredSample, sampleFor, type Design } from '../core/power.ts'
+import { parseNumber } from '../data/import.ts'
 import { formatNumber, useT } from '../i18n.ts'
 import { screenCite } from '../report/references.ts'
 import { useProject } from '../state/project.ts'
@@ -10,7 +11,9 @@ export function SampleSize() {
   const { t, lang } = useT()
   const rows = useProject((s) => s.project?.dataset?.rows)
   const [design, setDesign] = useState<'model' | Design>('model')
-  const [beta, setBeta] = useState(0.2)
+  // Texto livre: o campo de número apaga o “0,” enquanto se digita “0,3”.
+  const [typed, setTyped] = useState(() => t('0,20', '0.20'))
+  const beta = parseNumber(typed) ?? NaN
   const [size, setSize] = useState<'small' | 'medium' | 'large'>('medium')
   const [k, setK] = useState(3)
   const [power, setPower] = useState(80)
@@ -43,7 +46,7 @@ export function SampleSize() {
         </label>
         {plain ? (
           <label className="field">{t('Menor caminho que importa para você', 'Smallest path that matters to you')}
-            <input type="number" value={beta} min={0.05} max={0.9} step={0.05} onChange={(e) => setBeta(Number(e.target.value))} />
+            <input inputMode="decimal" value={typed} onChange={(e) => setTyped(e.target.value)} />
             <span className="hint">{t('Use o menor coeficiente que estudos parecidos encontraram. Sem referência, 0,20 é um ponto de partida.', 'Use the smallest coefficient found by similar studies. With no reference, 0.20 is a starting point.')}</span>
           </label>
         ) : (
