@@ -37,3 +37,5 @@ export function score(text: string, lang: 'pt' | 'en'): Map<Intent, number> {
   const z = e.reduce((a, b) => a + b, 0)
   return new Map(intents.map((k, i) => [k, e[i] / z]))
 }
+/** As palavras que a tabela conhece. */
+export const words = (lang: 'pt' | 'en'): string[] => Object.keys(tables[lang]).filter((k) => !/[ *#^$]/.test(k))

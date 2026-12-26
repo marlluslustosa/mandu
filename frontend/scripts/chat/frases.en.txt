@@ -602,3 +602,46 @@ which X fail
 which constructs fail X
 is any X above the limit
 does any X exceed the limit
+[oque]
+X
+what is X
+what's X for
+what X does
+why do we do X
+why do people use X
+what kind of test is X
+[ler]
+how do I read X
+how do I tell partial from full X
+negative X
+X includes zero
+significant X meaning
+what does it mean when X is negative
+how should I interpret high X
+X and Y give different answers
+[relatar]
+how do I report X
+how do I report a X
+how to report X
+how do I write up X
+how should X be described
+[corte]
+is num strong for X
+is X of num too low
+should I drop an item with X of num
+how high should X be
+X of num
+is X below zero bad
+[quando]
+is it acceptable to use X for Y
+is it valid to use X with only a few cases
+can I trust X with few cases
+does X need normal data
+does X apply to Y
+when is X the right choice
+X assumptions
+[melhorar]
+how can I bring X down
+how can I get X up
+my X is below num, what should I do
+X was not significant

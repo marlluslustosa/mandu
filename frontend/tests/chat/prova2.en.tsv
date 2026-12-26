@@ -1,0 +1,148 @@
+# escrita
+ave:oque	can you explain AVE in simple terms
+ave:corte	is 0.52 enough for ave?
+ave:melhorar	my AVE is too low, what should I do
+ave:meu	are my AVE values fine?
+alfa:corte	how high should cronbach's alpha be
+alfa:fonte	who came up with cronbach's alpha
+rhoc:oque	what does composite reliability tell me
+rhoa:oque	what is rho_A
+carga:corte	should I drop an item loading 0.6?
+carga:meu	which of my items load poorly?
+htmt:corte	is an HTMT of 0.88 ok?
+htmt:melhorar	how can I bring the htmt down
+discriminante:relatar	how do I write up discriminant validity
+fornell:ler	how to read the fornell-larcker table
+vif:corte	vif is 6, too much?
+vif:meu	do I have collinearity issues?
+caminho:ler	what does a path of 0.3 mean
+hipotese:meu|caminho:meu	which hypotheses were supported?
+valorp:oque	what's a p-value
+valorp:corte	p = 0.07, is that significant?
+ic:ler	my confidence interval crosses zero, what now
+bootstrap:oque	why do we bootstrap in PLS?
+bootstrap:corte	how many bootstrap samples do I need
+bootstrap:fazer	where do I run the bootstrapping
+r2:corte	is an R-squared of 0.2 acceptable
+r2:meu	how much variance does my model explain
+f2:corte	what counts as a large f2
+q2predict:corte|q2predict:ler	what if q2predict is below zero
+srmr:corte	what is a good srmr
+mediacao:fazer	how do I test for mediation here
+mediacao:ler	how do I tell partial from full mediation
+moderacao:fazer	how do I add a moderator
+dif:mediacao+moderacao	mediator vs moderator
+dif:reflexivo+formativo	reflective or formative, how do I know?
+ordem:fazer	how do I build a second-order construct
+dif:pls+cbsem	should I go with PLS or covariance-based SEM?
+amostra:corte|amostra:quando	are 80 responses enough?
+vies:fazer	how do I check common method bias
+ipma:oque	what's an IPMA for
+grupos:fazer	I want to compare two countries in the model
+micom:oque	what is MICOM
+nca:oque	what does necessary condition analysis do
+testet:quando	which test compares two group means
+testet:fazer	where can I run a t test
+anova:oque	what is an anova for
+mann:quando	when should I use mann whitney instead
+kruskal:quando	non-normal data with five groups, what test?
+antesdepois:quando|antesdepois:fazer	same people measured before and after training, which test?
+efeito:corte	is a cohen's d of 0.3 big
+quiquadrado:quando	two categorical variables, how do I test if they are related
+correlacao:corte|pearson:corte	is r = 0.4 strong
+dif:pearson+spearman	pearson or spearman
+regressao:ler	how do I read regression output
+logistica:quando	my outcome is yes/no, which regression?
+odds:ler	what does an odds ratio of 0.5 mean
+normalidade:fazer	how do I check normality
+ausentes:fazer	what do I do with blank answers
+atipicos:fazer	how do I spot outliers
+kmo:corte	is kmo 0.58 ok
+nfatores:corte|nfatores:fazer	how many factors should I keep
+dif:alfa+omega	alpha or omega?
+likert:quando	can I treat likert items as continuous
+rede:oque	what is a psychological network
+kappa:corte	is a kappa of 0.7 good
+roc:ler	how do I read a ROC curve
+cox:ler	what does a hazard ratio of 1.5 mean
+heterogeneidade:corte	is I2 = 60% high
+multinivel:quando	patients nested in hospitals, which analysis?
+qualteste	I don't know which analysis to pick
+importar	how do I get my excel file in here
+desenhar	how do I make a new construct
+conectar	how do I draw an arrow
+desfazer	can I undo that
+calcular	how do I run the model
+bloqueado	why can't I click calculate
+exportar	can I get the report in word
+figura	I need the model as an image
+salvar	where is my work saved
+privacidade	is my data uploaded anywhere?
+seminternet	does it work without internet
+celular	does it run on my phone
+citar	how do I cite this tool
+sobre	is it free
+mandu	who was Mandu
+contato	I found a bug, who do I tell
+inverter	how do I reverse score an item
+filtrar	I only want to analyze the women
+smartpls	can I open a smartpls project
+chat	are you an AI?
+guiada	where do I start
+ave:corte	what is AVE? >> and the minimum?
+alfa:fonte	is an alpha of 0.7 ok >> says who?
+testet:fazer	what is a t test >> how do I run it
+nada	who won the world cup
+nada	write my literature review
+nada	what's the weather like
+nada	how do I cook rice
+nada	tell me a joke
+nada	what is the best laptop to buy
+# real: títulos do Stack Exchange, em ordem
+nada|nfatores:oque|nfatores:fazer	EFA Parallel Analysis
+formativo:oque|formativo:fazer|formativo:quando|nada	Formative/composite variable as weighted additive index
+regressao:fazer|nada|regressao:quando	Hierarchical regression with dummy variables
+nada|vif:oque	Understanding VIF procedure with different methods from r package rms and car - VIF by level of a factor
+nada	Interpretation of model
+nada|amostra:fazer	Sample size calculation for Poisson / Binomial type data
+regressao:ler	Linear regression what does the F statistic, R squared and residual standard error tell us?
+nada|amostra:fazer	Sample size when using GPS-trackers to analyze movement of reindeers
+atipicos:melhorar|atipicos:quando|nada	After removing an outlier
+fatorial:quando	Why does factor analysis fail when the number of cases is less than the number of variables?
+nada	P-values and confidence intervals for Inverse Gaussian GLMM?
+nada	Can missing data imputations outperform default handling for LightGBM?
+did:quando|nada	Modeling Pre-Trends in Difference-in-Differences
+nada|tri:oque|dif:fatorial+tri	Relationship between parameters of Factor Analysis with categorical data and IRT-parameters
+did:melhorar|did:ler	After term not significant difference-in-differences
+nada	Expected values for chi-squared test on binned paired counts
+alfa:quando	Is it acceptable to use Cronbach's alpha to assess reliability of questionnaire composed of categorical and conditional items?
+nada|sobrevivencia:oque	Kaplan-Meier verses Life table method for obtaining cumulative survival properties
+convergente:oque|fatorial:quando|fatorial:fazer|alfa:fazer|convergente:fazer|nfatores:fazer	Can the items measure one underlying construct?
+nfatores:fazer|nfatores:oque|nfatores:melhorar|nada	Problematic variables and number of factors in PCA
+invariancia:ler|nada	Clarification on chi-square difference interpretation for metric invariance with WLSMV and Svetina et al. (2019)
+moderacao:ler	How to interpret significance of interaction term?
+nada	What is Item Response Theory (IRT) called for continuous response?
+nada	Choice of path weights in SEM conceptual models for identical & fraternal twins using openMx
+cox:ler|nada	What is the interpretation of low R-Squared value in Cox Regression Model summary in R?
+logistica:ler|odds:ler|nada	Negative coefficient in ordered logistic regression
+sobrevivencia:quando|sobrevivencia:corte	What is the minimum sample size for kaplan meier
+heterogeneidade:ler|heterogeneidade:melhorar	How to deal with unexpected low heterogeneity in meta-analysis?
+heterogeneidade:oque|nada|heterogeneidade:quando|heterogeneidade:corte	Are there good alternatives to Cochran's Q test for heterogeneity in meta-analysis?
+ic:ler|dif:ic+valorp|valorp:ler	What does it mean if my confidence interval includes zero with a significant p value in linear regression analysis?
+anova:quando	ANOVA Independence Assumption
+nada|did:quando	Time Varying Difference in Differences Model
+odds:ler|odds:melhorar|logistica:melhorar|logistica:ler	Logistic regression coefficient too high - cannot interpret odds ratio
+escala:quando|escores|dif:escala+escores|escala:fazer|nada	Sum of rating scores vs estimated factor scores?
+propensao:quando|nada	How to use matching methods with multilevel data?
+correlacao:ler|dif:pearson+spearman	How should I interpret high Pearson but low Spearman correlations in an Industry-driven Dataset?
+nada	Is survey analysis in Stata or R equivalent to a fixed effect generalized linear model?
+invariancia:quando|nada	Scalar Invariance Testing Accounting for Age Effects in lavaan
+correlacao:quando|pearson:quando|spearman:quando|correlacao:corte	Is it valid and/or accurate to calculate Pearson/Spearman correlation with only a few (e.g. 6) values?
+dif:sobrevivencia+cox	Kaplan-Meier vs Cox proportional hazards survival estimates
+nada	Paired sample t-test to compare the accuracy of missing data imputation methods
+srmr:melhorar|sem:melhorar|cbsem:melhorar|r2:melhorar|ajusteexato:melhorar|modelos:melhorar	Suggestions to improve sem results
+odds:ler	Interpret odds ratios of ordinal independent variable in logistic regression
+invariancia:quando|invariancia:ler	Which is the measurement invariance level necessary for a multiple regression analysis?
+fatorial:quando|quantositens|fatorial:corte	Minimum number of variables for factor analysis?
+ausentes:quando|ausentes:fazer|nada	Will Multiple Imputation (MICE) work on dataset with missing data on only one feature?
+nada	Are there some nice introductions to IDI, NRI, biomarker validation?

@@ -213,7 +213,7 @@ descritivas:fazer	como tirar média e desvio padrão das perguntas
 descritivas:fazer	quero um gráfico com a distribuição das respostas
 fatorial:oque	o que é análise fatorial exploratória
 fatorial:fazer	como fazer afe
-nfatores:fazer|nfatores:corte	quantos fatores devo reter
+nfatores:corte|nfatores:fazer	quantos fatores devo reter
 kmo:corte	kmo mínimo
 kmo:oque	o que é kmo e bartlett
 omega:oque	o que é o ômega de mcdonald

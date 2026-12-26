@@ -39,6 +39,11 @@ export function reply(m: Match, question: string, facts: Facts, lang: Lang): Rep
   const about = (id: string): Button => ({ label: nameOf(id), ask: { topic: id, intent: 'oque' } })
   if (m.kind === 'hello') return { text: [t('Olá! Pergunte sobre estatística, sobre os seus resultados ou sobre onde fica algo na ferramenta.', 'Hello! Ask about statistics, about your results or about where something is in the tool.')], buttons: starters(facts, lang) }
   if (m.kind === 'thanks') return { text: [t('De nada! Se surgir outra dúvida, é só perguntar.', 'You are welcome! If another question comes up, just ask.')], buttons: [] }
+  if (m.kind === 'none' && m.near)
+    return {
+      text: [t(`Não tenho resposta escrita sobre isso (“${m.term}”) e prefiro não adivinhar. O assunto mais perto que conheço é ${cards[m.near].name[0]}.`, `I have no written answer about that (“${m.term}”) and I would rather not guess. The closest subject I know is ${cards[m.near].name[1]}.`)],
+      buttons: [about(m.near)],
+    }
   if (m.kind === 'none') return { text: [t('Não sei responder a isso. Conheço as análises do Mandu, os critérios do relatório e onde fica cada coisa na tela. Tente com o nome da medida ou do teste.', 'I do not know how to answer that. I know the analyses in Mandu, the report criteria and where each thing is on the screen. Try the name of the measure or test.')], buttons: starters(facts, lang) }
   if (m.kind === 'choices') return { text: [t('Não tenho certeza do que você quer saber. É sobre um destes assuntos?', 'I am not sure what you want to know. Is it about one of these?')], buttons: m.topics.map(about) }
   if (m.kind === 'difference') {

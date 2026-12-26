@@ -78,3 +78,5 @@ export function situate(question: string, lang: 'pt' | 'en'): { phrase: string; 
   }
   return [...best.values()].sort((a, b) => b.score - a.score).slice(0, 5)
 }
+/** Todas as palavras das situações, sem cortar a flexão. */
+export const vocabulary = (lang: 'pt' | 'en'): string[] => [...new Set(bank(lang).lines.flatMap((l) => tokens(normalize(l.phrase)).flatMap((w) => [w, stem(w)])))]

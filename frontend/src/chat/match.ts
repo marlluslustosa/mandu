@@ -1,8 +1,8 @@
 import { cards, differenceOf, has } from './cards.ts'
 import { readIntent } from './intents.ts'
-import { score as scoreIntent } from './model.ts'
+import { score as scoreIntent, words } from './model.ts'
 import { distance, normalize, stem, tokens } from './text.ts'
-import { guess, situate } from './situate.ts'
+import { guess, situate, vocabulary } from './situate.ts'
 import type { Intent } from './types.ts'
 import { verdict } from './verdict.ts'
 
@@ -17,7 +17,9 @@ export type Match =
   | { kind: 'topic'; topic: string; intent: Intent; also?: Intent; verdict?: true; values: number[]; names: string[]; sure: boolean; masked: string }
   | { kind: 'difference'; a: string; b: string; key: string | null }
   | { kind: 'choices'; topics: string[] }
-  | { kind: 'hello' } | { kind: 'thanks' } | { kind: 'none' }
+  | { kind: 'hello' } | { kind: 'thanks' } 
+  /** Fora do que o chat sabe; `near` é o assunto mais perto e `term`, a palavra que ele não conhece. */
+  | { kind: 'none'; near?: string; term?: string }
 
 type Lang = 'pt' | 'en'
 interface Phrase { topic: string; words: string[]; weight: number }
@@ -209,13 +211,43 @@ const circumstance: Record<Lang, Set<string>> = {
   pt: new Set('em no na nos nas com para usando quando num numa sem dentro'.split(' ')),
   en: new Set('in for using with when within on under without during'.split(' ')),
 }
+const refers: Record<Lang, RegExp> = {
+  pt: /^(e )?(como|onde|quando) (eu )?(faco|rodo|calculo|uso|vejo|acho|testo|leio|interpreto|relato|escrevo|melhoro|resolvo|corrijo) (isso|ele|ela|esse|essa|esse teste|essa analise)?( aqui)?$|^(e )?(quem (disse|falou|definiu)|de onde (saiu|vem|tiraram)|qual a fonte|segundo quem)( isso)?$|^(e )?(para que serve|quando uso|como escrevo|qual o (minimo|limite|ideal|criterio)|quanto (tem que|deve) (dar|ser))( isso)?$/,
+  en: /^(and )?(how|where|when) (do|can|should) i (do|run|calculate|use|see|find|test|read|interpret|report|write|improve|fix) (it|this|that|this test)( here| up)?$|^(and )?(says who|who (says|said)( so| that)?|according to whom|where does (it|that|this) come from|source)$|^(and )?(what is it for|what is the (minimum|limit|cutoff|threshold|criterion)|how high should it be)$/,
+}
 const add = (m: Map<Intent, number>, k: Intent, n: number) => { m.set(k, (m.get(k) ?? 0) + n) }
 const followUp: Record<Lang, RegExp> = {
   pt: /^(e|mas|entao|ai)\b|\b(isso|isto|disso|nisso|ele|ela|eles|elas|dele|dela|desse|dessa|esse|essa|este)\b/,
   en: /^(and|but|so|then)\b|\b(it|this|that|them|they|its|one)\b/,
 }
 
+/** Métodos e programas que o Mandu não tem: responder com o assunto vizinho enganaria. */
+const elsewhere: Record<Lang, RegExp> = {
+  pt: /\b(glmm|gee|gamlss|tobit|probit|garch|arch|copulas? vine|stan|jags|winbugs|openmx|mplus|lifelines|lightgbm|scikit\w*|pandas|matlab|sas|minitab|jamovi|gaussian[ao] inversa|risco relativo|razao de prevalencia|riscos competitivos|eventos? recorrentes?|diferencas? triplas?|diferencas? em diferencas? tripla|com reposicao|cochran|friedman|mcnemar|w de kendall|metanalise em rede|escalonamento multidimensional|wlsmv|lme4|imputacao multipla em r|validacao cruzada condicional|demonstr\w+ (matematica|do teorema)|teorema|probabilidade condicional|distribuicao (gama|beta|weibull|binomial negativa|exponencial)|cadeias? de markov|series? de fourier|metodos? generativos?|aprendizado de maquina|expli\w+ (o|este|esse) codigo|o codigo a seguir|distancia logit|calibr\w+ do escore)\b/,
+  en: /\b(glmms?|gee|gamlss|tobit|probit|garch|stan|jags|winbugs|openmx|mplus|lifelines|lightgbm|scikit\w*|pandas|matlab|sas|minitab|jamovi|inverse gaussian|risk ratios?|relative risks?|prevalence ratios?|competing risks?|recurrent events?|triple differences?|time varying|with replacement|caliper|friedman|mcnemar|kendall s w|network meta analys[ie]s|multidimensional scaling|wlsmv|lme4|theorem|proof|conditional probability|(gamma|beta|weibull|negative binomial|exponential) distribution|markov chains?|fourier|the following code|explain (this|the) code|fraternal twins?|life table|generalized linear models?|biomarkers?)\b/,
+}
 export function match(question: string, context: Context, lang: Lang): Match {
+  const m = settle(question, context, lang)
+  if (m.kind !== 'topic' && m.kind !== 'difference' && m.kind !== 'choices') return m
+  const { rest } = takeNames(question.slice(0, 400), context.names ?? [], indexOf(lang))
+  const strange = elsewhere[lang].exec(normalize(rest))?.[0]
+  const topic = m.kind === 'topic' ? m.topic : m.kind === 'difference' ? m.a : m.topics[0]
+  if (strange && !(m.kind === 'topic' && (cards[topic].only || cards[topic].words.some((l) => l.some((w) => normalize(w).includes(strange)))))) return { kind: 'none', near: topic, term: strange }
+  const lost = unfamiliar(rest, lang)
+  return lost.length >= (m.kind === 'choices' ? 1 : 2) ? { kind: 'none', near: topic, term: lost.join(', ') } : m
+}
+const familiar: Partial<Record<Lang, Set<string>>> = {}
+/** Palavras longas que não aparecem em nenhuma ficha, frase ou situação, nem com uma letra trocada. */
+function unfamiliar(text: string, lang: Lang): string[] {
+  const known = (familiar[lang] ??= new Set([...indexOf(lang).vocabulary, ...indexOf(lang).known, ...commonSet[lang], ...vocabulary(lang), ...words(lang), 'nomedoprojeto']))
+  return [...new Set(tokens(normalize(text)))].filter((w) => {
+    const s = stem(w)
+    if (w.length < 5 || /[\d=<>]/.test(w) || known.has(w) || known.has(s)) return false
+    for (const k of known) if (k[0] === s[0] && (k.length > 5 && s.startsWith(k.slice(0, -2)) || distance(s, k, 1) <= 1)) return false
+    return true
+  })
+}
+function settle(question: string, context: Context, lang: Lang): Match {
   const own = byWords(question, context, lang)
   if (own.kind !== 'none' && own.kind !== 'choices') return own
   // Quem escreve no outro idioma também é entendido.
@@ -252,6 +284,10 @@ function byWords(question: string, context: Context, lang: Lang): Match {
   if (own.kind === 'hello' || own.kind === 'thanks' || own.kind === 'difference' || question.length > 400) return own
   const named = own.kind === 'topic' ? own.topic : ''
   const follows = !!named && named === context.topic
+  // "O que é valor-p": a pergunta inteira é o pedido e o nome do assunto.
+  if (own.kind === 'topic' && !tool.has(named) && strong[lang].some(([k, re]) => k === 'oque' && re.test(own.masked))) return own
+  // "Como rodo isso", depois de falar do teste t, ainda é sobre o teste t.
+  if (context.topic && !tool.has(context.topic) && refers[lang].test(normalize(question))) return to(context.topic)
   const clear = !!named && !broad.has(named) && !tool.has(named)
   const [near] = situate(question, lang)
   if (near && near.score >= (clear || follows ? 0.85 : named ? 0.7 : 0.6) && near.topic !== named) {
@@ -260,8 +296,10 @@ function byWords(question: string, context: Context, lang: Lang): Match {
     if (!named || near.score > 0.97 || findTopics(tokens(normalize(near.phrase)).map(stem).map((w) => mend(w, lang, index)), index).some((h) => h.topic === named)) return to(near.topic, near.intent)
   }
   if (near && near.topic === named && near.intent && near.score >= 0.8) return to(near.topic, near.intent)
-  if (clear || follows) return own
   const [first, ...others] = guess(question, lang)
+  // "Perder peso" e "cozinhar" citam palavras daqui, mas a frase inteira é de outro mundo.
+  if (named && first?.topic === 'nada' && first.p >= 0.85) return { kind: 'none' }
+  if (clear || follows) return own
   if (!first) return own
   const ruled = named ? ([first, ...others].find((x) => x.topic === named)?.p ?? 0) : 0
   if (first.topic === 'nada') return first.p >= (named ? 0.8 : 0.35) ? { kind: 'none' } : own
@@ -321,6 +359,14 @@ function attempt(question: string, context: Context, lang: Lang, forced?: string
   // "O efeito de COMP em CUSL": dois constructos do projeto pedem o caminho entre eles.
   if (found.length > 1 && [...score.keys()].every((k) => broad.has(k) || tool.has(k)) && !score.has('valorp') && !score.has('grupos')) { score.set('caminho', 5); add(read, 'meu', 3) }
 
+  // Dados tortos: dois grupos pedem um teste, três ou mais pedem outro.
+  if (/\b(nao (sao |e )?(normais|normal)|sem (distribuicao )?normal(idade)?|tortos?|non ?normal|not normal(ly distributed)?|without normality|skewed)\b/.test(normal)) {
+    if (/\b([3-9]|tres|quatro|cinco|seis|varios|varias|three|four|five|six|several|more than two|mais de (dois|2)) \w+/.test(normal)) score.set('kruskal', 9)
+    else if (/\b(2|dois|duas|two) (grupos|turmas|groups|classes)\b/.test(normal)) score.set('mann', 9)
+  }
+  // "r = 0,4 é forte?"
+  if (!score.size && /\br (= ?|de |of |deu )?0?\.\d/.test(normal)) score.set('correlacao', 5)
+
   if (!score.size && values.length === 1 && famous[values[0]]) score.set(famous[values[0]], 2)
   if (forced) { score.clear(); score.set(forced, 99) }
   const ranked = [...score].sort((a, b) => b[1] - a[1])
@@ -379,9 +425,12 @@ const judging: Record<Lang, RegExp> = {
 /** Palavras que quase sempre decidem a intenção. */
 const strong: Record<Lang, [Intent, RegExp][]> = {
   pt: [
+    ['oque', /^(e )?que (teste|analise|indice|medida|negocio|coisa) (e|sao) (o |a |esse |essa |isso )*assunto$/],
     ['oque', /^(e |mas )?(o que (e|sao|significa|quer dizer)|me explica( o que e)?|explique|defina|conceito de|definicao de) (o |a |os |as |um |uma |esse |essa )*(teste |metodo |analise |indice |coeficiente |tal )*(de |do |da )?assunto( (e|ou) (o |a )?(assunto|outro))?$|^(o |a )?assunto (e|significa|quer dizer) o que$/],
     ['ler', /\b(contem|inclui|passa pelo|cruza|tem) (o |um )?zero\b/],
     ['relatar', /\b(relat(o|ar|amos|ei|a)|report(o|ar)|redi[jg]\w+|escrev\w+|descrev\w+|(no|na|para o|para a) (texto|artigo|tese|dissertacao|metodo|metodologia))\b/],
+    ['quando', /\b(que|qual) (o )?(teste|analise|tecnica|metodo|modelo|estatistica) (eu |que )*(uso|usar|devo|faco|fazer|serve|escolho|aplico|certo)\b|, (que|qual) (teste|analise|modelo)$/],
+    ['melhorar', /\b(como|da para|posso|quero|preciso) (eu |que eu |faco para |fazer para )*(subir|subo|aumentar|aumento|elevar|melhorar|melhoro|baixar|baixo|reduzir|reduzo|diminuir|diminuo|consertar|conserto|corrigir|corrijo|resolver|resolvo)\b/],
     ['fonte', /\b(autor(es)?|referencias?|quem (disse|diz|propos|criou|fala|falou|inventou|recomenda|definiu)|de onde (vem|saiu|tiraram)|cito|citar|fonte)\b/],
     ['meu', /\b(algum\w*|quais|qual|houve|teve|tem) .*(no|do) meu modelo\b|\balgu(m|ma) (par|assunto|item|constructo|indicador)\b/],
   ],
@@ -389,6 +438,8 @@ const strong: Record<Lang, [Intent, RegExp][]> = {
     ['oque', /^(and |so |but )?(what (is|are|does)|explain|define|meaning of|definition of) (an? |the )*(test of |analysis of )?assunto( mean| stand for| measure)?$|^assunto (meaning|definition)$/],
     ['ler', /\b(includes?|contains?|cross(es)?) zero\b/],
     ['relatar', /\b(report(ing|ed)?|write( up)?|wording|describe|in (my|the) (paper|thesis|text|methods?))\b/],
+    ['quando', /\b(which|what) (is the right )?(test|analysis|technique|method|model|statistic|regression)\b(?! (is|was|did)\b)/],
+    ['melhorar', /\bhow (do|can|could|should) i (bring|get|raise|increase|improve|lower|reduce|fix|solve|boost|cut)\b|\bhow to (raise|increase|improve|lower|reduce|fix|solve|boost)\b/],
     ['fonte', /\b(authors?|references?|citation|cite|who (said|says|proposed|recommends|came|invented)|come from|came from|source)\b/],
     ['meu', /\b(is|are|was|were|do|does|did) (there |any |i have )*.*\b(in|of) my (model|data)\b|\bis any (pair|item|construct)\b/],
   ],
@@ -397,7 +448,8 @@ const strong: Record<Lang, [Intent, RegExp][]> = {
 export function mask(plain: string[], hits: { topic: string; from: number; to: number }[], topic: string): string {
   const out = [...plain]
   // O casamento mais fraco não apaga palavras que dizem o que a pessoa quer.
-  for (const h of hits.filter((x) => !tool.has(x.topic)).sort((a, b) => Number(a.topic === topic) - Number(b.topic === topic)))
+  // "How do I report" é o pedido de como escrever, e não a página Relatório.
+  for (const h of hits.filter((x) => !tool.has(x.topic) && !(x.topic === 'relatorio' && topic !== 'relatorio')).sort((a, b) => Number(a.topic === topic) - Number(b.topic === topic)))
     for (let i = h.from; i < h.to; i++) out[i] = i === h.from ? (h.topic === topic ? 'assunto' : 'outro') : ''
   return out.filter(Boolean).join(' ')
 }
@@ -410,7 +462,7 @@ function pickIntent(topic: string, masked: string, read: Map<Intent, number>, co
   const p = scoreIntent(masked, lang)
   if (named || (read.get('meu') ?? 0) >= 8) p.set('meu', (p.get('meu') ?? 0) * 2.5)
   for (const [k, n] of p) if (!has(topic, k)) p.set(k, k === 'meu' ? 0 : n * 0.3)
-  for (const [k, re] of strong[lang]) if (re.test(masked)) for (const [j, v] of p) p.set(j, j === k ? v * 6 + 0.3 : v * 0.5)
+  for (const [k, re] of strong[lang]) if (re.test(masked)) for (const [j, v] of p) p.set(j, j === k ? v * 6 + 0.6 : v * 0.5)
   const cited = values.map((v) => verdict(topic, v)).find((v) => v !== null)
   const asked = [...p].sort((a, b) => b[1] - a[1])[0][0]
   if (cited && ['corte', 'ler', 'melhorar', 'meu', 'oque', 'quando'].includes(asked)) {

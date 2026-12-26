@@ -914,3 +914,31 @@ qual X tem o maior Y no meu modelo
 quais X estão muito parecidos
 nada de X no meu modelo
 quais X carregam mal
+[fazer]
+como avalio X aqui
+como avalio X do modelo
+como testo X na ferramenta
+[quando]
+quando troco X por Y
+com Y qual X
+que X uso para Y
+[melhorar]
+X não foi significativo, removo
+X não deu certo, tiro
+[corte]
+X de num eu excluo ou deixo
+X num, posso manter
+X negativo é ruim
+quantos X devo reter
+[oque]
+o que o X verifica
+o que o teste X verifica
+que análise é X
+que teste é X
+que índice é X
+por que preciso fazer X
+por que se faz X
+[ler]
+X significativo, e agora
+quando X é parcial e quando é total
+X diz respostas diferentes

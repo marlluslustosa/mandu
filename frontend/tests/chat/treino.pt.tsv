@@ -213,7 +213,7 @@ descritivas:fazer	como vejo média e desvio padrão
 descritivas:fazer	quero um histograma
 fatorial:oque	para que serve a análise fatorial exploratória
 fatorial:fazer	como faço afe
-nfatores:corte	quantos fatores devo extrair
+nfatores:corte|nfatores:fazer	quantos fatores devo extrair
 kmo:corte	kmo mínimo
 kmo:oque	o que é kmo
 kmo:corte	kmo 0,62 é bom?

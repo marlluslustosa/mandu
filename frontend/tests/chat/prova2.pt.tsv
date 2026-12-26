@@ -1,0 +1,264 @@
+# escrita
+ave:oque	me explica o que é essa tal de AVE
+ave:corte	a AVE tem que dar quanto no mínimo?
+ave:corte	ave 0,48 passa?
+ave:melhorar	minha AVE deu baixa, o que eu tiro?
+ave:meu	como ficou a AVE dos meus constructos?
+convergente:oque	validade convergente serve pra quê
+convergente:relatar	como descrevo a validade convergente no artigo
+alfa:corte	alfa de cronbach 0,68 é aceitável?
+alfa:melhorar	meu alfa deu 0,5, tem salvação?
+alfa:fonte	que autor eu cito pro alfa de cronbach?
+alfa:fazer	quero rodar o alfa das minhas perguntas, onde é
+rhoc:oque	o que significa confiabilidade composta
+rhoc:corte	confiabilidade composta de 0,97 é problema?
+rhoa:oque	o que é esse rho_a
+carga:corte	carga fatorial de 0,55 eu excluo ou deixo?
+carga:meu	quais itens meus estão com carga baixa?
+carga:melhorar	um indicador ficou com carga 0,3, e agora?
+peso:ler	como leio os pesos externos
+peso:melhorar	peso do indicador formativo não foi significativo, removo?
+htmt:corte	até quanto o htmt pode ir
+htmt:meu	meu htmt está dentro do limite?
+htmt:melhorar	htmt passou de 0,9, como resolvo
+discriminante:oque	pra que serve validade discriminante?
+discriminante:meu	tenho problema de validade discriminante no meu modelo?
+fornell:ler	como se lê a tabela de fornell-larcker
+fornell:fonte	de quem é o critério da raiz da AVE maior que as correlações?
+cruzada:oque	o que são cargas cruzadas
+vif:corte	vif de 4,2 é alto?
+vif:melhorar	o que fazer quando o vif dá muito alto
+vif:meu	tem colinearidade nos meus dados?
+caminho:ler	o coeficiente deu 0,23, o que isso quer dizer na prática?
+caminho:ler	coeficiente negativo quer dizer o quê
+hipotese:meu|caminho:meu	quais das minhas hipóteses se sustentaram?
+hipotese:melhorar	minha hipótese foi rejeitada, o que eu faço?
+hipotese:relatar	como apresento o teste de hipóteses na dissertação
+valorp:oque	o que é valor de p, em palavras simples
+valorp:corte	p de 0,06 dá pra aceitar?
+ic:ler	intervalo de confiança com zero dentro significa o quê?
+bootstrap:oque	por que preciso fazer bootstrapping?
+bootstrap:corte	quantas reamostragens devo usar: 5000 ou 10000?
+bootstrap:fazer	onde clico pra fazer o bootstrap
+bootstrap:relatar	como escrevo que usei bootstrapping na metodologia
+r2:corte	r quadrado de 0,18 é muito baixo?
+r2:meu	quanto meu modelo explica da lealdade?
+r2:ler	o que quer dizer r² = 0,42
+r2aj:oque|dif:r2+r2aj	pra que existe o r2 ajustado
+f2:corte	f2 de 0,02 é pequeno?
+f2:oque	o que o f² mede
+q2:oque	o que é o q²
+q2predict:corte|q2predict:ler	q2 predict negativo é ruim?
+plspredict:fazer	como avalio o poder preditivo do modelo aqui
+cvpat:oque	que teste é esse cvpat
+srmr:corte	srmr 0,09 tá bom?
+srmr:meu|ajusteexato:meu	meu modelo tem bom ajuste?
+nfi:corte	qual nfi é aceitável
+indireto:oque	o que é um efeito indireto
+total:oque	efeito total é a soma de quê?
+mediacao:ler	como sei se a mediação é parcial ou completa?
+mediacao:fazer	como testo mediação no mandu
+mediacao:meu|indireto:meu	deu mediação no meu modelo?
+moderacao:fazer	quero colocar idade como moderadora, como faz?
+moderacao:ler	como interpreto o gráfico de moderação
+moderacao:oque	o que é variável moderadora
+dif:mediacao+moderacao	mediação e moderação são a mesma coisa?
+dif:reflexivo+formativo	como sei se meu constructo é reflexivo ou formativo?
+formativo:oque	o que é constructo formativo
+ordem:fazer	como monto um constructo de segunda ordem
+ordem:quando	quando vale a pena usar constructo de ordem superior?
+itemunico:quando	posso ter constructo com uma pergunta só?
+quantositens	com quantas perguntas eu meço cada constructo?
+constructo:oque	o que é constructo?
+indicador:oque	o que é um indicador
+sem:oque	o que é modelagem de equações estruturais
+pls:quando	quando escolho PLS em vez de outra técnica?
+dif:pls+cbsem	pls ou amos, qual uso?
+cbsem:fazer	a ferramenta faz CB-SEM igual ao lavaan?
+amostra:corte|amostra:quando	100 respondentes bastam?
+amostra:fazer	onde calculo o tamanho da amostra
+poder:oque	o que é poder estatístico
+vies:oque	o que é viés do método comum
+vies:fazer	como verifico common method bias aqui
+ipma:ler	como leio o mapa de importância e desempenho
+ipma:fazer	onde tá o IPMA
+grupos:fazer	quero comparar homens e mulheres no modelo
+micom:quando	preciso mesmo fazer micom antes da multigrupo?
+fimix:oque	pra que serve o fimix
+nca:oque	que análise é a NCA
+nca:ler	como interpreto a linha de teto da nca
+qca:oque	o que é fsQCA
+curvas:fazer	como testo se a relação é em forma de U
+copula:oque	o que é cópula gaussiana
+cta:quando	quando uso o cta-pls
+testet:quando	que teste uso pra comparar a média de dois grupos?
+testet:fazer	onde faço teste t
+testet:meu	qual foi o resultado do meu teste t?
+anova:oque	para que serve a anova
+anova:quando	posso usar anova com 3 grupos de tamanhos diferentes?
+posthoc:oque	o que é teste post hoc
+levene:ler	levene deu significativo, e agora?
+levene:oque	o que o teste de levene verifica
+mann:quando	quando troco o teste t pelo mann-whitney?
+kruskal:quando	dados não normais e 4 grupos, qual teste?
+antesdepois:quando|antesdepois:fazer	medi as mesmas pessoas antes e depois do curso, que teste uso?
+wilcoxon:oque	teste de wilcoxon é o quê
+efeito:oque	o que é tamanho de efeito
+efeito:corte	d de cohen 0,4 é grande?
+quiquadrado:quando	tenho sexo e se comprou ou não, qual teste mostra se tem relação?
+quiquadrado:relatar	como reporto o qui-quadrado
+fisher:quando	quando se usa o exato de fisher
+correlacao:corte|pearson:corte	correlação de 0,35 é fraca?
+dif:pearson+spearman	pearson ou spearman?
+regressao:ler	como leio a tabela da regressão
+regressao:fazer	como faço regressão múltipla
+logistica:quando	minha variável dependente é sim ou não, o que uso?
+odds:ler	odds ratio de 1,8 significa o quê
+contagem:quando	minha dependente é número de visitas ao médico, qual modelo?
+normalidade:fazer	como vejo se meus dados são normais
+normalidade:corte	shapiro-wilk p = 0,01, é normal?
+normalidade:quando	pls exige normalidade?
+ausentes:fazer	o que faço com respostas em branco na planilha
+ausentes:corte	quantos por cento de dado faltante é tolerável
+atipicos:fazer	como acho outliers
+atipicos:melhorar	devo apagar os outliers?
+descritivas:fazer	onde vejo média e desvio padrão
+fatorial:quando	quando faço análise fatorial exploratória
+nfatores:corte|nfatores:fazer	como decido quantos fatores ficam?
+kmo:corte	kmo 0,62 serve
+omega:oque	ômega de mcdonald é o quê
+dif:alfa+omega	alfa ou ômega, qual relato?
+escala:fazer	como somo os itens pra fazer um escore da escala
+likert:quando	likert pode ser tratada como numérica?
+rede:oque	o que é análise de rede psicológica
+rede:fazer	como desenho a rede dos sintomas
+centralidade:ler	o que significa um nó com força alta
+redeestavel:corte	qual cs-coefficient é aceitável
+classes:oque	o que é análise de classes latentes
+tri:oque	o que é a teoria de resposta ao item
+concordancia:quando|kappa:quando	dois juízes avaliaram os mesmos textos, como meço se concordam?
+kappa:corte	kappa de 0,55 é bom?
+icc:oque	o que é ICC
+roc:corte	auc de 0,72 é boa?
+sobrevivencia:oque	pra que serve kaplan-meier
+cox:ler	hazard ratio de 2 quer dizer o que
+meta:oque	o que é meta-análise
+heterogeneidade:corte	i2 de 80% é muito?
+funil:ler	como leio o gráfico de funil
+serie:quando	tenho vendas por mês, como prevejo os próximos?
+did:oque	o que é diferença em diferenças
+propensao:oque	o que é escore de propensão
+multinivel:quando	alunos dentro de escolas, qual análise?
+painel:oque	o que é cross-lagged
+qualteste	não sei qual análise usar, me ajuda
+# escrita: uso da ferramenta
+importar	como coloco minha planilha aqui dentro
+importar	aceita arquivo do spss?
+palavras	minhas respostas estão em texto, tipo concordo e discordo
+desenhar	como crio um constructo novo na tela
+conectar	como puxo a seta de um pro outro
+apagar	como removo uma seta
+desfazer	apaguei sem querer, dá pra voltar?
+renomear	como troco o nome do constructo
+organizar	meu desenho tá todo bagunçado
+figura	quero a imagem do modelo pra colocar no word
+calcular	como rodo o modelo?
+bloqueado	o botão de calcular não funciona
+sumiu	meu projeto desapareceu
+exportar	como passo o relatório pro word
+salvar	onde meu trabalho fica guardado?
+salvar	como levo meu projeto pra outro computador
+privacidade	alguém vê os dados que eu coloco aqui?
+seminternet	funciona offline?
+instalar	preciso instalar alguma coisa?
+celular	dá pra usar no telefone?
+idioma	tem em inglês?
+videos	tem tutorial em vídeo?
+exemplos	quero testar com um exemplo pronto
+smartpls	consigo abrir meu arquivo do smartpls?
+codigor	como pego o script em R
+citar	como coloco a ferramenta nas referências?
+sobre	é de graça mesmo?
+mandu	por que esse nome Mandu?
+contato	achei um erro, falo com quem?
+inverter	tenho uma pergunta com sentido negativo, como inverto
+juntar	como faço a média de três colunas
+filtrar	quero analisar só quem é mulher
+escores	como baixo os escores dos constructos
+demora	tá demorando muito, é normal?
+sinal	o que quer dizer o vermelho na tabela
+chat	você é uma inteligência artificial?
+guiada	por onde eu começo?
+# escrita: conversa que continua
+ave:corte	o que é ave? >> e quanto tem que dar?
+htmt:fonte	qual o limite do htmt >> de onde saiu isso?
+alfa:melhorar	alfa de 0,55 é ruim? >> como aumento?
+r2:relatar	o que é r2 >> e como escrevo isso
+testet:fazer	o que é teste t >> onde eu faço
+vif:corte	o que é ave >> e o vif, qual o limite?
+mediacao:oque	o que é moderação? >> e mediação?
+bootstrap:quando|bootstrap:fazer	o que é bootstrapping >> quando eu uso
+# escrita: fora do assunto
+nada	qual o melhor restaurante de fortaleza
+nada	me ajuda a escrever um poema pra minha mãe
+nada	quem ganhou o jogo ontem?
+nada	como faço bolo de cenoura
+nada	qual a capital da austrália
+nada	escreve a introdução da minha tese
+nada	quanto tá o dólar hoje
+nada	como instalo o windows
+nada	me recomenda um filme
+nada	como peço a prorrogação do mestrado?
+nada	traduz esse texto pra mim
+nada	qual o sentido da vida
+# real: títulos do Stack Exchange, em ordem, traduzidos
+efeito:oque|correlacao:relatar|efeito:relatar|correlacao:oque|efeito:ler	Como relatar as medidas de tamanho de efeito r e r ao quadrado, e qual é uma explicação não técnica delas?
+did:quando|did:oque|nada	Diferença em diferenças tripla
+nada	Tamanho de efeito do Q de Cochran
+nada|sobrevivencia:ler|cox:ler|cox:quando	Comparar visualmente a curva de Kaplan-Meier com a curva do modelo de Cox
+amostra:corte|amostra:quando|amostra:melhorar|amostra:oque|amostra:ler	Complicações de ter uma amostra muito pequena em um modelo de equações estruturais
+propensao:oque|propensao:quando|propensao:fazer|nada	Pareamento por escore de propensão com reposição
+peso:ler	Como interpretar os pesos de um modelo PLS SEM
+convergente:melhorar|carga:melhorar|tirarindicador|convergente:relatar|discriminante:melhorar|carga:relatar|nada	Como justificar a validade de constructo quando itens são retirados de um instrumento consagrado?
+valorp:corte|valorp:ler	O que podemos concluir quando o valor p = 0,054 neste problema com intervalo de confiança de 95%?
+nada	Testar a significância da diferença das diferenças do R² ajustado
+nada	Distância logit máxima para pareamento por escore de propensão
+nada	Pareamento por escore de propensão: análise dentro de subamostras
+moderacao:ler|nada	Interpretação da interação em modelo de efeitos fixos
+quiquadrado:oque|nada	Dúvida sobre a fórmula de cálculo do qui-quadrado
+atipicos:melhorar|atipicos:fazer|atipicos:quando	Remover outliers tirando a média?
+tri:oque|nada	Formulação padrão da TRI de dois parâmetros
+nada|did:quando	Diferença em diferenças de efeitos fixos com dados de contagem
+nada	A medida de tamanho de efeito "coeficiente de correlação por grau de liberdade"
+nada	Kaplan-Meier estendido para curvas de sobrevivência do modelo de Cox com covariáveis que variam no tempo?
+nada|codigor|discriminante:fazer|convergente:fazer|rlocal	Que pacote usar para validade convergente e discriminante no R?
+nada|tri:ler	Adaptação de Poisson do modelo TRI: como interpretar os parâmetros?
+nada	Você pode explicar o código a seguir para detecção e remoção de outliers?
+roc:ler	Como interpretar a curva ROC se meus valores de FPR vão de 0 a 0,02?
+anova:quando|nada	Fazer ANOVA em variáveis limitadas entre 0 e 1
+odds:quando|odds:oque|odds:ler|logistica:ler	Por que se usa a razão de chances ao interpretar a regressão logística?
+posthoc:quando|kruskal:melhorar|kruskal:ler|posthoc:fazer|posthoc:oque|kruskal:fazer|dif:posthoc+kruskal	Escolher o teste post hoc depois do Kruskal-Wallis
+nada|ausentes:oque|ausentes:quando	Intuição por trás dos métodos generativos para imputar dados ausentes
+icc:quando	Dá para fazer correlação intraclasse com avaliadores diferentes e números diferentes de avaliadores por participante?
+amostra:fazer|amostra:corte|nada	Estimar o tamanho da amostra para um tratamento com dado contínuo com muitos zeros
+ausentes:quando|ausentes:fazer|ausentes:melhorar|nada	Aprendizado de máquina e dados ausentes: imputar? E, se sim, quando?
+roc:ler	Interpretação de curva ROC que curva cedo
+icc:quando|nada	O ICC (medidas médias) faz sentido para dados de ordenação forçada? Como interpretar junto com o W de Kendall?
+likert:quando|padronizado:quando|likert:fazer|nada	Centralizar variáveis que usam escala Likert?
+odds:ler	Como calcular a razão de chances por unidade a menos de uma variável contínua
+logistica:quando	Usar regressão logística para uma variável dependente contínua
+efeito:fazer|efeito:oque|anova:fazer|nada	Calcular tamanho de efeito com base em contraste dentro dos grupos (ANOVA)
+nada|odds:ler|odds:oque	Como estimar risco relativo em regressão logística binária multivariada, em vez de razão de chances?
+likert:quando|testet:quando|mann:quando|qualteste	Teste adequado para desfecho em escala Likert e preditor binário
+moderacao:relatar|moderacao:melhorar|moderacao:ler	Relatar uma interação não significativa com análise de inclinações simples?
+discriminanteanalise:quando	Como testo se posso aplicar corretamente a LDA?
+antesdepois:quando|antesdepois:oque|nada	A esfericidade (suposição da ANOVA de medidas repetidas) exige que as covariâncias entre os escores de diferença sejam iguais?
+vif:ler|vif:oque|vif:quando|vif:melhorar|moderacao:quando	Pergunta de iniciante sobre VIF e interações
+nada	Como modelar uma combinação de erro de medida e dados ausentes em R e Stan
+normalidade:fazer|regressao:quando	Verificar a normalidade dos resíduos
+nada	Igualar o Kaplan-Meier da planilha com o pacote lifelines do Python
+anova:quando|anova:melhorar	Posso confiar no resultado de uma ANOVA de um fator com muitos tratamentos, cada um com poucas repetições
+padronizado:oque|padronizado:fazer|nada|padronizado:quando	Como converter os coeficientes estruturais do SMART-PLS de padronizados (correlação) para não padronizados?
+vif:ler|nada|vif:melhorar	VIFs e índices de condição dão respostas diferentes sobre multicolinearidade
+nada	Amostragem condicional para validação cruzada
+logistica:quando|vif:fazer	Como verificar a suposição de linearidade do logit na regressão logística, e a multicolinearidade, quando meus preditores são todos binários?

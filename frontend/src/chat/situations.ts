@@ -161,6 +161,23 @@ filtrar | excluir quem respondeu errado | tirar quem não prestou atenção
 relatorioanalise | gera um relatório para eu mandar ao orientador
 dif_item:oque | a pergunta favorece um grupo
 mandu | por que esse nome | de onde vem o nome | quem é o índio do nome | o que quer dizer mandu
+carga:meu | quais dos meus itens estão com carga ruim | quais perguntas estão atrapalhando o constructo | algum item meu está abaixo do limite
+juntar | média de três colunas | média de várias perguntas em uma coluna só | somar duas colunas | calcular a média por linha
+calcular | rodar o modelo | fazer o cálculo do modelo | clicar para calcular | como executo tudo
+celular | abre no iphone | abre no android | funciona no tablet | usar no ipad
+conectar | quero que um aponte para o outro | fazer x apontar para y | ligar dois círculos com a seta
+rede:oque | psychological network analysis | network analysis
+filtrar | excluir alguns respondentes | tirar algumas pessoas da análise | retirar um grupo da amostra
+importar | baixei as respostas do google forms | tenho uma planilha do google | meu arquivo é csv | abrir arquivo do excel aqui
+discriminante:oque | saber se meus constructos são diferentes um do outro | ver se dois constructos medem coisas diferentes
+modelos:fazer | comparar dois modelos e ver qual é melhor | tenho dois modelos concorrentes | decidir entre dois modelos meus
+alfa:melhorar | as perguntas não combinam entre si | as perguntas do questionário não conversam entre si
+descritivas:fazer | tabela com a frequência de cada resposta | perfil da amostra | quantos homens e mulheres responderam | porcentagem de cada resposta
+grupos:fazer | ver se o modelo é diferente para homens e mulheres | rodar o modelo separado por grupo e comparar | comparar os caminhos entre dois países
+sinal | bolinha vermelha na tabela | o que é o ponto de exclamação amarelo
+salvar | abrir meu projeto em outro notebook | perco tudo se fechar o navegador | baixar o arquivo do projeto
+contato | mandar uma sugestão | reportar um bug | a ferramenta tem um defeito
+versoes | guardar uma cópia do modelo antes de mexer | testar outra versão do modelo sem perder esta
 `,
   en: `
 comparar:fazer | compare the scores of boys and girls | compare men and women | compare two groups | is the average different between men and women | see if one group is higher than another | differences in subscales by gender | compare public and private schools | do groups differ
@@ -302,5 +319,47 @@ htmt:meu | which constructs are too similar in my model
 demora | bootstrapping takes forever | it takes too long
 calcular | how do I run it | run the model for me
 mandu | why this name | where does the name come from
+carga:meu | which of my items load poorly | which items are weak in my model | are any of my items below the limit | which questions hurt the construct
+juntar | average of three columns | mean of several questions in one column | add two columns together | calculate a mean per row
+calcular | run the model | how do I calculate everything | get the results of the model | press to calculate
+celular | does it open on iphone | does it open on android | use it on a tablet | mobile version
+conectar | make x point to y | join two circles with an arrow | how do I link them
+filtrar | leave some respondents out | remove some people from the analysis | analyze part of the sample | keep only one group
+importar | I downloaded my google forms answers | my file is a csv | open an excel file here | bring my data in | load my dataset | which file formats are accepted
+discriminante:oque | are my constructs different from each other | do two constructs measure different things
+modelos:fazer | compare two models and see which is better | I have two competing models | decide between two models
+alfa:melhorar | my questions do not go together | my questions do not hang together
+descritivas:fazer | table with the frequency of each answer | sample profile | how many men and women answered | percentage of each answer | mean and standard deviation of my columns
+grupos:fazer | is the model different for men and women | run the model by group and compare | compare paths between two countries | compare two countries in the model | compare men and women in the model
+sinal | red mark in the table | what is the yellow exclamation point | what do the colors mean
+salvar | open my project on another laptop | do I lose everything if I close the browser | download the project file | where are my projects kept | does it save by itself
+contato | send a suggestion | report a bug | something is broken | contact the author
+versoes | keep a copy of the model before changing it | try another version of the model
+bloqueado | the calculate button does nothing | it will not let me calculate | the button is grey | why is calculate disabled
+sumiu | my project is gone | I lost my model | where did my project go
+instalar | do I need to install anything | do I need to download a program | is there an installer
+idioma | change the language | is there a portuguese version | switch to portuguese
+videos | is there a video tutorial | do you have videos | watch a demonstration
+exemplos | I want to try with sample data | is there an example dataset | open a ready made example
+smartpls | I come from smartpls | import a smartpls file | same results as smartpls
+codigor | get the r script | export the r code | reproduce in r
+citar | what is the citation for this software | how should I reference mandu | reference for the methods section
+sobre | who built this | how much does it cost | is there a paid version | is it open source
+mandu | why is it called mandu | who is mandu ladino | where does the name come from
+privacidade | is my data sent to a server | can someone else see my data | is it confidential
+seminternet | can I use it offline | does it need internet | works on a plane
+demora | it is taking forever | why is it so slow | is it frozen
+figura | save the diagram as an image | picture of the model for my thesis | export the figure in high resolution
+organizar | tidy the drawing | align the constructs | the drawing is a mess | line things up
+renomear | change the name of a construct | rename a variable
+apagar | remove an arrow | delete a construct | get rid of an arrow
+desfazer | I deleted it by accident | go back one step | revert the last change
+inverter | negatively worded question | reverse coded item | flip the scale of an item
+palavras | my answers are text not numbers | answers like agree and disagree | convert words to numbers
+escores | download the construct scores | get a score per person | save latent scores
+guiada | where should I begin | I am new to this | walk me through it | guide me step by step
+qualteste | help me choose an analysis | what kind of analysis fits my study | no idea which statistic to use | I am not sure which test is right
+chat | are you a robot | am I talking to a person | are you chatgpt | who writes your answers
+correlacao:corte | is r of 0.4 strong | how strong is a correlation of 0.3
 `,
 }

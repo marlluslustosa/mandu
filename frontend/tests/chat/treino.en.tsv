@@ -57,7 +57,7 @@ normalidade:fazer	how to test for normality
 ausentes:melhorar|ausentes:fazer	how to handle missing data
 atipicos:melhorar	should I remove outliers
 fatorial:oque	what is exploratory factor analysis
-nfatores:corte	how many factors should I keep
+nfatores:corte|nfatores:fazer	how many factors should I keep
 kmo:corte	minimum kmo
 rede:oque	what is a psychological network
 classes:corte	how many latent classes
