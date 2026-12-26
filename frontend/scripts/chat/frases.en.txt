@@ -645,3 +645,39 @@ how can I bring X down
 how can I get X up
 my X is below num, what should I do
 X was not significant
+[quando]
+when should I remove a X
+when to use X instead of Y
+can I use X with num answers
+does X prove causation
+is X allowed
+is it worth doing X
+[ler]
+what does a X of num mean
+does X = num mean the model explains
+X from num to num, what do I conclude
+[meu]
+are all my X above num
+did any of my constructs fail on X
+which pairs had a X problem
+how many of my X held up
+which of my X passed
+[corte]
+X has to be above what
+my X has to be higher than what
+how many people per group for X
+is a lower X better
+size of X samples
+[fazer]
+how do I get X between two columns
+how do I obtain X
+[melhorar]
+the assumptions of X were not met
+the residuals of X are not normal
+X ended up at num, how do I rescue it
+[fonte]
+whose rule is num num num for X
+whose idea is X
+[oque]
+X, what is that
+remind me what X is

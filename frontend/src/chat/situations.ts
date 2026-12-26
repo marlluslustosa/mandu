@@ -193,6 +193,25 @@ posthoc:quando | depois da anova preciso fazer mais algum teste | a anova deu di
 srmr:meu | meu modelo se ajusta bem | o ajuste do meu modelo está bom
 relatorio:meu | meu modelo está bom | posso confiar no meu modelo | meu modelo passou em tudo | o que falta no meu modelo | tem algo errado nos meus resultados
 r2:meu | quanto o meu modelo explica | quanto da satisfação é explicado no meu modelo
+sumiu | meu modelo não aparece mais | o desenho sumiu da tela
+rlocal | rodar no meu próprio R | usar o R do meu computador
+contato | quero sugerir uma melhoria | tenho uma ideia para a ferramenta | falar com quem fez
+conectar | desenhar as hipóteses no modelo | fazer a ligação entre os constructos
+escala:oque | o que é um escore somado | nota total da escala
+likert:fazer | analisar perguntas de 1 a 5 | respostas de 1 a 7 como analiso
+efeito:ler | d de 0,8 significa o quê | d de 0,3 quer dizer o quê
+desfazer | fiz besteira como volto | fiz bobagem no desenho | estraguei o modelo quero voltar | cometi um erro
+filtrar | usar somente os respondentes de uma cidade | só quem respondeu tudo | separar uma parte da amostra | quero só os casados
+semente | o resultado muda um pouquinho toda vez | rodei de novo e deu número diferente | o valor p muda cada vez que rodo
+celular | abre no iphone | abre no ipad | tem aplicativo para android | funciona no smartphone
+inverter | uma questão está ao contrário das outras | item reverso | pergunta com sentido oposto | escala invertida
+importar | meu arquivo não abre | o csv veio tudo em uma coluna só | os acentos saíram errados | quais formatos aceita | trazer dados do formulário | importar base do survey monkey
+exportar | baixar relatório em pdf | mandar para o orientador | gerar um documento | planilha com os resultados
+privacidade | os dados ficam no meu computador | vocês guardam minha planilha | é confidencial | respeita a lgpd
+instalar | funciona direto no navegador | roda no windows e no mac | precisa de licença ou instalação
+salvar | onde fica gravado | salva automático | backup do projeto | mudar de computador
+videos | tem vídeo ensinando | aula gravada | assistir uma demonstração
+sobre | quem é o autor da ferramenta | é gratuito | tem versão paga | qual universidade fez
 `,
   en: `
 comparar:fazer | compare the scores of boys and girls | compare men and women | compare two groups | is the average different between men and women | see if one group is higher than another | differences in subscales by gender | compare public and private schools | do groups differ
@@ -391,5 +410,26 @@ srmr:meu | does my model fit well | is my model fit good
 relatorio:meu | is my model good | can I trust my model | did my model pass | what is wrong with my results
 r2:meu | how much does my model explain
 amostra:corte | how many people should answer my survey | how many responses should I collect | how many participants are enough
+sumiu | my model does not show up anymore | the drawing is gone from the screen
+rlocal | run it in my own R | use the R on my computer
+contato | I want to suggest an improvement | I have an idea for the tool | talk to the developer
+conectar | draw the hypotheses in the model | connect the constructs
+escala:oque | what is a sum score | total score of a scale
+likert:fazer | analyze 1 to 5 questions | answers from 1 to 7 how do I analyze them
+exemplos | is there a sample dataset | example data to practice
+apagar | delete a construct I made by mistake | erase something from the drawing
+amostra:fazer | estimate the sample size from a previous study | calculate how many people I need
+desfazer | I did something wrong how do I go back | I broke the model | I made a mistake
+filtrar | use only respondents from one city | only those who answered everything | split off part of the sample
+semente | the result changes a little every time | I ran it again and got a different number | p value changes each run
+celular | is there an android app | does it work on a smartphone | works on ipad
+inverter | one question goes the opposite way | item worded in the opposite direction | inverted scale
+importar | my file does not open | the csv came in as one column | accents look wrong | bring data from a survey
+exportar | download the report as pdf | send it to my advisor | generate a document | spreadsheet with the results
+privacidade | do the data stay on my computer | do you keep my spreadsheet | is it gdpr compliant
+instalar | does it run in the browser | works on windows and mac
+salvar | where is it stored | autosave | back up the project | switch computers
+videos | is there a video lesson | watch a demo
+sobre | who is the author of the tool | is it free of charge | which university made it
 `,
 }

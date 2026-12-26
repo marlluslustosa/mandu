@@ -89,10 +89,10 @@ const thanks: Record<Lang, RegExp> = {
   en: /\b(thanks|thank you|thx|cheers|appreciate it|obrigado)\b|^(perfect|great|got it|ok|okay|awesome|cool|nice)( |$)(thanks|got it| )*$/,
 }
 const versus: Record<Lang, RegExp> = {
-  pt: /\bdiferenca|\bdiferem?\b|\bdiferente de|\bversus\b|\bvs\b| x |^ por que \w+ e nao |\bcompara(do|cao|r) (com|entre)|\bmesma coisa\b|\biguais\b|\bigual (a|ao)\b| ou |\bem vez d|\bno lugar d|\binves d|\bmelhor (que|do que)\b|\bao inves|\bcontra\b|\bmesm[oa] que\b/,
+  pt: /\bdiferenca|\bdiferem?\b|\bdiferente de|\bversus\b|\bvs\b| x |^ por que \w+ e nao |\bcompara(do|cao|r) (com|entre)|\bmesma coisa\b|\bna mesma\b|\biguais\b|\bigual (a|ao)\b| ou |\bem vez d|\bno lugar d|\binves d|\bmelhor (que|do que)\b|\bao inves|\bcontra\b|\bmesm[oa] que\b/,
   en: /\bdifferences? (between|from|of)\b|\bdifferent (from|than)\b|\bdifferentiate\b|\brelation(ship)? between\b|\bversus\b|\bvs\b| x |^ why \w+ and not |\bcompared (to|with)\b|\bsame (as|thing)\b| or |\binstead of\b|\brather than\b|\bbetter than\b|\bdistinguish/,
 }
-const asksDifference: Record<Lang, RegExp> = { pt: /\bdiferencas? (entre|d[eoa]s?)\b|\bdiferem?\b|\bversus\b|\bvs\b| x |\bmesma coisa\b|\biguais\b/, en: /\bdifferences? (between|from)\b|\bversus\b|\bvs\b| x |\bsame thing\b|\bdistinguish/ }
+const asksDifference: Record<Lang, RegExp> = { pt: /\bdiferencas? (entre|d[eoa]s?)\b|\bdiferem?\b|\bversus\b|\bvs\b| x |\bmesma coisa\b|\bna mesma\b|\biguais\b/, en: /\bdifferences? (between|from)\b|\bversus\b|\bvs\b| x |\bsame thing\b|\bdistinguish/ }
 
 const indexes: Partial<Record<Lang, Index>> = {}
 function indexOf(lang: Lang): Index {
@@ -212,8 +212,8 @@ const circumstance: Record<Lang, Set<string>> = {
   en: new Set('in for using with when within on under without during'.split(' ')),
 }
 const refers: Record<Lang, RegExp> = {
-  pt: /^(e )?(como|onde|quando) (eu )?(faco|rodo|calculo|uso|vejo|acho|testo|leio|interpreto|relato|escrevo|melhoro|resolvo|corrijo) (isso|ele|ela|esse|essa|esse teste|essa analise)?( aqui)?$|^(e )?(quem (disse|falou|definiu)|de onde (saiu|vem|tiraram)|qual a fonte|segundo quem)( isso)?$|^(e )?(para que serve|quando uso|como escrevo|qual o (minimo|limite|ideal|criterio)|quanto (tem que|deve) (dar|ser))( isso)?$/,
-  en: /^(and )?(how|where|when) (do|can|should) i (do|run|calculate|use|see|find|test|read|interpret|report|write|improve|fix) (it|this|that|this test)( here| up)?$|^(and )?(says who|who (says|said)( so| that)?|according to whom|where does (it|that|this) come from|source)$|^(and )?(what is it for|what is the (minimum|limit|cutoff|threshold|criterion)|how high should it be)$/,
+  pt: /^(e )?(como|onde|quando) (eu )?(faco|rodo|calculo|uso|vejo|acho|testo|leio|interpreto|relato|escrevo|melhoro|resolvo|corrijo) (isso|ele|ela|esse|essa|esse teste|essa analise)?( aqui)?$|^(e )?(quem (disse|falou|definiu)|(de )?que(m| autor)|segundo que autor|de onde (saiu|vem|tiraram)|qual a fonte|segundo quem)( isso)?$|^(e )?(para que serve|quando uso|como escrevo|qual o (minimo|limite|ideal|criterio)|quanto (tem que|deve) (dar|ser))( isso)?$/,
+  en: /^(and )?(how|where|when) (do|can|should) i (do|run|calculate|use|see|find|test|read|interpret|report|write|improve|fix) (it|this|that|this test)( here| up)?$|^(and )?(says who|(which|what) (author|reference|source)|according to who|who (says|said)( so| that)?|according to whom|where does (it|that|this) come from|source)$|^(and )?(what is it for|what is the (minimum|limit|cutoff|threshold|criterion)|how high should it be)$/,
 }
 const add = (m: Map<Intent, number>, k: Intent, n: number) => { m.set(k, (m.get(k) ?? 0) + n) }
 const followUp: Record<Lang, RegExp> = {
@@ -234,7 +234,8 @@ export function match(question: string, context: Context, lang: Lang): Match {
   const topic = m.kind === 'topic' ? m.topic : m.kind === 'difference' ? m.a : m.topics[0]
   if (strange && !(m.kind === 'topic' && (cards[topic].only || cards[topic].words.some((l) => l.some((w) => normalize(w).includes(strange)))))) return { kind: 'none', near: topic, term: strange }
   const lost = unfamiliar(rest, lang)
-  return lost.length >= (m.kind === 'choices' ? 1 : 2) ? { kind: 'none', near: topic, term: lost.join(', ') } : m
+  // Pedido de uso da ferramenta com uma palavra estranha costuma ser de outro mundo: "escolher um presente".
+  return lost.length >= (m.kind === 'choices' || cards[topic].only ? 1 : 2) ? { kind: 'none', ...(cards[topic].only ? {} : { near: topic, term: lost.join(', ') }) } : m
 }
 const familiar: Partial<Record<Lang, Set<string>>> = {}
 /** Palavras longas que não aparecem em nenhuma ficha, frase ou situação, nem com uma letra trocada. */
@@ -298,7 +299,7 @@ function byWords(question: string, context: Context, lang: Lang): Match {
   if (near && near.topic === named && near.intent && near.score >= 0.8) return to(near.topic, near.intent)
   const [first, ...others] = guess(question, lang)
   // "Perder peso" e "cozinhar" citam palavras daqui, mas a frase inteira é de outro mundo.
-  if (named && first?.topic === 'nada' && first.p >= 0.85) return { kind: 'none' }
+  if (named && first?.topic === 'nada' && first.p >= 0.95) return { kind: 'none' }
   if (clear || follows) return own
   if (!first) return own
   const ruled = named ? ([first, ...others].find((x) => x.topic === named)?.p ?? 0) : 0
@@ -432,6 +433,7 @@ const strong: Record<Lang, [Intent, RegExp][]> = {
     ['quando', /\b(que|qual) (o )?(teste|analise|tecnica|metodo|modelo|estatistica) (eu |que )*(uso|usar|devo|faco|fazer|serve|escolho|aplico|certo)\b|, (que|qual) (teste|analise|modelo)$/],
     ['melhorar', /\b(como|da para|posso|quero|preciso) (eu |que eu |faco para |fazer para )*(subir|subo|aumentar|aumento|elevar|melhorar|melhoro|baixar|baixo|reduzir|reduzo|diminuir|diminuo|consertar|conserto|corrigir|corrijo|resolver|resolvo)\b/],
     ['fonte', /\b(autor(es)?|referencias?|quem (disse|diz|propos|criou|fala|falou|inventou|recomenda|definiu)|de onde (vem|saiu|tiraram)|cito|citar|fonte)\b/],
+    ['meu', /\b(errad[oa]|problema|falta|bom|boa|ruim)\b.*\b(no|do) meu modelo\b/],
     ['meu', /\b(algum\w*|quais|qual|houve|teve|tem) .*(no|do) meu modelo\b|\balgu(m|ma) (par|assunto|item|constructo|indicador)\b/],
   ],
   en: [

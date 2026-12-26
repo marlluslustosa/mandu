@@ -942,3 +942,37 @@ por que se faz X
 X significativo, e agora
 quando X é parcial e quando é total
 X diz respostas diferentes
+[quando]
+quando devo tirar um X
+quando uso X em vez de Y
+compensa fazer X
+X é permitido
+X prova causa
+X serve para Y
+posso confiar em X com poucos casos
+[ler]
+o que quer dizer um X de num
+o que significa um X de num
+o que quer dizer X não significativo
+X de num a num, o que concluo
+[meu]
+todos os meus X passaram de num
+algum X meu reprovou
+quais pares deram problema em X
+quantos X meus deram certo
+algum constructo meu falhou em X
+[corte]
+minha X precisa passar de quanto
+meu X tem que ser maior que quanto
+quantas pessoas por grupo para fazer X
+qual X é melhor, o maior ou o menor
+que tamanho de X é relevante
+[fazer]
+como tiro X entre duas colunas
+como obtenho X
+[melhorar]
+os pressupostos de X não foram atendidos
+os resíduos de X não são normais
+[fonte]
+de quem é a regra de X num num num
+de quem é X
