@@ -61,3 +61,12 @@ test('exemplo pronto com o modelo: a pergunta escolhe o modelo certo do projeto'
   await expect(app.getByRole('heading', { name: /Condições necessárias/ }).first()).toBeVisible({ timeout: 40_000 })
   await expect(app.getByText(/Garanta CUSA antes de investir no resto/)).toBeVisible()
 })
+
+test('tipos de pessoas: respostas 0 e 1 são categorias, e os tipos aparecem', async ({ app }) => {
+  await app.locator('[data-recipe="data:types verbal"]').waitFor({ state: 'attached' })
+  await pick(app, 'data:types verbal')
+  const dialog = app.getByRole('dialog')
+  await expect(dialog).toContainText('serão usadas classes latentes, com 316 pessoas')
+  await dialog.getByRole('button', { name: 'Iniciar' }).click()
+  await expect(app.locator('.report-body')).toContainText(/Separa as pessoas em [2-6] tipos/, { timeout: 60_000 })
+})

@@ -65,10 +65,13 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
   const pick = (key: string, names: string[]) =>
     // Uma coluna só ocupa um lugar.
     setO({ ...o, roles: Object.fromEntries(Object.entries(o.roles).map(([k, v]) => [k, k === key ? names : v.filter((n) => !names.includes(n))])) })
-  const plan = d.plan?.(o, dataset) ?? null
+  // Nos tipos de pessoas, sim ou não em 0 e 1 é categoria: como número, a curva normal não serve e nenhum tipo aparece.
+  const binary = id === 'types' && !o.categorical && (o.roles.items ?? []).length > 2 && o.roles.items.every((n) => columns.some(({ c, levels }) => c.name === n && c.kind === 'number' && levels === 2)) ? o.roles.items : undefined
+  const categorical = o.categorical ?? binary
+  const plan = d.plan?.({ ...o, categorical }, dataset) ?? null
   const ready = d.roles.every((r) => o.roles[r.key].length >= r.min) && !plan?.blocked
   const used = (d.categories ?? []).flatMap((k) => o.roles[k])
-  const codes = d.categories ? columns.filter(({ c, levels }) => c.kind === 'number' && levels > 2 && levels <= 12 && used.includes(c.name)).map(({ c }) => c.name) : []
+  const codes = d.categories ? columns.filter(({ c, levels }) => c.kind === 'number' && levels > (id === 'types' ? 1 : 2) && levels <= 12 && used.includes(c.name)).map(({ c }) => c.name) : []
   const field = (role: Role) => {
     // O resultado já escolhido não aparece entre as explicações.
     const single = d.roles.filter((r) => r.max === 1 && r.key !== role.key).flatMap((r) => o.roles[r.key])
@@ -119,7 +122,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
   const start = async () => {
     set({ dialog: null })
     const numbers = Object.fromEntries(d.fields.map((f) => [f.key, Math.min(f.max, Math.max(f.min, Math.round(Number(o[f.key]) || f.min)))]))
-    const clean = { ...o, ...numbers, ...(o.categorical ? { categorical: o.categorical.filter((c) => codes.includes(c)) } : {}) }
+    const clean = { ...o, ...numbers, ...(categorical ? { categorical: categorical.filter((c) => codes.includes(c)) } : {}) }
     const blocks = d.blocks ? Object.fromEntries(constructs.flatMap((c) => c.items.map((i) => [i, c.name]))) : undefined
     const at = await runData(id, { ...clean, ...(blocks ? { blocks } : {}) }, run)
     if (at) {
@@ -147,7 +150,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
           {codes.length ? (
             <Checks
               role={{ key: 'categorical', label: t('Números que são códigos de categorias', 'Numbers that are category codes'), hint: t('Marque se 1, 2, 3… são só rótulos, como região ou curso.', 'Check if 1, 2, 3… are only labels, such as region or course.'), kind: 'any', min: 0, max: 99 }}
-              columns={codes} chosen={(o.categorical ?? []).filter((c) => codes.includes(c))} onChange={(categorical) => setO({ ...o, categorical })}
+              columns={codes} chosen={(categorical ?? []).filter((c) => codes.includes(c))} onChange={(categorical) => setO({ ...o, categorical })}
             />
           ) : null}
           {d.fields.map((f) => (
