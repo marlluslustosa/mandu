@@ -1,0 +1,79 @@
+# escrita
+ave:melhorar	one of my constructs has an AVE of 0.42, what can I do
+ave:quando	does AVE apply to formative constructs
+alfa:corte	is an alpha of 0.65 ok
+alfa:melhorar	how can I raise Cronbach's alpha
+rhoc:corte	is a composite reliability of 0.97 a problem
+carga:melhorar	three items have loadings below 0.5
+carga:meu	which of my loadings are too low
+htmt:melhorar	HTMT between two constructs is 0.95
+vif:corte	is a VIF of 4 too high
+vif:relatar	how do I report VIF
+caminho:meu	which construct has the strongest effect
+hipotese:meu	was H2 supported
+valorp:corte	what significance level should I use
+ic:ler	my confidence interval includes zero
+bootstrap:oque	why do we need bootstrapping
+bootstrap:relatar	how to describe bootstrapping in my paper
+r2:ler	how to interpret an R² of 0.31
+r2:meu	which construct has the highest r2
+f2:meu	what is my largest f2
+srmr:melhorar	my SRMR is 0.11
+mediacao:ler	indirect effect significant but direct is not
+moderacao:quando	can I use gender as a moderator
+ordem:quando	when to use higher order constructs
+quantositens	can a construct have two items
+amostra:corte	is 80 responses enough
+amostra:relatar	how do I justify my sample size
+vies:oque	what is common method bias
+grupos:fazer	I want to compare public and private schools in the model
+cbsem:fazer	can I run a confirmatory factor analysis here
+nca:fazer	how do I run NCA
+testet:fazer|comparar:fazer	compare the scores of boys and girls
+anova:quando|anova:oque|comparar:quando	I have three groups, which test
+mann:relatar	how to report a Mann-Whitney test
+antesdepois:fazer	how do I compare before and after scores
+quiquadrado:quando	can I use chi-square with a small sample
+correlacao:ler|correlacao:corte	what does a correlation of -0.4 mean
+regressao:relatar	how do I present a regression table
+logistica:oque	what is logistic regression used for
+normalidade:corte	acceptable skewness and kurtosis
+normalidade:quando	does PLS need normal data
+ausentes:corte	how much missing data is acceptable
+atipicos:fazer	how do I find outliers
+fatorial:quando	do I need EFA if the scale is validated
+nfatores:oque	what is parallel analysis
+rede:ler	how do I read the network plot
+classes:relatar	how to report latent profile analysis
+kappa:ler|kappa:corte	kappa is 0.55, what does that mean
+sobrevivencia:oque	what is a Kaplan-Meier curve
+importar	which file formats are accepted
+importar	my data is in Google Forms
+desenhar	how do I put questions inside the circle
+conectar	how to draw an arrow between constructs
+bloqueado	nothing happens when I click calculate
+sumiu	where did my results go
+exportar	I need the tables in Word
+relatorioanalise	can it write the results section for me
+salvar	how do I share the project with my advisor
+privacidade	do you store my participants' answers
+codigor	can I export an R script
+sobre	do I have to pay
+inverter	question 5 is negatively worded
+filtrar	how do I exclude a respondent
+versoes	can I have more than one model in a project
+semente	I ran it twice and got different numbers
+demora	bootstrapping never finishes
+chat	are you an AI
+qualteste	I have a survey and do not know how to analyze it
+nada	what is the weather tomorrow
+nada	recommend me a movie
+nada	who is the president of Brazil
+nada	how do I lose weight
+nada	solve x + 3 = 7
+dif:valorp+efeito	p value or effect size, which matters more
+dif:carga+peso	difference between loadings and weights
+dif:fatorial+cfa	EFA vs CFA
+dif:testet+mann	t test or mann-whitney
+srmr:corte	what is SRMR >> what value is good
+vif:melhorar	what is VIF >> what if it is too high

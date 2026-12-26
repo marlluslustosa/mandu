@@ -1,0 +1,118 @@
+# escrita
+ave:oque	what is AVE
+ave:corte	minimum AVE value
+ave:melhorar	my AVE is too low, what should I do
+ave:meu	what is my AVE
+alfa:corte	acceptable cronbach's alpha
+alfa:melhorar	why is my alpha negative
+rhoc:oque	what is composite reliability
+carga:corte	outer loadings threshold
+carga:melhorar	should I delete an item with loading 0.5
+htmt:corte	what HTMT value is acceptable
+htmt:melhorar	HTMT is above 0.90, how do I fix it
+vif:corte	how high can VIF be
+vif:meu	is there collinearity in my model
+caminho:ler	how do I interpret path coefficients
+hipotese:meu	which hypotheses were supported
+valorp:oque	what does a p value mean
+valorp:corte	is p = 0.07 significant
+ic:oque	what is a confidence interval
+bootstrap:fazer	how do I run bootstrapping
+bootstrap:corte	how many bootstrap subsamples
+r2:oque	what does R squared mean
+r2:corte	is an r2 of 0.2 good
+r2:melhorar	how can I increase R²
+r2:relatar	how to report R²
+f2:corte	f2 effect size thresholds
+q2predict:oque	what is Q2predict
+plspredict:fazer	run plspredict
+srmr:corte	good srmr value
+mediacao:oque	what is mediation
+mediacao:fazer	how to test mediation
+mediacao:relatar	how to write up mediation results
+moderacao:fazer	how to add a moderator
+moderacao:ler	how to read the interaction plot
+formativo:oque	what is a formative construct
+ordem:fazer	how do I create a second order construct
+pls:quando	when should I use PLS-SEM
+cbsem:corte	cutoff for CFI and RMSEA
+amostra:corte	how many respondents do I need
+vies:fazer	how to check common method bias
+ipma:ler	how to read the importance performance map
+grupos:fazer	how to compare men and women
+micom:oque	what is MICOM
+nca:oque	what is necessary condition analysis
+copula:oque	what is endogeneity
+relatorio:meu	is my model good
+testet:oque	what is a t test
+testet:quando	does the t test require normality
+anova:fazer	how do I run an ANOVA
+anova:ler	how to interpret a significant anova
+kruskal:quando	when to use kruskal-wallis
+quiquadrado:oque	what is a chi-square test
+correlacao:corte	what is a strong correlation
+regressao:quando	assumptions of linear regression
+odds:ler	interpreting an odds ratio of 0.5
+normalidade:fazer	how to test for normality
+ausentes:melhorar|ausentes:fazer	how to handle missing data
+atipicos:melhorar	should I remove outliers
+fatorial:oque	what is exploratory factor analysis
+nfatores:corte	how many factors should I keep
+kmo:corte	minimum kmo
+rede:oque	what is a psychological network
+classes:corte	how many latent classes
+tri:oque	what is item response theory
+kappa:corte	what is a good kappa
+icc:ler	how to interpret icc
+roc:corte	what is a good AUC
+cox:ler	interpreting hazard ratios
+meta:fazer	how do I do a meta-analysis
+heterogeneidade:oque	what is heterogeneity
+did:oque	what is difference in differences
+propensao:oque	what is a propensity score
+multinivel:quando	when do I need a multilevel model
+importar	how do I import my data
+importar	can I open an SPSS file
+desenhar	how do I create a construct
+conectar	how do I connect two constructs
+apagar	how do I delete an arrow
+desfazer	I deleted something by accident
+renomear	how do I rename a construct
+figura	save the diagram as an image
+calcular	how do I run the model
+bloqueado	why is the calculate button greyed out
+exportar	how do I export to word
+salvar	how do I save my project
+privacidade	is my data sent to a server
+seminternet	does it work offline
+celular	can I use it on my phone
+idioma	how do I change the language
+guiada	I have never used this, where do I start
+exemplos	are there examples
+smartpls	can I open a SmartPLS file
+codigor	where is the R code
+conferir	can I trust these numbers
+citar	how do I cite this tool
+sobre	who made this
+sobre	is it free
+mandu	who was Mandu Ladino
+inverter	how do I reverse code an item
+filtrar	how do I use only women
+semente	why do results change every time I run bootstrapping
+demora	why is it taking so long
+contato	how do I report a bug
+qualteste	which test should I use
+oquefaz	what can this tool do
+dif:alfa+rhoc	difference between alpha and composite reliability
+dif:mediacao+moderacao	mediation vs moderation
+dif:pls+cbsem	pls-sem or cb-sem
+dif:reflexivo+formativo	reflective versus formative
+r2:meu	what is R2 >> what about mine
+ave:melhorar	minimum ave >> what if it is below
+nada	what is the capital of France
+nada	tell me a joke
+nada	best pizza in town
+nada	who won the match
+nada	translate this into German
+oi	hello
+obrigado	thank you

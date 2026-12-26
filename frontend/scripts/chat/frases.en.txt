@@ -1,0 +1,519 @@
+[oque]
+what is X
+what is the X
+what is a X
+what are X
+what does X mean
+what does X stand for
+what does X measure
+what does X do
+what does X tell me
+what is X used for
+what is the purpose of X
+what is the point of X
+what is the idea behind X
+what exactly is X
+X meaning
+meaning of X
+definition of X
+define X
+explain X
+can you explain X
+please explain X
+explain X to me
+I do not understand X
+I never understood X
+intuition behind X
+intuitive explanation of X
+introduction to X
+tell me about X
+how does X work
+why do we use X
+why do we need X
+why is X important
+why look at X
+X
+the X
+and X
+about X
+understanding X
+X in simple terms
+concept of X
+what is meant by X
+[corte]
+minimum X
+minimum value of X
+what is the minimum X
+what is the threshold for X
+threshold for X
+X threshold
+X cutoff
+cutoff for X
+cut off value for X
+what is the cutoff for X
+acceptable X
+acceptable value of X
+what is an acceptable X
+what X is acceptable
+what is a good X
+what is a good value for X
+what is a high X
+what is a low X
+what is a strong X
+what is considered a good X
+what is considered high X
+what value of X is good
+what value should X be
+what should X be
+how high should X be
+how low should X be
+how large should X be
+how high can X be
+how much X is acceptable
+how much X is too much
+how many X do I need
+how many X should I use
+how many X should I keep
+how many people do I need for X
+how many cases do I need for X
+rule of thumb for X
+rules of thumb for X
+criterion for X
+criteria for X
+recommended X
+ideal X
+X guidelines
+what level of X should I use
+what X should I use
+is X num good
+is X num ok
+is X num acceptable
+is X of num good
+is X of num ok
+is X of num enough
+is X of num a problem
+is X of num too high
+is X of num too low
+is a X of num bad
+is num X enough
+is num a good X
+num X good
+X of num good
+X num or num
+num or num X
+small medium large X
+X effect size thresholds
+does X have to be num
+should X be above num
+should X be below num
+maximum X
+limit of X
+how to assess X
+how to evaluate X
+[ler]
+how to interpret X
+how do I interpret X
+how should I interpret X
+how do you interpret X
+how can I interpret X
+interpreting X
+interpretation of X
+interpreting X results
+interpreting X output
+interpretation of X results
+how to read X
+how do I read X
+how do I read the X plot
+how to read the X table
+how to understand X results
+what does X of num mean
+what does a X of num mean
+what does it mean if X is num
+what does it mean when X is negative
+what does a negative X mean
+what does a significant X mean
+X is num what does that mean
+X is num what does this mean
+X of num means what
+X significant what now
+X is significant what do I conclude
+what can I conclude from X
+what do I conclude from X
+what does the X plot show
+what does my X result mean
+making sense of X
+how do I know if X is significant
+how do I know if X is good
+how to know whether X is supported
+X significant but Y not significant
+X significant but Y is not
+X is significant but Y is low
+significant X but very low Y
+X includes zero
+my X includes zero
+X is higher than Y what does this mean
+does X mean causation
+does X prove that
+confused about X results
+help interpreting X
+X questions about output
+main effect becomes insignificant when adding X
+contradicting X results
+which X to choose when results differ
+[meu]
+what is my X
+what was my X
+what are my X
+what is the X of nomedoprojeto
+what is the X of nomedoprojeto on nomedoprojeto
+X of nomedoprojeto
+is my X good
+is my X ok
+is my X acceptable
+is my X significant
+are my X good
+are my X ok
+are my X significant
+did my X pass
+did X pass
+was X supported
+was X accepted
+was X rejected
+were my X supported
+which X were supported
+which X are significant
+which X passed
+which X failed
+which X are too low
+which of my X are low
+which of my X are too low
+which construct has the highest X
+which construct has the lowest X
+which variable has the strongest X
+which X is the strongest
+what is my largest X
+what is my highest X
+what is the strongest X in my model
+do I have X
+do I have X in my model
+is there X in my model
+is there X in my data
+does my model have X
+does my model pass X
+show my X
+show me my X
+show me the X
+how is my X
+how did my X do
+what about mine
+and mine
+and in my model
+X in my model
+X of my model
+check my X
+[melhorar]
+how to improve X
+how do I improve X
+how can I improve X
+how to increase X
+how can I increase X
+how can I raise X
+how to raise X
+how to reduce X
+how can I reduce X
+how to lower X
+how to fix X
+how do I fix X
+how to solve X
+how to deal with X
+how do I deal with X
+dealing with X
+how to handle X
+handling X
+how to correct X
+correcting X
+remedies for X
+what to do about X
+what to do when X is low
+what to do if X is high
+what should I do if X is too low
+what should I do with low X
+what can I do about X
+what can I do if X fails
+X too low
+X too high
+X is too low
+X is too low what should I do
+X is too high what should I do
+X is below num
+X is above num
+X below num
+X above num
+three X are below num
+my X is too low
+my X is low
+my X is too high
+my X is num
+my X is negative
+my X is not significant
+my X failed
+one of my X is num
+X of num what can I do
+X is num what can I do
+X between Y is num
+X not significant
+X was not significant what now
+X is not met
+X violated
+violation of X
+why is my X low
+why is my X negative
+why is my X so high
+why is X not significant
+why are my X so low
+why do I get a negative X
+should I remove X
+should I delete X
+should I drop X
+removing X
+do I need to remove X
+do I need to eliminate X
+which X should I remove
+expected num X but only num
+I expected a positive X
+X problem
+problem with X
+what if it is below
+what if it is too low
+what if it is too high
+what if it fails
+what now
+what do I do then
+how do I fix it
+no X what now
+alternative when X fails
+unequal X
+[fazer]
+how to do X
+how do I do X
+how do I do a X
+how to run X
+how do I run X
+how do I run a X
+how to calculate X
+how do I calculate X
+how can I calculate X
+how to compute X
+how to test X
+how do I test X
+how to test for X
+how to check X
+how do I check X
+how to check for X
+how to perform X
+how to conduct X
+how to create X
+how do I create X
+how to add X
+how do I add X
+how to find X
+how do I find X
+how do I see X
+how to detect X
+how to obtain X
+how to get X
+how to compare X
+how do I compare X
+how to use X
+how do I use X
+how to estimate X
+how to set up X
+where is X
+where is the X
+where do I find X
+where can I see X
+where do I run X
+where do I click for X
+I want to run X
+I want to do X
+I want to compare X
+I want to test X
+I need to run X
+I would like to do X
+can I run X here
+can I do X here
+can this tool do X
+does this tool do X
+is there X here
+is there a way to do X
+steps for X
+step by step X
+run X
+do X
+calculate X
+test X
+testing X
+testing for X
+compare X
+calculating X
+computing X
+correct way to calculate X
+correct procedure to calculate X
+procedure for X
+X calculation
+X tests
+how do I do that
+how do I run it
+where do I do that
+how do I run that here
+[relatar]
+how to report X
+how do I report X
+how should I report X
+how to report X results
+reporting X
+how to write X
+how do I write X
+how to write up X
+how do I write up X
+how to describe X
+how to describe X in my paper
+how do I describe X in the methods
+how to present X
+how do I present X
+how do I present a X table
+how do I justify X
+how to justify X
+justification for X
+justification for reporting X
+what should I write about X
+what do I say about X
+what should I report for X
+what to report for X
+example of reporting X
+example text for X
+X in APA style
+X in my thesis
+X in the paper
+X table for paper
+write up X
+write X results
+report X
+reporting a non significant X
+how do I write that
+how do I report that
+how to write that in the paper
+how to put X in the text
+wording for X
+[quando]
+when to use X
+when should I use X
+when do I use X
+when do I need X
+when is X appropriate
+when can I use X
+when should you use X
+when not to use X
+can I use X
+can I use X with Y
+can I use X with a small sample
+can I use X for Y
+can X be used with Y
+can X be used if Y is not met
+can you use X on Y
+can I calculate X using Y
+can X be calculated from Y
+should I use X
+should I use X for Y
+should I be using X
+should I report X
+should I test X
+should I check X before Y
+do I need X
+do I need X if Y
+do I need to test X
+do I need to report X
+do I have to report X
+does X need Y
+does X require Y
+does X require normality
+does X assume Y
+does X apply to Y
+does X work with Y
+is X necessary
+is X necessary with Y
+is X required
+is X still used
+is X valid for Y
+is X appropriate for Y
+is it ok to use X
+is it valid to use X
+is it possible to use X with Y
+is it meaningful to test X with Y
+is it necessary to do X
+assumptions of X
+X assumptions
+assumption of X
+requirements for X
+conditions for X
+guidelines for using X
+correct use of X
+what is the correct use of X
+what are the assumptions of X
+X with small sample
+X with small samples
+X with non normal data
+X with Y
+X for Y
+X and sample size
+X sample size
+using X with Y
+using X for Y
+use of X for Y
+I have num groups should I use X
+which X should I use
+which X to use
+X or not
+is there an alternative to X
+alternative to X when Y
+alternative to X
+is X a reasonable choice
+why use X
+why not use X
+why does X assume Y
+[fonte]
+who proposed X
+who created X
+who invented X
+who said X
+who said X should be num
+who recommends X
+who introduced X
+where does X come from
+where does the num for X come from
+where does the X threshold come from
+reference for X
+references for X
+reference for the X cutoff
+what is the reference for X
+which reference should I cite for X
+citation for X
+what should I cite for X
+who should I cite for X
+source for X
+source of X
+what is the source of X
+which paper proposed X
+which paper introduced X
+original paper for X
+original X paper
+which book covers X
+author of X
+who is the author of X
+which author recommends X
+literature on X
+X reference required
+X reference
+who said that
+what is the source
+where does that come from

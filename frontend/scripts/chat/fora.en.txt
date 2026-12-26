@@ -1,0 +1,58 @@
+what is the weather
+tell me a story
+meaning of life
+who is the president
+how to bake a cake
+best movie this year
+how much is two plus two
+how to lose belly fat
+what is the score of the game
+where to buy cheap shoes
+help me with my taxes
+how to fix my fridge
+translate this letter
+write a love poem
+what time is it
+what day is today
+play a song
+how to take care of plants
+medicine for headache
+how to make money
+recipe for lasagna
+how to format my laptop
+write javascript code
+distance to the moon
+do you love me
+I am sad
+recommend a book
+best hotel in town
+next holiday
+do my homework
+who won the world cup
+price of a new car
+learn guitar
+my horoscope
+adopt a cat
+gym workout
+resignation letter
+deep neural network training
+convolutional network loss
+markov chain transition matrix
+entropy of a distribution
+keras class weight
+gradient descent convergence
+integral of x squared
+derivative of sine
+random forest feature importance
+support vector machine kernel
+expected value of a dice roll
+proof of the central limit theorem
+moment generating function
+maximum likelihood estimator derivation
+reinforcement learning reward
+image classification accuracy
+gaussian process kernel
+sampling from a posterior with mcmc
+how to hack an account
+jobs near me
+restaurant near me

@@ -1,0 +1,148 @@
+# escrita
+ave:corte	a partir de que valor a variância extraída é boa
+ave:melhorar	a ave não bateu 0,5, tiro algum item?
+ave:meu	quais constructos têm ave ruim
+ave:fonte	em quem me baseio pra dizer que ave tem que ser 0,5
+alfa:corte	alpha de 0,68 passa numa dissertação?
+alfa:ler|alfa:melhorar	alfa negativo, o que é isso
+rhoc:meu	a confiabilidade composta de todos passou?
+rhoa:quando	devo relatar rho a também
+carga:corte	qual carga fatorial é aceitável no pls
+carga:relatar	preciso colocar todas as cargas no texto?
+peso:oque	peso externo é o quê
+peso:melhorar	peso não significativo no formativo
+htmt:corte	htmt 0,87 passa
+htmt:relatar	como descrevo o htmt no texto
+htmt:fonte	quem inventou o htmt
+fornell:ler	como leio a matriz de fornell e larcker
+vif:oque	que negócio é esse de multicolinearidade
+vif:meu	tem colinearidade no meu modelo?
+caminho:relatar	como escrevo que satisfação influencia lealdade
+caminho:oque|caminho:ler	o que é beta no smartpls
+hipotese:melhorar	minha hipótese principal não foi confirmada, o que eu faço agora
+valorp:oque	significância estatística é o quê
+valorp:relatar	escrevo p<0,05 ou o valor exato
+ic:oque	o que é ic 95%
+ic:relatar	como reporto o intervalo de confiança
+bootstrap:corte	10 mil subamostras é exagero?
+bootstrap:relatar	o que escrevo do bootstrapping na metodologia
+r2:relatar	como falo do r2 na discussão
+r2:oque	r quadrado explica o quê
+f2:meu	qual f2 é maior
+f2:melhorar	f2 zerado, removo a seta?
+q2predict:oque	q² predict é o quê
+plspredict:fazer	como rodo o plspredict
+plspredict:quando	sou obrigado a fazer plspredict?
+srmr:meu	qual foi o srmr
+srmr:fonte	de onde saiu o 0,08 do srmr
+mediacao:relatar	como escrevo que houve mediação parcial
+mediacao:corte|mediacao:ler	quando a mediação é total e quando é parcial
+moderacao:fazer	quero testar se a idade modera
+moderacao:melhorar	a moderação não foi significativa
+formativo:corte|formativo:ler	o que avaliar num constructo formativo
+reflexivo:oque	modelo reflexivo significa o quê
+ordem:fazer	como monto um constructo de segunda ordem
+amostra:corte	modelo com 6 setas chegando, quantos casos
+amostra:relatar	como justifico ter só 90 respondentes
+amostra:quando|pls:quando	posso usar pls com 60 pessoas
+vies:fazer|vies:quando	como faço o teste de harman aqui
+grupos:melhorar	os grupos não tiveram diferença
+micom:oque	o que é invariância de composição
+micom:ler	passo 2 do micom deu significativo
+cbsem:oque|dif:pls+cbsem|cbsem:quando	o que é o amos faz de diferente
+nca:ler	d de 0,15 no nca
+ipma:oque	mapa de importância e desempenho serve pra quê
+ipma:fazer	onde tá o ipma
+fimix:fazer	como rodo o fimix
+copula:oque	endogeneidade é o quê
+relatorio:meu	tá tudo verdinho no meu relatório?
+testet:relatar	exemplo de como escrever teste t em apa
+testet:corte	qual p uso no teste t
+anova:ler	f(2,97)=4,5 p=0,013
+anova:quando	posso fazer anova com grupos de tamanhos diferentes
+posthoc:quando|posthoc:fazer|posthoc:oque|anova:ler	anova deu significativa, qual o próximo passo
+levene:ler|levene:melhorar	levene deu p menor que 0,05
+mann:quando	dados não normais e dois grupos
+efeito:corte	d de cohen 0,4 é médio?
+quiquadrado:ler	qui quadrado significativo quer dizer o quê
+quiquadrado:relatar	como coloco o qui-quadrado no texto
+correlacao:corte	correlação de 0,3 é fraca?
+correlacao:quando|correlacao:ler	correlação prova causa?
+regressao:fazer	onde faço regressão linear
+regressao:melhorar|r2:melhorar	a regressão deu r2 baixinho
+logistica:ler|odds:ler	odds de 2,3 é o quê
+normalidade:fazer	como testo se os dados são normais
+normalidade:melhorar	meus dados não são normais
+ausentes:corte	quantos por cento de missing é tolerável
+atipicos:melhorar	achei 3 outliers, tiro?
+fatorial:oque	pra que serve a análise fatorial
+fatorial:melhorar|cruzada:melhorar	uma pergunta carregou em dois fatores
+kmo:corte	kmo 0,58
+omega:corte	ômega mínimo
+likert:quando|likert:oque	likert é ordinal ou intervalar
+rede:fazer	quero montar uma rede de sintomas
+rede:quando|rede:corte	rede psicológica com 150 pessoas funciona?
+centralidade:oque	o que é força do nó
+redeestavel:corte	cs de 0,3 é estável?
+classes:quando|classes:oque	classe latente ou k-means
+tri:oque	teoria de resposta ao item é o quê
+kappa:corte	qual kappa é bom
+icc:quando|dif:kappa+icc	icc ou kappa pra três avaliadores com nota
+roc:ler	auc de 0,72
+sobrevivencia:quando	parte dos clientes ainda não cancelou, como trato isso
+cox:ler	hazard ratio de 0,6
+meta:fazer	quero fazer uma metanálise aqui
+heterogeneidade:corte	i2 de 65%
+funil:ler	funil assimétrico
+serie:fazer	prever o faturamento do ano que vem
+did:oque	o que é dif em dif
+propensao:oque	pareamento por escore é o quê
+multinivel:oque	modelo hierárquico é o quê
+bayes:oque	fator de bayes é o quê
+importar	como importo csv
+importar	minha planilha tá no google sheets
+palavras	coluna com texto em vez de número
+conectar	como faço uma flecha
+desenhar	como adiciono constructo
+apagar	como deleto uma seta
+bloqueado	por que não consigo calcular
+bloqueado	diz que um constructo não tem indicador
+calcular	onde é o botão de calcular
+exportar	tem como baixar em word
+figura	quero a imagem do modelo em alta resolução
+salvar	onde ele guarda meu projeto
+salvar	posso continuar em outro pc
+sumiu|salvar	voltei hoje e meu projeto não está aqui
+idioma	como coloco em inglês
+seminternet	funciona offline?
+instalar	preciso instalar?
+sobre	é grátis mesmo?
+citar	qual a citação do mandu
+codigor	quero o código em r
+exemplos	tem dados de exemplo pra testar?
+filtrar	como removo casos
+inverter	como inverto um item
+versoes	como duplico o modelo
+rotulos	como tiro os números das setas
+organizar	como alinho os constructos
+guiada	me ajuda a começar
+chat	você usa ia?
+oquefaz	quais análises tem aqui
+qualteste	que análise eu uso
+nada	qual a capital da frança
+nada	conta uma piada
+nada	meu cachorro está doente
+nada	quanto custa uma passagem para recife
+nada	como faço bolo de cenoura
+nada	me ajuda com a prova de história
+dif:media+mediana|descritivas:oque|descritivas:quando	média ou mediana?
+dif:rhoa+rhoc	rho a e rho c, qual a diferença
+dif:mediacao+moderacao	mediação não é a mesma coisa que moderação?
+dif:pls+cbsem	por que pls e não cb-sem
+dif:r2+f2	r2 x f2
+dif:testet+anova	teste t ou anova
+dif:odds+cox	odds ratio e hazard ratio
+ave:meu	o que é ave >> e a minha?
+htmt:melhorar	qual o limite do htmt >> passou de 0,9, e agora?
+alfa:fonte	qual o mínimo do alfa >> quem disse isso?
+carga:fazer	o que é carga >> onde vejo?

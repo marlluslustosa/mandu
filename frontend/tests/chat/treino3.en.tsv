@@ -1,0 +1,63 @@
+# escrita
+ave:corte	from what value is AVE good
+ave:meu	which constructs fail AVE
+alfa:corte	would an alpha of 0.68 pass
+rhoc:oque	what does composite reliability tell me
+carga:relatar	do I need to list all loadings in the paper
+htmt:corte	htmt 0.87 ok?
+htmt:fonte	who came up with HTMT
+vif:meu	is there collinearity in my model
+caminho:relatar	how do I write that satisfaction affects loyalty
+hipotese:melhorar	my main hypothesis was not supported, now what
+valorp:relatar	should I write p < .05 or the exact value
+bootstrap:corte	is 10,000 subsamples too many
+r2:oque	what does r squared explain
+f2:melhorar	f2 is zero, should I remove the arrow
+plspredict:fazer	how do I run PLSpredict
+srmr:fonte	where does 0.08 for SRMR come from
+mediacao:relatar	how to write that mediation was partial
+moderacao:fazer	I want to test if age moderates the relationship
+ordem:fazer	how do I build a second-order construct
+amostra:relatar	how do I justify having only 90 respondents
+micom:oque	what is compositional invariance
+ipma:oque	what is the importance-performance map for
+copula:oque	what is endogeneity
+testet:relatar	example of a t test in APA
+anova:quando	can I do ANOVA with unequal group sizes
+mann:quando	non-normal data and two groups
+efeito:corte	is a Cohen's d of 0.4 medium
+quiquadrado:ler	significant chi-square meaning
+correlacao:corte	is a correlation of 0.3 weak
+normalidade:melhorar	my data are not normal
+ausentes:corte	what percentage of missing values is tolerable
+atipicos:melhorar	I found 3 outliers, should I delete them
+kmo:corte	kmo of 0.58
+rede:fazer	I want to build a symptom network
+redeestavel:corte	is a CS of 0.3 stable
+tri:oque	what is item response theory
+kappa:corte	what kappa is good
+cox:ler	hazard ratio of 0.6
+heterogeneidade:corte	I2 of 65%
+did:oque	what is diff in diff
+importar	how do I import a csv
+apagar	how do I delete an arrow
+bloqueado	why can't I calculate
+figura	high resolution image of the model
+salvar	can I continue on another computer
+seminternet	does it work offline
+citar	how do I cite Mandu
+filtrar	how do I remove cases
+inverter	how do I reverse an item
+versoes	how do I duplicate the model
+idioma	how do I change the language
+exemplos	is there sample data
+oquefaz	which analyses are available
+nada	tell me a joke
+nada	what is the capital of France
+nada	my dog is sick
+nada	how do I bake a cake
+dif:mediacao+moderacao	is mediation the same as moderation
+dif:pls+cbsem	why PLS and not CB-SEM
+dif:testet+anova	t test or anova
+ave:meu	what is AVE >> and mine?
+htmt:melhorar	what is the HTMT limit >> it is above 0.9, now what

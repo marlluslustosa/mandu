@@ -1,0 +1,275 @@
+/**
+ * Banco de situações: jeitos de perguntar sem dizer o nome técnico. Consultado
+ * quando a regra não reconhece o assunto. Cada linha: `assunto:intenção | frase | frase…`.
+ */
+export const situations: Record<'pt' | 'en', string> = {
+  pt: `
+comparar:fazer | quero comparar a nota de meninos e meninas | comparar homens e mulheres | comparar dois grupos | ver se a média é diferente entre homens e mulheres | saber se um grupo é maior que o outro | comparar escolas públicas e privadas | comparar turma a com turma b | ver diferença entre grupos | existe diferença entre os cursos | comparar satisfação por gênero | comparar as médias dos grupos
+testet:quando | comparar a média de dois grupos que teste usar | tenho dois grupos qual teste uso | dois grupos independentes qual teste | que teste para comparar duas turmas
+anova:quando | tenho três grupos qual teste uso | tenho 3 turmas qual teste uso | tenho quatro grupos para comparar | comparar mais de dois grupos que teste | comparar cinco regiões que teste faço
+antesdepois:quando | medi os mesmos alunos duas vezes que teste faço | mesma pessoa respondeu duas vezes | apliquei o questionário antes e depois do curso | pré teste e pós teste mesmo grupo | medi a mesma turma no começo e no fim | ver se os alunos melhoraram depois da aula | os mesmos participantes responderam em dois momentos | saber se o treinamento funcionou medindo antes e depois
+quiquadrado:fazer | quero ver se sexo tem relação com escolha do curso | relação entre duas perguntas de categoria | ver se gênero influencia a escolha | cruzar sexo com opinião | relação entre escolaridade e sim ou não | duas variáveis categóricas qual teste | minhas duas variáveis são categorias
+correlacao:fazer | ver se duas variáveis andam juntas | relação entre idade e renda | ver se quem estuda mais tira nota maior | relação entre duas notas | quais variáveis estão mais correlacionadas | saber se uma coisa está ligada a outra
+regressao:quando | saber o que influencia a nota | o que explica o gasto das pessoas | prever a nota a partir de várias variáveis | várias variáveis explicando uma só | ver o peso de cada variável no resultado
+logistica:quando | minha variável dependente é passou ou não passou | prever se a pessoa compra ou não compra | resultado é sim ou não | variável resposta zero ou um | desfecho binário | saber o que aumenta a chance de evasão
+contagem:quando | minha variável é número de faltas | variável é quantidade de visitas | resultado é número de vezes que aconteceu | contar quantas compras fez
+fatorial:fazer | descobrir quais perguntas medem a mesma coisa | agrupar as perguntas do questionário | ver quais perguntas andam juntas | descobrir as dimensões do questionário | saber quantos conceitos tem meu questionário
+nfatores:melhorar | deram dois fatores e eu esperava três | saiu um fator só e a teoria diz quatro | apareceram mais fatores do que eu esperava | a análise achou menos fatores que a teoria
+escala:melhorar | qual pergunta está estragando minha escala | qual pergunta atrapalha a escala | que item devo tirar da escala para melhorar | uma pergunta não combina com as outras
+escala:fazer | posso somar essas perguntas | dá para juntar as perguntas em uma nota | validar meu questionário | saber se meu questionário é confiável | testar a confiabilidade do questionário | meu questionário é bom
+cruzada:melhorar | pergunta carregando em dois fatores | item carregando em dois constructos | item com carga alta em outro constructo | indicador pesa mais no constructo errado
+classes:fazer | separar as pessoas em tipos | descobrir perfis de alunos | dividir os clientes em grupos parecidos | descobrir que tipos de respondentes existem | segmentar os clientes
+rede:fazer | ver como os sintomas se ligam | como as perguntas se influenciam | desenhar as ligações entre as perguntas | mapa de sintomas
+rede:ler | o que é a linha vermelha na rede | o que quer dizer a linha grossa na rede | o que são as cores da rede | por que alguns pontos não têm linha
+centralidade:ler | qual nó é mais importante | qual sintoma é o mais central | qual pergunta puxa as outras
+concordancia:fazer | ver se dois juízes deram a mesma nota | dois professores corrigiram as mesmas provas | saber se os avaliadores concordam | três especialistas avaliaram os mesmos itens | validade por juízes
+sobrevivencia:fazer | ver quanto tempo os clientes demoram para cancelar | tempo até o aluno desistir | quanto tempo leva até a pessoa ter alta | tempo até o paciente recair | tempo até conseguir emprego
+roc:fazer | escolher a nota de corte de um teste | a partir de que nota a pessoa é considerada doente | melhor ponto de corte do teste | ver se o teste separa doentes de saudáveis
+meta:fazer | juntar resultados de vários artigos | combinar vários estudos em um só | resumir a literatura com números | média dos efeitos de vários trabalhos
+serie:fazer | prever as vendas dos próximos meses | saber como vai ser o ano que vem | ver se as vendas estão crescendo ao longo do tempo | prever a demanda | dados por mês quero prever
+did:fazer | ver se o programa funcionou comparando com quem não participou | um grupo recebeu o curso e outro não medi antes e depois | efeito de uma política pública | grupo tratado e grupo controle antes e depois
+propensao:fazer | comparar quem participou com pessoas parecidas que não participaram | não houve sorteio quero saber o efeito do programa | grupos muito diferentes entre si quero equilibrar
+multinivel:quando | alunos dentro de escolas | alunos em turmas | funcionários dentro de empresas | pacientes por hospital | pessoas agrupadas em equipes | meus dados têm alunos de várias escolas
+aninhado:quando | modelo com alunos de várias turmas | alunos em turmas no pls | meu modelo pls tem pessoas de várias empresas
+crescimento:fazer | acompanhar a evolução dos alunos em quatro provas | ver como cada pessoa muda ao longo do tempo | medi a mesma pessoa cinco vezes
+painel:oque | o que vem primeiro estresse ou insônia | saber qual causa qual ao longo do tempo | uma coisa leva à outra ou o contrário
+diades:fazer | respostas de casais | marido e mulher responderam | chefe e funcionário responderam sobre o outro | pai e filho responderam
+grupos:fazer | saber se o modelo muda entre escola pública e privada | ver se os caminhos são diferentes para homens e mulheres | meu modelo é igual nos dois países | comparar o modelo entre jovens e idosos | rodar o modelo separado por grupo
+grupos:corte | quantas pessoas em cada grupo para multigrupo | tamanho de cada grupo para comparar o modelo | grupos de tamanhos diferentes no multigrupo
+mediacao:quando | uma variável fica no meio das outras duas | o efeito passa por outra variável | uma coisa afeta a outra por meio de uma terceira
+mediacao:ler | o indireto é significativo e o direto não que mediação é | direto e indireto significativos | só o efeito direto deu significativo | os dois efeitos deram significativos que tipo de mediação
+moderacao:quando | o efeito é mais forte para quem é mais velho | uma variável muda a força da relação | o efeito depende da idade
+nca:quando | sem isso o resultado não acontece | condição obrigatória para o resultado | o mínimo que precisa ter para dar certo
+modelos:fazer | qual dos meus modelos é melhor | comparar meus dois modelos | escolher entre os modelos que fiz
+ausentes:fazer | tem um monte de célula vazia na planilha | muita gente não respondeu algumas perguntas | gente que pulou perguntas | o que fazer com quem não respondeu tudo | o 99 é sem resposta como aviso a ferramenta | código de não resposta | respostas incompletas
+atipicos:fazer | achar respostas estranhas | tem uma pessoa com 150 anos nos dados | valores absurdos nos dados | respondente que marcou tudo igual | gente que respondeu sem ler
+descritivas:fazer | quero ver a porcentagem de cada resposta | gráfico das respostas | resumo do perfil dos respondentes | tabela com o perfil da amostra | caracterizar a amostra | quantos homens e mulheres tenho
+amostra:corte | 80 respostas dá | 100 questionários é suficiente | consegui 120 respostas está bom | quantos questionários preciso aplicar | quanta gente preciso entrevistar | número mínimo de respondentes | quantas pessoas preciso | é pouca gente | 200 casos bastam | minha amostra é suficiente
+quantositens | dá para ter constructo com 2 itens | constructo com duas perguntas | quantas perguntas em cada constructo | três perguntas por constructo é pouco | posso ter só dois indicadores
+itemunico:quando | constructo com uma pergunta só | posso usar idade como constructo | variável com um único item no modelo
+caminho:meu | qual constructo influencia mais a lealdade | o que mais afeta o resultado no meu modelo | qual seta é a mais forte | o que pesa mais na satisfação | qual fator tem mais impacto
+relatorio:meu | meu modelo está bom | está tudo certo com meu modelo | tem algo errado nos meus resultados | o que deu errado | o que preciso corrigir | resume meu resultado | vê se está tudo certo | analisa meu modelo | meus resultados estão bons | posso publicar esses resultados | o modelo passou em tudo
+relatorio:ler | não entendo nada dessas tabelas por onde começo | por onde começo a ler o relatório | o que olho primeiro | qual a ordem para ler os resultados | como entendo esse monte de tabela
+hipotese:meu | minhas hipóteses foram confirmadas | quais hipóteses passaram | o que foi confirmado e o que não foi
+ic:ler | o intervalo passa pelo zero | intervalo de num a num é significativo | intervalo vai de negativo a positivo | o intervalo contém o zero
+valorp:melhorar | nada deu significativo | não deu nada | tudo deu maior que 0,05 | nenhum resultado significativo
+importar | colocar meus dados aqui | tenho os dados no google forms | como coloco minha planilha do excel aqui | aceita spss | que arquivo vocês aceitam | abrir meu arquivo | subir minha planilha | trazer os dados do excel | baixei do google forms e agora | meu arquivo não abre | carregar meu questionário | onde coloco os dados
+palavras | as respostas vieram escritas | respostas por extenso | a planilha tem texto em vez de número | os alunos marcaram concordo e a planilha veio com palavras | converter concordo em número | ferramenta não reconhece minhas respostas em texto
+desenhar | colocar as perguntas dentro da bolinha | criar uma bolinha | montar o desenho | fazer a caixinha do constructo | começar a desenhar | colocar as variáveis na tela | jogar os indicadores na tela | fazer o modelo na tela
+conectar | a seta não sai como puxo | puxar a seta de um para o outro | ligar uma bolinha na outra | ligar satisfação com lealdade | fazer a linha entre os constructos | criar a relação entre dois constructos | desenhar a hipótese
+apagar | tirar uma seta errada | eliminar uma bolinha do desenho | remover uma ligação | apagar o modelo inteiro | limpar a tela
+tirarindicador | tirar uma pergunta de dentro da bolinha | remover um item do constructo | como excluo um indicador | tirar o item com carga baixa do modelo
+desfazer | apaguei sem querer | fiz errado quero voltar | voltar o que eu tinha antes | cancelar o que fiz | tem ctrl z
+renomear | trocar o nome da bolinha | mudar o título do constructo | escrever outro nome no constructo
+montar | criar os constructos de uma vez pelos nomes | a ferramenta desenha sozinha | montar o modelo sozinho
+organizar | o desenho ficou uma bagunça | as setas estão se cruzando | arrumar as bolinhas na tela | alinhar os constructos | bolinhas uma em cima da outra
+rotulos | mostrar o valor p nas setas | que número é esse na seta | que número é esse dentro da bolinha | o que é o número dentro do círculo | mudar o número que aparece na seta | colocar asterisco nas setas | esconder os números do desenho
+figura | baixar o desenho do modelo | colocar a figura do modelo no word | imagem com boa qualidade para a revista | salvar o gráfico como imagem | copiar o desenho para o artigo | tirar print do modelo
+calcular | onde aperto para ver o resultado | já desenhei e agora | terminei o desenho o que faço | começar a análise | como vejo o resultado do modelo | botão para rodar
+bloqueado | clico em calcular e nada acontece | está dizendo que o constructo está solto | diz que falta resolver algo | aparece um erro quando calculo | não deixa eu calcular | não consigo rodar meu modelo | o botão não funciona | deu erro na hora de calcular | diz que o indicador tem sempre o mesmo valor | diz que tem um ciclo
+sumiu | cadê o resultado que eu tinha | os resultados desapareceram | meu bootstrap sumiu | mudei o modelo e sumiu tudo | o relatório ficou vazio
+exportar | quero as tabelas no word | baixar tudo em pdf | mandar o resultado para o excel | copiar as tabelas para o artigo | imprimir o relatório | tirar as tabelas daqui | levar os resultados para o word
+relatorioanalise | escrever a seção de resultados para mim | fazer o texto da análise | ele escreve o capítulo de resultados | gerar o texto pronto | texto automático dos resultados | interpreta os resultados para mim em texto
+passos | ver tudo o que eu fiz | documento com o passo a passo da minha análise | registrar o que foi feito | provar para a banca o que fiz
+salvar | fechei o navegador perdi tudo | mandar o projeto para meu orientador | continuar amanhã | abrir em outro computador | guardar o que fiz | salva sozinho | onde fica salvo meu projeto | voltar a um projeto antigo | passar o projeto para um colega
+privacidade | vocês guardam as respostas dos meus participantes | alguém vê meus dados | os dados ficam onde | isso vai para a internet | meus dados são enviados | é seguro usar com dados sigilosos | vocês têm acesso à minha pesquisa | posso usar dados confidenciais aqui
+seminternet | funciona sem internet | usar no avião | caiu a internet e agora | usar offline
+instalar | preciso baixar alguma coisa | tem versão para computador | roda no mac | funciona no windows | colocar um ícone na área de trabalho | tem aplicativo
+celular | abre no iphone | funciona no android | usar no tablet | dá para usar pelo celular
+idioma | mudar para inglês | está em inglês quero português | relatório em inglês | trocar a língua
+videos | tem vídeo ensinando | tem aula em vídeo | onde assisto
+guiada | nunca usei isso | sou leigo em estatística me ajuda | não sei nada de estatística | por onde eu começo | me ensina a usar | estou perdido | me mostra como faz | sou iniciante | não sei mexer aqui | é minha primeira vez
+exemplos | tem um exemplo pronto | dados para eu treinar | quero ver funcionando antes | mostrar um modelo de exemplo
+smartpls | diferença daqui para o smartpls | uso smartpls vale trocar | abre meu projeto do smartpls | substitui o smartpls | sou usuário do smartpls
+codigor | exportar o script para o r | pegar o código da análise | continuar a análise no r | repetir isso no rstudio | ver o comando do r
+conferir | posso confiar nesses números | o cálculo está certo | isso é confiável | foi validado | dá o mesmo resultado de outros programas | banca aceita essa ferramenta
+citar | como referencio esse software em abnt | colocar a ferramenta na referência | como cito o programa no artigo | referência deste site
+sobre | precisa pagar alguma coisa | tem versão paga | quem fez isso | é gratuito mesmo | de que universidade é | tem limite de uso
+contato | encontrei um erro no site | falar com quem fez | quero dar uma sugestão | tem suporte | mandar mensagem para o desenvolvedor
+inverter | a pergunta 5 é negativa preciso fazer algo | pergunta com sentido contrário | a pergunta foi feita ao contrário | concordar é ruim nessa pergunta | item com escala trocada
+juntar | criar uma coluna com a média | fazer a média de cada aluno | somar as respostas de cada pessoa | criar uma nota total | criar uma variável nova
+filtrar | analisar só quem tem mais de 18 anos | usar só as mulheres | só os alunos do primeiro ano | como excluo um respondente | tirar uma pessoa da análise | deixar de fora quem não respondeu | tirar os menores de idade | excluir a linha 45 | analisar só uma parte
+trocarvalores | transformar idade em faixas | juntar duas categorias em uma | trocar 1 e 2 por homem e mulher | dividir a renda em grupos
+editardado | tem um número errado na planilha | digitei uma resposta errada | corrigir a idade de uma pessoa | mudar um valor na tabela
+versoes | posso ter dois modelos no mesmo projeto | fazer uma cópia do modelo | voltar ao modelo de ontem | testar outro desenho sem perder esse | guardar mais de uma versão
+substituir | recebi mais respostas e quero atualizar | trocar a planilha sem perder o desenho | usar o mesmo modelo com outros dados | atualizar com novos respondentes
+semente | rodei duas vezes e deu diferente | os números mudam toda vez | o resultado mudou sem eu mexer | por que não dá sempre igual | colega rodou e deu outro valor
+demora | não acaba nunca | a tela congelou | está travado | está rodando faz tempo | por que é tão lento | está carregando há minutos | o bootstrap não termina | posso cancelar
+sinal | o que é esse vermelho | o que quer dizer a cor amarela | bolinha verde do lado do número | por que está marcado de vermelho | o que é atenção na tabela
+configurar | mudar as opções do cálculo | trocar o algoritmo | onde ficam as configurações
+modelotexto | digitar o modelo em vez de desenhar | escrever o modelo com código | colar sintaxe do lavaan
+oquefaz | o que é isso aqui | para que serve este site | o que dá para fazer aqui | quais análises vocês têm | o que você sabe responder | o que posso te perguntar
+chat | você é uma inteligência artificial | você é uma pessoa | estou falando com um robô | quem está respondendo | você é o chatgpt | posso confiar no que você diz
+qualteste | tenho um questionário e não sei como analisar | que análise faço com meus dados | que teste devo usar | não sei que estatística usar | qual o melhor método para minha pesquisa | me ajuda a escolher a análise | coletei os dados e agora
+filtrar | remover casos | tirar linhas | excluir participantes | remover respondentes da base | não quero usar todos os casos | selecionar uma parte da amostra | rodar só com um grupo | eliminar respostas ruins | descartar questionários incompletos
+versoes | duplicar o modelo | duplicar o desenho | clonar o modelo | fazer outra versão do modelo | salvar versões diferentes | comparar a versão antiga com a nova
+rotulos | tirar os números das setas | colocar o r2 no desenho | aparecer as cargas no desenho | mudar o que aparece no modelo | mostrar os coeficientes nas setas | por que tem três asteriscos | números do diagrama
+salvar | posso continuar em outro pc | levar o projeto para outro computador | abrir amanhã de onde parei | tenho que salvar | baixar o projeto | meu trabalho fica gravado | voltei hoje e meu projeto não está aqui | perdi meu projeto | recuperar meu projeto | reabrir o projeto
+importar | minha planilha está no google sheets | abrir arquivo sav | importar do google planilhas | de que jeito a planilha tem que estar | como a planilha deve estar organizada | arquivo com ponto e vírgula | preciso pôr nome nas colunas | meus dados estão em pdf | copiar e colar os dados
+bloqueado | diz que um constructo não tem indicador | constructo sem pergunta dentro | por que não consigo calcular | aviso antes de calcular | não calcula | não roda | aparece pendência | tem um aviso amarelo no calcular | coluna com valor constante | diz que faltam casos
+guiada | me mostra o caminho | me guia | quero aprender a usar | como uso a ferramenta | tutorial | me ajuda a começar | como começo | primeiros passos | o que faço primeiro | passo a passo do começo ao fim
+qualteste | que análise eu uso | qual análise combina com meus dados | não sei qual análise escolher | como escolher o teste | que estatística serve para mim | qual o teste certo para meu caso | me diz qual análise fazer | qual método estatístico usar
+serie:fazer | prever o faturamento do ano que vem | prever valores futuros | estimar a venda do mês seguinte | dados mensais | dados por ano
+sobrevivencia:quando | parte dos clientes ainda não cancelou | alguns pacientes não chegaram ao fim | nem todo mundo passou pelo acontecimento | pessoas que saíram do estudo antes
+normalidade:fazer | testar se os dados são normais | ver se minha distribuição é normal | ver se os dados seguem a curva normal | rodar shapiro
+normalidade:melhorar | meus dados não são normais | dados não normais o que faço | distribuição torta | dados assimétricos
+mann:quando | dados não normais e dois grupos | dois grupos com amostra pequena e dados tortos | alternativa ao teste t sem normalidade | dois grupos com resposta ordinal
+kruskal:quando | três grupos e dados não normais | alternativa à anova sem normalidade | vários grupos com resposta ordinal
+grupos:melhorar | os grupos não tiveram diferença | nenhuma diferença entre os grupos no modelo
+amostra:corte | modelo com 6 setas chegando quantos casos | quantos casos para dez setas | quantas respostas para esse modelo | qual o n mínimo | n mínimo | tamanho mínimo da amostra | 90 casos | 60 pessoas é pouco | consigo rodar com 50 pessoas
+amostra:relatar | justificar ter só 90 respondentes | defender minha amostra pequena na banca | explicar o tamanho da amostra no método
+caminho:relatar | escrever que satisfação influencia lealdade | escrever que um constructo influencia outro | escrever o resultado da hipótese um | redigir o efeito de um constructo no outro
+caminho:ler | uma variável aumenta quando a outra aumenta | o número da seta é 0,3 | quanto maior um maior o outro | seta com número negativo
+caminho:meu | qual o efeito de um constructo no outro | quanto um constructo influencia o outro | quem influencia quem no meu modelo
+r2:melhorar | meu modelo explica pouco | explica só dez por cento | explicação baixa
+r2:meu | quanto meu modelo explica | quanto do resultado é explicado
+descritivas:quando | média ou mediana | quando usar mediana | qual medida resume melhor
+descritivas:fazer | calcular a média | ver a média das respostas | desvio padrão das perguntas | tabela de frequência | gráfico de barras | histograma da idade | porcentagem de homens e mulheres
+vies:quando | todas as respostas vieram do mesmo questionário | perguntei tudo para a mesma pessoa | mesma fonte para causa e efeito
+comparar:fazer | ver se homens gastam mais que mulheres | quem tem nota maior | comparar o antes de um grupo com outro | diferença de salário entre os sexos | comparar cidades | satisfação muda por faixa de idade
+correlacao:fazer | ver se uma coisa tem a ver com a outra | cruzar duas variáveis numéricas | relação entre satisfação e renda
+exportar | baixar em word | baixar os resultados | exportar para pdf | salvar o relatório | tabela no formato apa | passar para o excel | copiar uma tabela
+figura | figura em alta resolução | imagem em 300 dpi | exportar em svg | figura para a tese | salvar em png
+apagar | deletar uma seta | excluir um constructo | tirar uma bolinha | remover constructo
+conferir | os números batem com o smartpls | o resultado é o mesmo do r | por que o valor é um pouco diferente do smartpls | foi testado
+citar | citação do mandu | bibtex | referência da ferramenta
+idioma | colocar em inglês | mudar o idioma | versão em inglês | trocar para português
+relatorioanalise | texto pronto para a tese | escrever os resultados em formato acadêmico | relatório para o orientador | redação automática | laudo da análise
+exemplos | dados de exemplo para testar | base de exemplo | exemplo de cada análise | modelo já montado
+inverter | inverter um item | recodificar item invertido | inverter a escala | item reverso
+bootstrap:quando | preciso rodar algo além do calcular | falta a coluna de significância | meu relatório não traz o valor p | por que não tem asterisco
+celular | usar no telefone | tela pequena | dá para montar no celular
+privacidade | o que acontece com meus dados | os dados saem do computador | comitê de ética | lgpd
+contato | falar com o suporte | reportar erro | sugerir recurso | e-mail do autor
+mandu | por que esse nome | de onde vem o nome | quem é o índio do nome | o que quer dizer mandu
+`,
+  en: `
+comparar:fazer | compare the scores of boys and girls | compare men and women | compare two groups | is the average different between men and women | see if one group is higher than another | differences in subscales by gender | compare public and private schools | do groups differ
+testet:quando | which test to compare two groups | I have two groups which test | test for two independent groups
+anova:quando | I have three groups which test | compare more than two groups which test | I have four groups to compare
+antesdepois:quando | the same people answered twice | I measured the same students twice | pre and post test same group | compare changes over time in the same people | did the students improve after the course | before and after scores | compare changes in group means over time
+quiquadrado:fazer | is sex related to the choice of course | relationship between two categorical variables | both variables are categories | association between gender and preference
+correlacao:fazer | do two variables move together | relationship between age and income | is one thing related to another | which variables are most correlated
+regressao:quando | what explains spending | predict grades from several variables | several predictors one outcome | what influences the score
+logistica:quando | my outcome is yes or no | predict whether someone buys | the dependent variable is pass or fail | dependent variable is binary
+contagem:quando | my outcome is the number of absences | outcome is a count of visits
+fatorial:fazer | find out which questions measure the same thing | group my questions | how many concepts are in my questionnaire
+nfatores:melhorar | I got two factors but expected three | only one factor emerges but theory says five | wrong number of factors
+escala:melhorar | which question is hurting my scale | which item should I remove from the scale
+escala:fazer | validate my questionnaire | is my questionnaire reliable | can I combine these questions into one score
+cruzada:melhorar | item loading on two factors | item loads on another construct
+classes:fazer | split people into types | find profiles of students | segment customers
+rede:fazer | how symptoms are linked | map of symptoms | how questions influence each other
+rede:ler | what does the red line mean in the network | what does a thick line mean
+centralidade:ler | which node is the most important | which symptom is most central
+concordancia:fazer | do two judges give the same score | two teachers graded the same exams | do the raters agree | experts rated the same items
+sobrevivencia:fazer | how long until customers cancel | time until students drop out | time until relapse
+roc:fazer | choose the cutoff score of a test | best cut point | does the test separate sick from healthy
+meta:fazer | combine results of several papers | pool several studies | summarize the literature with numbers
+serie:fazer | predict sales for the next months | forecast demand | are sales growing over time
+did:fazer | did the program work compared with those who did not take part | treated and control group before and after | effect of a policy
+propensao:fazer | compare participants with similar non participants | no random assignment effect of the program
+multinivel:quando | students within schools | employees within companies | patients by hospital | data from several schools
+aninhado:quando | pls model with students in classes
+crescimento:fazer | how each person changes over time | I measured the same person five times
+painel:oque | which comes first stress or insomnia | which causes which over time
+diades:fazer | answers from couples | husband and wife answered | boss and employee answered
+grupos:fazer | compare public and private schools in the model | does the model differ between men and women | is my model the same in both countries
+mediacao:quando | the effect goes through another variable | one variable is in the middle
+mediacao:ler | indirect effect significant but direct is not | both direct and indirect are significant | only c path and b path are significant
+moderacao:quando | the effect is stronger for older people | the effect depends on age
+modelos:fazer | which of my models is better | compare my two models
+ausentes:fazer | many empty cells in the spreadsheet | people skipped questions | incomplete answers | 99 means no answer how do I tell the tool
+atipicos:fazer | find strange answers | someone aged 150 in the data | respondent who ticked the same for everything
+descritivas:fazer | percentage of each answer | chart of the answers | profile of the respondents | describe my sample
+amostra:corte | is 80 responses enough | is 100 questionnaires enough | I got 120 answers is that ok | how many people do I need to survey | minimum number of respondents | is my sample big enough
+quantositens | can a construct have two items | construct with two questions | how many questions per construct
+itemunico:quando | construct with a single question | can I use age as a construct
+caminho:meu | which construct influences loyalty the most | what affects the outcome most in my model | which arrow is the strongest
+relatorio:meu | is my model good | is everything ok with my model | is something wrong with my results | what went wrong | what do I need to fix | summarize my results | are my results good
+relatorio:ler | I do not understand these tables where do I start | what should I look at first | in what order do I read the results
+hipotese:meu | were my hypotheses confirmed | which hypotheses passed
+ic:ler | the interval crosses zero | interval goes from negative to positive
+valorp:melhorar | nothing is significant | nothing came out significant
+importar | my data is in google forms | how do I put my excel sheet here | do you accept spss | which files do you accept | open my file | bring in my data | my file does not open
+palavras | the answers came as words | my spreadsheet has text instead of numbers | convert agree to a number
+desenhar | put questions inside the circle | make a circle | start drawing | put the variables on the canvas
+conectar | how do I pull the arrow | link one circle to another | draw the hypothesis | make a line between constructs
+apagar | remove a wrong arrow | remove a circle from the drawing | clear the canvas
+tirarindicador | take a question out of the circle | remove an item from the construct
+desfazer | I deleted it by accident | go back to what I had | cancel what I did
+renomear | change the title of the construct | give the circle another name
+montar | create the constructs all at once from the names | does it draw by itself
+organizar | the drawing is a mess | the arrows are crossing | circles on top of each other | line up the constructs
+rotulos | show p values on the arrows | what is this number on the arrow | what is the number inside the circle | change the number shown on the arrow
+figura | download the drawing of the model | put the model figure in word | good quality image for the journal | save the chart as an image
+calcular | what do I press to see the result | I finished drawing now what | start the analysis
+bloqueado | nothing happens when I click calculate | it says a construct is not connected | it says something needs fixing | I get an error when I calculate | it will not let me calculate | the button does not work
+sumiu | where did my results go | the results disappeared | I changed the model and everything vanished
+exportar | I need the tables in word | download everything as pdf | copy the tables to my paper | print the report
+relatorioanalise | can it write the results section for me | write the text of the analysis | automatic results text
+passos | see everything I did | document with every step of my analysis
+salvar | I closed the browser did I lose everything | send the project to my advisor | share the project with my advisor | continue tomorrow | open on another computer | where is my project saved
+privacidade | do you store my participants' answers | can anyone see my data | where does the data go | do you have access to my research | is it safe for confidential data
+seminternet | does it work without internet | use on a plane
+instalar | do I need to download anything | is there a desktop version | does it run on mac
+celular | does it open on iphone | does it work on android | use on a tablet
+idioma | switch to portuguese | report in english
+videos | is there a video tutorial | video lessons
+guiada | I have never used this | I know nothing about statistics | where do I begin | teach me how to use it | I am lost | this is my first time
+exemplos | is there a ready example | data to practice with
+smartpls | difference between this and smartpls | open my smartpls project | does it replace smartpls
+codigor | export an r script | get the code of the analysis | continue in rstudio
+conferir | can I trust these numbers | is the calculation right | has it been validated | does it give the same results as other programs
+citar | how do I reference this software | put the tool in my references
+sobre | do I have to pay | is there a paid version | who made this | which university
+contato | I found a bug | talk to the developer | I have a suggestion | is there support
+inverter | question 5 is negatively worded | agreeing is bad in this question | question worded the opposite way
+juntar | create a column with the average | average score of each student | create a total score
+filtrar | analyze only people over 18 | use only the women | how do I exclude a respondent | remove a person from the analysis | leave out those who did not answer | delete row 45
+trocarvalores | turn age into ranges | merge two categories | replace 1 and 2 with man and woman
+editardado | there is a wrong number in the data | I typed an answer wrong | fix one person's age
+versoes | can I have more than one model in a project | make a copy of the model | go back to yesterday's model
+substituir | I got more answers and want to update | change the spreadsheet without losing the drawing | same model with other data
+semente | I ran it twice and got different numbers | the numbers change every time | why is it not always the same
+demora | it never finishes | the screen froze | it has been running for ages | why is it so slow | bootstrapping never finishes
+sinal | what is this red mark | what does the yellow color mean
+configurar | change the calculation options | where are the settings
+modelotexto | type the model instead of drawing | paste lavaan syntax
+oquefaz | what is this | what can I do here | which analyses do you have | what can I ask you
+chat | are you an AI | are you a person | am I talking to a robot | who is answering
+qualteste | I have a survey and do not know how to analyze it | what analysis should I do with my data | which test should I use | I collected the data now what
+filtrar | remove cases | delete rows | exclude participants | use only part of the sample | do not want to use all cases | discard incomplete questionnaires
+versoes | duplicate the model | clone the drawing | keep several versions
+rotulos | hide the numbers on the arrows | show r2 on the drawing | show loadings on the drawing | what do the asterisks mean
+salvar | continue on another computer | open tomorrow where I left off | download the project | my project is not here | recover my project
+importar | my spreadsheet is in google sheets | import a csv | open a sav file | how should the spreadsheet be organized | copy and paste the data
+bloqueado | why can't I calculate | cannot calculate | it says a construct has no indicators | does not run | there is a warning before calculating | column with constant value
+guiada | show me the way | I want to learn how to use it | tutorial | how do I get started | first steps | what do I do first
+qualteste | which analysis should I use | how do I choose the test | which statistic fits my data | which method is right for me
+serie:fazer | forecast next year's revenue | predict future values | monthly data
+sobrevivencia:quando | some customers have not canceled yet | some people left the study early
+normalidade:fazer | test whether my data are normal | is my distribution normal
+normalidade:melhorar | my data are not normal | data are not normal what do I do | skewed data
+mann:quando | non normal data and two groups | alternative to the t test without normality | two groups with ordinal outcome
+kruskal:quando | three groups and non normal data | alternative to anova without normality
+grupos:melhorar | the groups did not differ in the model
+amostra:corte | how many cases for this model | minimum n | model with six arrows how many cases | is 60 people too few
+amostra:relatar | justify having only 90 respondents | defend my small sample
+caminho:relatar | write that satisfaction affects loyalty | write that one construct influences another
+caminho:meu | effect of one construct on another | how much does one construct influence the other
+r2:melhorar | my model explains little
+r2:meu | how much does my model explain
+descritivas:quando | mean or median | when to use the median
+descritivas:fazer | calculate the mean | frequency table | bar chart | histogram of age
+vies:quando | all answers came from the same questionnaire | same person answered everything
+comparar:fazer | do men spend more than women | which group has the higher score | difference in salary between sexes
+exportar | download as word | export to pdf | apa table | copy a table
+figura | high resolution figure | image at 300 dpi | export as svg
+conferir | do the numbers match smartpls | why is the value slightly different from smartpls
+bootstrap:quando | my report has no p value column | significance column is missing
+privacidade | what happens to my data | does the data leave my computer | gdpr
+contato | report an error | contact support
+mandu | why this name | where does the name come from
+`,
+}

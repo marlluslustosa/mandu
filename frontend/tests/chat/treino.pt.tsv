@@ -1,0 +1,351 @@
+# escrita
+ave:oque	o que significa AVE
+ave:oque	me explica essa tal de variância média extraída
+ave:corte	qual o valor mínimo da ave?
+ave:corte	ave tem que ser maior que quanto
+ave:corte	ave 0,48 é aceitável?
+ave:melhorar	minha ave ficou baixa, e agora?
+ave:melhorar	AVE deu 0,45, o que eu faço
+ave:meu	qual foi a ave de CUSL
+ave:meu	quanto deu a ave do meu modelo?
+ave:relatar	como escrevo a ave no artigo
+ave:fonte	quem propôs a ave
+ave:fazer	onde vejo a ave
+alfa:oque	que que é alfa de cronbach
+alfa:corte	alfa mínimo
+alfa:melhorar	alfa muito baixo como resolver
+alfa:melhorar	por que meu alfa deu negativo
+alfa:corte	alfa de 0,65 serve?
+alfa:meu	meus alfas estão bons?
+alfa:quando	alfa serve para constructo formativo?
+rhoc:corte	qual valor a confiabilidade composta precisa ter
+rhoc:oque	o que é CR
+rhoc:meu	a confiabilidade composta do meu modelo tá ok?
+rhoa:oque	rho a é o quê
+rhoa:corte	mínimo do rho_a
+carga:oque	o que são cargas externas
+carga:corte	carga fatorial mínima no pls
+carga:corte	carga 0,6 posso manter?
+carga:melhorar	um item ficou com carga 0,35, devo excluir?
+carga:meu	quais indicadores têm carga baixa no meu modelo
+carga:meu	quais itens devo tirar
+carga:ler	como interpreto as cargas
+peso:oque	para que serve o peso externo
+peso:melhorar	peso não significativo no formativo
+htmt:oque	HTMT significa o quê?
+htmt:corte	htmt aceitável até quanto?
+htmt:corte	htmt deu 0,93 pode?
+htmt:melhorar	htmt acima de 0,9 como corrigir
+htmt:meu	meu htmt passou?
+htmt:fonte	de que artigo é o HTMT
+htmt:relatar	como coloco o htmt no texto
+discriminante:oque	validade discriminante é o quê
+discriminante:melhorar	não tenho validade discriminante, o que fazer
+discriminante:meu	meus constructos têm validade discriminante?
+convergente:oque	o que é validade convergente
+fornell:oque	critério de fornell-larcker
+fornell:ler	como leio a tabela de fornell larcker
+cruzada:oque	cross loading o que é
+vif:oque	o que é vif
+vif:corte	vif aceitável
+vif:corte	vif 4,2 é problema?
+vif:melhorar	como reduzir a multicolinearidade
+vif:meu	tenho colinearidade no meu modelo?
+vif:fazer	onde fica o vif
+caminho:oque	o que é o coeficiente de caminho
+caminho:oque	o que é aquele beta na seta
+caminho:ler	beta de 0,35 quer dizer o quê
+caminho:ler	coeficiente negativo significa o quê
+caminho:meu	qual o caminho mais forte
+caminho:meu	qual é o efeito de COMP em CUSL?
+caminho:relatar	como relatar os coeficientes de caminho
+hipotese:meu	quais hipóteses foram confirmadas?
+hipotese:meu	minha H1 foi aceita?
+hipotese:ler	como sei se a hipótese foi aceita
+hipotese:relatar	como escrevo que a hipótese foi rejeitada
+valorp:oque	o que é p-valor
+valorp:oque	o que quer dizer significância
+valorp:corte	p de 0,06 é significativo?
+valorp:corte	p tem que ser menor que quanto
+valorp:melhorar	nenhum caminho deu significativo o que faço
+valorp:melhorar	por que meu p deu maior que 0,05
+valorp:fazer	onde está o valor p
+valorp:meu	qual o valor p de COMP em CUSL
+valort:oque	o que é a estatística t
+valort:corte	valor t mínimo
+ic:oque	o que é intervalo de confiança
+ic:ler	intervalo contém zero, e aí?
+bootstrap:oque	o que é o tal bootstrapping
+bootstrap:corte	quantas subamostras usar no bootstrap
+bootstrap:corte	5000 ou 10000 amostras
+bootstrap:fazer	como faço o bootstrapping
+bootstrap:fazer	onde rodo o bootstrap
+r2:oque	o que é o R²
+r2:oque	r quadrado o que significa
+r2:corte	qual o r2 mínimo
+r2:corte	r² de 0,12 é ruim?
+r2:melhorar	r2 baixo, o que faço
+r2:melhorar	como aumento o r²
+r2:meu	quanto deu o r2 de CUSL
+r2:meu	quanto meu modelo explica?
+r2:relatar	como escrever o r2 na tese
+r2aj:oque	r2 ajustado é o quê
+f2:oque	para que serve o f²
+f2:corte	f2 pequeno médio grande valores
+f2:meu	qual f2 é o maior no meu modelo
+q2:oque	o que é Q² de stone-geisser
+q2predict:corte	q²predict tem que ser maior que quanto
+q2predict:melhorar	q2predict negativo
+plspredict:oque	o que é PLSpredict
+plspredict:fazer	como rodar o plspredict
+plspredict:ler	como interpreto o plspredict, rmse e lm
+cvpat:oque	que é cvpat
+srmr:oque	o que é srmr
+srmr:corte	srmr até quanto é bom
+srmr:melhorar	srmr alto o que fazer
+srmr:meu	qual meu srmr
+nfi:corte	nfi mínimo
+ajusteexato:oque	o que é ajuste exato, d_uls
+indireto:oque	o que é efeito indireto
+indireto:meu	qual o efeito indireto do meu modelo
+total:oque	efeito total é o que
+mediacao:oque	o que é mediação
+mediacao:fazer	como testo mediação aqui
+mediacao:ler	mediação parcial ou total, como saber
+mediacao:meu	minha mediação é significativa?
+mediacao:relatar	como relato a mediação
+moderacao:oque	moderador o que é
+moderacao:fazer	como coloco um moderador
+moderacao:ler	como ler o gráfico de moderação
+moderacao:corte	f2 da moderação qual valor
+reflexivo:oque	o que é constructo reflexivo
+formativo:oque	que é um constructo formativo
+formativo:fazer	como transformo em formativo
+formativo:corte	como avaliar constructo formativo
+ordem:oque	o que é constructo de segunda ordem
+ordem:fazer	como faço constructo de ordem superior
+itemunico:quando	posso ter constructo com uma pergunta só?
+quantositens:corte	quantas perguntas por constructo
+constructo:oque	o que é um constructo
+constructo:oque	o que é variável latente
+indicador:oque	o que é indicador
+pls:oque	o que é pls-sem
+pls:quando	quando devo usar pls sem
+pls:relatar	como justifico o uso do pls no método
+sem:oque	o que é modelagem de equações estruturais
+cbsem:oque	o que é cb-sem
+cbsem:fazer	tem como fazer análise fatorial confirmatória
+cbsem:corte	cfi e rmsea aceitáveis
+plsc:oque	o que é pls consistente
+amostra:corte	quantas pessoas preciso para o pls
+amostra:corte	150 respondentes é suficiente?
+amostra:corte	qual o tamanho mínimo da amostra
+amostra:relatar	como justifico meu tamanho de amostra
+poder:oque	o que é poder estatístico
+vies:oque	o que é viés do método comum
+vies:fazer	como verifico o common method bias
+ipma:oque	o que é ipma
+ipma:ler	como ler o mapa de importância e desempenho
+controle:fazer	como coloco variável de controle
+controle:quando	preciso de variáveis de controle?
+grupos:fazer	como comparo homens e mulheres no modelo
+grupos:oque	o que é análise multigrupo
+micom:oque	o que é micom
+micom:melhorar	micom deu falta de invariância
+fimix:oque	o que é fimix
+pos:oque	para que serve pls-pos
+nca:oque	o que é nca
+nca:ler	como interpretar o nca
+qca:oque	o que é fsqca
+curvas:oque	efeito quadrático o que é
+curvas:fazer	como testar relação não linear
+copula:oque	o que é endogeneidade
+copula:oque	para que serve a cópula gaussiana
+cta:oque	o que é cta-pls
+redundancia:oque	análise de redundância é o que
+modelos:quando	como escolho entre dois modelos concorrentes
+aninhado:quando	alunos em turmas no pls
+padronizado:oque	o que é coeficiente padronizado
+relatorio:meu	meu modelo está bom?
+relatorio:meu	o que preciso corrigir no modelo
+relatorio:meu	resuma meus resultados
+relatorio:ler	o que olhar primeiro no relatório
+testet:oque	o que é teste t
+testet:fazer	onde faço teste t
+testet:quando	teste t precisa de normalidade?
+anova:oque	anova é o que
+anova:fazer	como rodar anova
+anova:ler	minha anova deu significativa, e agora
+anova:relatar	como escrever a anova no texto
+posthoc:oque	o que é post hoc
+levene:oque	para que serve o teste de levene
+levene:melhorar	variâncias diferentes entre os grupos, o que uso
+mann:oque	o que é mann whitney
+mann:quando	quando usar mann-whitney
+kruskal:quando	quando uso kruskal wallis
+antesdepois:fazer	como comparo antes e depois do curso
+wilcoxon:oque	wilcoxon serve pra quê
+efeito:oque	o que é tamanho do efeito
+efeito:corte	d de cohen grande é quanto
+quiquadrado:oque	o que é qui quadrado
+quiquadrado:fazer	como faço tabela cruzada
+quiquadrado:quando	posso usar qui-quadrado com amostra pequena
+fisher:oque	teste exato de fisher
+correlacao:oque	o que é correlação
+correlacao:corte	correlação forte é a partir de quanto
+correlacao:ler	correlação de 0,4 é o quê
+correlacao:fazer	como fazer matriz de correlação
+spearman:quando	quando usar spearman
+regressao:oque	o que é regressão linear
+regressao:fazer	como faço uma regressão múltipla
+regressao:quando	quais os pressupostos da regressão
+logistica:oque	o que é regressão logística
+odds:ler	odds ratio de 2,3 significa
+odds:oque	razão de chances é o que
+normalidade:fazer	como testo a normalidade
+normalidade:quando	pls precisa de dados normais?
+normalidade:melhorar	meus dados não são normais
+ausentes:fazer	como tratar respostas em branco
+ausentes:corte	quantos dados faltantes posso ter
+atipicos:melhorar	devo remover os outliers?
+atipicos:fazer	como encontro outliers
+descritivas:fazer	como vejo média e desvio padrão
+descritivas:fazer	quero um histograma
+fatorial:oque	para que serve a análise fatorial exploratória
+fatorial:fazer	como faço afe
+nfatores:corte	quantos fatores devo extrair
+kmo:corte	kmo mínimo
+kmo:oque	o que é kmo
+kmo:corte	kmo 0,62 é bom?
+omega:oque	o que é ômega de mcdonald
+escala:fazer	como vejo se posso somar essas perguntas
+rede:oque	o que é rede psicológica
+rede:ler	como interpreto o gráfico da rede
+rede:fazer	como faço uma análise de rede
+centralidade:oque	o que é centralidade na rede
+redeestavel:corte	cs mínimo da rede
+redes:fazer	como comparar redes de dois grupos
+classes:oque	o que são classes latentes
+classes:corte	quantas classes escolher
+tri:oque	o que é TRI
+dif_item:oque	o que é DIF
+concordancia:fazer	como vejo se dois avaliadores concordam
+kappa:corte	kappa bom é quanto
+icc:oque	o que é icc
+roc:oque	curva roc é o que
+roc:corte	auc boa é a partir de quanto
+sobrevivencia:oque	o que é análise de sobrevivência
+cox:ler	como interpretar hazard ratio
+meta:oque	o que é meta-análise
+heterogeneidade:corte	i2 alto é quanto
+funil:ler	como ler o gráfico de funil
+serie:fazer	como faço previsão de vendas
+did:oque	o que é diferenças em diferenças
+propensao:oque	para que serve escore de propensão
+multinivel:oque	o que é modelo multinível
+crescimento:oque	o que é curva de crescimento
+painel:oque	o que é painel cruzado
+diades:oque	análise de casais como é
+bayes:oque	o que é fator de bayes
+bayes:corte	bf10 a partir de quanto é evidência
+manova:oque	o que é manova
+ancova:oque	o que é ancova
+likert:quando	likert é ordinal ou numérica?
+likert:quando	posso tirar média de likert
+processo:oque	process do hayes tem aqui?
+importar	como importo meus dados?
+importar	aceita spss?
+importar	como coloco minha planilha do excel aqui
+palavras	minhas respostas estão como concordo e discordo
+desenhar	como crio um constructo
+desenhar	como desenho o modelo
+conectar	como ligo dois constructos
+conectar	como faço a seta
+apagar	como apago uma seta
+desfazer	apaguei sem querer, como volto
+renomear	como mudo o nome do constructo
+montar	dá pra criar os constructos automaticamente
+organizar	meu desenho está bagunçado
+figura	como salvo a imagem do modelo
+figura	preciso da figura em 300 dpi
+calcular	como calculo?
+calcular	onde aperto para rodar a análise
+bloqueado	por que o botão calcular está cinza
+bloqueado	não consigo calcular
+sumiu	meu bootstrapping sumiu
+exportar	como exporto para word
+exportar	quero baixar o relatório
+relatorioanalise	a ferramenta escreve o texto dos resultados?
+passos	quero o histórico de tudo que fiz
+salvar	como salvo meu projeto
+salvar	como abro meu projeto em outro computador
+privacidade	meus dados vão para algum servidor?
+privacidade	é seguro colocar meus dados aqui
+seminternet	funciona sem internet?
+instalar	precisa instalar alguma coisa?
+celular	dá para usar no celular?
+idioma	como mudo para inglês
+atalhos	quais os atalhos do teclado
+videos	tem vídeo ensinando?
+guiada	nunca usei isso, por onde começo?
+guiada	tem um tutorial?
+exemplos	tem algum exemplo pronto?
+smartpls	abre arquivo do smartpls?
+smartpls	usava smartpls, o que muda
+codigor	tem como ver o código em R
+conferir	posso confiar nesses números?
+citar	como cito a ferramenta na tese?
+sobre	quem fez esse programa?
+sobre	é de graça?
+mandu	quem foi mandu ladino?
+mandu	por que a ferramenta se chama mandu
+inverter	como inverto uma pergunta negativa
+juntar	como faço a média de várias perguntas
+filtrar	como uso só as mulheres da amostra
+editardado	tem um valor errado nos dados, como corrijo
+versoes	como volto para a versão anterior do modelo
+substituir	como troco os dados sem perder o desenho
+configurar	onde mudo o esquema de ponderação
+semente	por que o valor p muda cada vez que rodo
+demora	por que está demorando tanto
+sinal	o que significa o vermelho no relatório
+contato	como aviso um erro na ferramenta
+tirarindicador	como tiro um indicador do constructo
+modelotexto	dá pra escrever o modelo em texto?
+oquefaz	o que essa ferramenta faz?
+qualteste	qual teste devo usar
+qualteste	não sei qual análise fazer
+dif:alfa+rhoc	diferença entre alfa e confiabilidade composta
+dif:carga+peso	carga e peso são a mesma coisa?
+dif:mediacao+moderacao	qual a diferença de mediador e moderador
+dif:reflexivo+formativo	reflexivo ou formativo
+dif:pls+cbsem	pls ou cb-sem, qual usar
+dif:testet+anova	teste t ou anova
+dif:r2+r2aj	qual diferença do r2 pro r2 ajustado
+dif:pearson+spearman	pearson x spearman
+dif:valorp+ic	valor p e intervalo de confiança dizem a mesma coisa?
+dif:htmt+fornell	htmt ou fornell larcker
+r2:corte	o que é R² >> e qual o mínimo?
+r2:meu	o que é R² >> e o meu?
+ave:melhorar	qual a ave mínima >> e se ficar abaixo?
+htmt:oque	o que é ave >> e htmt?
+htmt:corte	qual a ave mínima >> e do htmt?
+carga:relatar	carga mínima >> como escrevo isso
+anova:relatar	o que é anova >> como relato
+mediacao:fazer	o que é mediação >> como faço isso aqui
+nada	qual a capital da frança
+nada	vai chover amanhã?
+nada	me conta uma piada
+nada	quanto é 2 mais 2
+nada	quem ganhou o jogo ontem
+nada	como faço um bolo de cenoura
+nada	qual o sentido da vida
+nada	escreve um poema
+nada	quanto custa um carro
+nada	traduz essa frase para alemão
+nada	asdfgh
+nada	onde compro passagem barata
+oi	oi, tudo bem?
+oi	bom dia
+obrigado	valeu!
+obrigado	muito obrigado

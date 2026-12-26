@@ -1,0 +1,118 @@
+# real
+sobrevivencia:ler|sobrevivencia:fazer|sobrevivencia:corte	Testing significance for pairwise Kaplan-Meier survival analysis between groups and pooled data
+kruskal:ler|ic:oque|ic:ler|dif:valorp+ic|kruskal:quando	Is it possible to calculate a confidence interval related to a significant p value from the kruskal wallis test?
+cox:ler	Interpretation Interaction in Cox Regression
+sobrevivencia:ler	Kaplan Meier survival estimate at t=infinite
+icc:quando|concordancia:quando|icc:oque|icc:ler|dif:concordancia+icc	Inter-rater reliability or intraclass correlation for one subject
+odds:ler|logistica:ler	Computation and Interpretation of Odds Ratio with continuous variables with interaction, in a binary logistic regression model
+bootstrap:corte|bootstrap:quando|amostra:corte	What are guidelines for SmartPLS boostrapping case size?
+did:quando	Why does a violation of parallel trends in difference-in-differences result in bias?
+did:oque|did:quando	Why the confusion in Difference-in-Differences with pre-intervention/post-intervention periods and treated/control units?
+ausentes:quando|ausentes:fazer|ausentes:melhorar	Missing data in predictors, covariates and outcomes: can i impute them all together?
+cox:fazer|sobrevivencia:fazer	How to calculate Hazard Ratio from Kaplan Meier curve
+nada|cbsem:ler	Interpretation of Structure Coefficients in Equivalent Structural Equation Models
+nfatores:corte|nfatores:quando|fatorial:quando|nfatores:oque|nfatores:ler	Why is it bad if number of dimensions / factors > sample size?
+normalidade:quando|bootstrap:quando	Is it necessary to log transform positively skewed DV’s even though I am using bootstrapping?
+sobrevivencia:fazer|sobrevivencia:quando|sobrevivencia:ler	Can I calculate median survival time and its confidence interval using the Kaplan-Meier curve? I don't have available raw data
+multinivel:quando	Comparing group outcomes to expectations - should I be using multilevel modelling?
+levene:quando|levene:oque|anova:quando	Welch's ANOVA with blocking
+alfa:melhorar	What am I supposed to do if Cronbach's alpha is negative?
+invariancia:ler	how to interpret no change in chi square value in measurement invariance analysis, using lavaan
+vif:quando|vif:melhorar|vif:fazer	Should I handle multicollinearity before or after my feature selection?
+alfa:melhorar	Cronbach's alpha negative result
+vif:ler|vif:oque	How to understand and interpret multicollinearity in regression models
+amostra:fazer	Calculate sample size (DeMoivre-Laplace)
+normalidade:quando	Is it meaningful to test for normality with a very small sample size (e.g., n = 6)?
+amostra:fazer	Calculate sample size in an experiment with interactions
+r2:ler|r2:melhorar|dif:r2+valorp|r2aj:ler	300k observations, significant results but very low adjusted r-squared
+omega:fazer	Correct procedure to calculate McDonald's Omega in R using the psych package
+atipicos:melhorar|atipicos:fazer	Removing outliers from a dataset
+likert:quando|likert:fazer|likert:oque	Likert scale statistical analysis
+heterogeneidade:fazer|meta:fazer|heterogeneidade:oque	How to get the pooled estimate and I-squared test for heterogeneity either in STATA or R
+logistica:quando|multinivel:quando|dif:anova+logistica|dif:logistica+multinivel	Ordinal Logistic Regression or mixed-model ANOVA?
+mann:quando	Assumptions of Mann-Whitney U-test
+meta:quando	When should you perform a Jackknife sensitivity analysis in a meta analysis?
+dif:pearson+spearman|spearman:quando	Is it a reasonable rule of thumb to examine Pearson and Spearman correlations, and use the latter if they are very different?
+invariancia:melhorar|invariancia:ler	Why don't I have metric measurement invariance even with very small differences between factor loadings across groups?
+normalidade:quando|anova:quando|regressao:quando	Why is OLS/ANOVA assumption about the normality of residuals rather than normality of the error distribution (of the mean)?
+alfa:quando|likert:quando	Cronbach alpha for non-Likert & Likert survey
+propensao:quando|propensao:corte	Propensity score matching sample size
+normalidade:fazer	What test should you use to check residuals normality?
+normalidade:melhorar|regressao:melhorar	Non-normality in residuals
+dif:efeito+valorp|efeito:ler	Relationship between effect size and statistical significance
+dif:pearson+spearman	Correlation between features Pearson vs Spearman
+tri:oque	Intuitions behind item response theory?
+quiquadrado:melhorar|fisher:quando|quiquadrado:quando	Categorical data with expected frequencies in some categories lower than 5
+likert:oque|likert:quando	Doubt about Likert scale
+fatorial:melhorar|nfatores:melhorar|nfatores:fazer|nfatores:corte	Factor Analysis: Theoretically Five Factors Expected, but Only One Emerges – What Should I Do?
+normalidade:corte|anova:quando|normalidade:quando	Would you accept this normality for ANOVA? (asked yesterday, but data revised and different graph)
+dif:efeito+valorp|efeito:ler	Effect size and statistical significance correspondence
+dif:fatorial+pca|fatorial:oque	Research paper claims to have used PCA, but it sounds like factor analysis
+atipicos:melhorar|atipicos:fazer	How do I remove outliers in dataset?
+logistica:quando|sem:quando|cbsem:quando|sem:oque	SEM with binary dependent variable
+likert:corte|likert:quando|likert:oque	Does a Likert Scale have to be 5-point?
+atipicos:melhorar|atipicos:fazer	How To Remove Outliers Properly From Simple Dataset
+fisher:quando|quiquadrado:melhorar|quiquadrado:quando	Alternative to Pearson's chi-square goodness of fit test, when expected counts < 5
+atipicos:melhorar|atipicos:fazer	When removing outliers in multiple columns, do I check the columns simultaneously or in succession?
+kappa:quando|kappa:oque|concordancia:quando|dif:alfa+kappa	Fleiss' Kappa v. Cohen's Kappa v. Cronbach's Alpha
+vif:fazer	How to detect multicollinearity in a logistic regression where all the independent variables are categorical and binary?
+efeito:relatar	Reporting effect size for permutational ANOVA
+likert:quando|likert:fazer|likert:oque	Analyzing Likert scales
+dif:did+propensao	propensity score matching and difference in difference
+ausentes:quando|ausentes:fazer|ausentes:melhorar|ausentes:oque	Regression imputation of missing data
+logistica:ler|moderacao:ler	Interpreting Interaction Terms in Logistic Regression
+amostra:fazer	correct way to calculate sample size in behavioral experiment
+did:quando|did:fazer|did:oque	Difference-in-Differences combining 3 periods prior to, during and after treatment
+quiquadrado:quando|efeito:quando|quiquadrado:melhorar|quiquadrado:ler	Can Cramér's V or contingency coefficient be used if chi-squared assumptions are not met?
+likert:quando	Probit with Likert Scale independent variables
+multinivel:oque	Multilevel models: Meaning of random intercept
+roc:corte	What is a good AUC for a precision-recall curve?
+efeito:relatar	Justification for reporting non-significant effect sizes
+invariancia:oque|invariancia:ler|invariancia:quando	Conceptual help with scalar invariance testing
+quiquadrado:oque|quiquadrado:quando	Chi Square test of Independence - Why Chi sq distribution?
+vif:ler|ic:ler|vif:oque	Understanding confidence interval for VIF/tolerance when looking at multicollinearity
+roc:ler	ROC-AUC is higher than accuracy score - what does this mean?
+vif:fazer	Binary Logistic Regression Multicollinearity Tests
+amostra:corte|amostra:quando|amostra:oque	sample size for well-established questionnaire
+normalidade:fazer|normalidade:oque|normalidade:ler	Confused about testing my data for normality
+alfa:corte|alfa:melhorar	Cronbach's Alpha in Pilot Study: do I need to eliminate items if alpha is already > 0.7
+indireto:ler|processo:ler|mediacao:ler	Interpreting indirect effect in moderated mediation
+fisher:quando|quiquadrado:quando|dif:fisher+quiquadrado|quiquadrado:oque	Alternative to Chi-Square, etc for categorical variables
+normalidade:quando	Normality assumption and sample size
+regressao:ler|r2:ler|dif:r2+valorp	How do R-squared and p(F-statistic) impact the fitness of a linear regression model?
+likert:quando	Can I compare data from a 4-point Likert scale and a 5-point Likert scale?
+atipicos:melhorar|atipicos:fazer	Polynomial fit: removing outliers
+normalidade:melhorar|anova:melhorar|levene:ler	Homogeneity of variances but non normal residuals of a two way ANOVA
+antesdepois:fazer|antesdepois:oque	How to compare changes in group means over time
+odds:ler|logistica:ler	Logistic regression results interpretation from R - Odds ratio/likelihood of species presence
+quiquadrado:quando	To chi square or not to chi square?
+icc:quando	Intraclass correlation -- which one?
+mediacao:ler	Mediation: only c path and b path are significant?
+alfa:quando|alfa:oque	What is the correct use of Cronbach's alpha?
+ausentes:fazer|ausentes:melhorar|ausentes:quando	How to deal with missing values in summated scales in a logistic regression?
+heterogeneidade:quando|heterogeneidade:oque|meta:quando	Heterogeneity measures when pooling meta-analyses: what assumptions do we make?
+sobrevivencia:oque|sobrevivencia:ler	kaplan-meier survival curve questions
+moderacao:ler	Main effect becomes insignificant when adding a moderator, but interaction is significant. Not sure how to interpret
+atipicos:melhorar|atipicos:fazer	Removing outliers using the get_outlier function (R studio: repeated measures ANOVA)?
+antesdepois:fazer|did:fazer|did:quando|did:oque|antesdepois:oque	Compare subgroups on before and after intervention
+posthoc:quando|posthoc:fazer|levene:melhorar|posthoc:oque	Post hoc test for 1-way Anova with heteroscedasticity
+nada	Confusion (possibly due to terminology)
+nada	Neural-Network- Training and Testing; Validation performance analysis
+nada	Can discriminative models be sampled from if we extract vectors within the hypothesis?
+nada	Differential Entropy with negative support
+nada	Is it most beneficial to become fluent in R, or only learn select packages that do what you need?
+nada	Find the invariant measure $\pi=(\pi_{1},\pi_{2},\pi_{3})$ for a Markov Chain with transition matrix given
+nada	Three parameter lognormal distribution
+nada	Theoretically optimal "loss" function for continuous distributions?
+nada	Cross validation with nonparametric smoothing regressions
+nada	Why Gaussian Process Regression (GPR) is non-parametric?
+nada	Why do accuracy and MacroF1 decreases and AUC increases when I go from transductive to inductive classification?
+nada	Propogated Measurement Uncertainty in Dimensionless Result
+nada	Correcting for extremely downsampled data: keras class_weight is hurting my model
+nada	difference between the linear predictor with uncertainty and predictive distribution for a new observation
+nada	Performance metric for math tasks
+nada	Who invented k-fold cross-validation?
+nada	How many random draws needed to sample a uniform space?
+nada	How to optimize a SVD recommender regarding number of factors?
+nada	Should we penalize dummy variables?
+nada	Is there a multi-class classification model which can incorporate partly known conditional probabilities of the targets?

@@ -1,0 +1,161 @@
+# escrita
+ave:corte	oi, queria saber qual que é o mínimo da AVE pra passar
+ave:melhorar	gente a ave de um constructo meu deu 0,42 tem jeito?
+ave:corte	0,5 de ave tá bom?
+ave:oque	nunca entendi direito a ave, pode explicar?
+ave:quando	calcula ave pra constructo formativo?
+alfa:corte	meu orientador pediu alfa acima de 0,8, é isso mesmo?
+alfa:oque	alfa de crombach serve pra que
+alfa:melhorar	como faço pra subir o alfa
+alfa:relatar	como colocar o alfa de cronbach na tabela do artigo
+rhoc:oque	confiabilidade composta, o que ela mede
+rhoc:corte	confiabilidade composta de 0,97 é ruim?
+carga:melhorar	tenho 3 itens com carga menor que 0,5
+carga:quando	posso manter item com carga entre 0,4 e 0,7
+carga:meu	tem alguma carga ruim no meu modelo?
+carga:fazer	onde eu vejo as cargas
+peso:ler	peso negativo no formativo, como interpreto
+htmt:melhorar	o htmt entre satisfação e lealdade deu 0,95
+htmt:quando	htmt vale para formativo?
+htmt:fazer	como calculo o htmt nessa ferramenta
+discriminante:relatar	como relatar validade discriminante no artigo
+fornell:quando	ainda se usa fornell larcker?
+vif:melhorar	vif de 7,8, tiro qual?
+vif:ler	o que quer dizer vif igual a 1
+vif:relatar	preciso escrever sobre o vif no método, como faço
+caminho:ler|caminho:corte	o coeficiente deu 0,12, isso é fraco?
+caminho:meu	qual constructo influencia mais a lealdade?
+caminho:melhorar	o caminho deu negativo e eu esperava positivo
+hipotese:meu	H3 foi confirmada?
+hipotese:relatar	como montar a tabela de hipóteses
+valorp:ler|valorp:corte|valorp:relatar	p = 0,000 está certo?
+valorp:corte	qual nível de significância usar
+valorp:melhorar|valorp:corte	deu p 0,08, dá pra aproveitar?
+ic:ler	intervalo de -0,02 a 0,31 é significativo?
+ic:corte|ic:quando	usar intervalo de 95 ou de 90?
+bootstrap:oque	pra que serve esse bootstrapping?
+bootstrap:fazer	já calculei o modelo, agora como faço o bootstrap
+bootstrap:quando	dá pra fazer bootstrap com 80 respostas?
+r2:corte	r2 de 25% tá bom?
+r2:ler	r2 0,31 interpreta como
+r2:meu	qual constructo tem o maior r2
+r2:melhorar	meu r2 é muito baixo, vou reprovar?
+f2:ler|f2:corte	f2 igual a 0,03 é o quê
+f2:oque	f quadrado mede o que
+q2predict:ler|q2predict:corte	q2predict deu 0,15 e agora
+plspredict:relatar	como relato o plspredict
+plspredict:corte	quantas dobras usar no plspredict
+srmr:quando	preciso relatar ajuste do modelo no pls?
+srmr:melhorar	srmr deu 0,11
+mediacao:quando	preciso que o efeito direto seja significativo para ter mediação?
+mediacao:ler	o indireto é significativo e o direto não, que mediação é?
+mediacao:fazer	onde vejo se tem mediação
+moderacao:quando	posso usar gênero como moderador?
+moderacao:ler	a interação deu negativa, o que significa
+moderacao:relatar	como relato moderação na dissertação
+formativo:quando|dif:reflexivo+formativo	como sei se meu constructo é formativo
+formativo:relatar	como apresento um constructo formativo na tese
+ordem:quando	minha escala tem 4 dimensões, uso segunda ordem?
+quantositens	dá pra ter constructo com 2 itens?
+amostra:corte	80 respostas dá?
+amostra:corte	qual amostra pra um modelo com 5 constructos
+amostra:melhorar	minha amostra é pequena, o que faço
+amostra:oque|amostra:corte|amostra:quando	o que é a regra das 10 vezes
+poder:corte	poder de 80% é o ideal?
+vies:quando	preciso testar viés do método comum?
+vies:relatar	o que escrevo sobre common method bias
+grupos:fazer	quero saber se o modelo muda entre escola pública e privada
+grupos:corte	quantas pessoas em cada grupo pra multigrupo
+micom:fazer	como rodo o micom
+cbsem:quando|cbsem:fazer	meu professor quer amos, dá pra fazer aqui?
+nca:fazer	como rodo nca
+copula:fazer	como testo endogeneidade
+modelos:fazer	quero comparar dois modelos e ver qual é melhor
+relatorio:meu	vê aí se tem alguma coisa errada nos meus resultados
+relatorio:ler	não entendo nada dessas tabelas, por onde começo
+testet:fazer|comparar:fazer	quero comparar a nota de meninos e meninas
+testet:ler|testet:corte	teste t deu p 0,03 e d 0,2
+anova:quando|anova:oque|comparar:quando	tenho 3 turmas, qual teste uso
+anova:melhorar	anova não deu diferença
+mann:ler	mann whitney deu p 0,01, o que concluo
+kruskal:relatar	como escrevo kruskal wallis no artigo
+antesdepois:quando|antesdepois:fazer|antesdepois:oque	medi os mesmos alunos duas vezes, que teste faço
+efeito:quando	preciso relatar tamanho de efeito?
+quiquadrado:melhorar|fisher:quando|quiquadrado:quando	qui quadrado com célula vazia
+quiquadrado:fazer	quero ver se sexo tem relação com escolha do curso
+correlacao:relatar	como reporto correlação
+correlacao:meu|correlacao:fazer	quais variáveis estão mais correlacionadas
+regressao:relatar	como apresento a tabela da regressão
+regressao:ler	r2 da regressão deu 0,2 e f significativo
+logistica:quando	minha variável dependente é passou ou não passou
+normalidade:corte	assimetria aceitável até quanto
+normalidade:ler	shapiro deu p 0,001
+normalidade:quando	com 300 casos preciso testar normalidade?
+ausentes:melhorar|ausentes:fazer	tem um monte de célula vazia na planilha
+ausentes:fazer	o 99 é sem resposta, como aviso a ferramenta
+atipicos:fazer|exame:fazer	como acho respostas estranhas
+fatorial:quando	preciso fazer afe se a escala já é validada?
+fatorial:corte	carga mínima na análise fatorial exploratória
+nfatores:melhorar	deram 2 fatores e eu esperava 3
+escala:melhorar	qual pergunta está estragando minha escala
+rede:corte|rede:quando	quantas pessoas preciso para uma rede psicológica
+rede:ler	o que é a linha vermelha na rede
+centralidade:ler	qual nó é mais importante e como leio isso
+classes:relatar	como relato perfis latentes
+tri:ler|tri:corte	discriminação de 1,2 na tri é boa?
+kappa:ler|kappa:corte	kappa deu 0,55
+sobrevivencia:fazer	quero ver quanto tempo os clientes demoram pra cancelar
+meta:quando	quantos estudos preciso para uma meta-análise
+importar	tenho os dados no google forms
+importar	qual formato de arquivo vocês aceitam
+palavras	as respostas do forms vieram escritas, tipo "concordo totalmente"
+desenhar	não sei como colocar as perguntas dentro da bolinha
+conectar	a seta não sai, como puxo
+bloqueado	tá dizendo que o constructo está solto
+bloqueado	clico em calcular e nada acontece
+sumiu	cadê o resultado que eu tinha
+exportar	quero as tabelas no word
+relatorioanalise	tem como ele escrever a seção de resultados pra mim?
+salvar|sumiu	fechei o navegador, perdi tudo?
+salvar	como mando o projeto pro meu orientador
+privacidade	vocês guardam as respostas dos meus participantes?
+celular	abre no iphone?
+smartpls	qual a diferença disso pro smartpls 4
+codigor	dá pra exportar o script pro r
+conferir|smartpls	dá o mesmo resultado do smartpls?
+citar	como referencio esse software em abnt
+sobre	precisa pagar alguma coisa?
+inverter	a pergunta 5 é negativa, preciso fazer algo?
+filtrar	quero analisar só quem tem mais de 18 anos
+filtrar	como excluo um respondente
+versoes	posso ter dois modelos no mesmo projeto?
+semente	rodei duas vezes e deu diferente
+demora	o bootstrap não acaba nunca
+demora	a tela congelou
+rotulos	como mostro o valor p nas setas
+trocarvalores	como transformo idade em faixas
+chat	você é uma inteligência artificial?
+guiada	sou leigo em estatística, me ajuda
+qualteste	tenho um questionário e não sei como analisar
+nada	qual a previsão do tempo para amanhã
+nada	me recomenda um filme
+nada	como emagrecer rápido
+nada	quem é o presidente do brasil
+nada	resolve essa equação x2 + 3 = 7
+nada	qual o melhor time do nordeste
+nada	como faço pra tirar passaporte
+nada	qual a senha do wifi
+dif:valorp+efeito	valor p ou tamanho de efeito, qual importa mais
+dif:alfa+omega	melhor usar ômega ou alfa?
+dif:ave+rhoc	ave e confiabilidade composta é a mesma coisa?
+dif:carga+peso	quando olho carga e quando olho peso
+dif:indireto+total	diferença do efeito indireto pro total
+dif:fatorial+cfa	afe ou afc
+dif:correlacao+regressao	correlação ou regressão?
+dif:mann+wilcoxon	mann whitney e wilcoxon são iguais?
+srmr:corte	o que é srmr >> qual valor é bom
+srmr:melhorar	o que é srmr >> o meu deu alto
+vif:corte	o que é vif >> até quanto pode
+bootstrap:relatar	quantas subamostras >> como escrevo no método
+kmo:corte	o que é kmo >> 0,7 tá bom?
+f2:oque	o que é r2 >> e o f2?

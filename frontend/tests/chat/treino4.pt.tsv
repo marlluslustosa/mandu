@@ -1,0 +1,124 @@
+# escrita
+ave:melhorar	to com um constructo com variância extraída de 0,46, o que vc sugere
+ave:relatar	frase pra relatar a ave no texto
+alfa:melhorar	meu cronbach deu 0,59 socorro
+alfa:quando	alfa serve pra constructo com 2 itens?
+carga:melhorar	tem um item com 0,38 de carga
+carga:meu	quais itens carregam mal
+rhoc:melhorar	cr passou de 0,95 qual o problema
+htmt:oque	o que o htmt compara
+htmt:meu	algum par passou do limite do htmt?
+vif:corte	vif 3,2 preocupa?
+vif:fonte	autor que fala do vif menor que 5
+caminho:corte	qual valor de beta é considerado forte
+caminho:ler	o que significa um coeficiente de caminho de 0,45
+hipotese:meu	quais das minhas hipóteses caíram
+hipotese:relatar	como redijo uma hipótese não suportada
+valorp:ler|valorp:corte	p igual a 0,049 conta como significativo?
+bootstrap:ler	o que olho depois do bootstrap
+bootstrap:fazer	como gero os valores de p
+r2:corte	qual r2 é aceitável em administração
+r2:fonte	quem diz que r2 de 0,25 é fraco
+f2:corte	a partir de quanto o f2 é grande
+plspredict:ler	rmse do pls maior que o do lm
+srmr:oque	srmr serve pra quê
+mediacao:fazer	como testo se a confiança é mediadora
+mediacao:meu	houve mediação no meu modelo?
+moderacao:oque	que é variável moderadora
+moderacao:ler	como leio o gráfico das inclinações
+formativo:fazer	como mudo o constructo pra formativo
+ordem:oque	constructo de ordem superior é o quê
+amostra:corte	consigo publicar com 130 respondentes?
+amostra:fonte	qual autor cito pro tamanho da amostra
+poder:oque	o que é poder estatístico
+vies:melhorar	deu viés do método, e agora
+grupos:oque	análise multigrupo é o quê
+grupos:relatar	como relato a comparação de grupos do modelo
+micom:quando	preciso do micom antes do multigrupo?
+cbsem:corte	cfi de 0,91 passa
+cbsem:relatar	como reporto cfi e rmsea
+invariancia:oque	invariância de medida é o quê
+nca:oque	análise de condição necessária é pra quê
+qca:oque	fsqca é o quê
+ipma:ler	como leio o mapa de importância
+testet:oque	teste t de student serve pra quê
+testet:melhorar	teste t não deu significativo
+anova:relatar	como relato anova de um fator
+anova:fazer	como rodo uma anova aqui
+mann:oque	mann-whitney é o quê
+wilcoxon:quando	quando uso wilcoxon
+kruskal:oque	kruskal wallis é tipo o quê
+efeito:oque	d de cohen é o quê
+quiquadrado:quando	quais os pressupostos do qui quadrado
+correlacao:fazer	como faço uma matriz de correlação
+pearson:quando	quando uso pearson
+regressao:oque	regressão múltipla é o quê
+regressao:quando	suposições da regressão
+logistica:relatar	como relato regressão logística
+odds:oque	razão de chances é o quê
+normalidade:oque	o que é distribuição normal
+ausentes:oque	dados faltantes são o quê
+ausentes:relatar	como escrevo que tinha dados ausentes
+atipicos:oque	outlier é o quê
+descritivas:relatar	como apresento o perfil da amostra
+fatorial:fazer	como faço uma afe
+fatorial:relatar	como relato a análise fatorial exploratória
+nfatores:fazer	como decido o número de fatores
+omega:oque	ômega de mcdonald é o quê
+rede:relatar	como relato uma análise de rede
+rede:oque	psychological network analysis é o quê
+centralidade:relatar	como falo da centralidade no artigo
+classes:corte	quantos perfis escolher
+tri:ler	como interpreto a curva característica do item
+kappa:oque	kappa de cohen é o quê
+icc:corte	icc 0,7 é bom
+roc:oque	curva roc é o quê
+sobrevivencia:relatar	como relato kaplan-meier
+cox:oque	regressão de cox é o quê
+meta:relatar	como relato a meta-análise
+serie:oque	arima é o quê
+did:quando	quando posso usar diferenças em diferenças
+propensao:corte	qual smd é aceitável
+multinivel:corte|multinivel:quando	quantas escolas preciso no multinível
+bayes:quando	quando usar estatística bayesiana
+importar	dá pra abrir arquivo do spss
+importar	a primeira linha tem que ter os nomes?
+conectar	quero que x aponte pra y
+desenhar	como faço aparecer um círculo novo
+renomear	como troco o nome da variável latente
+calcular	terminei, como rodo tudo
+bloqueado	tem uma mensagem vermelha dizendo que falta coisa
+exportar	como pego as tabelas
+figura	quero salvar o diagrama
+relatorioanalise	gera um relatório pra eu mandar pro orientador
+salvar	como abro um projeto que já fiz
+privacidade	os dados vão pra algum servidor?
+celular	dá pra usar no celular
+filtrar	quero rodar só com as mulheres
+filtrar	como excluo quem respondeu errado
+juntar	como crio uma variável com a soma
+ausentes:fazer	como preencho os vazios
+substituir	coletei mais gente, como atualizo
+semente	por que o p muda quando rodo de novo
+demora	faz 10 minutos que tá rodando
+smartpls	consigo abrir o arquivo do smartpls aqui
+conferir	esses cálculos são confiáveis?
+contato	como reporto um bug
+videos	cadê os vídeos
+mandu	quem foi mandu ladino
+nada	qual o melhor restaurante de teresina
+nada	traduz essa frase pro francês
+nada	como instalo o windows
+nada	quem ganhou o jogo ontem
+nada	faz um código em python
+dif:reflexivo+formativo	reflexivo ou formativo
+dif:pearson+spearman	pearson ou spearman
+dif:carga+peso	peso e carga é a mesma coisa?
+dif:micom+grupos	micom e mga são diferentes?
+dif:regressao+logistica	regressão linear x logística
+dif:fatorial+cfa	exploratória ou confirmatória?
+dif:valorp+ic	p valor ou intervalo de confiança
+r2:relatar	quanto é um r2 bom >> e como escrevo isso
+vif:fazer	vif é o quê >> como vejo
+mediacao:corte	o que é mediação >> qual o critério
+testet:fazer	teste t é o quê >> como faço aqui
