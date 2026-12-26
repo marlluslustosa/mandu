@@ -2,7 +2,7 @@ import type { Estimate } from '../contract/engine.ts'
 import type { BootstrapStat } from '../core/bootstrap.ts'
 import { itemAndOwner } from '../core/summary.ts'
 import { listing, plain, type Rich } from '../document/blocks.ts'
-import { TOOL, toolName } from '../document/tool.ts'
+import { TOOL } from '../document/tool.ts'
 import { estimationName, intervalName } from '../audit/phrases.ts'
 import { formatNumber, formatP, translator, type Lang } from '../i18n.ts'
 import type { EngineInput } from '../model/toEngine.ts'
@@ -64,8 +64,8 @@ export function writeUp(e: Estimate, input: EngineInput, results: Results, setti
   const parts = higher.map((c) => `${L(c.id)} (${listing(c.items.map(L), and)})`)
   add(t('Método', 'Method'), [
     t(
-      `O modelo foi estimado por modelagem de equações estruturais com ${estimation}, com ${count(e.n)} casos, no ${toolName(t)} ${TOOL.version} (${TOOL.call}, ${TOOL.year}). ${spec.method ? 'Os' : `Usou-se o esquema de ponderação ${scheme}, e os`} valores ausentes foram tratados por ${spec.missing === 'mean' ? 'substituição pela média' : 'exclusão do caso'}.`,
-      `The model was estimated with ${estimation} structural equation modeling, with ${count(e.n)} cases, in ${toolName(t)} ${TOOL.version} (${TOOL.call}, ${TOOL.year}). ${spec.method ? 'Missing' : `The ${scheme} weighting scheme was used, and missing`} values were handled by ${spec.missing === 'mean' ? 'mean replacement' : 'casewise deletion'}.`)
+      `O modelo foi estimado por modelagem de equações estruturais com ${estimation}, com ${count(e.n)} casos, no ${TOOL.name} ${TOOL.version} (${TOOL.call}, ${TOOL.year}). ${spec.method ? 'Os' : `Usou-se o esquema de ponderação ${scheme}, e os`} valores ausentes foram tratados por ${spec.missing === 'mean' ? 'substituição pela média' : 'exclusão do caso'}.`,
+      `The model was estimated with ${estimation} structural equation modeling, with ${count(e.n)} cases, in ${TOOL.name} ${TOOL.version} (${TOOL.call}, ${TOOL.year}). ${spec.method ? 'Missing' : `The ${scheme} weighting scheme was used, and missing`} values were handled by ${spec.missing === 'mean' ? 'mean replacement' : 'casewise deletion'}.`)
     + (b ? t(
       ` A significância foi avaliada por bootstrapping com ${count(b.samples)} subamostras, em teste ${b.tails === 2 ? 'bicaudal' : 'unicaudal'} a ${formatNumber(b.alpha * 100, lang, 0)}%, com ${intervalName(b.interval, t)}.`,
       ` Significance was assessed by bootstrapping with ${count(b.samples)} subsamples, in a ${b.tails === 2 ? 'two' : 'one'}-tailed test at the ${formatNumber(b.alpha * 100, lang, 0)}% level, with the ${intervalName(b.interval, t)}.`) : '')

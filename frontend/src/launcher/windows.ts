@@ -1,4 +1,4 @@
-import { toolName } from '../document/tool.ts'
+import { TOOL } from '../document/tool.ts'
 import type { T } from '../i18n.ts'
 
 /** Endereço da página, sem o que não cabe em uma linha de comando do Windows. */
@@ -18,7 +18,7 @@ export function windowsLauncher(site: string, t: T): string {
   const url = `${site}abrir.R${t('', '?en')}`.replace(/'/g, '%27').replace(/%/g, '%%')
   const lines = `@echo off
 setlocal EnableExtensions DisableDelayedExpansion
-title ${toolName(t)}
+title ${TOOL.name}
 rem ${t('O R escreve em UTF-8; sem isto, os acentos dele saem trocados.', 'R writes in UTF-8; without this its accents come out wrong.')}
 chcp 65001 >nul
 set "SCRIPT=${url}"

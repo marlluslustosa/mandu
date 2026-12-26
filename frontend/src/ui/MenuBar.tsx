@@ -7,7 +7,7 @@ import { engineLabel as engineName } from '../report/names.ts'
 import { openedByR } from '../engines/local.ts'
 import type { EngineId } from '../engines/types.ts'
 import { startTutorial } from '../help/startTutorial.ts'
-import { toolName } from '../document/tool.ts'
+import { TOOL } from '../document/tool.ts'
 import { useT, useLangStore } from '../i18n.ts'
 import { exportProject } from '../report/export.tsx'
 import { runEstimate, useAnalysis } from '../state/analysis.ts'
@@ -56,7 +56,7 @@ export function MenuBar() {
   return (
     <header className={`topbar ${has ? '' : 'is-home'}`}>
       <div className="topbar-start">
-        {has ? null : <b className="brand">{toolName(t)}</b>}
+        {has ? null : <b className="brand">{TOOL.name}</b>}
       <Menubar.Root className="menubar" aria-label={t('Menu principal', 'Main menu')}>
         {has ? (
           <Menu label={t('Arquivo', 'File')}>
@@ -120,6 +120,7 @@ export function MenuBar() {
           <Item onSelect={() => set({ dialog: { id: 'shortcuts' } })}>{t('Atalhos do teclado', 'Keyboard shortcuts')}</Item>
           <Line />
           {openedByR || installed() ? null : <Item onSelect={() => void install().then((ok) => { if (!ok) ui.toast(t('No menu do navegador, escolha “Instalar” ou “Adicionar à tela de início”. Mesmo sem instalar, a ferramenta já abre sem internet neste navegador.', 'In the browser menu, choose “Install” or “Add to Home Screen”. Even without installing, the tool already opens offline in this browser.'), 'info') })}>{t('Instalar como aplicativo…', 'Install as an app…')}</Item>}
+          <Item onSelect={() => set({ dialog: { id: 'mandu' } })}>{t('Quem foi Mandu Ladino', 'Who was Mandu Ladino')}</Item>
           <Item onSelect={() => set({ dialog: { id: 'about' } })}>{t('Sobre', 'About')}</Item>
         </Menu>
       </Menubar.Root>

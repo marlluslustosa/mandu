@@ -315,21 +315,25 @@ test('R local: arquivo para Windows e linha única para os outros', async ({ app
   for (const f of ['abrir.R', 'plsweb-versao.txt', 'plsweb.tar.gz']) expect((await app.request.get(f)).status(), f).toBe(200)
 })
 
-test('trocar o idioma troca também o nome da ferramenta', async ({ app }) => {
-  await expect(app).toHaveTitle('PLS-SEM Web')
+test('o nome é o mesmo nos dois idiomas, e a Ajuda conta quem foi Mandu Ladino', async ({ app }) => {
+  await expect(app).toHaveTitle('Mandu')
+  await app.getByRole('button', { name: 'Quem foi Mandu Ladino' }).click()
+  await expect(app.getByRole('dialog', { name: 'Quem foi Mandu Ladino' })).toContainText('levantamento geral dos tapuias do norte')
+  await app.keyboard.press('Escape')
   await app.getByRole('button', { name: 'Mudar para inglês' }).click()
-  await expect(app.locator('.brand')).toHaveText('Web PLS-SEM')
-  await expect(app).toHaveTitle('Web PLS-SEM')
-  await app.getByRole('button', { name: 'Switch to Portuguese' }).click()
-  await expect(app.locator('.brand')).toHaveText('PLS-SEM Web')
+  await expect(app.locator('.brand')).toHaveText('Mandu')
+  await expect(app).toHaveTitle('Mandu')
+  await app.getByRole('menubar').getByRole('menuitem', { name: 'Help', exact: true }).click()
+  await app.getByRole('menuitem', { name: 'Who was Mandu Ladino' }).click()
+  await expect(app.getByRole('dialog', { name: 'Who was Mandu Ladino' })).toContainText('Why this name')
 })
 
 test.describe('em inglês', () => {
   test.use({ locale: 'en-US' })
   test('nenhuma tela mostra português', async ({ app }) => {
-    await expect(app).toHaveTitle('Web PLS-SEM')
-    await expect(app.locator('.brand')).toHaveText('Web PLS-SEM')
-    const portuguese = /PLS-SEM Web|[ãõçáéíóúâêôà]|\b(de|da|das|dos|não|para|com|uma|ou|dados|modelo|ajuda|abrir|cada|pelo|pela|mais|seta|carga|peso)\b/i
+    await expect(app).toHaveTitle('Mandu')
+    await expect(app.locator('.brand')).toHaveText('Mandu')
+    const portuguese = /[ãõçáéíóúâêôà]|\b(de|da|das|dos|não|para|com|uma|ou|dados|modelo|ajuda|abrir|cada|pelo|pela|mais|seta|carga|peso)\b/i
     const check = async () => {
       const text = await app.evaluate(() => [document.body.innerText, ...[...document.querySelectorAll('[title],[aria-label],[placeholder]')].map((e) => ['title', 'aria-label', 'placeholder'].map((a) => e.getAttribute(a) ?? '').join(' '))].join('\n'))
       expect(text.split('\n').filter((l) => portuguese.test(l.replace(/(marllus|github)\.com/g, '')) && !l.includes('plsweb::abrir()'))).toEqual([])

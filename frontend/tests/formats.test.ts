@@ -117,7 +117,7 @@ describe('outros formatos', () => {
     const paths = Object.entries(files).find(([k]) => k.includes('Coeficientes de caminho'))!
     const v = sections.find((s) => s.id === 'paths')!.tables[0].rows[0].cells.find((c) => c.v !== null)!.v as number
     expect(strFromU8(paths[1])).toContain(String(v).replace('.', ','))
-    expect(toJson(sections, 'M', t)).toContain(String(v))
+    expect(toJson(sections, 'M')).toContain(String(v))
   })
 })
 

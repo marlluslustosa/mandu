@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { examples, type Example } from '../data/examples.ts'
 import { samples } from '../data/samples.ts'
 import { help, shortcuts, smartpls } from '../help/content.ts'
-import { toolName } from '../document/tool.ts'
+import { TOOL } from '../document/tool.ts'
 import { Author } from '../help/Credits.tsx'
 import { Player } from '../help/Player.tsx'
 import { startTutorial } from '../help/startTutorial.ts'
@@ -165,7 +165,7 @@ export function Shortcuts() {
 export function About() {
   const { t } = useT()
   return (
-    <Modal title={toolName(t)}>
+    <Modal title={TOOL.name}>
       <p>{t('Análise de dados no navegador: modelagem de equações estruturais (PLS-SEM), descritivas, comparações, regressões, redes psicológicas e outras. Versão 4.0.', 'Data analysis in the browser: structural equation modeling (PLS-SEM), descriptives, comparisons, regressions, psychological networks and more. Version 4.0.')}</p>
       <p>{t('O núcleo rápido foi conferido número a número com o pacote seminr 2.5.0 do R, que também pode rodar aqui dentro (menu R, Conferir com o seminr).', 'The fast core was checked number by number against the R package seminr 2.5.0, which can also run in here (R menu, Check against seminr).')}</p>
       <p>

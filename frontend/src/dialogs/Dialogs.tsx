@@ -5,6 +5,7 @@ import { DataAnalysisDialog, OtherAnalyses } from './DataAnalysis.tsx'
 import { FromData } from './FromData.tsx'
 import { Import } from './Import.tsx'
 import { About, Examples, Help, Projects, Shortcuts, SmartPls, Videos } from './InfoDialogs.tsx'
+import { Mandu } from '../help/Mandu.tsx'
 import { GuideStart } from '../guide/GuideStart.tsx'
 import { NewConstruct } from './NewConstruct.tsx'
 import { ModelText } from './ModelText.tsx'
@@ -50,6 +51,7 @@ export function Dialogs() {
     case 'verify': return <Verify />
     case 'local': return <LocalR />
     case 'about': return <About />
+    case 'mandu': return <Mandu />
     case 'analysis-report': return <Suspense><AnalysisReport /></Suspense>
     case 'steps': return <Suspense><Steps /></Suspense>
   }

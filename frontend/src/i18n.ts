@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { toolName } from './document/tool.ts'
+import { TOOL } from './document/tool.ts'
 import { localStore } from './state/browserStore.ts'
 
 export type Lang = 'pt' | 'en'
@@ -27,7 +27,7 @@ export const useLangStore = create<{ lang: Lang; setLang: (l: Lang) => void }>((
 export function labelPage() {
   const { lang } = useLangStore.getState()
   document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en'
-  document.title = toolName(translator(lang))
+  document.title = TOOL.name
 }
 
 const translators: Record<Lang, T> = { pt: (pt) => pt, en: (_, en) => en }

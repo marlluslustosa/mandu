@@ -89,7 +89,7 @@ test('passos da execução guardam cada momento como ele foi', async ({ app }) =
   expect(strFromU8(files['meta.xml'])).toContain('<dc:creator>Maria do Exemplo</dc:creator>')
   for (const s of [
     'UNIVERSIDADE FEDERAL DO EXEMPLO', 'RESUMO', 'SUMÁRIO', '1 INTRODUÇÃO', 'Correção de valores da base', 'Exame da confiabilidade e da validade convergente', 'Cálculo interrompido',
-    'Revisão do modelo', '5 COMO CITAR ESTA FERRAMENTA', 'LUSTOSA, Marllus. PLS-SEM Web', 'REFERÊNCIAS', 'APÊNDICE A – REGISTRO CRONOLÓGICO COMPLETO', 'estimate_pls(',
+    'Revisão do modelo', '5 COMO CITAR ESTA FERRAMENTA', 'LUSTOSA, Marllus. Mandu', 'REFERÊNCIAS', 'APÊNDICE A – REGISTRO CRONOLÓGICO COMPLETO', 'estimate_pls(',
     'Bootstrapping: cancelado antes do fim', 'desfazer', 'Clique em “Bootstrapping…',
   ]) expect(text, s).toContain(s)
   // Ordem da sessão, e não a da literatura.

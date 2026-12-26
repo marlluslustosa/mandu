@@ -1,7 +1,7 @@
 {
-  "name": "PLS-SEM Web",
-  "short_name": "PLS-SEM Web",
-  "description": "PLS-SEM no navegador: desenhe o modelo, calcule e leia o relatório.",
+  "name": "Mandu",
+  "short_name": "Mandu",
+  "description": "Análise de dados e PLS-SEM no navegador: desenhe o modelo, calcule e leia o relatório.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

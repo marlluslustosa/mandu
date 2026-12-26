@@ -14,7 +14,7 @@ import type { Results } from '../../state/analysis.ts'
 import type { Project } from '../../state/project.ts'
 import { describeSection } from '../../stats/describe.report.ts'
 import { describeColumns } from '../../stats/describe.ts'
-import { TOOL, toolName } from '../tool.ts'
+import { TOOL } from '../tool.ts'
 import type { Kit, Line } from './kit.ts'
 import { imputed } from './prepared.ts'
 
@@ -145,10 +145,10 @@ export function plsText({ k, project, dataset, results, e, input, sections, fore
   say(explain('sem'))
   say(
     foreign
-      ? t(`As relações foram estimadas por um modelo de equações estruturais baseado em componentes, no ${toolName(t)}, versão ${TOOL.version} (${TOOL.call}, ${TOOL.year}). Os pesos dos indicadores não foram obtidos pelo algoritmo PLS, e sim por outro método: ${estimationName(settings.estimation, t)}. Por isso, os critérios de avaliação do PLS-SEM são usados aqui como referência.`,
-        `The relationships were estimated by a component-based structural equation model, in ${toolName(t)}, version ${TOOL.version} (${TOOL.call}, ${TOOL.year}). The indicator weights were not obtained by the PLS algorithm but by another method: ${estimationName(settings.estimation, t)}. The PLS-SEM assessment criteria are therefore used here as a reference.`)
-      : t(`As relações foram estimadas por modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM), no ${toolName(t)}, versão ${TOOL.version} (${TOOL.call}, ${TOOL.year}), com esquema de ponderação por ${settingValue('scheme', settings.scheme, t)}.`,
-        `The relationships were estimated by partial least squares structural equation modeling (PLS-SEM), in ${toolName(t)}, version ${TOOL.version} (${TOOL.call}, ${TOOL.year}), with the ${settingValue('scheme', settings.scheme, t)} weighting scheme.`),
+      ? t(`As relações foram estimadas por um modelo de equações estruturais baseado em componentes, no ${TOOL.name}, versão ${TOOL.version} (${TOOL.call}, ${TOOL.year}). Os pesos dos indicadores não foram obtidos pelo algoritmo PLS, e sim por outro método: ${estimationName(settings.estimation, t)}. Por isso, os critérios de avaliação do PLS-SEM são usados aqui como referência.`,
+        `The relationships were estimated by a component-based structural equation model, in ${TOOL.name}, version ${TOOL.version} (${TOOL.call}, ${TOOL.year}). The indicator weights were not obtained by the PLS algorithm but by another method: ${estimationName(settings.estimation, t)}. The PLS-SEM assessment criteria are therefore used here as a reference.`)
+      : t(`As relações foram estimadas por modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM), no ${TOOL.name}, versão ${TOOL.version} (${TOOL.call}, ${TOOL.year}), com esquema de ponderação por ${settingValue('scheme', settings.scheme, t)}.`,
+        `The relationships were estimated by partial least squares structural equation modeling (PLS-SEM), in ${TOOL.name}, version ${TOOL.version} (${TOOL.call}, ${TOOL.year}), with the ${settingValue('scheme', settings.scheme, t)} weighting scheme.`),
     settings.estimation === 'plsc' ? t(`Utilizou-se o PLS consistente (PLSc), que corrige as correlações dos constructos reflexivos pela atenuação decorrente do erro de medida ${ref('dijkstra2015')}.`, `Consistent PLS (PLSc) was used, which corrects the correlations of the reflective constructs for the attenuation caused by measurement error ${ref('dijkstra2015')}.`)
       : settings.estimation !== 'pls' && !foreign ? t(`O estimador adotado foi ${estimationName(settings.estimation, t)}.`, `The estimator adopted was ${estimationName(settings.estimation, t)}.`) : '',
   )

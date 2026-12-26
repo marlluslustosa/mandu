@@ -2,7 +2,7 @@
 \name{abrir}
 \alias{abrir}
 \alias{fechar}
-\title{Abre a interface PLS-SEM Web com o R deste computador}
+\title{Abre a interface do Mandu com o R deste computador}
 \description{
 Serve a interface e os cálculos no mesmo endereço, em 127.0.0.1, com
 uma chave criada a cada sessão. Outros computadores não conseguem acessar.

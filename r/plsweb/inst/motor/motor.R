@@ -1,4 +1,4 @@
-# Motor estatístico do PLS-SEM Web.
+# Motor estatístico do Mandu.
 #
 # Este arquivo é o mesmo no navegador (webR) e no R local (plsweb::abrir()).
 # Recebe e devolve texto JSON no contrato de frontend/src/contract/engine.ts.

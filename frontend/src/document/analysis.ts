@@ -14,7 +14,7 @@ import { flat, marked, plain, type Doc, type Rich } from './blocks.ts'
 import { acronyms, writer } from './build.ts'
 import { coded } from './codes.ts'
 import { guide } from './guide.ts'
-import { TOOL, toolName } from './tool.ts'
+import { TOOL } from './tool.ts'
 import { ipma, titles, writers, type Subject } from './academic/index.ts'
 import { preparation, withUsedPreparation } from './academic/prepared.ts'
 import { makeKit } from './academic/kit.ts'
@@ -78,8 +78,8 @@ export function buildAnalysis({ cover, lang, now, ...given }: AnalysisInput): Do
     say(...preparation(k, dataset))
     if (codes.length) k.tab('codigos', t('Códigos das variáveis', 'Codes of the variables'), t('Código', 'Code'), [t('Nome na base de dados', 'Name in the data set')], codes)
   }
-  if (!e && free.sections.length) say(t(`As análises foram realizadas no ${toolName(t)}, versão ${TOOL.version} (${TOOL.call}, ${TOOL.year}). Adotou-se o nível de significância de 5%, salvo indicação em contrário. O valor-p é a probabilidade de se obter, sob a hipótese nula, uma estatística ao menos tão extrema quanto a observada; a hipótese nula é rejeitada quando ele é inferior ao nível de significância. Os intervalos de confiança (IC) são de 95%.`,
-    `The analyses were performed in ${toolName(t)}, version ${TOOL.version} (${TOOL.call}, ${TOOL.year}). A significance level of 5% was adopted, unless otherwise stated. The p-value is the probability of obtaining, under the null hypothesis, a statistic at least as extreme as the one observed; the null hypothesis is rejected when it is below the significance level. The confidence intervals (CI) are 95% intervals.`))
+  if (!e && free.sections.length) say(t(`As análises foram realizadas no ${TOOL.name}, versão ${TOOL.version} (${TOOL.call}, ${TOOL.year}). Adotou-se o nível de significância de 5%, salvo indicação em contrário. O valor-p é a probabilidade de se obter, sob a hipótese nula, uma estatística ao menos tão extrema quanto a observada; a hipótese nula é rejeitada quando ele é inferior ao nível de significância. Os intervalos de confiança (IC) são de 95%.`,
+    `The analyses were performed in ${TOOL.name}, version ${TOOL.version} (${TOOL.call}, ${TOOL.year}). A significance level of 5% was adopted, unless otherwise stated. The p-value is the probability of obtaining, under the null hypothesis, a statistic at least as extreme as the one observed; the null hypothesis is rejected when it is below the significance level. The confidence intervals (CI) are 95% intervals.`))
 
   let checks: Check[] = []
   let closing: string[] = []
@@ -181,7 +181,7 @@ export function buildAnalysis({ cover, lang, now, ...given }: AnalysisInput): Do
   k.finish()
   h1('citar', t('Como citar a ferramenta', 'How to cite the tool'))
   const access = (url: string) => t(` Disponível em: ${url}. Acesso em: ${w.accessed}.`, ` Available at: ${url}. Accessed on: ${w.accessed}.`)
-  const toolRef: Rich = [{ text: `${TOOL.author}. ` }, { text: toolName(t), bold: true }, { text: `. ${t('Versão', 'Version')} ${TOOL.version}. [S. l.], ${TOOL.year}.${access(TOOL.url)}` }]
+  const toolRef: Rich = [{ text: `${TOOL.author}. ` }, { text: TOOL.name, bold: true }, { text: `. ${t('Versão', 'Version')} ${TOOL.version}. [S. l.], ${TOOL.year}.${access(TOOL.url)}` }]
   body.push({ kind: 'p', text: plain(t('Em trabalhos que utilizem estes resultados, a referência da ferramenta é a seguinte:', 'In works that use these results, the reference for the tool is as follows:')) }, { kind: 'ref', text: toolRef })
   body.push({ kind: 'heading', level: 1, text: t('Referências', 'References'), id: 'referencias' })
   const entries = sortRefs(w.used).map((k): [string, Rich] => {
@@ -193,7 +193,7 @@ export function buildAnalysis({ cover, lang, now, ...given }: AnalysisInput): Do
   const text = body.map((q) => ('text' in q ? (typeof q.text === 'string' ? q.text : flat(q.text)) : q.kind === 'grid' ? [q.caption, ...q.head, ...q.rows.flat()].join(' ') : '')).join('\n')
   return {
     lang, ...cover, title: cover.report || t('Relatório de análise de dados', 'Data analysis report'), subtitle: pls ? model.name : project.name, year: cover.year || String(now.getFullYear()),
-    nature: t(`Relatório de análise de dados gerado com a ferramenta ${toolName(t)}, versão ${TOOL.version}.`, `Data analysis report generated with the tool ${toolName(t)}, version ${TOOL.version}.`),
+    nature: t(`Relatório de análise de dados gerado com a ferramenta ${TOOL.name}, versão ${TOOL.version}.`, `Data analysis report generated with the tool ${TOOL.name}, version ${TOOL.version}.`),
     abstract: plain([
       dataset ? t(`Este relatório apresenta a análise da base de dados ${quote(dataset.name)}, com ${k.count(dataset.rows, 'caso', 'casos')}.`, `This report presents the analysis of the data set ${quote(dataset.name)}, with ${k.count(dataset.rows, 'case', 'cases')}.`) : '',
       pls ? t(`O modelo ${quote(model.name)} foi estimado por ${foreign ? 'modelagem baseada em componentes' : 'PLS-SEM'}.`, `The model ${quote(model.name)} was estimated by ${foreign ? 'component-based modeling' : 'PLS-SEM'}.`) : '',
@@ -201,7 +201,7 @@ export function buildAnalysis({ cover, lang, now, ...given }: AnalysisInput): Do
       free.sections.length ? t(`${e ? 'Inclui ainda' : 'Inclui'} ${free.sections.length} ${s(free.sections.length, 'análise realizada', 'análises realizadas')} diretamente sobre os dados.`, `It ${e ? 'also includes' : 'includes'} ${free.sections.length} ${s(free.sections.length, 'analysis', 'analyses')} performed directly on the data.`) : '',
     ].filter(Boolean).join(' ')),
     keywords: pls ? [t('análise de dados', 'data analysis'), t('modelagem de equações estruturais', 'structural equation modeling'), 'PLS-SEM'] : [t('análise de dados', 'data analysis'), t('estatística', 'statistics')],
-    acronyms: acronyms(lang).filter(([k]) => new RegExp(`(^|[^\\p{L}\\p{N}])${k}(?![\\p{L}\\p{N}-])`, 'u').test(text.replaceAll(toolName(t), ''))),
+    acronyms: acronyms(lang).filter(([k]) => new RegExp(`(^|[^\\p{L}\\p{N}])${k}(?![\\p{L}\\p{N}-])`, 'u').test(text.replaceAll(TOOL.name, ''))),
     body: withoutLoneLetters(k.body.map((x) => (x.kind === 'heading' && x.level === 1 ? { ...x, newPage: true } : x)), w.used),
   }
 }

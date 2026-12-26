@@ -1,6 +1,7 @@
 import { Fragment } from 'react'
 import { TOOL } from '../document/tool.ts'
 import { useT } from '../i18n.ts'
+import { useUi } from '../state/ui.ts'
 
 function Links() {
   const { t } = useT()
@@ -17,7 +18,8 @@ function Links() {
 /** Rodapé da página inicial. */
 export function CreditLine() {
   const { t } = useT()
-  return <footer className="credits">{t('Desenvolvido por', 'Developed by')} <b>Marllus Lustosa</b> · <Links /></footer>
+  const set = useUi((s) => s.set)
+  return <footer className="credits">{t('Desenvolvido por', 'Developed by')} <b>Marllus Lustosa</b> · <Links /> · <button className="link" onClick={() => set({ dialog: { id: 'mandu' } })}>{t('Quem foi Mandu Ladino', 'Who was Mandu Ladino')}</button></footer>
 }
 
 /** Quem fez, na janela Sobre. */

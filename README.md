@@ -1,4 +1,6 @@
-# PLS-SEM Web
+# Mandu
+
+Até a versão 3.0, a ferramenta se chamava PLS-SEM Web. O nome homenageia Mandu Ladino, líder da resistência indígena no Piauí, no Maranhão e no Ceará no início do século XVIII; o menu **Ajuda, Quem foi Mandu Ladino** conta a história, com as fontes.
 
 Análise de dados no navegador, com a modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM) no centro: desenhe o modelo ou use só os dados, calcule e leia o relatório com o critério e a fonte de cada valor.
 

@@ -8,7 +8,7 @@ import { validate } from '../model/validate.ts'
 import { currentResults, type Results } from '../state/analysis.ts'
 import { allData } from '../stats/columns.ts'
 import { allName, dataReport, dataScript } from '../stats/index.ts'
-import { TOOL, toolName } from '../document/tool.ts'
+import { TOOL } from '../document/tool.ts'
 import { toFile } from '../state/fileText.ts'
 import { currentModel, useProject } from '../state/project.ts'
 import { currentScreen, useUi } from '../state/ui.ts'
@@ -150,7 +150,7 @@ export async function exportOther(kind: 'tex' | 'csv' | 'json'): Promise<void> {
   const file = kind === 'csv' ? `${name} - ${t('tabelas', 'tables')}.zip` : `${name}.${kind}`
   record({ kind: 'file', what: kind, name: file })
   if (kind === 'csv') download(file, new Blob([toCsvZip(sections, lang) as Uint8Array<ArrayBuffer>], { type: 'application/zip' }))
-  else download(file, kind === 'tex' ? toLatex(sections, model.name, lang) : toJson(sections, model.name, t), kind === 'json' ? 'application/json' : 'application/x-tex;charset=utf-8')
+  else download(file, kind === 'tex' ? toLatex(sections, model.name, lang) : toJson(sections, model.name), kind === 'json' ? 'application/json' : 'application/x-tex;charset=utf-8')
   toast(t('Arquivo salvo na pasta de downloads.', 'File saved to the downloads folder.'), 'ok')
 }
 
@@ -241,7 +241,7 @@ export async function exportReplication(): Promise<void> {
   const { toJson } = await import('./formats.ts')
   const about = [
     `${t('Pacote de replicação', 'Replication package')}: ${project.name}, ${model.name}`,
-    `${t('Gerado em', 'Generated on')} ${new Date().toLocaleString(lang === 'pt' ? 'pt-BR' : 'en-US')}, ${toolName(t)} ${TOOL.version} (${TOOL.url})`, '',
+    `${t('Gerado em', 'Generated on')} ${new Date().toLocaleString(lang === 'pt' ? 'pt-BR' : 'en-US')}, ${TOOL.name} ${TOOL.version} (${TOOL.url})`, '',
     t('COMO REPETIR', 'HOW TO REPEAT'),
     t('1. Extraia todos os arquivos para uma pasta.', '1. Extract all files to a folder.'),
     t('2. No R, instale os pacotes citados no começo do script. O principal é o seminr.', '2. In R, install the packages named at the beginning of the script. The main one is seminr.'),
@@ -259,7 +259,7 @@ export async function exportReplication(): Promise<void> {
     [t('LEIA-ME.txt', 'README.txt')]: about.join('\r\n'),
     ...(input ? { [o.dataFile]: rData(input) } : {}), ...(free ? { [allName(t).file]: allData(project.dataset!) } : {}),
     [script]: `${code}\n# ${t('Guarda as versões usadas', 'Stores the versions used')}\nwriteLines(capture.output(sessionInfo()), "${session}")\n`,
-    [page]: reportHtml(), [tables]: toJson(sections, model.name, t), [t('projeto.plsweb', 'project.plsweb')]: projectJson(),
+    [page]: reportHtml(), [tables]: toJson(sections, model.name), [t('projeto.plsweb', 'project.plsweb')]: projectJson(),
   }
   download(file, new Blob([zipSync(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, strToU8(v)]))) as Uint8Array<ArrayBuffer>], { type: 'application/zip' }))
   toast(t('Pacote salvo na pasta de downloads. Ele contém os dados: confira antes de publicar.', 'Package saved to the downloads folder. It contains the data: check before publishing.'), 'ok')

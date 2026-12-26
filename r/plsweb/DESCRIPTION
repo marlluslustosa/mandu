@@ -1,9 +1,9 @@
 Package: plsweb
 Type: Package
-Title: PLS-SEM Web no R Local
+Title: Mandu no R Local
 Version: 4.0.0
 Author: Marllus Lustosa
-Description: Abre a interface PLS-SEM Web no navegador, com os cálculos feitos
+Description: Abre a interface do Mandu no navegador, com os cálculos feitos
     pelo pacote seminr no R deste computador. A página e a interface de cálculo
     são servidas apenas em 127.0.0.1, com uma chave por sessão.
 License: GPL-3

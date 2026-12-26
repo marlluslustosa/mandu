@@ -1,5 +1,6 @@
+import { TOOL } from '../document/tool.ts'
 import { strToU8, zipSync } from 'fflate'
-import type { Lang, T } from '../i18n.ts'
+import type { Lang } from '../i18n.ts'
 import { cellText, isTextColumn } from './render.ts'
 import type { Section } from './types.ts'
 
@@ -63,9 +64,9 @@ export function toCsvZip(sections: Section[], lang: Lang): Uint8Array {
 }
 
 /** Tabelas com os números sem arredondar, para outros programas. */
-export function toJson(sections: Section[], title: string, t: T): string {
+export function toJson(sections: Section[], title: string): string {
   return JSON.stringify({
-    tool: t('PLS-SEM Web', 'Web PLS-SEM'), title,
+    tool: TOOL.name, title,
     sections: sections.map((s) => ({
       id: s.id, title: s.title,
       ...(s.text ? { text: s.text.map((x) => ({ title: x.title, paragraphs: x.text.map((r) => r.map((i) => i.text).join('')) })) } : {}),

@@ -118,7 +118,7 @@ describe('documento de passos', () => {
   })
   it('só com análises de dados, não diz que o método foi o PLS-SEM', () => {
     record({ kind: 'data-analysis', id: 'compare', title: 'Comparar médias: cusa', result: 'x' })
-    const head = (d: Doc) => [d.nature, flat(d.abstract), d.keywords.join(' '), part(d, 'introducao'), part(d, 'citar')].join('\n').replaceAll('PLS-SEM Web', '')
+    const head = (d: Doc) => [d.nature, flat(d.abstract), d.keywords.join(' '), part(d, 'introducao'), part(d, 'citar')].join('\n')
     expect(head(document_())).toContain('Foi feita uma análise com os dados, sem modelo: “Comparar médias: cusa”.')
     expect(head(document_())).not.toMatch(/PLS-SEM|mínimos quadrados/)
     calculate()
@@ -129,7 +129,7 @@ describe('documento de passos', () => {
     const doc = document_()
     const heads = doc.body.flatMap((b) => (b.kind === 'heading' && b.level === 1 ? [b.id] : []))
     expect(heads).toEqual(['introducao', 'passos', 'roteiro', 'consideracoes', 'citar', 'referencias', 'apendiceA', 'apendiceB'])
-    expect(part(doc, 'citar')).toContain('LUSTOSA, Marllus. PLS-SEM Web')
+    expect(part(doc, 'citar')).toContain('LUSTOSA, Marllus. Mandu')
     const text = doc.body.filter((b) => b.kind !== 'ref').map(say).join('\n')
     for (const line of part(doc, 'referencias').split('\n').slice(1)) {
       const name = line.split(',')[0]
