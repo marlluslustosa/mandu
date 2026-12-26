@@ -25,4 +25,5 @@ dist-ssr
 test-results
 playwright-report
 # Site compactado para enviar pelo painel do Cloudflare Pages
+mandu.zip
 webplssem.zip

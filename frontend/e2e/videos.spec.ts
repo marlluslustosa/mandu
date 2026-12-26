@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import type { Page, Route } from '@playwright/test'
 import { expect, test } from './helpers.ts'
 
-const HOST = 'https://videos-pls-sem.marllus.com/**'
+const HOST = 'https://videos-mandu.marllus.com/**'
 const clip = readFileSync(new URL('./fixtures/video.webm', import.meta.url))
 
 /** Responde por partes, como o servidor dos vídeos; sem isso o navegador não deixa avançar. */

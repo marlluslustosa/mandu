@@ -6,11 +6,15 @@ const pick = async (page: Page, recipe: string) => {
   const button = page.locator(`[data-recipe="${recipe}"]`)
   await expect(button).toHaveCount(1)
   await button.evaluate((b: HTMLElement) => b.click())
+  // A lista só some quando o exemplo termina de chegar.
+  await expect(page.locator('[data-recipe]')).toHaveCount(0, { timeout: 20_000 })
 }
 const VIEW = ['pls', 'formative', 'moderation', 'higher']
 
 for (const kind of ['data', 'model']) for (const half of [0, 1]) test(`exemplos prontos: a análise abre preenchida e pode começar (${kind}, parte ${half + 1})`, async ({ app }) => {
-  test.setTimeout(240_000)
+  test.setTimeout(400_000)
+  // Pela internet, os exemplos chegam um pouco depois da página.
+  await app.locator(`[data-recipe^="${kind}:"]`).first().waitFor({ state: 'attached' })
   const all = await app.locator(`[data-recipe^="${kind}:"]`).evaluateAll((list) => list.map((b) => (b as HTMLElement).dataset.recipe!))
   expect(all.length).toBeGreaterThanOrEqual(kind === 'data' ? 60 : 50)
   const wrong: string[] = []

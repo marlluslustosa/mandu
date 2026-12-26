@@ -6,8 +6,8 @@
 #   bash docs/roteiros-videos/publicar/publicar.sh [videos] [site] [conferir]
 # LOCAL=<pasta> ensaia o envio dos vídeos nessa pasta, sem tocar na conta.
 set -euo pipefail
-balde=videos-pls-sem
-projeto=webplssem
+balde=mandu
+projeto=mandu
 endereco=https://webplssem.marllus.com
 roteiros="$(cd "$(dirname "$0")/.." && pwd)"
 site="$(cd "$roteiros/../../frontend" && pwd)"
@@ -35,9 +35,9 @@ videos() {
 
 # O zip é o mesmo conteúdo, para quem preferir enviar pelo painel.
 site() {
-  (cd "$site" && npm run build && rm -f webplssem.zip && cd dist && zip -qr ../webplssem.zip .)
+  (cd "$site" && npm run build && rm -f mandu.zip && cd dist && zip -qr ../mandu.zip .)
   cf pages project list | grep -qw "$projeto" || cf pages project create "$projeto" --production-branch main
-  cf pages deploy "$site/dist" --project-name "$projeto" --branch main --commit-dirty=true --commit-message "PLS-SEM Web"
+  cf pages deploy "$site/dist" --project-name "$projeto" --branch main --commit-dirty=true --commit-message "Mandu"
 }
 
 conferir() {

@@ -177,7 +177,7 @@ Valem para quem quiser gravar à mão.
 
 ## Publicar no Cloudflare
 
-Os vídeos ficam no R2 e a ferramenta no Pages, como no Radar Científico. Os endereços são `videos-pls-sem.marllus.com` e `webplssem.marllus.com`; os dos vídeos já estão em `frontend/public/videos.json`.
+Os vídeos ficam no R2 e a ferramenta no Pages, como no Radar Científico. Os endereços são `videos-mandu.marllus.com` e `webplssem.marllus.com`; os dos vídeos já estão em `frontend/public/videos.json`.
 
 1. Neste computador, entre na conta do Cloudflare. O navegador abre e pede a sua autorização:
 
@@ -191,11 +191,11 @@ Os vídeos ficam no R2 e a ferramenta no Pages, como no Radar Científico. Os en
    bash docs/roteiros-videos/publicar/publicar.sh videos site
    ```
 
-   O script cria o bucket `videos-pls-sem` e o projeto `webplssem`, envia os 18 vídeos, compila a ferramenta e a envia. Para repetir uma parte, use só `videos` ou só `site`.
+   O script cria o bucket `mandu` e o projeto `mandu`, envia os 18 vídeos, compila a ferramenta e a envia. Para repetir uma parte, use só `videos` ou só `site`.
 
 3. No painel, ligue os dois domínios. O próprio Cloudflare cria os registros de DNS; feitos à mão, eles dão erro.
-   - Vídeos: R2 > `videos-pls-sem` > Settings > Custom Domains > Add > `videos-pls-sem.marllus.com` > Continue > Connect Domain.
-   - Ferramenta: Workers & Pages > `webplssem` > Custom domains > Set up a custom domain > `webplssem.marllus.com` > Continue.
+   - Vídeos: R2 > `mandu` > Settings > Custom Domains > Add > `videos-mandu.marllus.com` > Continue > Connect Domain.
+   - Ferramenta: Workers & Pages > `mandu` > Custom domains > Set up a custom domain > `webplssem.marllus.com` > Continue.
 
 4. Confira se está tudo no ar:
 
@@ -203,7 +203,7 @@ Os vídeos ficam no R2 e a ferramenta no Pages, como no Radar Científico. Os en
    bash docs/roteiros-videos/publicar/publicar.sh conferir
    ```
 
-**Só pelo painel:** `frontend/webplssem.zip` é a ferramenta pronta para o Pages. Em Workers & Pages > Create application > Get started > Drag and drop your files, dê o nome `webplssem` e solte o zip. Os vídeos não vão nele, porque o Pages aceita arquivos de até 25 MiB.
+**Só pelo painel:** `frontend/mandu.zip` é a ferramenta pronta para o Pages. Em Workers & Pages > Create application > Get started > Drag and drop your files, dê o nome `mandu` e solte o zip. Os vídeos não vão nele, porque o Pages aceita arquivos de até 25 MiB.
 
 Um projeto do Pages criado assim, por envio direto, não pode ser ligado ao GitHub depois; seria preciso criar outro.
 
@@ -212,7 +212,7 @@ Um projeto do Pages criado assim, por envio direto, não pode ser ligado ao GitH
 Se um vídeo for regravado, atualize a duração e envie de novo. A versão antiga pode aparecer por até um dia, que é o tempo do cache.
 
 ```bash
-node docs/roteiros-videos/publicar/enderecos.mjs https://videos-pls-sem.marllus.com
+node docs/roteiros-videos/publicar/enderecos.mjs https://videos-mandu.marllus.com
 bash docs/roteiros-videos/publicar/publicar.sh videos site
 ```
 
