@@ -92,10 +92,13 @@ responde ao pedido original. Pergunta de até 6 palavras que cita o nome da fich
 existia; o limite de palavras foi escolhido por validação cruzada depois de uma primeira medida com 5 palavras nestas
 mesmas provas, e por isso elas já não são cegas.
 
-| Prova | Certo na hora, antes | Certo na hora, agora | Assunto certo nos botões | Errado, antes | Errado, agora |
-|---|---|---|---|---|---|
-| Dúvidas de aluno, pt (200) | 55,0% | 51,5% | 13,0% | 35,0% | 24,0% |
-| `guardada` direta, pt (80) | 92,5% | 90,0% | 2,5% | | 6,3% |
-| `guardada` direta, en (80) | 90,0% | 78,8% | 12,5% | | 6,3% |
+| Prova | Certo na hora | Assunto certo nos botões | Errado | Errado sem aviso |
+|---|---|---|---|---|
+| Dúvidas de aluno, pt (200) | 55,0% → 51,5% | 13,0% | 35,0% → 24,0% | 16,0% → 15,5% |
+| `guardada` direta, pt (80) | 92,5% → 90,0% | 2,5% | 6,3% → 6,3% | 3,8% → 3,8% |
+| `guardada` elíptica, pt (40) | 52,5% → 52,5% | 7,5% | 37,5% → 25,0% | 20,0% → 20,0% |
+| `guardada` direta, en (80) | 90,0% → 78,8% | 12,5% | 10,0% → 6,3% | 5,0% → 5,0% |
+| `guardada` elíptica, en (40) | 47,5% → 42,5% | 20,0% | 47,5% → 25,0% | 17,5% → 12,5% |
 
+Os botões substituíram sobretudo respostas que já vinham com o aviso “talvez seja”. O erro dado sem aviso quase não mudou.
 A coluna dos botões conta só o assunto; o pedido (limite, interpretação, como fazer) ainda pode sair trocado.
