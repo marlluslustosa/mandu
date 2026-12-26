@@ -84,3 +84,18 @@ As perguntas que continuam uma conversa ficaram de fora.
 | `guardada`, sem continuações (135) | 81,5% | 81,5% | 81,5% |
 
 O ganho fica dentro da margem de erro. O modelo não foi adotado.
+
+## Três opções quando o assunto não está seguro
+
+Quando a tabela dá menos de 0,6 ao assunto lido, o chat pergunta “É sobre um destes?” e mostra até três botões. Cada botão
+responde ao pedido original. Pergunta de até 6 palavras que cita o nome da ficha continua com resposta imediata. O 0,6 já
+existia; o limite de palavras foi escolhido por validação cruzada depois de uma primeira medida com 5 palavras nestas
+mesmas provas, e por isso elas já não são cegas.
+
+| Prova | Certo na hora, antes | Certo na hora, agora | Assunto certo nos botões | Errado, antes | Errado, agora |
+|---|---|---|---|---|---|
+| Dúvidas de aluno, pt (200) | 55,0% | 51,5% | 13,0% | 35,0% | 24,0% |
+| `guardada` direta, pt (80) | 92,5% | 90,0% | 2,5% | | 6,3% |
+| `guardada` direta, en (80) | 90,0% | 78,8% | 12,5% | | 6,3% |
+
+A coluna dos botões conta só o assunto; o pedido (limite, interpretação, como fazer) ainda pode sair trocado.

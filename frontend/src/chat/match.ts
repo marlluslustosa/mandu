@@ -13,10 +13,13 @@ export interface Context {
   /** Nomes de constructos e colunas, para não serem lidos como assunto. */
   names?: string[]
 }
+/** Uma pergunta lida: o assunto e o que se quer saber dele. */
+export type Read = { kind: 'topic'; topic: string; intent: Intent; also?: Intent; verdict?: true; values: number[]; names: string[]; sure: boolean; masked: string; /** De 0 a 1: quanto a tabela de pesos concorda com o assunto, e a folga do pedido sobre o segundo. */ trust?: { topic: number; intent: number }; /** Outros assuntos possíveis, quando a leitura não é segura. */ doubt?: string[] }
 export type Match =
-  | { kind: 'topic'; topic: string; intent: Intent; also?: Intent; verdict?: true; values: number[]; names: string[]; sure: boolean; masked: string; /** De 0 a 1: quanto a tabela de pesos concorda com o assunto, e a folga do pedido sobre o segundo. */ trust?: { topic: number; intent: number }; /** Outros assuntos possíveis, quando a leitura não é segura. */ doubt?: string[] }
+  | Read
   | { kind: 'difference'; a: string; b: string; key: string | null }
-  | { kind: 'choices'; topics: string[] }
+  /** Sem segurança do assunto; `read` guarda o pedido e os valores, que valem para o assunto que a pessoa escolher. */
+  | { kind: 'choices'; topics: string[]; read?: Read }
   | { kind: 'hello' } | { kind: 'thanks' } 
   /** Fora do que o chat sabe; `near` é o assunto mais perto e `term`, a palavra que ele não conhece. */
   | { kind: 'none'; near?: string; term?: string }
@@ -254,9 +257,15 @@ export function match(question: string, context: Context, lang: Lang): Match {
   if (m.kind !== 'topic') return m
   const likely = guess(question, lang)
   const p = likely.find((x) => x.topic === m.topic)?.p ?? 0
-  // Abaixo disso o assunto sai errado uma vez em cada quatro: a resposta diz como entendeu e oferece os outros.
-  const doubt = p < 0.6 && m.topic !== context.topic ? likely.filter((x) => x.topic !== m.topic && x.topic !== 'nada' && x.p >= 0.08).slice(0, 2).map((x) => x.topic) : []
-  return { ...m, trust: { topic: p, intent: m.trust?.intent ?? 1 }, ...(doubt.length ? { doubt } : {}) }
+  const read: Read = { ...m, trust: { topic: p, intent: m.trust?.intent ?? 1 } }
+  if (p >= 0.6 || m.topic === context.topic) return read
+  // Abaixo disso o assunto sai errado uma vez em cada três. Pergunta curta que cita o nome da ficha acerta mais: responde e diz como entendeu.
+  const others = likely.filter((x) => x.topic !== m.topic && x.topic !== 'nada')
+  const asked = ` ${normalize(question)} `
+  const named = cards[m.topic].words[lang === 'pt' ? 0 : 1].some((w) => asked.includes(` ${normalize(w)} `))
+  if (others.length && (!named || question.trim().split(/\s+/).length > 6)) return { kind: 'choices', topics: [m.topic, ...others.slice(0, 2).map((x) => x.topic)], read }
+  const doubt = others.filter((x) => x.p >= 0.08).slice(0, 2).map((x) => x.topic)
+  return { ...read, ...(doubt.length ? { doubt } : {}) }
 }
 function checked(question: string, context: Context, lang: Lang): Match {
   const m = settle(question, context, lang)

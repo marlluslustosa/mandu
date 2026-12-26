@@ -136,6 +136,20 @@ describe('perguntas', () => {
     expect(differenceOf('pls', 'cbsem')?.text[0]).toContain('CB-SEM')
     expect(match('diferença entre alfa e confiabilidade composta', {}, 'pt')).toMatchObject({ kind: 'difference' })
   })
+  it('sem segurança do assunto, oferece até três opções, e cada botão responde ao que foi pedido', () => {
+    const q = 'já desenhei tudo, onde eu dou play?'
+    const m = match(q, {}, 'pt')
+    expect(m).toMatchObject({ kind: 'choices' })
+    const r = reply(m, q, nothing, 'pt')
+    expect(r.buttons.length).toBeGreaterThan(1)
+    expect(r.buttons.length).toBeLessThanOrEqual(3)
+    expect(new Set(r.buttons.map((b) => b.label)).size).toBe(r.buttons.length)
+    const calculate = r.buttons.find((b) => b.ask?.topic === 'calcular')!
+    expect(calculate.ask).toMatchObject({ question: q })
+    expect(reply(calculate.ask!.read!, q, nothing, 'pt').text.join(' ')).toContain('Calcular')
+    // Pergunta curta com o nome da medida tem resposta na hora.
+    for (const [ask, topic] of [['o que é AVE?', 'ave'], ['qual o valor mínimo do HTMT?', 'htmt'], ['alfa de 0,65 serve?', 'alfa']]) expect(match(ask, {}, 'pt')).toMatchObject({ kind: 'topic', topic })
+  })
   it('nome de constructo do projeto não é lido como assunto', () => {
     expect(match('qual o R² de Satisfação?', { names: ['Satisfação', 'Lealdade'] }, 'pt')).toMatchObject({ kind: 'topic', topic: 'r2', intent: 'meu', names: ['Satisfação'] })
   })

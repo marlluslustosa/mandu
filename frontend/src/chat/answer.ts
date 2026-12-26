@@ -2,13 +2,13 @@ import { describe } from '../dialogs/topics.ts'
 import { translator, formatNumber, type Lang } from '../i18n.ts'
 import { references, screenCite, inSentence, type RefKey } from '../report/references.ts'
 import { cards, differenceOf, has, type TopicId } from './cards.ts'
-import type { Match } from './match.ts'
+import type { Match, Read } from './match.ts'
 import { mine, placesOf, type Facts, type Mine } from './numbers.ts'
 import { normalize } from './text.ts'
 import type { Card, Go, Intent, P } from './types.ts'
 import { verdict } from './verdict.ts'
 
-export interface Ask { topic: string; intent: Intent }
+export interface Ask { topic: string; intent: Intent; /** A pergunta que levou às opções, já lida: o botão responde a ela. */ read?: Read; question?: string }
 export interface Button { label: string; go?: Go; ask?: Ask }
 export interface Reply {
   text: string[]
@@ -56,7 +56,14 @@ function compose(m: Match, question: string, facts: Facts, lang: Lang): Reply {
       buttons: [about(m.near)],
     }
   if (m.kind === 'none') return { text: [t('Não sei responder a isso. Conheço as análises do Mandu, os critérios do relatório e onde fica cada coisa na tela. Tente com o nome da medida ou do teste.', 'I do not know how to answer that. I know the analyses in Mandu, the report criteria and where each thing is on the screen. Try the name of the measure or test.')], buttons: starters(facts, lang) }
-  if (m.kind === 'choices') return { text: [t('Não tenho certeza do que você quer saber. É sobre um destes assuntos?', 'I am not sure what you want to know. Is it about one of these?')], buttons: m.topics.map(about) }
+  if (m.kind === 'choices') {
+    const { read } = m
+    const option = (id: string): Button => {
+      const intent: Intent = read && !cards[id].only && has(id, read.intent) ? read.intent : 'oque'
+      return { label: nameOf(id), ask: { topic: id, intent, ...(read ? { read: { ...read, topic: id, intent }, question } : {}) } }
+    }
+    return { text: [t('Não tenho certeza do assunto. É sobre um destes? Se não for, escreva de novo com o nome da medida ou do teste.', 'I am not sure about the subject. Is it about one of these? If not, write it again with the name of the measure or test.')], buttons: m.topics.map(option) }
+  }
   if (m.kind === 'difference') {
     const d = m.key ? differenceOf(m.a, m.b) : null
     const text = d ? [pick(d.text)] : [m.a, m.b].flatMap((id) => (cards[id].oque ? [`${nameOf(id)}: ${pick(cards[id].oque)}`] : []))

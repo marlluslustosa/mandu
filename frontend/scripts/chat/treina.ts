@@ -43,8 +43,9 @@ for (const lang of ['pt', 'en'] as const) {
       const [label, asked] = line.split('\t')
       const options = label.split('|').map((x) => x.split(':')).filter(([t, i]) => i && t !== 'dif' && cards[t] && !cards[t].only)
       if (!options.length || asked.includes(' >> ')) continue
-      const m = match(asked, { names: ['COMP', 'LIKE', 'CUSA', 'CUSL', 'QUAL', 'PERF', 'CSOR', 'ATTR'] }, lang)
-      if (m.kind !== 'topic') continue
+      const found = match(asked, { names: ['COMP', 'LIKE', 'CUSA', 'CUSL', 'QUAL', 'PERF', 'CSOR', 'ATTR'] }, lang)
+      const m = found.kind === 'choices' ? found.read : found
+      if (m?.kind !== 'topic') continue
       const y = options.filter(([t]) => t === m.topic).map(([, i]) => intents.indexOf(i as Intent))
       if (y.length) rows.push({ f: features(m.masked, lang), y, w: file.includes('real') ? 0.7 : 1.5 })
     }

@@ -31,6 +31,19 @@ test('Pergunta sem projeto: explica, dá a fonte e segue a conversa', async ({ a
   await expect(panel(page)).toHaveCount(0)
 })
 
+test('Pergunta solta: três opções, e o toque dá a resposta', async ({ app: page }) => {
+  await page.getByRole('button', { name: 'Perguntar' }).click()
+  await ask(page, 'já desenhei tudo, onde eu dou play?')
+  await expect(last(page)).toContainText('É sobre um destes?')
+  await expect(last(page).getByRole('button')).toHaveCount(3)
+  await photo(page, 'opcoes')
+  await last(page).getByRole('button').first().click()
+  await expect(page.locator('.chat-turn')).toHaveCount(2)
+  await expect(last(page).locator('.chat-answer')).toContainText('Calcular')
+  await expect(last(page)).not.toContainText('É sobre um destes?')
+  await photo(page, 'opcao-tocada')
+})
+
 test('Números do projeto: os mesmos do relatório, antes e depois do bootstrapping', async ({ app: page }) => {
   test.setTimeout(120_000)
   await example(page, 'Reputação corporativa: modelo simples')

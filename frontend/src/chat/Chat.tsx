@@ -74,7 +74,7 @@ export function Chat() {
   // A resposta começa à vista, mesmo quando é maior que o painel.
   useEffect(() => { list.current?.querySelector('.chat-turn:last-of-type')?.scrollIntoView({ block: 'start' }) }, [turns.length])
 
-  const answer = (question: string, m: Match) => add(question, reply(m, question, facts, lang), ...(m.kind === 'topic' ? [m.topic, m.intent] as const : []))
+  const answer = (question: string, m: Match, asked = question) => add(question, reply(m, asked, facts, lang), ...(m.kind === 'topic' ? [m.topic, m.intent] as const : []))
   const send = () => {
     const question = text.trim()
     if (!question) return
@@ -84,7 +84,7 @@ export function Chat() {
   const press = (b: Button) => {
     if (b.ask) {
       const name = cards[b.ask.topic].name[lang === 'pt' ? 0 : 1]
-      answer(b.label === name ? name : `${name}: ${b.label}`, { kind: 'topic', ...b.ask, values: [], names: [], sure: true, masked: '' })
+      answer(b.label === name ? name : `${name}: ${b.label}`, b.ask.read ?? { kind: 'topic', topic: b.ask.topic, intent: b.ask.intent, values: [], names: [], sure: true, masked: '' }, b.ask.question)
       return
     }
     // No celular o painel cobre a tela: ele sai para mostrar o que foi aberto.
