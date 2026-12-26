@@ -19,7 +19,7 @@ export default {
         ['A amostra é a sua lupa. Efeito pequeno pede muita gente.', 'The sample is your magnifying glass. A small effect needs many people.'],
       ] },
     { nome: ['Poder: a chance de achar', 'Power: the chance of finding it'], tela: ['cartão: dez estudos, oito acham o efeito.', 'card: ten studies, eight find the effect.'],
-      cartao: (t) => d(t.L('Poder de 80%: dez estudos do mesmo efeito', 'Power of 80%: ten studies of the same effect'), 960, 230, Array.from({ length: 10 }, (_, i) => `<g data-p="${i < 8 ? 1 : 2}"><circle cx="${60 + i * 93}" cy="90" r="38" fill="${i < 8 ? '#1f5c66' : '#fff'}" stroke="${i < 8 ? '#1f5c66' : '#b45f00'}" stroke-width="4"/><text x="${60 + i * 93}" y="102" text-anchor="middle" font-size="36" fill="${i < 8 ? '#fff' : '#b45f00'}">${i < 8 ? '✓' : '?'}</text></g>`).join('') + `<text x="480" y="200" text-anchor="middle" font-size="26" fill="#48646a">${t.L('✓ percebeu     ? o efeito existia, e passou batido', '✓ detected     ? the effect existed, and went unnoticed')}</text>`),
+      cartao: (t) => d(t.L('Poder de 80%: dez estudos do mesmo efeito', 'Power of 80%: ten studies of the same effect'), 960, 230, Array.from({ length: 10 }, (_, i) => `<g data-p="${i < 8 ? 1 : 2}"><circle cx="${60 + i * 93}" cy="90" r="38" fill="${i < 8 ? '#1f5c66' : '#fff'}" stroke="${i < 8 ? '#1f5c66' : '#b45f00'}" stroke-width="4"/><text x="${60 + i * 93}" y="102" text-anchor="middle" font-size="36" style="fill:${i < 8 ? '#fff' : '#b45f00'}">${i < 8 ? '✓' : '?'}</text></g>`).join('') + `<text x="480" y="200" text-anchor="middle" font-size="26" fill="#48646a">${t.L('✓ percebeu     ? o efeito existia, e passou batido', '✓ detected     ? the effect existed, and went unnoticed')}</text>`),
       falas: [
         ['Imagine dez pesquisas sobre um efeito que existe de verdade. Com poder de 80%, oito delas o percebem.', 'Imagine ten studies of an effect that truly exists. With a power of 80%, eight of them detect it.', (t) => t.revela(1)],
         ['As outras duas saem dizendo que não há nada. O efeito estava lá, faltou lupa.', 'The other two end up saying there is nothing. The effect was there, the glass was too weak.', (t) => t.revela(2)],
@@ -42,13 +42,13 @@ export default {
       ] },
     { nome: ['Metade do efeito, quatro vezes mais gente', 'Half the effect, four times as many people'], tela: ['trocar 0,20 por 0,10 e depois por 0,30.', 'change 0.20 to 0.10 and then to 0.30.'], segue: true,
       falas: [
-        ['E se o que importa for menor, 0,10? A conta pula para 619.', 'And if what matters is smaller, 0.10? The sum jumps to 619.', async (t) => { await t.digita(sel(t, 1), '0.1'); await t.aponta(saida(t)) }],
+        ['E se o que importa for menor, 0,10? A conta pula para 619.', 'And if what matters is smaller, 0.10? The sum jumps to 619.', async (t) => { await t.digita(sel(t, 1), t.L('0,10', '0.10')); await t.aponta(saida(t)) }],
         ['Metade do efeito, quatro vezes mais gente. É o preço de enxergar formiga.', 'Half the effect, four times as many people. That is the price of seeing ants.'],
-        ['Se for 0,30, bastam 69.', 'If it is 0.30, 69 are enough.', async (t) => { await t.digita(sel(t, 1), '0.3'); await t.aponta(saida(t)) }],
+        ['Se for 0,30, bastam 69.', 'If it is 0.30, 69 are enough.', async (t) => { await t.digita(sel(t, 1), t.L('0,30', '0.30')); await t.aponta(saida(t)) }],
       ] },
     { nome: ['Mais poder', 'More power'], tela: ['Mais opções: Poder em 90%.', 'More options: Power at 90%.'], segue: true,
       falas: [
-        ['Volto para 0,20 e abro Mais opções. Aqui fica o poder.', 'I go back to 0.20 and open More options. The power is here.', async (t) => { await t.digita(sel(t, 1), '0.2'); await t.mais(); await t.aponta(t.campo(2)) }],
+        ['Volto para 0,20 e abro Mais opções. Aqui fica o poder.', 'I go back to 0.20 and open More options. The power is here.', async (t) => { await t.digita(sel(t, 1), t.L('0,20', '0.20')); await t.mais(); await t.aponta(t.campo(2)) }],
         ['Aqui embaixo aparece um segundo método, menos exigente, que pede 142. Eu fico com o maior dos dois.', 'Down here there is a second method, less demanding, which asks for 142. I stay with the larger of the two.', (t) => t.aponta(t.dialogo().locator('details.more .hint').last())],
         ['Com 90%, em vez de 155, são 215 pessoas. Se a coleta for barata, vale a pena.', 'With 90%, instead of 155, it is 215 people. If collecting is cheap, it is worth it.', async (t) => { await sel(t, 2).selectOption('90'); await t.aponta(saida(t)) }],
       ] },

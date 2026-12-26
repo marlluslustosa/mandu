@@ -20,6 +20,7 @@
   .v-lista li{display:grid;grid-template-columns:64px 1fr;gap:22px;align-items:center;background:#fff;border-radius:14px;padding:18px 26px;box-shadow:0 2px 10px rgb(28 43 51/.08)}
   .v-lista li>b{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#1f5c66;color:#fff;font-size:26px}
   .v-duas{display:grid;grid-template-columns:1fr 1fr;gap:40px;width:100%;max-width:1250px}
+  .v-tres{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;width:100%;max-width:1250px}
   .v-caixa{background:#fff;border-radius:18px;padding:30px 34px;box-shadow:0 2px 10px rgb(28 43 51/.08);display:grid;gap:16px;align-content:start}
   .v-cartao table{border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgb(28 43 51/.08);font-size:25px}
   .v-cartao th,.v-cartao td{padding:13px 30px;border-bottom:1px solid #d5dcdf;text-align:right}

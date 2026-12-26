@@ -1,0 +1,97 @@
+import { abre, enganos, guardar, relatar, tabela, usar } from '../cartoes.mjs'
+export default {
+  titulo: ['A pergunta ainda quer dizer o mesmo?', 'Does the question still mean the same?'],
+  arquivo: ['mesma-medida-no-tempo', 'same-measure-over-time'],
+  exemplos: ['Motivação em dois meses (n = 320, dados simulados) e democracia em 1960 e 1965 (75 países)', 'Motivation in two months (n = 320, simulated data) and democracy in 1960 and 1965 (75 countries)'],
+  receitas: ['data:stability wellbeing', 'data:stability democracy'],
+  antes: ['Vídeos 20 e 32', 'Videos 20 and 32'],
+  objetivo: ['Verificar se a escala mede o mesmo em momentos diferentes antes de comparar médias, ler os quatro passos e saber onde parar.', 'Check whether the scale measures the same at different moments before comparing means, read the four steps and know where to stop.'],
+  prepara: async () => {},
+  cenas: [
+    { nome: ['A régua de borracha', 'The rubber ruler'], tela: ['cartão com a pergunta.', 'card with the question.'],
+      cartao: abre(['Cresceu, ou a régua encolheu?', 'Did it grow, or did the ruler shrink?'], ['Janeiro: 100 cm na régua', 'January: 100 cm on the ruler'], ['Junho: 105 cm. Mas a régua era <strong>de borracha</strong>', 'June: 105 cm. But the ruler was made of <strong>rubber</strong>']),
+      falas: [
+        ['Você mede uma planta em janeiro e em junho. Deu 5 centímetros a mais. Cresceu?', 'You measure a plant in January and in June. It came out 5 centimeters more. Did it grow?', (t) => t.revela(1)],
+        ['Se a régua for de borracha, não dá para saber.', 'If the ruler is made of rubber, you cannot know.', (t) => t.revela(2)],
+        ['O seu questionário é a régua. Antes de dizer que a motivação aumentou, veja se as perguntas ainda querem dizer a mesma coisa.', 'Your questionnaire is the ruler. Before saying that motivation went up, check whether the questions still mean the same thing.'],
+      ] },
+    { nome: ['Por que mudaria?', 'Why would it change?'], tela: ['cartão com três motivos.', 'card with three reasons.'],
+      cartao: abre(['A pergunta é igual, a pessoa não', 'The question is the same, the person is not'], ['Um curso muda o que se entende por “<strong>bom líder</strong>”', 'A course changes what “<strong>a good leader</strong>” means'], ['Quem responde de novo <strong>já conhece</strong> as perguntas', 'Those who answer again <strong>already know</strong> the questions'], ['A criança <strong>cresceu</strong> e lê diferente', 'The child <strong>grew up</strong> and reads differently']),
+      falas: [
+        ['Por que mudaria, se a pergunta é igual? Porque a pessoa muda. Depois de um curso, ela entende melhor o que é um bom líder, e fica mais exigente.', 'Why would it change, if the question is the same? Because the person changes. After a course, they understand better what a good leader is, and become more demanding.', (t) => t.revela(1)],
+        ['Quem responde pela segunda vez já conhece as perguntas.', 'Those who answer for the second time already know the questions.', (t) => t.revela(2)],
+        ['E uma criança cresce e lê com outros olhos.', 'And a child grows up and reads with other eyes.', (t) => t.revela(3)],
+      ] },
+    usar([
+      ['Antes de comparar <strong>médias no tempo</strong>', 'Before comparing <strong>means over time</strong>', 'Use antes de comparar a média de uma escala entre dois momentos ou mais.', 'Use it before comparing the mean of a scale between two moments or more.'],
+      ['As <strong>mesmas perguntas</strong>, na mesma ordem', 'The <strong>same questions</strong>, in the same order', 'As perguntas precisam ser as mesmas, e entrar na mesma ordem em cada momento.', 'The questions must be the same, and go in the same order at each moment.'],
+      ['Entre grupos: <strong>Invariância</strong>', 'Between groups: <strong>Invariance</strong>', 'Se a comparação é entre grupos de pessoas, use a invariância do vídeo 32.', 'If the comparison is between groups of people, use the invariance in video 32.'],
+    ]),
+    { nome: ['Abrir o exemplo', 'Open the example'], tela: ['exemplo da motivação; os dois momentos.', 'motivation example; the two moments.'],
+      falas: [
+        ['O exemplo tem 4 perguntas de motivação, feitas a 320 pessoas em dois meses. São dados simulados.', 'The example has 4 motivation questions, asked to 320 people in two months. These are simulated data.', (t) => t.receita('data:stability wellbeing')],
+        ['Aqui as perguntas do primeiro momento, e aqui as do segundo, na mesma ordem.', 'Here the questions of the first moment, and here those of the second, in the same order.', (t) => t.aponta(t.campo(0), t.campo(1))],
+        ['Iniciar.', 'Start.', (t) => t.inicia()],
+      ] },
+    { nome: ['Quatro degraus', 'Four steps'], tela: ['primeira tabela, linha a linha.', 'first table, row by row.'], segue: true,
+      falas: [
+        ['São quatro degraus, e cada um exige mais. Primeiro: as perguntas formam o mesmo conceito nos dois meses? CFI de 0,996. Sim.', 'There are four steps, and each one demands more. First: do the questions form the same concept in both months? CFI of 0.996. Yes.', (t) => t.ve([0, 0, 0], [0, 0, 1])],
+        ['Segundo: elas pesam o mesmo? O CFI nem se mexeu. Sim: dá para comparar relações.', 'Second: do they weigh the same? The CFI did not even move. Yes: you can compare relationships.', (t) => t.ve([0, 1, 0], [0, 1, 6])],
+        ['Terceiro: o ponto de partida é o mesmo? Também. Este é o degrau que libera comparar médias.', 'Third: is the starting point the same? Also yes. This is the step that allows comparing means.', (t) => t.ve([0, 2, 0], [0, 2, 6])],
+        ['O quarto, até o erro é igual, é um bônus.', 'The fourth, even the error is equal, is a bonus.', (t) => t.ve([0, 3, 0])],
+      ] },
+    { nome: ['A regra de parada', 'The stopping rule'], tela: ['seção Critério.', 'Criterion section.'], segue: true,
+      falas: [
+        ['Como saber se um degrau passou? O CFI não pode cair mais que 0,01 em relação ao anterior.', 'How do you know a step has passed? The CFI must not drop more than 0.01 from the previous one.', (t) => t.criterio(1)],
+        ['Pare no primeiro que falhar. Os seguintes já não valem.', 'Stop at the first one that fails. The next ones no longer count.'],
+      ] },
+    { nome: ['Agora sim: mudou?', 'Now then: did it change?'], tela: ['tabela A média do conceito mudou.', 'Did the mean of the concept change table.'], segue: true,
+      falas: [
+        ['Com a régua aprovada, podemos perguntar: a motivação mudou? Subiu 0,141 desvio-padrão, com valor-p de 0,021.', 'With the ruler approved, we can ask: did motivation change? It went up 0.141 standard deviations, with a p-value of 0.021.', (t) => t.ve([1, 0, 1], [1, 0, 2])],
+        ['É uma mudança pequena, e é do conceito, já sem o erro das perguntas.', 'It is a small change, and it belongs to the concept, already without the error of the questions.'],
+        ['A correlação entre os dois meses é 0,593. Quem era mais motivado tende a continuar.', 'The correlation between the two months is 0.593. Those who were more motivated tend to stay so.', (t) => t.ve([1, 0, 3])],
+      ] },
+    { nome: ['Quando a régua falha', 'When the ruler fails'], tela: ['relatório da democracia.', 'democracy report.'], segue: true,
+      falas: [
+        ['Segundo exemplo, com dados reais: a democracia de 75 países, em 1960 e 1965.', 'Second example, with real data: democracy in 75 countries, in 1960 and 1965.', (t) => t.outra('data:stability democracy')],
+        ['Já no primeiro degrau, o RMSEA é 0,092, alto. O ajuste fica abaixo do recomendado, e os outros degraus perdem o apoio.', 'Already on the first step, RMSEA is 0.092, which is high. The fit falls below the recommendation, and the other steps lose their support.', (t) => t.ve([0, 0, 2], [0, 0, 6])],
+        ['E o terceiro cai: o CFI perde 0,008, mais do que o permitido para uma amostra pequena.', 'And the third one falls: the CFI loses 0.008, more than a small sample allows.', (t) => t.ve([0, 2, 3], [0, 2, 6])],
+      ] },
+    { nome: ['Qual pergunta mudou?', 'Which question changed?'], tela: ['tabela Perguntas que mais mudam de sentido.', 'Questions that change meaning the most table.'], segue: true,
+      falas: [
+        ['A ferramenta aponta a culpada mais provável: a liberdade da oposição, com 5,98.', 'The tool points to the most likely culprit: the freedom of the opposition, with 5.98.', (t) => t.ve([1, 0, 0], [1, 0, 1])],
+        ['Se só uma ou duas perguntas mudam, dá para soltar essas e seguir, dizendo quais. Chama-se invariância parcial.', 'If only one or two questions change, you can free those and go on, saying which ones. It is called partial invariance.', (t) => t.criterio(2)],
+        ['Mas aqui o problema já vem do primeiro degrau. Melhor não comparar as médias.', 'But here the problem comes from the first step. Better not to compare the means.', (t) => t.conselho(0)],
+      ] },
+    { nome: ['O que cada degrau libera', 'What each step allows'], tela: ['cartão com os três primeiros degraus.', 'card with the first three steps.'],
+      cartao: (t) => tabela(t.L('Até onde você chegou?', 'How far did you get?'), t.L(['Passou até', 'Pode comparar'], ['Passed up to', 'You may compare']), [[t.L('1. Mesma forma', '1. Same form'), t.L('só a estrutura', 'only the structure')], [t.L('2. Mesmas cargas', '2. Same loadings'), t.L('relações entre conceitos', 'relationships between concepts')], [t.L('3. Mesmos interceptos', '3. Same intercepts'), t.L('<strong class="lar">médias</strong> no tempo', '<strong class="lar">means</strong> over time')]]),
+      falas: [
+        ['Então, o que cada degrau libera? Só a forma igual não permite comparar números.', 'So, what does each step allow? The same form alone does not allow comparing numbers.', (t) => t.revela(1)],
+        ['Cargas iguais permitem comparar relações.', 'Equal loadings allow comparing relationships.', (t) => t.revela(2)],
+        ['E só com os interceptos iguais você pode dizer que a média subiu.', 'And only with equal intercepts can you say that the mean went up.', (t) => t.revela(3)],
+      ] },
+    relatar([
+      ['A <strong>tabela dos degraus</strong>', 'The <strong>table of steps</strong>', 'No artigo, mostre a tabela dos degraus, com CFI e RMSEA.', 'In the paper, show the table of steps, with CFI and RMSEA.'],
+      ['Até qual <strong>chegou</strong>', 'How far it <strong>got</strong>', 'Diga até qual degrau a escala chegou.', 'Say which step the scale reached.'],
+      ['Só então, a <strong>mudança da média</strong>', 'Only then, the <strong>change in the mean</strong>', 'E só então a mudança da média.', 'And only then the change in the mean.'],
+    ]),
+    enganos([
+      ['Fazer o teste t <strong>direto</strong>', 'Going <strong>straight</strong> to the t test', 'Erro comum: ir direto ao antes e depois, sem conferir a régua.', 'A common mistake: going straight to before and after, without checking the ruler.'],
+      ['Trocar a <strong>ordem das perguntas</strong>', 'Changing the <strong>order of the questions</strong>', 'Outro: pôr as perguntas em ordem diferente em cada momento.', 'Another: putting the questions in a different order at each moment.'],
+    ]),
+    guardar([
+      ['Confira a <strong>régua</strong> antes de medir', 'Check the <strong>ruler</strong> before measuring', 'Para guardar. Confira a régua antes de medir.', 'To remember. Check the ruler before measuring.'],
+      ['Interceptos iguais <strong>liberam as médias</strong>', 'Equal intercepts <strong>allow the means</strong>', 'São os interceptos iguais que liberam comparar médias.', 'It is equal intercepts that allow comparing means.'],
+      ['Falhou? <strong>Pare</strong> e veja a pergunta', 'Failed? <strong>Stop</strong> and look at the question', 'E, se falhou, pare e veja qual pergunta mudou.', 'And, if it failed, stop and see which question changed.'],
+    ]),
+  ],
+  fora: { 5: 'exemplo da régua', 32: 'número do vídeo' },
+  artigo: ['A invariância longitudinal da motivação foi testada em dois meses (n = 320). Os modelos configural (CFI = 0,996; RMSEA = 0,028), métrico (ΔCFI = 0,000) e escalar (ΔCFI = 0,001) se sustentaram, o que permitiu comparar médias. A motivação latente subiu 0,14 desvio-padrão (p = 0,021).', 'Longitudinal invariance of motivation was tested over two months (n = 320). The configural (CFI = 0.996; RMSEA = 0.028), metric (ΔCFI = 0.000) and scalar (ΔCFI = 0.001) models held, which allowed comparing means. Latent motivation rose 0.14 standard deviations (p = 0.021).'],
+  erros: [
+    ['Comparar médias sem testar a invariância escalar.', 'Comparing means without testing scalar invariance.'],
+    ['Continuar depois do primeiro degrau que falhou.', 'Going on after the first step that failed.'],
+    ['Emparelhar perguntas diferentes.', 'Pairing different questions.'],
+    ['Soltar perguntas sem dizer quais.', 'Freeing questions without saying which ones.'],
+  ],
+  exercicio: ['Você tem uma escala aplicada duas vezes? Rode os quatro degraus. Em qual deles ela para?', 'Do you have a scale applied twice? Run the four steps. At which one does it stop?'],
+}

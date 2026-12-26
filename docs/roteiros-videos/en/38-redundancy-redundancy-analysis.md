@@ -5,7 +5,7 @@
 | Key in `videos.json` | `redundancy` |
 | Estimated length | about 4 minutes |
 | Examples used | Company quality (n = 344) and match with the influencer (n = 222) |
-| Prerequisite | Videos 6 and 34 |
+| Prerequisite | Videos 4 and 34 |
 | Author | Marllus Lustosa |
 
 ## Goal
@@ -105,7 +105,7 @@ Home page open, with no project. The options in the window stay as they come, wi
 **Speech:**
 > Passing here is only the first step of three.
 > Then look at VIF, to know whether two items are not repeated.
-> And, finally, the weights with bootstrapping, to know whether each item contributes. The video on formative models shows both.
+> And, finally, the weights with bootstrapping, to know whether each item contributes. The video on reading the report shows both.
 
 ### Scene 11. How to report it
 

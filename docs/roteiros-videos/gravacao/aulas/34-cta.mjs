@@ -7,7 +7,7 @@ export default {
   arquivo: ['reflexivo-ou-formativo', 'reflective-or-formative'],
   exemplos: ['Satisfação de clientes de celular (n = 250) e influenciadores (n = 222)', 'Satisfaction of mobile phone customers (n = 250) and influencers (n = 222)'],
   receitas: ['model:cta ecsi', 'model:cta influencer'],
-  antes: ['Vídeos 3 e 6', 'Videos 3 and 6'],
+  antes: ['Vídeos 3 e 4', 'Videos 3 and 4'],
   objetivo: ['Entender a diferença entre mensuração reflexiva e formativa, ler o CTA-PLS e usar o teste como apoio, nunca no lugar da teoria.', 'Understand the difference between reflective and formative measurement, read CTA-PLS and use the test as support, never in place of theory.'],
   prepara: async () => {},
   cenas: [

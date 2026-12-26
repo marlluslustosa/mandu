@@ -4,7 +4,7 @@ export default {
   arquivo: ['analise-de-redundancia', 'redundancy-analysis'],
   exemplos: ['Qualidade da empresa (n = 344) e afinidade com o influenciador (n = 222)', 'Company quality (n = 344) and match with the influencer (n = 222)'],
   receitas: ['model:redundancy corp-extended', 'model:redundancy influencer'],
-  antes: ['Vídeos 6 e 34', 'Videos 6 and 34'],
+  antes: ['Vídeos 4 e 34', 'Videos 4 and 34'],
   objetivo: ['Saber por que o formativo não usa alfa nem AVE, planejar a pergunta geral no questionário e ler a análise de redundância.', 'Know why formative constructs do not use alpha or AVE, plan the overall question in the questionnaire and read the redundancy analysis.'],
   prepara: async () => {},
   cenas: [
@@ -69,7 +69,7 @@ export default {
       falas: [
         ['Passar aqui é só o primeiro passo de três.', 'Passing here is only the first step of three.', (t) => t.revela(1)],
         ['Depois veja o VIF, para saber se dois itens não estão repetidos.', 'Then look at VIF, to know whether two items are not repeated.', (t) => t.revela(2)],
-        ['E, por fim, os pesos com bootstrapping, para saber se cada item contribui. O vídeo de modelo formativo mostra os dois.', 'And, finally, the weights with bootstrapping, to know whether each item contributes. The video on formative models shows both.', (t) => t.revela(3)],
+        ['E, por fim, os pesos com bootstrapping, para saber se cada item contribui. O vídeo de ler o relatório mostra os dois.', 'And, finally, the weights with bootstrapping, to know whether each item contributes. The video on reading the report shows both.', (t) => t.revela(3)],
       ] },
     relatar([
       ['O <strong>texto</strong> da pergunta geral', 'The <strong>wording</strong> of the overall question', 'No artigo, mostre o texto da pergunta geral.', 'In the paper, show the wording of the overall question.'],

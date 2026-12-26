@@ -5,7 +5,7 @@
 | Chave em `videos.json` | `redundancy` |
 | Duração estimada | cerca de 4 minutos |
 | Exemplos usados | Qualidade da empresa (n = 344) e afinidade com o influenciador (n = 222) |
-| Pré-requisito | Vídeos 6 e 34 |
+| Pré-requisito | Vídeos 4 e 34 |
 | Autor | Marllus Lustosa |
 
 ## Objetivo
@@ -105,7 +105,7 @@ Página inicial aberta, sem projeto. As opções da janela ficam como vêm, com 
 **Fala:**
 > Passar aqui é só o primeiro passo de três.
 > Depois veja o VIF, para saber se dois itens não estão repetidos.
-> E, por fim, os pesos com bootstrapping, para saber se cada item contribui. O vídeo de modelo formativo mostra os dois.
+> E, por fim, os pesos com bootstrapping, para saber se cada item contribui. O vídeo de ler o relatório mostra os dois.
 
 ### Cena 11. Como contar no artigo
 

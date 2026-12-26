@@ -6,7 +6,9 @@ export const tabela = (titulo, cab, linhas, nota = '') => `<h1>${titulo}</h1><ta
 const el = (x, y, r, s, o = '') => `<g ${o}><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.6}" fill="#e4eff0" stroke="#1f5c66" stroke-width="3"/><text x="${x}" y="${y + 8}" text-anchor="middle" font-size="24" font-weight="700">${s}</text></g>`
 const seta = (x1, y1, x2, y2, o = '', c = '#1c2b33', d = '') => `<path ${o} d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="4" stroke-dasharray="${d}" marker-end="url(#pt)" fill="none"/>`
 const defs = '<defs><marker id="pt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1c2b33"/></marker></defs>'
-export const desenho = { el, seta, defs, svg: (w, h, s) => `<svg viewBox="0 0 ${w} ${h}" style="width:100%;max-height:560px">${defs}${s}</svg>`, caixa: (x, y, w, s, o = '') => `<g ${o}><rect x="${x}" y="${y}" width="${w}" height="46" rx="7" fill="#fff" stroke="#9aa8ae" stroke-width="2"/><text x="${x + w / 2}" y="${y + 31}" text-anchor="middle" font-size="21">${s}</text></g>` }
+const svg = (w, h, s) => `<svg viewBox="0 0 ${w} ${h}" style="width:100%;max-height:560px">${defs}${s}</svg>`
+/** desenho(título, largura, altura, svg) monta o cartão inteiro; desenho.svg faz só a figura. */
+export const desenho = Object.assign((titulo, w, h, s) => `<h1>${titulo}</h1>${svg(w, h, s)}`, { el, seta, defs, svg, caixa: (x, y, w, s, o = '') => `<g ${o}><rect x="${x}" y="${y}" width="${w}" height="46" rx="7" fill="#fff" stroke="#9aa8ae" stroke-width="2"/><text x="${x + w / 2}" y="${y + 31}" text-anchor="middle" font-size="21">${s}</text></g>` })
 
 /** Cena de abertura: a pergunta grande e, abaixo, linhas que aparecem com revela(n). */
 export const abre = (pergunta, ...linhas) => (t) => { const [x, ...r] = [pergunta, ...linhas].map((y) => t.L(...y)); return `<h1 style="font-size:60px">${x}</h1>${r.map((y, i) => `<p data-p="${i + 1}" style="font-size:33px;text-align:center;max-width:1100px">${y}</p>`).join('')}` }

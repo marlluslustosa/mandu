@@ -5,7 +5,7 @@
 | Chave em `videos.json` | `cta` |
 | Duração estimada | cerca de 4 minutos |
 | Exemplos usados | Satisfação de clientes de celular (n = 250) e influenciadores (n = 222) |
-| Pré-requisito | Vídeos 3 e 6 |
+| Pré-requisito | Vídeos 3 e 4 |
 | Autor | Marllus Lustosa |
 
 ## Objetivo

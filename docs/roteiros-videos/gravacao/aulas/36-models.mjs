@@ -5,7 +5,7 @@ export default {
   arquivo: ['comparar-modelos', 'compare-models'],
   exemplos: ['Reputação corporativa, quatro modelos (n = 344), e satisfação de clientes, dois modelos (n = 250)', 'Corporate reputation, four models (n = 344), and customer satisfaction, two models (n = 250)'],
   receitas: ['model:models corp', 'model:models ecsi'],
-  antes: ['Vídeos 4 e 8', 'Videos 4 and 8'],
+  antes: ['Vídeos 4 e 6', 'Videos 4 and 6'],
   objetivo: ['Comparar modelos rivais pelo BIC e pela predição, em vez do R², ler a chance de cada um ser o melhor e tratar as sugestões de setas como exploração.', 'Compare rival models by BIC and prediction, instead of R², read the chance of each being the best and treat suggested arrows as exploration.'],
   prepara: async () => {},
   cenas: [
@@ -30,7 +30,7 @@ export default {
     { nome: ['Abrir o exemplo', 'Open the example'], tela: ['exemplo da reputação; Repetições.', 'reputation example; Repetitions.'],
       falas: [
         ['O exemplo da reputação já traz quatro modelos: o simples, o estendido, o de ordem superior e o de moderação.', 'The reputation example already has four models: the simple, the extended, the higher-order and the moderation one.', (t) => t.receita('model:models corp')],
-        ['Aqui digo quantas vezes repetir a predição, separando casos novos a cada vez.', 'Here I say how many times to repeat the prediction, setting new cases aside each time.', (t) => t.aponta(t.campo(0))],
+        ['Aqui digo quantas vezes repetir a predição, separando casos novos a cada vez.', 'Here I say how many times to repeat the prediction, setting new cases aside each time.', async (t) => { await t.mais(); await t.aponta(t.campo(0)) }],
         ['Iniciar.', 'Start.', (t) => t.inicia()],
       ] },
     { nome: ['Quem tem o menor BIC?', 'Who has the lowest BIC?'], tela: ['tabela Quem explica melhor CUSL.', 'Who explains CUSL best table.'], segue: true,

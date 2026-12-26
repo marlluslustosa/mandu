@@ -32,7 +32,7 @@ export default {
       falas: [
         ['O exemplo tem 189 nascimentos. O que se quer descobrir: quais bebês nasceram com baixo peso.', 'The example has 189 births. What we want to find out: which babies were born with low weight.', async (t) => { await t.receita('data:roc birth'); await t.aponta(t.campo(0)) }],
         ['Os números que podem apontar: a idade e o peso da mãe, em libras.', 'The numbers that may point to it: the mother’s age and weight, in pounds.', (t) => t.aponta(t.campo(1))],
-        ['Aqui, qual das respostas é a procurada. No caso, sim.', 'Here, which of the answers we are looking for. In this case, yes.', (t) => t.aponta(t.campo(2))],
+        ['Aqui, qual das respostas é a procurada. No caso, sim.', 'Here, which of the answers we are looking for. In this case, yes.', async (t) => { await t.mais(); await t.aponta(t.campo(2)) }],
         ['Iniciar.', 'Start.', (t) => t.inicia()],
       ] },
     { nome: ['Primeiro: separa mesmo?', 'First: does it really separate?'], tela: ['tabela Separa bem os grupos e seção Critério.', 'Does it separate the groups well table and Criterion section.'], segue: true,

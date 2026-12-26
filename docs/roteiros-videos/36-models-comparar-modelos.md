@@ -5,7 +5,7 @@
 | Chave em `videos.json` | `models` |
 | Duração estimada | cerca de 4 minutos |
 | Exemplos usados | Reputação corporativa, quatro modelos (n = 344), e satisfação de clientes, dois modelos (n = 250) |
-| Pré-requisito | Vídeos 4 e 8 |
+| Pré-requisito | Vídeos 4 e 6 |
 | Autor | Marllus Lustosa |
 
 ## Objetivo

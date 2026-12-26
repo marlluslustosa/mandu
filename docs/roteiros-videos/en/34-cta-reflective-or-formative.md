@@ -5,7 +5,7 @@
 | Key in `videos.json` | `cta` |
 | Estimated length | about 4 minutes |
 | Examples used | Satisfaction of mobile phone customers (n = 250) and influencers (n = 222) |
-| Prerequisite | Videos 3 and 6 |
+| Prerequisite | Videos 3 and 4 |
 | Author | Marllus Lustosa |
 
 ## Goal

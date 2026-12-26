@@ -5,7 +5,7 @@
 | Key in `videos.json` | `models` |
 | Estimated length | about 4 minutes |
 | Examples used | Corporate reputation, four models (n = 344), and customer satisfaction, two models (n = 250) |
-| Prerequisite | Videos 4 and 8 |
+| Prerequisite | Videos 4 and 6 |
 | Author | Marllus Lustosa |
 
 ## Goal
