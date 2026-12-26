@@ -1,0 +1,450 @@
+# escrita: lote de treino
+ave:oque	que raio de medida é a AVE
+ave:oque	AVE quer dizer média de variância, certo?
+ave:oque	a AVE fala de validade ou de confiabilidade?
+ave:oque	o que está por trás da AVE
+ave:corte	AVE abaixo de meio reprova?
+ave:corte	com 0,51 de AVE estou seguro?
+ave:corte	existe um piso para a AVE?
+ave:corte	a AVE pode ser menor que 0,5 em algum caso?
+ave:meu	a AVE dos meus constructos passou?
+ave:meu	me mostra a AVE de cada constructo
+ave:meu	qual constructo está com a menor AVE?
+ave:meu	minha variância extraída está boa?
+ave:melhorar	um constructo reprovou na AVE, conserto como?
+ave:melhorar	por que minha AVE saiu tão baixa?
+ave:melhorar	tirar item melhora a AVE?
+ave:melhorar	o que puxa a AVE para baixo?
+ave:relatar	frase pronta sobre a AVE
+ave:relatar	como digo na dissertação que a AVE passou
+ave:relatar	preciso escrever sobre validade convergente e AVE
+alfa:oque	o alfa mede o que, consistência?
+alfa:oque	alfa é a mesma coisa que confiabilidade?
+alfa:oque	pra que calcular alfa numa escala
+alfa:corte	0,69 de alfa reprova?
+alfa:corte	alfa bom é de quanto pra cima?
+alfa:corte	tem limite superior para o alfa?
+alfa:corte	qual alfa a banca aceita
+alfa:ler	alfa de 0,90 quer dizer o quê?
+alfa:ler	alfa negativo é possível?
+alfa:ler	o que um alfa baixo revela
+alfa:melhorar	consigo subir o alfa sem coletar de novo?
+alfa:melhorar	qual item tirar para o alfa subir
+alfa:melhorar	alfa muito alto é ruim, o que faço?
+alfa:quando	alfa funciona com dois itens?
+alfa:quando	uso alfa em constructo formativo?
+alfa:quando	alfa vale pra resposta sim ou não?
+rhoa:oque	para que tem esse rho_a na tabela
+rhoa:oque	rho_a é outra confiabilidade?
+rhoc:oque	confiabilidade composta é diferente do alfa em quê?
+rhoc:oque	o que o rho_c mostra
+rhoc:meu	qual a confiabilidade composta de cada constructo meu
+rhoc:meu	algum constructo com confiabilidade ruim?
+rhoc:melhorar	confiabilidade composta abaixo de 0,7, o que fazer
+rhoc:melhorar	rho_c passou de 0,95, isso é ruim?
+carga:oque	o número na seta do item é a carga?
+carga:oque	carga é a força do item com o constructo?
+carga:oque	o que uma carga representa
+carga:corte	carga 0,69 eu mantenho?
+carga:corte	carga mínima para o item ficar
+carga:corte	dá pra deixar item com 0,5?
+carga:meu	quais itens estão fracos
+carga:meu	qual a menor carga que eu tenho
+carga:meu	tem item para tirar no meu modelo?
+carga:meu	minhas cargas estão boas?
+carga:melhorar	item com carga ruim, tiro ou deixo?
+carga:melhorar	a carga ficou negativa, o que aconteceu?
+carga:melhorar	várias cargas baixas no mesmo constructo
+carga:relatar	preciso colocar todas as cargas no artigo?
+carga:relatar	como descrever a tabela de cargas
+carga:relatar	texto sobre as cargas externas
+cruzada:ler	como sei se a carga cruzada está certa?
+cruzada:ler	o item pesa mais em outro constructo, o que significa?
+cruzada:fazer	em que página estão as cargas cruzadas
+cruzada:fazer	quero a tabela de cargas cruzadas
+peso:oque	peso externo é diferente da carga?
+peso:oque	o peso diz a importância do indicador?
+peso:quando	quando olho o peso do indicador?
+peso:quando	em constructo reflexivo eu olho o peso?
+peso:melhorar	peso negativo num indicador formativo, o que faço?
+peso:melhorar	indicador sem peso significativo sai?
+htmt:oque	HTMT é uma razão de quê?
+htmt:oque	o que o HTMT compara
+htmt:corte	0,91 no HTMT reprova?
+htmt:corte	até 0,85 ou até 0,90 no HTMT?
+htmt:corte	HTMT perto de 1 é ruim?
+htmt:meu	algum par passou do limite do HTMT?
+htmt:meu	meus constructos são distintos segundo o HTMT?
+htmt:meu	como ficou o HTMT aqui?
+htmt:melhorar	dois constructos parecidos demais, o que fazer
+htmt:melhorar	HTMT acima do limite tem solução?
+htmt:melhorar	posso unir os constructos se o HTMT for alto?
+htmt:fazer	como vejo o HTMT
+htmt:fazer	onde aparece o HTMT no relatório
+htmt:fazer	preciso pedir alguma coisa pra sair o HTMT?
+htmt:relatar	como escrevo que o HTMT ficou abaixo de 0,90
+htmt:relatar	modelo de frase do HTMT
+discriminante:oque	por que provar que os constructos são diferentes?
+discriminante:oque	que validade é essa de discriminar
+discriminante:fazer	em que lugar checo a validade discriminante
+discriminante:fazer	como provo que os constructos são diferentes
+discriminante:fonte	quem recomenda o HTMT para validade discriminante
+discriminante:fonte	autor para validade discriminante
+fornell:ler	na tabela de fornell, o que comparo com o quê?
+fornell:ler	a diagonal tem que ser maior?
+vif:oque	que problema o VIF aponta?
+vif:oque	VIF tem a ver com colinearidade?
+vif:corte	VIF 5 é o limite?
+vif:corte	VIF maior que 3,3 é problema?
+vif:corte	VIF de 10 reprova?
+vif:ler	VIF igual a 1 quer dizer o quê?
+vif:ler	um VIF de 2,5 me diz o quê?
+vif:meu	tenho variáveis redundantes no meu modelo?
+vif:meu	qual o maior VIF que apareceu?
+vif:meu	meu modelo tem multicolinearidade?
+vif:melhorar	preditores muito parecidos, como resolvo?
+vif:melhorar	VIF alto em dois constructos, junto os dois?
+caminho:oque	o número na seta entre os círculos é o quê?
+caminho:oque	beta do modelo é o quê?
+caminho:oque	o que mostra a seta com 0,45
+caminho:corte	beta de 0,15 vale alguma coisa?
+caminho:corte	que tamanho de coeficiente é forte?
+caminho:corte	coeficiente de caminho de 0,5 é alto?
+caminho:ler	seta com valor negativo, como leio?
+caminho:ler	coeficiente perto de zero quer dizer sem efeito?
+caminho:ler	se x sobe um, quanto y sobe?
+caminho:meu	qual variável mais influencia a lealdade no meu modelo?
+caminho:meu	quais relações são mais fortes aqui?
+caminho:meu	que efeito foi o maior?
+hipotese:oque	o que conta como hipótese no modelo?
+hipotese:oque	cada seta é uma hipótese?
+hipotese:meu	H1 passou?
+hipotese:meu	H3 foi aceita?
+hipotese:meu	minhas hipóteses se confirmaram?
+hipotese:meu	quais hipóteses caíram?
+hipotese:meu	quantas hipóteses deram certo?
+hipotese:melhorar	hipótese não confirmada invalida a tese?
+hipotese:melhorar	minha principal hipótese caiu, e agora?
+hipotese:melhorar	perdi quase todas as hipóteses, o que faço?
+hipotese:relatar	como conto na tese que a hipótese caiu
+hipotese:relatar	quadro das hipóteses para a dissertação
+hipotese:relatar	escrever que H2 não teve apoio
+valorp:oque	que probabilidade é essa do valor p?
+valorp:oque	valor p em português claro
+valorp:oque	p-valor é a chance de estar errado?
+valorp:corte	p de 0,051 reprova?
+valorp:corte	0,05 ou 0,01, qual eu uso?
+valorp:corte	p de 0,10 vale?
+valorp:ler	p alto prova que não há efeito?
+valorp:ler	p de 0,9 quer dizer o quê?
+valorp:ler	p pequeno é efeito grande?
+valorp:meu	o que não foi significativo no meu modelo?
+valorp:meu	quais p ficaram maiores que 0,05?
+valorp:meu	o que deu significativo aqui?
+valorp:melhorar	quase significativo, dá pra fazer algo?
+valorp:melhorar	por que nada fica significativo?
+valort:oque	estatística t é o quê?
+valort:oque	de onde sai o valor t
+valort:corte	t maior que 1,96 basta?
+valort:corte	t de 1,70 é significativo?
+ic:oque	intervalo de confiança mostra o quê?
+ic:oque	que faixa é essa de 95%?
+ic:ler	intervalo que vai de negativo a positivo, e aí?
+ic:ler	se o zero está fora do intervalo, o que concluo?
+ic:relatar	como coloco o intervalo entre colchetes no texto
+ic:relatar	formato do intervalo de confiança no artigo
+bootstrap:oque	por que sortear a amostra milhares de vezes?
+bootstrap:oque	que processo é esse de reamostrar?
+bootstrap:oque	bootstrapping dá o valor p?
+bootstrap:quando	em que etapa entra o bootstrapping?
+bootstrap:quando	faço bootstrapping antes ou depois de calcular?
+bootstrap:quando	preciso de bootstrapping se só quero o R²?
+bootstrap:corte	1000 reamostragens chegam?
+bootstrap:corte	dez mil é exagero?
+bootstrap:corte	quantas vezes reamostrar
+bootstrap:fazer	como tiro a significância das setas?
+bootstrap:fazer	onde peço os valores p?
+bootstrap:fazer	botão do bootstrapping
+bootstrap:fonte	quem manda usar 10.000 subamostras?
+bootstrap:fonte	autor que recomenda 5000 reamostragens
+r2:oque	R² é a porcentagem de quê?
+r2:oque	o número dentro do círculo é o quê?
+r2:oque	o que é variância explicada
+r2:corte	R² de 0,05 é ridículo?
+r2:corte	R² de 40% está bom?
+r2:corte	qual R² é considerado forte?
+r2:ler	R² de 0,50 explica metade?
+r2:ler	o que falta pra 100% no R²?
+r2:meu	quanto da lealdade o modelo explica?
+r2:meu	qual constructo é mais bem explicado?
+r2:meu	meu R² está bom?
+r2:melhorar	meu modelo explica muito pouco
+r2:melhorar	o que acrescento pra aumentar o R²?
+r2:relatar	como fica o texto do R²
+r2:relatar	frase do R² para o artigo
+r2aj:quando	em que caso o R² ajustado é melhor?
+r2aj:quando	devo relatar o ajustado?
+f2:oque	f² é o impacto de cada variável?
+f2:oque	o que muda no R² se eu tirar a variável, é o f²?
+f2:corte	f² de 0,01 é nada?
+f2:corte	quando o f² é médio?
+f2:fazer	onde aparece o f²
+f2:fazer	em que tabela vejo o f²
+f2:fonte	os limites 0,02 0,15 0,35 são de quem?
+f2:fonte	cohen é a fonte do f²?
+q2:quando	o Q² caiu em desuso?
+q2:quando	preciso de Q² se já tenho PLSpredict?
+q2predict:ler	q²predict positivo quer dizer o quê?
+q2predict:ler	q²predict negativo significa que não prevê?
+plspredict:oque	testar previsão fora da amostra é o quê?
+plspredict:oque	PLSpredict compara com o quê?
+plspredict:ler	RMSE do PLS menor que o do LM, e aí?
+plspredict:ler	a maioria dos itens ganhou do LM, o que concluo?
+srmr:oque	SRMR é o ajuste do modelo?
+srmr:oque	o que o SRMR compara
+srmr:corte	SRMR de 0,10 passa?
+srmr:corte	SRMR abaixo de 0,08 é obrigatório?
+srmr:meu	como ficou o SRMR?
+srmr:meu	meu modelo se ajusta aos dados?
+srmr:fonte	quem diz que o SRMR deve ser menor que 0,08?
+indireto:oque	efeito que passa pelo meio é o quê?
+indireto:oque	a influência por tabela de uma variável em outra
+indireto:meu	tem efeito indireto significativo no meu modelo?
+indireto:meu	quanto deu o efeito indireto?
+total:oque	somar o direto com o indireto dá o quê?
+total:fazer	em que página estão os efeitos totais
+mediacao:oque	quando uma variável explica a ligação entre outras duas
+mediacao:oque	o que é uma variável no meio do caminho
+mediacao:quando	preciso de efeito direto significativo para mediar?
+mediacao:quando	o método de Baron e Kenny ainda vale?
+mediacao:quando	posso ter mais de um mediador?
+mediacao:ler	direto e indireto significativos, que mediação é?
+mediacao:ler	só o indireto deu significativo, o que é isso?
+mediacao:ler	mediação parcial é boa?
+mediacao:meu	houve mediação aqui?
+mediacao:meu	minha variável do meio funcionou?
+mediacao:relatar	texto para relatar mediação parcial
+mediacao:relatar	como digo que houve mediação
+moderacao:oque	variável que muda a força da relação é o quê?
+moderacao:oque	o que é interação entre variáveis
+moderacao:ler	linhas que se cruzam no gráfico de moderação
+moderacao:ler	linhas paralelas na moderação querem dizer o quê?
+moderacao:ler	interação negativa significa o quê?
+moderacao:fazer	quero ver se o gênero muda a relação
+moderacao:fazer	como testo se a idade altera o efeito
+moderacao:fazer	onde coloco o moderador
+moderacao:melhorar	a moderação não apareceu
+moderacao:melhorar	interação sem significância, tiro do modelo?
+dif:mediacao+moderacao	não sei se minha variável media ou modera
+dif:mediacao+moderacao	mediar e moderar são coisas diferentes?
+dif:reflexivo+formativo	os itens refletem ou formam o constructo?
+dif:reflexivo+formativo	como decido entre reflexivo e formativo
+reflexivo:quando	em que caso o constructo é reflexivo?
+reflexivo:quando	como sei que é reflexivo?
+formativo:relatar	como relato constructo formativo na dissertação
+formativo:relatar	o que informar de um formativo
+formativo:corte	o que preciso checar num constructo formativo?
+formativo:corte	que limites valem para formativo?
+ordem:oque	constructo feito de outros constructos é o quê?
+ordem:oque	segunda ordem é o quê?
+ordem:fazer	como junto três dimensões em um constructo maior
+ordem:fazer	criar constructo com dimensões
+sem:oque	SEM quer dizer o quê?
+sem:oque	que técnica é essa de equações estruturais?
+sem:oque	modelo com setas e círculos é o quê?
+pls:oque	PLS é sigla de quê?
+pls:oque	mínimos quadrados parciais é o quê?
+pls:quando	PLS serve pro meu caso?
+pls:quando	PLS é bom para amostra pequena?
+pls:quando	quando o PLS não é indicado?
+cbsem:quando	quando prefiro o AMOS ao PLS?
+cbsem:quando	em que caso o CB-SEM é obrigatório?
+amostra:corte	80 pessoas chegam?
+amostra:corte	qual o mínimo de respondentes?
+amostra:corte	200 respostas é bastante?
+amostra:fazer	calculadora de tamanho de amostra
+amostra:fazer	como descubro quantas pessoas preciso
+amostra:melhorar	só responderam 50 pessoas, e agora?
+amostra:melhorar	coletei menos do que devia
+amostra:relatar	como defendo minha amostra perante a banca
+amostra:relatar	texto sobre o cálculo da amostra
+poder:quando	calcular poder depois da coleta faz sentido?
+poder:quando	quando calculo o poder?
+poder:oque	chance de achar o efeito é o quê?
+poder:oque	poder de 80% quer dizer o quê?
+vies:oque	quando tudo vem do mesmo questionário, qual o problema?
+vies:melhorar	achei viés de método, dá pra corrigir?
+vies:melhorar	como evito o viés do método comum
+ipma:oque	mapa de importância e desempenho serve pra quê?
+ipma:relatar	como falo do IPMA no artigo
+ipma:relatar	texto do mapa de importância
+controle:fazer	colocar sexo e idade só para controlar
+controle:fazer	como controlo pela renda
+grupos:fazer	o modelo é igual para homens e mulheres? como testo
+grupos:fazer	comparar as setas entre duas cidades
+grupos:fazer	rodar o modelo por grupo
+grupos:ler	diferença entre grupos com p de 0,02, o que significa?
+micom:oque	por que medir igual nos grupos antes de comparar?
+nca:oque	o que é condição necessária mas não suficiente?
+nca:oque	sem isso não acontece aquilo, que análise é?
+nca:relatar	como coloco a NCA no artigo
+qca:fazer	onde rodo a análise qualitativa comparativa
+qca:fazer	como faço combinações de condições
+curvas:oque	efeito em U é o quê?
+curvas:oque	quando a relação faz curva
+testet:oque	teste t de student é o quê?
+testet:oque	teste que compara duas médias
+testet:quando	dois grupos pequenos, posso usar teste t?
+testet:quando	grupos de tamanho diferente atrapalham o teste t?
+testet:ler	teste t com p de 0,7, e aí?
+testet:ler	t negativo significa o quê?
+anova:quando	minha resposta é ordinal, uso anova?
+anova:quando	cinco turmas, comparo como?
+anova:quando	comparar salário de quatro setores
+anova:fonte	quem inventou a anova
+anova:ler	F alto na anova significa o quê?
+anova:ler	anova significativa diz qual grupo é maior?
+posthoc:relatar	como escrevo os resultados do tukey
+posthoc:relatar	relatar comparações par a par
+posthoc:oque	tukey é o quê?
+posthoc:oque	comparar os grupos dois a dois é o quê?
+kruskal:quando	três grupos, dados assimétricos
+kruskal:quando	quatro grupos com distribuição assimétrica, que teste?
+kruskal:quando	anova sem normalidade
+mann:quando	dois grupos, dados assimétricos
+mann:quando	dois grupos e resposta em escala ordinal
+mann:quando	teste t sem normalidade
+antesdepois:quando	medi os mesmos enfermeiros em janeiro e em julho
+antesdepois:quando	os mesmos alunos no começo e no fim
+antesdepois:quando	mesma turma em março e em outubro
+antesdepois:quando	peso das mesmas pessoas em dois meses diferentes
+wilcoxon:quando	antes e depois com dados não normais
+wilcoxon:quando	mesmas pessoas duas vezes, resposta ordinal
+quiquadrado:quando	raça tem a ver com ter sido parado pela polícia?
+quiquadrado:quando	escolaridade e voto estão ligados?
+quiquadrado:quando	morar no centro e ter carro têm relação?
+quiquadrado:quando	saber se fumar está ligado a ter a doença
+quiquadrado:corte	que p o qui-quadrado tem que dar?
+quiquadrado:corte	qui-quadrado significativo é menor que quanto?
+fisher:quando	tabela pequena de duas por duas
+fisher:quando	poucos casos em cada célula, qual teste?
+correlacao:quando	dá pra correlacionar com 15 pessoas?
+correlacao:quando	correlação serve para variável de sim ou não?
+correlacao:meu	que variáveis minhas andam juntas?
+correlacao:meu	qual a correlação mais forte que achei?
+correlacao:ler	correlação zero quer dizer o quê?
+correlacao:ler	correlação alta prova que um causa o outro?
+dif:pearson+spearman	em que o spearman difere do pearson?
+dif:pearson+spearman	pearson, spearman, qual escolho?
+regressao:melhorar	a regressão explica pouco
+regressao:melhorar	regressão com resíduos tortos
+regressao:quando	quero ver o que afeta a nota dos alunos
+regressao:quando	vários fatores influenciam o salário, como analiso?
+logistica:quando	o que leva alguém a se vacinar ou não
+logistica:quando	fatores que explicam comprar ou não comprar
+logistica:quando	quem abandona e quem não abandona o tratamento
+odds:relatar	como escrevo odds ratio com intervalo
+odds:relatar	frase com razão de chances
+odds:ler	odds ratio menor que 1 é o quê?
+odds:ler	chance duas vezes maior quer dizer odds de 2?
+normalidade:oque	para que testar se é normal?
+normalidade:oque	curva em forma de sino é o quê?
+normalidade:quando	o PLS precisa de dados normais?
+normalidade:quando	testar normalidade com 500 casos adianta?
+ausentes:fazer	preencher os buracos da planilha
+ausentes:fazer	completar respostas que faltam
+atipicos:fazer	a ferramenta mostra os casos extremos?
+atipicos:fazer	como localizo valores estranhos
+atipicos:melhorar	achei um caso muito fora, excluo?
+atipicos:melhorar	um respondente marcou tudo igual, tiro?
+fatorial:corte	carga mínima na análise fatorial exploratória
+fatorial:corte	na fatorial, item com 0,3 fica?
+nfatores:corte	quantas dimensões minha escala tem?
+nfatores:corte	quantos fatores são o certo?
+omega:quando	por que preferir o ômega ao alfa?
+omega:quando	ômega em vez de alfa, quando?
+likert:quando	likert é ordinal ou intervalar?
+likert:quando	posso tratar likert como número?
+likert:quando	escala de 1 a 5 conta como numérica?
+rede:oque	o que são os nós e as linhas da rede?
+rede:oque	as bolinhas ligadas da rede psicológica são o quê?
+rede:ler	linha grossa na rede quer dizer o quê?
+rede:ler	linha vermelha na rede significa o quê?
+centralidade:ler	o nó mais central é o mais importante?
+centralidade:ler	força alta na rede quer dizer o quê?
+kappa:ler	kappa negativo é o quê?
+kappa:ler	kappa zero quer dizer o quê?
+icc:quando	três avaliadores deram notas de 0 a 10, qual medida uso?
+roc:ler	área sob a curva de 0,9 significa o quê?
+roc:ler	curva colada na diagonal quer dizer o quê?
+sobrevivencia:oque	analisar o tempo até acontecer algo é o quê?
+sobrevivencia:quando	nem todos tiveram o evento ainda, como trato?
+meta:ler	gráfico de floresta, como leio?
+meta:ler	o losango no forest plot é o quê?
+meta:fazer	juntar os efeitos de vários artigos aqui
+serie:corte	quantos meses de histórico preciso?
+serie:corte	dois anos de dados bastam para prever?
+multinivel:quando	vários pacientes para cada médico
+multinivel:quando	alunos agrupados por professor
+multinivel:quando	cada escola tem muitos alunos
+painel:fazer	rodar cross-lagged
+painel:fazer	quem vem antes, com três coletas
+qualteste	me recomenda um teste
+qualteste	sugere uma análise para meu questionário
+qualteste	que conta eu faço com esses dados?
+qualteste	estatística para o meu tcc
+importar	aceita google planilhas?
+importar	lê arquivo sav?
+importar	minha base está em xlsx
+importar	como mando os dados pra cá?
+montar	separa os constructos para mim?
+montar	ele descobre sozinho quais perguntas vão juntas?
+montar	criar todos os constructos de uma vez
+rotulos	quero o R² no desenho
+rotulos	tirar os números do desenho
+rotulos	aparecer só os coeficientes nas setas
+bloqueado	clico em calcular e nada acontece
+bloqueado	calcular está cinza
+bloqueado	por que o botão não responde?
+exportar	passar as tabelas para o excel
+exportar	mandar tudo para o word
+exportar	como tiro os resultados daqui?
+privacidade	quem consegue ver minha planilha?
+privacidade	alguém tem acesso aos meus dados?
+privacidade	vai para a nuvem?
+inverter	itens negativos precisam ser invertidos, onde?
+inverter	pergunta reversa, o que faço?
+versoes	duplicar o modelo
+versoes	manter dois modelos no mesmo projeto
+versoes	comparar versões do desenho
+escores	exportar os escores
+escores	nota de cada respondente em cada constructo
+codigor	script para reproduzir no R
+codigor	quero ver o código por trás
+citar	como cito vocês
+citar	citação do software
+contato	onde reporto um erro
+contato	achei um bug
+contato	tenho uma sugestão
+sinal	o que é esse triângulo amarelo?
+sinal	o que é a bolinha verde?
+sinal	por que tem um x vermelho?
+passos	registro de tudo que rodei
+passos	histórico da análise
+semente	rodei duas vezes e o p mudou
+semente	como repito o mesmo resultado?
+sumiu	meu projeto não está na lista
+sumiu	abri e estava vazio
+sumiu	perdi meu modelo
+nada	quem descobriu a penicilina
+nada	receita com frango
+nada	segunda via da conta
+nada	melhor carro usado
+nada	escreve minha justificativa
+nada	faz a introdução do meu tcc
+nada	quem escreveu esse livro
+nada	como trocar pneu
+nada	aula de inglês grátis
+nada	qual a cotação do euro
+nada	jogo de hoje
+nada	previsão do tempo no sábado

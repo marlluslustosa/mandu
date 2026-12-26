@@ -1,0 +1,83 @@
+# escrita
+ave:oque	AVE is an average of what?
+ave:corte	if AVE is exactly 0.5 does it pass?
+ave:relatar	what sentence do I use to say the AVE was adequate
+alfa:oque	does cronbach's alpha measure reliability?
+alfa:corte	from what value is alpha satisfactory
+alfa:melhorar	can I raise alpha by dropping an item?
+rhoc:meu	which construct has the worst composite reliability?
+carga:oque	what does an indicator loading mean
+cruzada:fazer	where do I see the cross-loadings
+htmt:corte	does an HTMT of 0.87 fail?
+htmt:fazer	how do I request the HTMT
+discriminante:fazer	how do I check discriminant validity
+convergente:oque	convergent validity is what
+vif:ler	what does a VIF of 1.2 tell me?
+vif:meu	do any of my variables have a high VIF?
+caminho:corte	is a beta of 0.20 relevant?
+hipotese:meu	was H2 supported?
+hipotese:oque	what is a hypothesis in the model
+valorp:ler	does p = 0.8 mean there is no effect?
+valort:oque	what is a t statistic
+ic:relatar	how do I write a confidence interval in the text
+bootstrap:fonte	who recommends 10,000 subsamples?
+r2:oque	what does explained variance mean
+r2aj:quando	when do I use adjusted R²?
+f2:fazer	how do I see f² here
+f2:fonte	whose cutoffs are those for f2?
+q2:quando	do people still use Q²?
+srmr:fonte	reference for SRMR below 0.08
+total:fazer	where are the total effects
+mediacao:quando	does the direct effect need to be significant to have mediation?
+mediacao:meu	what is the result of my mediation?
+moderacao:ler	the lines in the moderation plot cross, what does that indicate?
+reflexivo:quando	when is a construct reflective?
+sem:oque	what is SEM short for?
+cbsem:quando	when is CB-SEM the better option?
+amostra:melhorar	I only got half my sample, now what?
+vies:melhorar	I found common method bias, how do I treat it?
+ipma:relatar	how do I present the IPMA in the paper
+grupos:fazer	how do I compare the model between two cities?
+qca:fazer	where do I do fsQCA
+testet:oque	I want to understand student's t test
+anova:quando	can I run an anova with ordinal data?
+posthoc:relatar	how do I report post hoc comparisons
+kruskal:quando	three groups with a skewed distribution, which test do I run?
+antesdepois:quando	I measured stress of the same nurses in January and June, which test?
+wilcoxon:fazer	how do I run the wilcoxon
+quiquadrado:quando	check whether race affects being stopped by the police
+correlacao:quando	can I use correlation with 20 people?
+dif:pearson+spearman	how is pearson different from spearman?
+regressao:melhorar	my regression explains very little, what do I do?
+logistica:quando	I want to know what makes a person get vaccinated or not
+odds:relatar	how do I write an odds ratio
+normalidade:oque	why do people test normality?
+ausentes:fazer	how do I fill in missing data
+fatorial:corte	what minimum loading do I accept in an exploratory factor analysis?
+likert:quando	is a 5-point likert ordinal or interval?
+rede:oque	what do the nodes and lines of the network represent?
+kappa:ler	negative kappa, what does it mean?
+roc:ler	how do I interpret the area under the curve
+sobrevivencia:oque	what is survival analysis for?
+meta:ler	how do I read a forest plot?
+multinivel:quando	I have 40 patients per doctor and 12 doctors, which model?
+qualteste	suggest a statistic for my questionnaire
+importar	does it take google sheets?
+montar	I have 30 questions, does it group the constructs for me?
+rotulos	I want the R² to show up in the drawing
+bloqueado	I clicked calculate and nothing happened
+exportar	how do I get the tables into excel?
+privacidade	who can see my spreadsheet?
+inverter	the negative items need to be reversed, where do I do that?
+versoes	duplicate the model to compare later
+codigor	give me the script to reproduce it in R
+citar	how do I cite you
+contato	where do I report an error
+sinal	what is this yellow triangle?
+alfa:melhorar	is an alpha of 0.60 good? >> and how do I improve it?
+r2:meu	what is R²? >> and in my model?
+dif:mediacao+moderacao	what is mediation >> how is it different from moderation?
+nada	who discovered penicillin
+nada	give me a chicken recipe
+nada	what is the best used car
+nada	write the introduction of my thesis

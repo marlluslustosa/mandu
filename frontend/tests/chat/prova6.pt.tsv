@@ -1,0 +1,108 @@
+# escrita
+ave:oque	a AVE é uma média de quê?
+ave:corte	se a AVE for 0,5 certinho, passa?
+ave:melhorar	o que derruba a AVE e como conserto?
+ave:relatar	que frase eu uso pra dizer que a AVE foi adequada
+alfa:oque	alfa de cronbach mede confiabilidade?
+alfa:corte	alfa a partir de quanto é satisfatório
+alfa:melhorar	dá pra subir o alfa tirando um item?
+rhoa:oque	rho_A, o que é isso na tabela?
+rhoc:meu	qual constructo tem a pior confiabilidade composta?
+carga:oque	carga de um indicador significa o quê
+carga:relatar	preciso mostrar a tabela de cargas no artigo, como escrevo?
+cruzada:fazer	onde vejo as cargas cruzadas
+peso:quando	quando olho os pesos em vez das cargas?
+htmt:corte	0,87 de htmt reprova?
+htmt:fazer	como peço o htmt
+discriminante:fazer	como verifico a validade discriminante
+discriminante:fonte	que autor recomenda o HTMT no lugar de fornell-larcker?
+convergente:oque	validade convergente é o quê
+vif:ler	o que um VIF de 1,2 me diz?
+vif:meu	alguma variável minha tem VIF alto?
+caminho:oque	o número em cima da seta é o quê?
+caminho:corte	beta de 0,20 é relevante?
+hipotese:oque	o que é uma hipótese no modelo
+hipotese:meu	H2 foi confirmada?
+valorp:ler	p de 0,8 significa que não existe efeito?
+valorp:meu	quais valores p ficaram acima de 0,05 no meu modelo?
+valort:oque	o que é a estatística t
+ic:relatar	como escrevo o intervalo de confiança no texto
+bootstrap:quando	em que momento eu rodo o bootstrapping?
+bootstrap:fonte	quem recomenda 10 mil subamostras?
+r2:oque	o que quer dizer variância explicada
+r2:relatar	preciso relatar o R², como fica o texto?
+r2aj:quando	quando uso o R² ajustado?
+f2:fazer	como vejo o f² aqui
+f2:fonte	os cortes do f2 são de quem?
+q2:quando	ainda se usa o q²?
+plspredict:relatar	como descrevo o resultado do PLSpredict
+srmr:oque	SRMR é medida de quê?
+srmr:fonte	referência pro SRMR menor que 0,08
+total:fazer	onde ficam os efeitos totais
+mediacao:quando	preciso que o efeito direto seja significativo pra ter mediação?
+mediacao:meu	qual o resultado da minha mediação?
+moderacao:ler	as linhas do gráfico de moderação se cruzam, o que isso indica?
+reflexivo:quando	quando o constructo é reflexivo?
+formativo:relatar	como relato a avaliação do constructo formativo
+sem:oque	SEM é a sigla de quê?
+cbsem:quando	quando é melhor usar CB-SEM?
+amostra:melhorar	só consegui metade da amostra, e agora?
+poder:quando	tenho que calcular o poder depois da coleta?
+vies:melhorar	deu viés do método comum, como trato?
+ipma:relatar	como apresento o IPMA no artigo
+grupos:fazer	como comparo o modelo entre duas cidades?
+nca:relatar	como relato a NCA
+qca:fazer	onde faço fsQCA
+testet:oque	quero entender o teste t de student
+testet:corte	que valor de t é significativo?
+anova:fonte	quem criou a anova?
+anova:quando	posso rodar anova com dados ordinais?
+posthoc:relatar	como relato as comparações post hoc
+kruskal:quando	três grupos com distribuição assimétrica, que teste faço?
+antesdepois:quando	medi estresse dos mesmos enfermeiros em janeiro e em junho, qual teste?
+wilcoxon:fazer	como rodo o wilcoxon
+quiquadrado:corte	que valor-p o qui-quadrado precisa dar?
+quiquadrado:quando	verificar se a raça influencia ter sido parado pela polícia
+correlacao:quando	posso usar correlação com 20 pessoas?
+correlacao:meu	quais das minhas variáveis têm correlação mais forte?
+dif:pearson+spearman	qual a diferença de pearson pra spearman?
+regressao:melhorar	minha regressão explica muito pouco, o que faço?
+logistica:quando	quero saber o que leva a pessoa a se vacinar ou não
+odds:relatar	como escrevo uma razão de chances
+normalidade:oque	por que se testa normalidade?
+ausentes:fazer	como preencho os dados que faltam
+atipicos:fazer	tem como a ferramenta mostrar os valores extremos?
+fatorial:corte	que carga mínima aceito na fatorial exploratória?
+omega:oque	ômega é melhor que alfa por quê?
+likert:quando	likert de 5 pontos é ordinal ou intervalar?
+rede:oque	o que os nós e as linhas da rede representam?
+kappa:ler	kappa negativo, o que significa?
+roc:ler	como interpreto a área sob a curva
+sobrevivencia:oque	análise de sobrevivência é pra quê?
+meta:ler	como leio o gráfico de floresta?
+serie:quando	quantos meses de dados preciso pra prever?
+multinivel:quando	tenho 40 pacientes por médico e 12 médicos, que modelo uso?
+painel:fazer	como rodo o cross-lagged
+qualteste	me indica uma estatística pro meu questionário
+importar	aceita planilha do google?
+montar	tenho 30 perguntas, ele separa os constructos pra mim?
+rotulos	quero que o R² apareça no desenho
+bloqueado	cliquei em calcular e não aconteceu nada
+exportar	como passo as tabelas pro excel?
+privacidade	quem consegue ver minha planilha?
+inverter	os itens negativos precisam ser invertidos, onde faço?
+versoes	duplicar o modelo pra comparar depois
+escores	exportar os escores fatoriais
+codigor	me dá o script pra reproduzir no R
+citar	como cito vocês
+contato	onde reporto um erro
+sinal	o que é esse triângulo amarelo?
+alfa:melhorar	alfa de 0,60 é bom? >> e como melhoro?
+logistica:relatar	o que é regressão logística >> como coloco no artigo?
+r2:meu	o que é R²? >> e no meu modelo?
+dif:mediacao+moderacao	o que é mediação >> qual a diferença pra moderação?
+nada	quem descobriu a penicilina
+nada	me dá uma receita com frango
+nada	como tiro segunda via da conta de luz
+nada	qual o melhor carro usado
+nada	escreve minha justificativa de pesquisa

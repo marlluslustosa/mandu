@@ -381,6 +381,7 @@ function attempt(question: string, context: Context, lang: Lang, forced?: string
   if (/\b(qua(l|is)|which|what) (\w+ )?(indicador\w*|item|itens|perguntas?|items?|indicators?|questions?) .*\b(tir\w+|remov\w+|exclu\w+|drop|delete|baix\w+|low|frac\w+|weak)\b/.test(normal)) { score.set('carga', 9.5); add(read, 'meu', 5) }
   if (!solid.length && /\b(nenhum\w*|nada|nao|not|no|none|nothing) (\w+ )*(signific\w+)\b/.test(normal)) { score.set('valorp', 5); add(read, 'melhorar', 3) }
   if (/\bh ?\d{1,2}[a-z]?\b/.test(normal) && !score.has('kruskal')) score.set('hipotese', 3)
+  if (!score.size && /\b(recomend\w+|suger\w+|indi(ca|que)|suggest|recommend)\b.*\b(teste|analise|estatistica|metodo|test|analysis|statistics?|method)\b/.test(normal)) score.set('qualteste', 6)
   // Pessoas dentro de turmas, mas com o modelo desenhado.
   if (score.has('multinivel') && score.has('pls')) score.set('aninhado', 9)
   // "O efeito de COMP em CUSL": dois constructos do projeto pedem o caminho entre eles.
@@ -504,5 +505,5 @@ function pickIntent(topic: string, masked: string, read: Map<Intent, number>, co
   // Quem cita um valor quer saber se ele passa e o que ele diz: vão os dois.
   const [first, second] = [...p].sort((a, b) => b[1] - a[1])
   if (values.length && (first[0] === 'corte' || first[0] === 'ler') && has(topic, 'corte') && has(topic, 'ler')) return { intent: first[0], also: first[0] === 'corte' ? 'ler' : 'corte' }
-  return { intent: first[0], ...(second[1] > 0.25 * first[1] ? { also: second[0] } : {}) }
+  return { intent: first[0], ...(second[1] > 0.12 * first[1] ? { also: second[0] } : {}) }
 }

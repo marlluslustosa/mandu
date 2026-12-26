@@ -1,0 +1,456 @@
+# escrita: lote de treino
+ave:oque	what on earth is AVE
+ave:oque	is AVE about validity or reliability?
+ave:oque	what is behind the AVE
+ave:oque	AVE is an average of loadings, right?
+ave:corte	AVE under one half fails?
+ave:corte	am I safe with an AVE of 0.51?
+ave:corte	is there a floor for AVE?
+ave:corte	AVE needs to be how much?
+ave:meu	did the AVE of my constructs pass?
+ave:meu	show the AVE for each construct
+ave:meu	which construct has the lowest AVE?
+ave:meu	is my AVE good?
+ave:melhorar	one construct fails the AVE, how do I fix it?
+ave:melhorar	why did my AVE come out so low?
+ave:melhorar	does dropping an item improve AVE?
+ave:melhorar	what drags AVE down?
+ave:relatar	ready-made sentence about AVE
+ave:relatar	how do I say in my thesis that the AVE passed
+ave:relatar	write about convergent validity and AVE
+alfa:oque	does alpha measure consistency?
+alfa:oque	is alpha the same as reliability?
+alfa:oque	what is the point of alpha in a scale
+alfa:corte	does 0.69 alpha fail?
+alfa:corte	a good alpha is from what up?
+alfa:corte	is there an upper limit for alpha?
+alfa:corte	alpha has to be over what?
+alfa:ler	what does an alpha of 0.90 mean?
+alfa:ler	can alpha be negative?
+alfa:ler	what does a low alpha reveal
+alfa:melhorar	can I raise alpha without collecting again?
+alfa:melhorar	which item do I drop to raise alpha
+alfa:melhorar	alpha is too high, what do I do?
+alfa:quando	does alpha work with two items?
+alfa:quando	do I use alpha for a formative construct?
+alfa:quando	is alpha ok for yes or no answers?
+rhoa:oque	what is that rho_a in the table
+rhoa:oque	is rho_a another reliability?
+rhoc:oque	how is composite reliability different from alpha?
+rhoc:oque	what does rho_c show
+rhoc:meu	composite reliability of each of my constructs
+rhoc:meu	any construct with bad reliability?
+rhoc:melhorar	composite reliability below 0.7, what do I do
+rhoc:melhorar	rho_c went over 0.95, is that bad?
+carga:oque	is the number on the item arrow the loading?
+carga:oque	what does a loading represent
+carga:oque	what is an indicator loading
+carga:corte	do I keep a 0.69 loading?
+carga:corte	minimum loading for an item to stay
+carga:corte	can I leave an item at 0.5?
+carga:meu	which items are weak
+carga:meu	what is the lowest loading I have
+carga:meu	is there any item to drop in my model?
+carga:meu	are my loadings good?
+carga:melhorar	item with a bad loading, drop or keep?
+carga:melhorar	the loading became negative, what happened?
+carga:melhorar	several low loadings in one construct
+carga:relatar	do I need every loading in the paper?
+carga:relatar	how to describe the loadings table
+carga:relatar	text about outer loadings
+cruzada:ler	how do I know the cross-loadings are right?
+cruzada:ler	an item loads higher on another construct, what does it mean?
+cruzada:fazer	which page has the cross-loadings
+cruzada:fazer	I want the cross-loadings table
+peso:oque	is an outer weight different from a loading?
+peso:oque	does the weight show how important the indicator is?
+peso:quando	when do I look at the indicator weight?
+peso:quando	do weights matter in reflective constructs?
+peso:melhorar	negative weight on a formative indicator, what do I do?
+peso:melhorar	does an indicator with no significant weight go?
+htmt:oque	HTMT is a ratio of what?
+htmt:oque	what does HTMT compare
+htmt:corte	does 0.91 HTMT fail?
+htmt:corte	0.85 or 0.90 for HTMT?
+htmt:corte	HTMT close to 1 is bad?
+htmt:meu	did any pair go over the HTMT limit?
+htmt:meu	are my constructs distinct by HTMT?
+htmt:meu	how did HTMT come out here?
+htmt:melhorar	two constructs are too alike, what do I do
+htmt:melhorar	is there a fix for HTMT over the limit?
+htmt:melhorar	can I merge constructs if HTMT is high?
+htmt:fazer	how do I get the HTMT
+htmt:fazer	where does HTMT show up in the report
+htmt:fazer	do I need to request the HTMT?
+htmt:relatar	how do I write that HTMT stayed below 0.90
+htmt:relatar	sample sentence for HTMT
+discriminante:oque	why prove that constructs differ?
+discriminante:oque	what does it mean for constructs to be distinct
+discriminante:fazer	where do I check discriminant validity
+discriminante:fazer	how do I prove my constructs differ
+discriminante:fonte	who recommends HTMT for discriminant validity
+discriminante:fonte	author for discriminant validity
+fornell:ler	in the fornell table, what do I compare?
+fornell:ler	must the diagonal be larger?
+vif:oque	what problem does VIF point to?
+vif:oque	is VIF about collinearity?
+vif:corte	is 5 the limit for VIF?
+vif:corte	is VIF over 3.3 a problem?
+vif:corte	does a VIF of 10 fail?
+vif:ler	VIF equal to 1 means what?
+vif:ler	what does a VIF of 2.5 tell me?
+vif:meu	do I have redundant variables in my model?
+vif:meu	what was the highest VIF?
+vif:meu	is there multicollinearity in my model?
+vif:melhorar	predictors too similar, how do I solve it?
+vif:melhorar	high VIF in two constructs, merge them?
+caminho:oque	what is the number on the arrow between circles?
+caminho:oque	what is a beta in the model?
+caminho:oque	what does the arrow with 0.45 show
+caminho:corte	is a beta of 0.15 worth anything?
+caminho:corte	what size of coefficient is strong?
+caminho:corte	is a path of 0.5 high?
+caminho:ler	arrow with a negative value, how do I read it?
+caminho:ler	does a path near zero mean no effect?
+caminho:ler	if x goes up one, how much does y go up?
+caminho:meu	which variable influences loyalty the most in my model?
+caminho:meu	which relationships are strongest here?
+caminho:meu	which effect was the largest?
+hipotese:oque	what counts as a hypothesis in the model?
+hipotese:oque	is each arrow a hypothesis?
+hipotese:meu	did H1 pass?
+hipotese:meu	was H3 accepted?
+hipotese:meu	were my hypotheses confirmed?
+hipotese:meu	which hypotheses fell?
+hipotese:meu	how many hypotheses worked out?
+hipotese:melhorar	does an unsupported hypothesis ruin the thesis?
+hipotese:melhorar	my main hypothesis failed, now what?
+hipotese:melhorar	I lost almost all hypotheses, what do I do?
+hipotese:relatar	how do I tell in the thesis that the hypothesis failed
+hipotese:relatar	hypothesis table for my dissertation
+hipotese:relatar	write that H2 had no support
+valorp:oque	what probability is a p-value?
+valorp:oque	p-value in plain words
+valorp:oque	is the p-value the chance of being wrong?
+valorp:oque	what is a p value
+valorp:corte	does p of 0.051 fail?
+valorp:corte	0.05 or 0.01, which do I use?
+valorp:corte	is p of 0.10 worth anything?
+valorp:ler	does a high p prove there is no effect?
+valorp:ler	p of 0.9 means what?
+valorp:ler	is a small p a big effect?
+valorp:meu	what was not significant in my model?
+valorp:meu	which p values were above 0.05?
+valorp:meu	what came out significant here?
+valorp:melhorar	almost significant, can I do anything?
+valorp:melhorar	why is nothing ever significant?
+valort:oque	what is the t statistic?
+valort:oque	where does the t value come from
+valort:corte	is t over 1.96 enough?
+valort:corte	is a t of 1.70 significant?
+ic:oque	what does a confidence interval show?
+ic:oque	what is that 95% range?
+ic:ler	interval that goes from negative to positive, so what?
+ic:ler	zero is outside the interval, what do I conclude?
+ic:relatar	how do I put the interval in brackets in the text
+ic:relatar	confidence interval format in a paper
+bootstrap:oque	why redraw the sample thousands of times?
+bootstrap:oque	what is this resampling process?
+bootstrap:oque	does bootstrapping give the p value?
+bootstrap:quando	at what stage does bootstrapping come in?
+bootstrap:quando	do I bootstrap before or after calculating?
+bootstrap:quando	do I need bootstrapping if I only want the R²?
+bootstrap:corte	are 1000 resamples enough?
+bootstrap:corte	is ten thousand overkill?
+bootstrap:corte	how many times to resample
+bootstrap:fazer	how do I get the significance of the arrows?
+bootstrap:fazer	where do I ask for p values?
+bootstrap:fazer	bootstrapping button
+bootstrap:fonte	who says to use 10,000 subsamples?
+bootstrap:fonte	author recommending 5000 resamples
+r2:oque	R² is the percentage of what?
+r2:oque	what is the number inside the circle?
+r2:oque	what is explained variance
+r2:corte	is an R² of 0.05 ridiculous?
+r2:corte	is 40% R² good?
+r2:corte	which R² is considered strong?
+r2:ler	does an R² of 0.50 explain half?
+r2:ler	what is missing up to 100% in R²?
+r2:meu	how much of loyalty does the model explain?
+r2:meu	which construct is best explained?
+r2:meu	is my R² good?
+r2:meu	what was R² here?
+r2:melhorar	my model explains very little
+r2:melhorar	what do I add to increase R²?
+r2:relatar	how does the R² text look
+r2:relatar	R² sentence for the paper
+r2aj:quando	in which case is adjusted R² better?
+r2aj:quando	should I report the adjusted one?
+f2:oque	is f² the impact of each variable?
+f2:oque	what does f² say about removing a variable?
+f2:corte	is f² of 0.01 nothing?
+f2:corte	when is f² medium?
+f2:fazer	where does f² show up
+f2:fazer	which table has f²
+f2:fonte	whose limits are 0.02 0.15 0.35?
+f2:fonte	is cohen the source for f²?
+q2:quando	has Q² gone out of use?
+q2:quando	do I need Q² if I have PLSpredict?
+q2predict:ler	positive Q²predict means what?
+q2predict:ler	does negative Q²predict mean it cannot predict?
+plspredict:oque	what is out-of-sample prediction testing?
+plspredict:oque	what does PLSpredict compare with?
+plspredict:ler	PLS RMSE lower than LM, so what?
+plspredict:ler	most items beat LM, what do I conclude?
+srmr:oque	is SRMR the model fit?
+srmr:oque	what does SRMR compare
+srmr:corte	does SRMR of 0.10 pass?
+srmr:corte	is SRMR below 0.08 mandatory?
+srmr:meu	how did SRMR come out?
+srmr:meu	does my model fit the data?
+srmr:fonte	who says SRMR should be under 0.08?
+indireto:oque	what is an effect that goes through the middle?
+indireto:oque	influence of one variable by way of another
+indireto:meu	is there a significant indirect effect in my model?
+indireto:meu	what was the indirect effect?
+indireto:meu	were my indirect effects significant?
+total:oque	direct plus indirect gives what?
+total:fazer	which page has the total effects
+mediacao:oque	when one variable explains the link between two others
+mediacao:oque	what is a variable in the middle of the path
+mediacao:oque	give me an example of mediation
+mediacao:quando	do I need a significant direct effect to mediate?
+mediacao:quando	does baron and kenny still hold?
+mediacao:quando	can I have more than one mediator?
+mediacao:ler	direct and indirect both significant, which mediation is it?
+mediacao:ler	only the indirect was significant, what is that?
+mediacao:ler	is partial mediation good?
+mediacao:meu	was there mediation here?
+mediacao:meu	did my middle variable work?
+mediacao:relatar	text to report partial mediation
+mediacao:relatar	how do I say there was mediation
+moderacao:oque	what is a variable that changes the strength of a relationship?
+moderacao:oque	what is an interaction between variables
+moderacao:ler	lines that cross in the moderation plot
+moderacao:ler	what do parallel lines mean in moderation?
+moderacao:ler	negative interaction means what?
+moderacao:fazer	I want to see if gender changes the relationship
+moderacao:fazer	how do I test whether age alters the effect
+moderacao:fazer	where do I put the moderator
+moderacao:melhorar	the moderation did not show up
+moderacao:melhorar	interaction without significance, do I drop it?
+dif:mediacao+moderacao	I cannot tell if my variable mediates or moderates
+dif:mediacao+moderacao	are mediating and moderating different things?
+dif:reflexivo+formativo	do the items reflect or form the construct?
+dif:reflexivo+formativo	how do I decide between reflective and formative
+reflexivo:quando	in which case is the construct reflective?
+reflexivo:quando	how do I know it is reflective?
+formativo:relatar	how do I report a formative construct in my thesis
+formativo:relatar	what to report for a formative one
+formativo:corte	what do I need to check in a formative construct?
+formativo:corte	which limits hold for formative?
+ordem:oque	what is a construct made of other constructs?
+ordem:oque	second order means what?
+ordem:fazer	how do I join three dimensions into a bigger construct
+ordem:fazer	make a construct with dimensions
+sem:oque	SEM means what?
+sem:oque	what technique is structural equations?
+sem:oque	what is a model with arrows and circles?
+pls:oque	PLS is short for what?
+pls:oque	what is partial least squares?
+pls:quando	does PLS fit my case?
+pls:quando	is PLS good for a small sample?
+pls:quando	when is PLS a bad idea?
+cbsem:quando	when do I prefer AMOS to PLS?
+cbsem:quando	when is CB-SEM a must?
+amostra:corte	are 80 people enough?
+amostra:corte	what is the minimum number of respondents?
+amostra:corte	is 200 answers a lot?
+amostra:fazer	sample size calculator
+amostra:fazer	how do I find out how many people I need
+amostra:melhorar	only 50 people answered, now what?
+amostra:melhorar	I collected less than I should
+amostra:relatar	how do I defend my sample before the committee
+amostra:relatar	text about the sample calculation
+poder:quando	does computing power after collection make sense?
+poder:quando	when do I compute power?
+poder:oque	chance of finding the effect is what?
+poder:oque	80% power means what?
+vies:oque	everything comes from one questionnaire, what is the problem?
+vies:melhorar	I found method bias, can I correct it?
+vies:melhorar	how do I avoid common method bias
+ipma:oque	what is the importance performance map for?
+ipma:relatar	how do I talk about the IPMA in the paper
+ipma:relatar	text for the importance map
+controle:fazer	add sex and age just to control
+controle:fazer	how do I control for income
+grupos:fazer	is the model the same for men and women? how do I test
+grupos:fazer	compare the arrows between two cities
+grupos:fazer	run the model by group
+grupos:ler	difference between groups with p of 0.02, what does it mean?
+micom:oque	why measure the same in the groups before comparing?
+nca:oque	what is a necessary but not sufficient condition?
+nca:oque	without this that does not happen, which analysis is it?
+nca:relatar	how do I put the NCA in the paper
+qca:fazer	where do I run qualitative comparative analysis
+qca:fazer	how do I do combinations of conditions
+curvas:oque	what is a u-shaped effect?
+curvas:oque	when the relationship bends
+testet:oque	what is student's t test?
+testet:oque	test that compares two means
+testet:oque	help me understand the t test
+testet:quando	two small groups, can I use a t test?
+testet:quando	do unequal group sizes hurt the t test?
+testet:ler	t test with p of 0.7, so what?
+testet:ler	a negative t means what?
+anova:quando	my outcome is ordinal, do I use anova?
+anova:quando	five classes, how do I compare them?
+anova:quando	compare the salary of four departments
+anova:fonte	who invented anova
+anova:ler	a high F in the anova means what?
+anova:ler	does a significant anova say which group is higher?
+posthoc:relatar	how do I write the tukey results
+posthoc:relatar	report pairwise comparisons
+posthoc:oque	what is tukey?
+posthoc:oque	what is comparing groups two by two?
+kruskal:quando	three groups, skewed data
+kruskal:quando	four groups with a skewed distribution, which test?
+kruskal:quando	anova without normality
+mann:quando	two groups, skewed data
+mann:quando	two groups and an ordinal answer
+mann:quando	t test without normality
+antesdepois:quando	I measured the same nurses in January and July
+antesdepois:quando	the same students at the start and the end
+antesdepois:quando	same class in March and October
+antesdepois:quando	weight of the same people in two different months
+wilcoxon:quando	before and after with non-normal data
+wilcoxon:quando	same people twice, ordinal answer
+quiquadrado:quando	does race have to do with being stopped by the police?
+quiquadrado:quando	are education and vote linked?
+quiquadrado:quando	is living downtown related to owning a car?
+quiquadrado:quando	find out whether smoking is linked to the disease
+quiquadrado:quando	two categorical variables, how do I test if they are related
+quiquadrado:corte	what p does chi-square need?
+quiquadrado:corte	chi-square is significant below what?
+fisher:quando	small two by two table
+fisher:quando	few cases in each cell, which test?
+correlacao:quando	can I correlate with 15 people?
+correlacao:quando	does correlation work for a yes or no variable?
+correlacao:meu	which of my variables go together?
+correlacao:meu	what is the strongest correlation I found?
+correlacao:ler	zero correlation means what?
+correlacao:ler	does a high correlation prove one causes the other?
+dif:pearson+spearman	how does spearman differ from pearson?
+dif:pearson+spearman	pearson, spearman, which do I pick?
+regressao:melhorar	the regression explains little
+regressao:melhorar	regression with skewed residuals
+regressao:quando	I want to see what affects students' grades
+regressao:quando	several factors influence salary, how do I analyze it?
+logistica:quando	what makes someone get vaccinated or not
+logistica:quando	factors that explain buying or not buying
+logistica:quando	who drops the treatment and who does not
+odds:relatar	how do I write an odds ratio with its interval
+odds:relatar	sentence with an odds ratio
+odds:ler	an odds ratio below 1 is what?
+odds:ler	twice the odds means an OR of 2?
+normalidade:oque	why test whether it is normal?
+normalidade:oque	what is a bell shaped curve?
+normalidade:quando	does PLS need normal data?
+normalidade:quando	is a normality test useful with 500 cases?
+ausentes:fazer	fill the gaps in the spreadsheet
+ausentes:fazer	complete the missing answers
+atipicos:fazer	does the tool show extreme cases?
+atipicos:fazer	how do I locate strange values
+atipicos:melhorar	I found a case far off, do I exclude it?
+atipicos:melhorar	a respondent marked everything the same, do I drop them?
+fatorial:corte	minimum loading in an exploratory factor analysis
+fatorial:corte	in the EFA, does an item at 0.3 stay?
+nfatores:corte	how many dimensions does my scale have?
+nfatores:corte	how many factors is right?
+omega:quando	why prefer omega to alpha?
+omega:quando	omega instead of alpha, when?
+likert:quando	is likert ordinal or interval?
+likert:quando	can I treat likert as a number?
+likert:quando	does a 1 to 5 scale count as numeric?
+rede:oque	what are the nodes and the lines of a network?
+rede:oque	what are those linked circles in the psychological network?
+rede:ler	a thick line in the network means what?
+rede:ler	what does a red line in the network mean?
+centralidade:ler	is the most central node the most important?
+centralidade:ler	high strength in the network means what?
+kappa:ler	what is a negative kappa?
+kappa:ler	kappa of zero means what?
+icc:quando	three raters gave scores from 0 to 10, which measure do I use?
+roc:ler	an area under the curve of 0.9 means what?
+roc:ler	a curve on the diagonal means what?
+sobrevivencia:oque	what is analyzing the time until something happens?
+sobrevivencia:quando	not everyone had the event yet, how do I treat that?
+meta:ler	forest plot, how do I read it?
+meta:ler	what is the diamond in a forest plot?
+meta:fazer	combine the effects of several papers here
+serie:corte	how many months of history do I need?
+serie:corte	are two years of data enough to forecast?
+multinivel:quando	several patients for each doctor
+multinivel:quando	students grouped by teacher
+multinivel:quando	each school has many students
+painel:fazer	run a cross-lagged model
+painel:fazer	which comes first, with three waves
+qualteste	recommend me a test
+qualteste	suggest an analysis for my questionnaire
+qualteste	what do I do with these data?
+qualteste	statistics for my thesis
+importar	does it take google sheets?
+importar	does it read sav files?
+importar	my data is in xlsx
+importar	how do I send the data here?
+montar	does it group the constructs for me?
+montar	does it find out which questions go together by itself?
+montar	create all constructs at once
+rotulos	I want the R² in the drawing
+rotulos	take the numbers off the drawing
+rotulos	show only the coefficients on the arrows
+bloqueado	I click calculate and nothing happens
+bloqueado	calculate is greyed out
+bloqueado	why does the button not respond?
+exportar	get the tables into excel
+exportar	send everything to word
+exportar	how do I take the results out of here?
+privacidade	who can see my spreadsheet?
+privacidade	does anyone have access to my data?
+privacidade	does it go to the cloud?
+inverter	negative items need to be reversed, where?
+inverter	reversed question, what do I do?
+versoes	duplicate the model
+versoes	keep two models in one project
+versoes	compare versions of the drawing
+escores	export the scores
+escores	score of each respondent on each construct
+codigor	script to reproduce it in R
+codigor	I want to see the code behind it
+citar	how do I cite you
+citar	software citation
+contato	where do I report an error
+contato	I found a bug
+contato	I have a suggestion
+sinal	what is this yellow triangle?
+sinal	what is the green dot?
+sinal	why is there a red x?
+passos	a record of everything I ran
+passos	analysis history
+semente	I ran it twice and the p changed
+semente	how do I repeat the same result?
+sumiu	my project is not in the list
+sumiu	I opened it and it was empty
+sumiu	I lost my model
+nada	who discovered penicillin
+nada	chicken recipe
+nada	utility bill copy
+nada	best used car
+nada	write my introduction
+nada	write the introduction of my thesis
+nada	who wrote this book
+nada	how to change a tire
+nada	free english lessons
+nada	euro exchange rate
+nada	tonight's game
+nada	weather on saturday

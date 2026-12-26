@@ -222,6 +222,20 @@ bootstrap:fazer | saber se os caminhos são significativos aqui na ferramenta | 
 nfatores:corte | com quantos fatores eu fico
 ipma:ler | quadrante de alta importância e baixo desempenho
 exemplos | ver um modelo pronto | exemplo já montado
+meta:ler | gráfico de floresta | losango no fim do gráfico
+sumiu | meu projeto não está na lista | abri e estava vazio | perdi meu modelo
+passos | registro de tudo que rodei | histórico do que fiz na análise
+rotulos | quero que o r2 apareça no desenho | tirar os números do desenho | mostrar só os coeficientes nas setas
+sinal | triângulo amarelo na tabela | marca verde na tabela
+montar | separa as perguntas em constructos para mim | descobre sozinho quais perguntas vão juntas
+privacidade | quem consegue ver minha planilha | alguém tem acesso aos meus dados
+amostra:melhorar | coletei menos do que devia | só consegui metade da amostra | pouca gente respondeu
+nca:oque | condição necessária mas não suficiente | sem isso o resultado não acontece
+curvas:oque | relação que faz curva | efeito que sobe e depois desce
+normalidade:oque | curva em forma de sino
+bootstrap:oque | sortear a amostra milhares de vezes
+atipicos:melhorar | respondente marcou tudo igual | caso muito fora dos outros
+ordem:oque | constructo feito de outros constructos | constructo com dimensões
 `,
   en: `
 comparar:fazer | compare the scores of boys and girls | compare men and women | compare two groups | is the average different between men and women | see if one group is higher than another | differences in subscales by gender | compare public and private schools | do groups differ
@@ -453,5 +467,20 @@ ipma:ler | quadrant of high importance and low performance
 exemplos | see a ready made model | a model that is already built
 conferir | do the results match R | are the calculations the same as in R
 palavras | the answers came as partly agree
+meta:ler | forest plot | diamond at the end of the plot
+sumiu | my project is not in the list | I opened it and it was empty
+passos | record of everything I ran | analysis history
+rotulos | I want the r2 to show up in the drawing | take the numbers off the drawing | show only the coefficients on the arrows
+sinal | yellow triangle in the table | green mark in the table
+montar | group my questions into constructs for me | find out by itself which questions go together
+privacidade | who can see my spreadsheet | does anyone have access to my data
+bloqueado | I clicked calculate and nothing happened | the calculate button does not respond
+amostra:melhorar | I collected less than I should | I only got half my sample | few people answered
+nca:oque | necessary but not sufficient condition | without it the outcome does not happen
+curvas:oque | a relationship that bends | an effect that goes up and then down
+normalidade:oque | bell shaped curve
+bootstrap:oque | redraw the sample thousands of times
+atipicos:melhorar | respondent marked everything the same | a case far away from the others
+ordem:oque | construct made of other constructs | construct with dimensions
 `,
 }
