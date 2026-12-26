@@ -13,7 +13,8 @@ const plain = (s: string) =>
 export function readOds(bytes: Uint8Array): Sheet[] {
   const file = unzipSync(bytes, { filter: (f) => f.name === 'content.xml' })['content.xml']
   if (!file) throw new Error('format')
-  const xml = strFromU8(file)
+  // A fórmula não é usada, e um “>” dentro dela confundiria a leitura da célula.
+  const xml = strFromU8(file).replace(/ table:formula=(?:"[^"]*"|'[^']*')/g, '')
   const attr = (tag: string, name: string) => new RegExp(` ${name}="([^"]*)"`).exec(tag)?.[1]
   return [...xml.matchAll(/<table:table (?:[^>]*[^/])?>([\s\S]*?)<\/table:table>/g)].map((m) => {
     const rows: Value[][] = []

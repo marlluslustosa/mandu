@@ -1,7 +1,7 @@
 import { Upload } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { recordOpen } from '../audit/record.ts'
-import { guessMissingCodes, parseCodes, readFile, toTable, type Sheet, type Table } from '../data/import.ts'
+import { dataSheet, guessMissingCodes, parseCodes, readFile, toTable, type Sheet, type Table } from '../data/import.ts'
 import { casesFrom, readMatrix } from '../data/matrix.ts'
 import { toNumbers, wordScales, wordsReplaced } from '../data/scales.ts'
 import { formatNumber, useT } from '../i18n.ts'
@@ -25,6 +25,7 @@ export function Import() {
   const [asWords, setAsWords] = useState<number[]>([])
   const [cases, setCases] = useState('')
   const [kind, setKind] = useState<'correlation' | 'covariance'>('correlation')
+  const [sheet, setSheet] = useState(0)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [over, setOver] = useState(false)
@@ -36,6 +37,7 @@ export function Import() {
     setCodes([...new Set([...known, ...guessMissingCodes(tb.columns)])].join(' '))
   }
   const pick = (all: Sheet[], i: number) => {
+    setSheet(i)
     try {
       accept(toTable(all[i].rows, { encoding: 'XLSX', delimiter: '' }))
       setError('')
@@ -55,7 +57,7 @@ export function Import() {
       const r = await readFile(file)
       if ('sheets' in r) {
         setSheets(r.sheets)
-        pick(r.sheets, 0)
+        pick(r.sheets, dataSheet(r.sheets))
       } else accept(r.table, r.codes)
     } catch (e) {
       const code = e instanceof Error ? e.message : ''
@@ -118,7 +120,7 @@ export function Import() {
       {error ? <p className="notice error" role="alert">{error}</p> : null}
       {sheets.length > 1 ? (
         <label className="field">{t('Aba da planilha', 'Sheet')}
-          <select onChange={(e) => pick(sheets, Number(e.target.value))}>{sheets.map((s, i) => <option key={s.name} value={i}>{s.name}</option>)}</select>
+          <select value={sheet} onChange={(e) => pick(sheets, Number(e.target.value))}>{sheets.map((s, i) => <option key={s.name} value={i}>{s.name}</option>)}</select>
         </label>
       ) : null}
       {table ? (

@@ -115,6 +115,12 @@ export interface Sheet {
   name: string
   rows: Cell[][]
 }
+/** A primeira aba com cara de base: a capa e as instruções têm poucas linhas ou uma coluna só. */
+export const dataSheet = (sheets: Sheet[]): number => {
+  const full = (s: Sheet, columns: number) => s.rows.filter((r) => r.filter((v) => v !== null && v !== '').length >= columns).length
+  const at = sheets.findIndex((s) => full(s, 2) > 5)
+  return Math.max(0, at < 0 ? sheets.findIndex((s) => full(s, 1) > 1) : at)
+}
 
 /** Muitos sistemas exportam uma página com tabela e a chamam de planilha. */
 const htmlTables = (html: string): Sheet[] =>

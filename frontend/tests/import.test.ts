@@ -1,5 +1,7 @@
+import { strToU8, zipSync } from 'fflate'
 import { describe as group, expect, it } from 'vitest'
-import { decode, describe, guessMissingCodes, isoDay, parseCodes, parseCsv, parseNumber, toTable } from '../src/data/import.ts'
+import { dataSheet, decode, describe, guessMissingCodes, isoDay, parseCodes, parseCsv, parseNumber, toTable } from '../src/data/import.ts'
+import { readOds } from '../src/data/sheets.ts'
 
 const bytes = (s: string) => new TextEncoder().encode(s)
 
@@ -96,5 +98,20 @@ group('ausentes e descritivas', () => {
     expect(d).toMatchObject({ valid: 5, missing: 2, mean: 3, median: 3, min: 1, max: 5, skewness: 0 })
     expect(d.sd).toBeCloseTo(Math.sqrt(2.5), 12)
     expect(d.kurtosis).toBeCloseTo(1.7 - 3, 12)
+  })
+})
+
+group('planilha com aba de capa', () => {
+  const base = [['q1', 'q2'], ...Array.from({ length: 8 }, (_, i) => [i % 5, i % 3])]
+  it('abre na aba dos dados, e a capa continua disponível', () => {
+    expect(dataSheet([{ name: 'Capa', rows: [['Pesquisa 2024']] }, { name: 'Dados', rows: base }])).toBe(1)
+    expect(dataSheet([{ name: 'Leia', rows: Array.from({ length: 12 }, () => ['instrução']) }, { name: 'Dados', rows: base }])).toBe(1)
+    expect(dataSheet([{ name: 'Dados', rows: base }, { name: 'Outra', rows: base }])).toBe(0)
+    expect(dataSheet([{ name: 'Vazia', rows: [] }, { name: 'Pouco', rows: [['a'], [1], [2]] }])).toBe(1)
+    expect(dataSheet([{ name: 'Vazia', rows: [] }])).toBe(0)
+  })
+  it('um “>” na fórmula do ODS não apaga a célula', () => {
+    const xml = '<table:table table:name="D"><table:table-row><table:table-cell table:formula="of:=IF([.B2]>3;1;2)" office:value-type="string"><text:p>alto</text:p></table:table-cell></table:table-row></table:table>'
+    expect(readOds(zipSync({ 'content.xml': strToU8(xml) }))[0].rows).toEqual([['alto']])
   })
 })
