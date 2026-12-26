@@ -1,0 +1,154 @@
+# direta
+calcular	onde clico para fazer o cálculo do modelo?
+funil:fazer	como gero o gráfico de funil?
+figura	como exporto a figura do meu modelo?
+cbsem:relatar	o que devo relatar de um CB-SEM no artigo?
+valorp:relatar	como se escreve o valor-p no texto, com quantas casas?
+did:fazer	onde faço a análise de diferenças em diferenças?
+constructo:corte	que critérios um constructo precisa atender?
+roc:corte	qual AUC é considerada boa?
+quantositens	qual o número ideal de perguntas por constructo?
+reflexivo:relatar	como relato o modelo de mensuração reflexivo?
+total:melhorar	o efeito total não foi significativo, e agora?
+demora	por que o cálculo está demorando tanto?
+nca:corte	que tamanho de efeito d é relevante na NCA?
+ave:corte	a AVE precisa ser maior que quanto?
+formativo:meu	os indicadores formativos do meu modelo estão bons?
+atalhos	quais são os atalhos do teclado?
+videos	vocês têm vídeos explicando como usar?
+cox:melhorar	os riscos não são proporcionais na regressão de Cox, o que faço?
+caminho:melhorar	o coeficiente de caminho ficou muito fraco, o que posso fazer?
+estabilidade:quando	quando preciso testar se a medida é a mesma ao longo do tempo?
+superficie:relatar	como relato uma análise de superfície de resposta?
+normalidade:oque	o que significa ter distribuição normal?
+q2:relatar	como relato o Q² no artigo?
+r2:relatar	como descrevo o R² nos resultados?
+cbsem:fazer	em que lugar da ferramenta eu faço CB-SEM?
+htmt:melhorar	o HTMT entre dois constructos deu 0,95, como corrijo?
+palavras	posso importar respostas escritas como "bom", "regular" e "ruim"?
+regressao:melhorar	os resíduos da minha regressão não são normais, o que fazer?
+discriminanteanalise:oque	o que a análise discriminante faz?
+padronizado:ler	o que significa um coeficiente padronizado de 0,25?
+hipotese:fazer	onde registro as minhas hipóteses?
+superficie:quando	em que situação uso a superfície de resposta?
+semente	para que serve a semente aleatória?
+cruzada:corte	qual a regra para as cargas cruzadas?
+ipma:corte	existe um valor de referência para o IPMA?
+ancova:fazer	como faço uma ANCOVA nesta ferramenta?
+exemplos	onde encontro exemplos prontos para testar?
+desfazer	como desfaço a última ação?
+classes:relatar	como apresento os perfis latentes no artigo?
+citar	qual a referência do Mandu para eu citar?
+qca:corte	que consistência é aceitável na QCA?
+micom:melhorar	o MICOM falhou no passo 2, o que eu faço?
+serie:fonte	quem propôs o método de Holt-Winters?
+cbsem:oque	o que é CB-SEM?
+indicador:oque	o que é um indicador no modelo?
+renomear	como altero o nome de um constructo?
+editardado	como corrijo um valor digitado errado?
+manova:relatar	como relato os resultados de uma MANOVA?
+escores	como obtenho os escores dos constructos?
+sobre	quem criou o Mandu?
+instalar	é preciso instalar alguma coisa?
+conferir	como sei que os cálculos estão corretos?
+heterogeneidade:corte	a partir de quanto o I² é alto?
+estabilidade:ler	como interpreto o teste de mesma medida no tempo?
+meta:oque	o que é uma meta-análise?
+pcm:quando	quando faz sentido usar a contribuição do mediador (PCM)?
+filtrar	como uso só uma parte dos respondentes?
+htmt:fazer	onde encontro o HTMT no relatório?
+serie:oque	o que é uma série temporal?
+plsc:corte	quais limites valem para o PLS consistente?
+rlocal	como conecto o R instalado no meu computador?
+descritivas:fazer	como vejo as estatísticas descritivas?
+mann:meu	qual foi o resultado do meu Mann-Whitney?
+micom:fazer	como executo o MICOM?
+ancova:corte	que valor-p a ANCOVA precisa ter?
+moderacao:oque	o que é um efeito moderador?
+trocarvalores	como agrupo as idades em faixas?
+painel:oque	o que é um modelo de painel cruzado?
+pos:relatar	como relato o PLS-POS?
+odds:fazer	como obtenho a razão de chances aqui?
+amostra:fonte	que autor cito para justificar o tamanho da amostra?
+itemunico:oque	o que é um constructo de item único?
+discriminanteanalise:corte	que percentual de acerto é bom na análise discriminante?
+roc:quando	quando devo usar a curva ROC?
+configurar	onde altero as configurações do algoritmo PLS?
+kappa:fazer	como calculo o kappa de Cohen?
+q2predict:melhorar	meu Q²predict deu negativo, o que faço?
+meta:meu	qual foi o efeito médio da minha meta-análise?
+convergente:quando	em que etapa avalio a validade convergente?
+modelos:corte	que diferença de BIC é relevante?
+# elíptica
+redes:corte	duas redes, que p diz que são diferentes?
+fimix:relatar	texto sobre os segmentos do FIMIX
+logistica:melhorar	logística acertando pouco, e aí?
+copula:quando	será que preciso da cópula?
+kruskal:ler	kruskal com p de 0,20
+odds:oque	chance dividida por chance, é isso?
+nca:fazer	queria rodar condição necessária
+salvar	vou trocar de computador, como levo meu projeto?
+cvpat:oque	e esse tal de CVPAT?
+modelotexto	prefiro digitar as equações do modelo
+plspredict:corte	quantos itens precisam ganhar do modelo linear?
+inverter	pergunta negativa na escala, preciso virar a nota
+posthoc:fonte	Holm, 1979, é essa a referência?
+vif:meu	tem colinearidade nos meus dados?
+ajusteexato:ler	d_G dentro do intervalo, bom sinal?
+manova:corte	pillai significativo é abaixo de quanto?
+grupos:oque	análise multigrupo é pra quê mesmo?
+r2:quando	todo constructo tem R²?
+vies:ler	VIF de colinearidade completa em 2,9, tem viés?
+montar	não quero arrastar item por item, tem jeito mais rápido?
+poder:fazer	calcular o poder da minha amostra
+crescimento:oque	trajetória de cada aluno ao longo de quatro provas, o nome disso
+painel:ler	x de ontem prevê y de hoje, mas não o contrário
+fimix:melhorar	FIMIX não achou grupo nenhum
+rhoc:melhorar	composta em 0,62, tem salvação?
+bayes:fazer	quero o BF10 da comparação
+desenhar	quero mais um conceito no modelo
+qualteste	tenho os dados, e agora, que conta faço?
+kmo:quando	bartlett e kmo, preciso mesmo?
+copula:meu	deu endogeneidade no meu modelo?
+antesdepois:oque	comparar a pessoa com ela mesma, que análise é?
+mandu	esse nome é de alguém?
+oquefaz	pra que serve isso aqui?
+nfi:ler	NFI de 0,93, e daí?
+convergente:fazer	onde confiro a convergente?
+peso:fazer	cadê os pesos dos indicadores?
+pos:fazer	rodar o POS
+sem:ler	terminei a equação estrutural, como leio tudo isso?
+smartpls	sempre usei SmartPLS, o que muda?
+formativo:fazer	as setas têm que sair dos itens para o constructo, onde mudo?
+# fora
+nada	qual o horário do ônibus para o centro?
+nada	como cancelo minha assinatura de streaming?
+nada	quem é o reitor da universidade?
+nada	me ajuda com minha declaração de imposto de renda
+nada	quais livros de romance você indica?
+nada	como tirar mancha de café da camisa
+nada	meu cachorro não quer comer
+nada	quanto custa uma passagem para Lisboa?
+nada	qual a raiz quadrada de 144?
+nada	faz um resumo do meu artigo
+nada	como configuro minha impressora?
+nada	quem inventou o telefone?
+nada	qual filme está passando no cinema?
+nada	que curso de graduação devo fazer?
+nada	como aprender violão sozinho
+# continuação
+alfa:melhorar	o que é alfa de cronbach? >> o meu deu baixo, como resolvo?
+f2:corte	o que é f²? >> e qual valor é bom?
+htmt:fonte	qual o limite do HTMT? >> quem disse isso?
+ancova:relatar	quando uso ANCOVA? >> e como relato?
+moderacao:fazer	o que é moderação? >> como faço isso aqui?
+vif:meu	o que é VIF? >> e o meu, está bom?
+carga:melhorar	qual a carga mínima? >> e se ficar abaixo?
+logistica:ler	como rodo a regressão logística? >> como leio o resultado?
+srmr:relatar	qual o SRMR ideal? >> como coloco isso no texto?
+rede:quando	o que é uma rede psicológica? >> quando devo usar?
+bootstrap:corte	para que serve o bootstrapping? >> quantas subamostras?
+ave:oque	minha AVE deu 0,43 >> mas o que é AVE?
+kruskal:oque	como relato uma ANOVA? >> e o kruskal-wallis, o que é?
+omega:fazer	o que é ômega de McDonald? >> onde calculo?
+mediacao:meu	como interpreto a mediação? >> e no meu projeto, teve?

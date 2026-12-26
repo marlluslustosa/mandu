@@ -1,0 +1,154 @@
+# direta
+tirarindicador	how do I remove an indicator from a construct?
+tri:melhorar	some items fit poorly in the IRT model, what should I do?
+moderacao:ler	how do I interpret a moderation effect?
+mann:oque	what is the Mann-Whitney test?
+privacidade	is my data sent to any server?
+redes:melhorar	the network comparison found no difference, what now?
+centralidade:melhorar	my centrality estimates are unstable, what can I do?
+correlacao:fazer	how do I run a correlation here?
+pearson:melhorar	my Pearson correlation is not significant, what should I do?
+logistica:fonte	what reference do I cite for logistic regression?
+caminho:relatar	how do I report path coefficients?
+cbsem:ler	how do I interpret CB-SEM results?
+qca:fonte	who created QCA?
+pls:melhorar	my PLS model has poor results, how do I improve it?
+vies:oque	what is meant by common method variance?
+codigor	can I get the R code of my analysis?
+guiada	is there a guided tour for beginners?
+total:meu	what are the total effects in my model?
+demora	why is the bootstrapping taking so long?
+salvar	where are my projects saved?
+juntar	how do I compute the mean of several columns?
+modelos:melhorar	two models have almost the same BIC, what do I do?
+painel:quando	when is a cross-lagged panel model appropriate?
+fimix:meu	how many segments did FIMIX find in my data?
+reflexivo:quando	when should I use a reflective measurement model?
+mediacao:oque	what does mediation mean?
+exportar	how do I export the results to Word?
+mandu	who is Mandu?
+organizar	how do I tidy up the diagram automatically?
+relatorio:relatar	what should I include from the report in my paper?
+nca:melhorar	the NCA found no necessary condition, what should I do?
+classes:fazer	how do I run a latent class analysis?
+desfazer	how do I undo a change?
+contagem:corte	what p value do I need in a Poisson regression?
+regressao:melhorar	my regression has a low R², how can I improve it?
+idioma	how do I switch the interface to Portuguese?
+rhoc:fonte	what is the source for composite reliability?
+chat	how does this chat work?
+sobrevivencia:ler	how do I read a Kaplan-Meier curve?
+oquefaz	what is this tool for?
+qualteste	which statistical test should I use?
+modelotexto	is it possible to write the model as code?
+ic:meu	what are the confidence intervals of my paths?
+ipma:corte	is there a cutoff for the IPMA?
+regressao:meu	what did my regression show?
+srmr:relatar	how do I report the SRMR?
+configurar	how do I change the maximum number of iterations?
+ausentes:melhorar	I have a lot of missing data, what should I do?
+hipotese:oque	what is a research hypothesis?
+quiquadrado:meu	was my chi-square significant?
+peso:oque	what is an outer weight?
+valorp:corte	what p value is considered significant?
+instalar	can I install it as an app?
+escala:melhorar	my scale is not reliable, how do I fix it?
+omega:quando	when should I report omega?
+pos:meu	what segments did PLS-POS find in my data?
+funil:melhorar	the funnel plot is asymmetric, what do I do?
+sumiu	my results disappeared after I changed the model, why?
+regressao:oque	what is linear regression?
+amostra:oque	what does sample size mean in this context?
+amostra:relatar	how do I justify my sample size in the paper?
+heterogeneidade:relatar	how do I report heterogeneity in a meta-analysis?
+trocarvalores	how do I recode the values of a column?
+versoes	can I have more than one model in the same project?
+kruskal:oque	what is the Kruskal-Wallis test for?
+correlacao:quando	when should I use a correlation?
+contato	how do I contact the author?
+descritivas:ler	how do I interpret skewness and kurtosis?
+mediacao:fonte	which author should I cite for mediation?
+total:ler	how do I interpret a total effect?
+pcm:meu	how much did the mediator contribute in my model?
+valort:ler	what does a t value of 3.5 mean?
+icc:relatar	how do I report the ICC?
+bootstrap:oque	what is bootstrapping?
+bootstrap:corte	how many bootstrap subsamples should I use?
+centralidade:relatar	how do I report centrality in my paper?
+ajusteexato:fazer	how do I run the exact fit test?
+kappa:oque	what does Cohen's kappa measure?
+pls:oque	what does PLS-SEM stand for?
+rede:melhorar	my network has almost no edges, what can I do?
+# elíptica
+logistica:ler	logistic output in front of me, what am I looking at?
+fornell:fazer	need the Fornell-Larcker table
+constructo:fazer	adding constructs, how?
+micom:quando	MICOM, do I really need it?
+ic:melhorar	my interval is huge
+meta:fazer	ten studies, one summary effect, where?
+substituir	I have a newer version of the data file
+indireto:quando	indirect effects, when do they matter?
+classes:quando	I suspect there are different kinds of customers in my sample
+plspredict:relatar	wording for the PLSpredict results
+renomear	typo in a construct's name
+escores	one number per person for each construct
+redundancia:fazer	redundancy analysis, where?
+calcular	model is drawn, now what do I press?
+discriminante:relatar	discriminant validity sentence for my paper
+qca:quando	several recipes leading to the same outcome
+plspredict:corte	how many indicators must beat the linear model?
+propensao:quando	people chose whether to join the program, no randomization
+amostra:melhorar	only 45 people answered
+meta:melhorar	only three studies in my meta-analysis
+nfatores:melhorar	parallel analysis says two factors, theory says four
+constructo:ler	construct values in the report, how do I read them?
+exame:ler	data check shows skewness of 2, so?
+alfa:melhorar	stuck at an alpha of 0.55
+fatorial:meu	which factor did my items end up in?
+rotulos	I'd rather see p values on the arrows
+convergente:oque	convergent validity, in one sentence
+sinal	green check mark, meaning?
+bayes:fazer	need a BF10 for my group comparison
+rhoc:fazer	composite reliability, where is it?
+replicacao	a reviewer wants to rerun my analysis
+videos	I'd rather watch than read
+ancova:oque	anova with a covariate, what's that called?
+comparar:fazer	average of men vs average of women, where do I do that?
+inverter	item 4 is worded the opposite way
+antesdepois:fonte	citation for the paired t test
+seminternet	no wifi at the field site, will it work?
+smartpls	been using SmartPLS for years, what's different?
+pos:quando	POS or not, how do I decide?
+concordancia:melhorar	my raters disagree a lot
+# fora
+nada	what time does the bus leave?
+nada	how do I cancel my streaming subscription?
+nada	who is the dean of the university?
+nada	help me with my tax return
+nada	which novels do you recommend?
+nada	how do I get a coffee stain out of a shirt
+nada	my dog does not want to eat
+nada	how much is a ticket to Lisbon?
+nada	what is the square root of 144?
+nada	summarize my article for me
+nada	how do I set up my printer?
+nada	who invented the telephone?
+nada	what movie is on tonight?
+nada	which college major should I choose?
+nada	how to learn guitar by myself
+# continuação
+alfa:melhorar	what is cronbach's alpha? >> mine is low, how do I fix it?
+f2:corte	what is f²? >> and what value is good?
+htmt:fonte	what is the HTMT limit? >> who said that?
+ancova:relatar	when do I use ANCOVA? >> and how do I report it?
+moderacao:fazer	what is moderation? >> how do I do that here?
+vif:meu	what is VIF? >> is mine ok?
+carga:melhorar	what is the minimum loading? >> what if it falls below?
+logistica:ler	how do I run a logistic regression? >> how do I read the result?
+srmr:relatar	what is the ideal SRMR? >> how do I put that in the text?
+rede:quando	what is a psychological network? >> when should I use it?
+bootstrap:corte	what is bootstrapping for? >> how many subsamples?
+ave:oque	my AVE is 0.43 >> but what is AVE?
+kruskal:oque	how do I report an ANOVA? >> and kruskal-wallis, what is it?
+omega:fazer	what is McDonald's omega? >> where do I compute it?
+mediacao:meu	how do I interpret mediation? >> and in my project, was there any?
