@@ -190,6 +190,7 @@ export function preparedText(p: Prepared, t: T): string {
     case 'drop': return t(`${n} ${p.count === 1 ? 'caso deixado' : 'casos deixados'} de fora, pelo número da linha: ${how}`, `${n} ${p.count === 1 ? 'case' : 'cases'} left out, by row number: ${how}`)
     case 'restore': return t(`${n} ${p.count === 1 ? 'caso' : 'casos'} de volta ao cálculo`, `${n} ${p.count === 1 ? 'case' : 'cases'} back in the calculation`)
     case 'labels': return t(`Texto da pergunta escrito em ${n} ${p.count === 1 ? 'coluna' : 'colunas'}`, `Question text written in ${n} ${p.count === 1 ? 'column' : 'columns'}`)
+    case 'numbers': return t(`Respostas em palavras trocadas por números em ${from} (${how.replace(/ → (?=;|$)/g, ' → em branco')})`, `Answers in words changed to numbers in ${from} (${how.replace(/ → (?=;|$)/g, ' → blank')})`)
     case 'scores': return t(`Escores dos constructos guardados nas colunas ${made}`, `Construct scores stored in the columns ${made}`)
     default: return p.kind
   }

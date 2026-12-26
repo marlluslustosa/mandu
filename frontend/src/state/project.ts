@@ -75,7 +75,8 @@ export const projectSchema = z.object({
   example: z.string().optional(),
   /** Só no arquivo exportado: a tela em que o projeto estava. */
   screen: screenSchema.optional(),
-})
+  // Um arquivo editado à mão pode apontar para um modelo que não está nele: abre no primeiro.
+}).overwrite((p) => (p.models.some((m) => m.id === p.activeModel) ? p : { ...p, activeModel: p.models[0].id }))
 export type Project = z.infer<typeof projectSchema>
 
 export function newProject(name: string, modelName: string): Project {

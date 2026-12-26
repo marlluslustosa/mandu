@@ -3,12 +3,14 @@ import { useMemo, useRef, useState } from 'react'
 import { recordOpen } from '../audit/record.ts'
 import { guessMissingCodes, parseCodes, readFile, toTable, type Sheet, type Table } from '../data/import.ts'
 import { casesFrom, readMatrix } from '../data/matrix.ts'
+import { toNumbers, wordScales, wordsReplaced } from '../data/scales.ts'
 import { formatNumber, useT } from '../i18n.ts'
 import { uid } from '../model/types.ts'
+import { brief, LONG_NAME } from '../report/brief.ts'
 import { newProject, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { Modal } from '../ui/Modal.tsx'
-
+import { Name } from '../ui/Name.tsx'
 
 export function Import() {
   const { t, lang } = useT()
@@ -19,6 +21,8 @@ export function Import() {
   const [sheets, setSheets] = useState<Sheet[]>([])
   const [table, setTable] = useState<Table | null>(null)
   const [codes, setCodes] = useState('')
+  /** Escalas em palavras que a pessoa preferiu deixar como vieram. */
+  const [asWords, setAsWords] = useState<number[]>([])
   const [cases, setCases] = useState('')
   const [kind, setKind] = useState<'correlation' | 'covariance'>('correlation')
   const [error, setError] = useState('')
@@ -27,6 +31,7 @@ export function Import() {
 
   const accept = (tb: Table, known: number[] = []) => {
     setTable(tb)
+    setAsWords([])
     setCases(String(readMatrix(tb)?.n ?? ''))
     setCodes([...new Set([...known, ...guessMissingCodes(tb.columns)])].join(' '))
   }
@@ -75,7 +80,9 @@ export function Import() {
   const matrix = useMemo(() => (table ? readMatrix(table, kind) : null), [table, kind])
   const size = Number(cases)
   const enough = !matrix || (!matrix.impossible && Number.isInteger(size) && size > matrix.names.length && size <= 20000)
-  const numeric = table?.columns.filter((c) => c.kind === 'number').length ?? 0
+  const scales = useMemo(() => (table && !matrix ? wordScales(table.columns) : []), [table, matrix])
+  const columns = useMemo(() => toNumbers(table?.columns ?? [], scales.filter((_, i) => !asWords.includes(i))), [table, scales, asWords])
+  const numeric = columns.filter((c) => c.kind === 'number').length
 
   const confirm = () => {
     if (!table) return
@@ -83,7 +90,7 @@ export function Import() {
       open(newProject(name || t('Meu projeto', 'My project'), t('Modelo 1', 'Model 1')))
       recordOpen('new')
     }
-    setDataset(matrix ? { revision: uid('d'), name, rows: size, columns: casesFrom(matrix, size), missingCodes: [], matrix: true } : { revision: uid('d'), name, rows: table.rows, columns: table.columns, missingCodes: missing })
+    setDataset(matrix ? { revision: uid('d'), name, rows: size, columns: casesFrom(matrix, size), missingCodes: [], matrix: true } : { revision: uid('d'), name, rows: table.rows, columns, missingCodes: missing, ...(asWords.length < scales.length ? { prepared: scales.filter((_, i) => !asWords.includes(i)).map((s) => wordsReplaced(table.columns, s)) } : {}) })
     set({ dialog: null, view: 'data' })
     toast(matrix ? t(`Matriz de ${matrix.names.length} variáveis importada.`, `Matrix of ${matrix.names.length} variables imported.`) : t(`${table.rows} casos e ${table.columns.length} colunas importados.`, `${table.rows} cases and ${table.columns.length} columns imported.`), 'ok')
   }
@@ -95,7 +102,7 @@ export function Import() {
       footer={
         <>
           <button className="button" onClick={() => set({ dialog: null })}>{t('Cancelar', 'Cancel')}</button>
-          <button className="button primary" disabled={!table || !numeric || !enough} onClick={confirm}>{t('Importar', 'Import')}</button>
+          <button className="button primary" disabled={!table || !enough} onClick={confirm}>{t('Importar', 'Import')}</button>
         </>
       }
     >
@@ -117,13 +124,26 @@ export function Import() {
       {table ? (
         <>
           {matrix ? null : <p>
-            <b>{table.rows}</b> {t('casos', 'cases')}, <b>{table.columns.length}</b> {t('colunas', 'columns')} ({numeric} {t('numéricas', 'numeric')}).{' '}
+            <b>{table.rows}</b> {t('casos', 'cases')}, <b>{table.columns.length}</b> {t('colunas', 'columns')} ({numeric} {numeric === 1 ? t('numérica', 'numeric') : t('numéricas', 'numeric')}).{' '}
             {table.delimiter ? t(`Separador: ${sep[table.delimiter] ?? table.delimiter}. Codificação: ${table.encoding}.`, `Delimiter: ${sep[table.delimiter] ?? table.delimiter}. Encoding: ${table.encoding}.`) : null}
             {table.decimalComma ? ` ${t('Vírgula decimal reconhecida.', 'Decimal comma recognized.')}` : null}
           </p>}
           {table.generatedHeader ? <p className="notice warning">{t('A primeira linha tem só números, então as colunas foram chamadas de V1, V2… Se havia cabeçalho, confira o arquivo.', 'The first row contains only numbers, so columns were named V1, V2… If there was a header, check the file.')}</p> : null}
           {table.renamed.length ? <p className="notice warning">{t(`Colunas repetidas renomeadas: ${table.renamed.join(', ')}.`, `Repeated columns renamed: ${table.renamed.join(', ')}.`)}</p> : null}
           {replaced.length ? <p className="notice warning">{t(`Estes indicadores do modelo não estão no arquivo novo: ${replaced.join(', ')}.`, `These model indicators are not in the new file: ${replaced.join(', ')}.`)}</p> : null}
+          {scales.map((s, i) => (
+            <div key={s.columns[0]} className="notice">
+              <label className="check">
+                <input type="checkbox" checked={!asWords.includes(i)} onChange={(e) => setAsWords(e.target.checked ? asWords.filter((x) => x !== i) : [...asWords, i])} />
+                {s.columns.length === 1 ? t(`Trocar as palavras por números na coluna ${brief(s.columns[0], LONG_NAME)}`, `Change the words to numbers in the column ${brief(s.columns[0], LONG_NAME)}`) : t(`Trocar as palavras por números em ${s.columns.length} colunas`, `Change the words to numbers in ${s.columns.length} columns`)}
+              </label>
+              <span className="hint">{s.given
+                ? t(`As contas precisam de números. Em respostas como “${s.levels.find(([a]) => a.length > 2)![0]}”, fica só o número.`, `Calculations need numbers. In answers such as “${s.levels.find(([a]) => a.length > 2)![0]}”, only the number stays.`)
+                : `${t('As contas precisam de números:', 'Calculations need numbers:')} ${s.levels.flatMap(([a, v]) => (v === null ? [] : [`${a} = ${v}`])).join(', ')}.`}
+                {s.levels.some(([, v]) => v === null) ? ` ${t('Fica em branco:', 'Left blank:')} ${s.levels.flatMap(([a, v]) => (v === null ? [a] : [])).join(', ')}.` : null}</span>
+            </div>
+          ))}
+          {!matrix && !numeric ? <p className="notice warning">{t('Nenhuma coluna tem números. Dá para comparar categorias em Outras análises, mas o modelo precisa de respostas em números.', 'No column has numbers. You can compare categories in Other analyses, but the model needs numeric answers.')}</p> : null}
           {matrix ? (
             <>
               <p className={`notice ${matrix.impossible ? 'error' : ''}`} role={matrix.impossible ? 'alert' : undefined}>
@@ -152,11 +172,11 @@ export function Import() {
           </label>}
           <div className="table-scroll short">
             <table className="data compact">
-              <thead><tr>{table.columns.map((c) => <th key={c.name}>{c.name}</th>)}</tr></thead>
+              <thead><tr>{columns.map((c) => <th key={c.name}><Name text={c.name} /></th>)}</tr></thead>
               <tbody>
                 {Array.from({ length: Math.min(6, table.rows) }, (_, r) => (
                   <tr key={r}>
-                    {table.columns.map((c) => {
+                    {columns.map((c) => {
                       const v = c.values[r]
                       return (
                         <td key={c.name} className={!matrix && (v === null || (typeof v === 'number' && missing.includes(v))) ? 'is-missing' : ''}>

@@ -98,14 +98,15 @@ export function diffModel(a: Model, b: Model): Action[] {
 
 function diffData(a: Dataset | null, b: Dataset | null): Action[] {
   if (!b) return []
+  const size = { rows: b.rows, columns: b.columns.length }
   if (!a || !sameOrigin(a, b))
     return [{
       kind: 'data', name: b.name, rows: b.rows, columns: b.columns.length, numeric: b.columns.filter((c) => c.kind === 'number').length,
       codes: b.missingCodes, replaced: a?.name ?? null, ...(b.matrix ? { matrix: true } : {}),
-    }]
+      // Respostas em palavras já entram trocadas por números.
+    }, ...(b.prepared ?? []).map((what): Action => ({ kind: 'prepare', what, ...size }))]
   const out: Action[] = []
   const [was, now] = [a.prepared ?? [], b.prepared ?? []]
-  const size = { rows: b.rows, columns: b.columns.length }
   for (const what of now) if (!was.some((x) => x.id === what.id)) out.push({ kind: 'prepare', what, ...size })
   for (const what of was) if (!now.some((x) => x.id === what.id)) out.push({ kind: 'prepare', what, ...size, undone: true })
   // O preparo já conta o que mudou nos valores.

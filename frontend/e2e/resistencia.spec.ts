@@ -59,8 +59,8 @@ base('um erro ao desenhar mostra a saída, e não uma página em branco', async 
     }
   })
   await example(page, 'modelo simples')
-  await page.evaluate(() => { (window as { broken?: boolean }).broken = true })
-  await page.getByRole('navigation', { name: 'Telas do projeto' }).getByRole('button', { name: 'Relatório' }).click()
+  // No mesmo instante do clique: qualquer desenho no meio do caminho já mostraria o erro.
+  await page.evaluate(() => { (window as { broken?: boolean }).broken = true; document.querySelector<HTMLButtonElement>('[data-tour="tab-report"]')!.click() })
   await expect(page.getByRole('heading', { name: 'Um erro parou esta tela' })).toBeVisible()
   await expect(page.locator('.crash pre')).toContainText('quebrou de propósito')
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Baixar o projeto' }).click()])
@@ -172,4 +172,24 @@ test('perguntas inteiras do Google Forms: os números da tabela continuam à vis
     const box = (await app.getByRole('columnheader', { name }).boundingBox())!
     expect(box.x + box.width).toBeLessThanOrEqual(wide)
   }
+})
+
+test('respostas em palavras entram como números, e uma base sem nenhum número também abre', async ({ app }) => {
+  const scale = ['Discordo totalmente', 'Discordo', 'Nem concordo nem discordo', 'Concordo', 'Concordo totalmente']
+  const rows = Array.from({ length: 40 }, (_, i) => [`25/12/2026 10:1${i % 10}:11`, scale[i % 5], scale[(i * 3) % 5], i % 9 ? scale[(i * 7) % 4] : 'Não sei', i % 2 ? 'Feminino' : 'Masculino'].join(','))
+  const buffer = Buffer.from([['Carimbo de data/hora', 'É fácil', 'É rápido', 'É claro', 'Gênero'].join(','), ...rows].join('\n'))
+  await app.locator('.hero').getByRole('button', { name: 'Usar meus dados' }).click()
+  const dialog = app.getByRole('dialog')
+  await dialog.locator('input[type=file]').setInputFiles({ name: 'Respostas.csv', mimeType: 'text/csv', buffer })
+  await expect(dialog.getByLabel('Trocar as palavras por números em 3 colunas')).toBeChecked()
+  await expect(dialog).toContainText('Discordo totalmente = 1, Discordo = 2, Nem concordo nem discordo = 3, Concordo = 4, Concordo totalmente = 5. Fica em branco: Não sei.')
+  // Quem prefere as palavras fica com elas, e a base entra mesmo sem números.
+  await dialog.getByLabel('Trocar as palavras por números em 3 colunas').uncheck()
+  await expect(dialog).toContainText('Nenhuma coluna tem números')
+  await expect(dialog.getByRole('button', { name: 'Importar', exact: true })).toBeEnabled()
+  await dialog.getByLabel('Trocar as palavras por números em 3 colunas').check()
+  await dialog.getByRole('button', { name: 'Importar', exact: true }).click()
+  await expect(app.getByRole('row', { name: /É claro/ })).toContainText('Ordinal, 1 a 4')
+  await app.getByText('Preparo feito (1)').click()
+  await expect(app.getByText(/Respostas em palavras trocadas por números em É fácil, É rápido, É claro/)).toBeVisible()
 })

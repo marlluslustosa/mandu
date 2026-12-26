@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { prefill, readyFor } from '../data/prefill.ts'
-import { useT } from '../i18n.ts'
+import { useT, type T } from '../i18n.ts'
 import type { Dataset } from '../model/types.ts'
 import { useModel, useProject } from '../state/project.ts'
 import { runData } from '../state/dataRuns.ts'
@@ -17,6 +17,8 @@ import { dataTopics, describe } from './topics.ts'
 import { refill } from '../guide/start.ts'
 import { guidedRoles, type GuideForm } from '../guide/steps.ts'
 
+const noColumn = (t: T): string => t('Os dados abertos não têm coluna que sirva aqui.', 'The open data have no column that suits this place.')
+
 /** Escolha de várias colunas, com busca quando a lista é longa. */
 export function Checks({ role, columns, chosen, onChange }: { role: Role; columns: string[]; chosen: string[]; onChange(v: string[]): void }) {
   const { t } = useT()
@@ -31,7 +33,7 @@ export function Checks({ role, columns, chosen, onChange }: { role: Role; column
         {shown.map((c) => (
           <label key={c}><input type="checkbox" checked={chosen.includes(c)} disabled={!chosen.includes(c) && chosen.length >= role.max} onChange={(e) => onChange(e.target.checked ? [...chosen, c] : chosen.filter((x) => x !== c))} />{c}</label>
         ))}
-        {shown.length ? null : <span className="hint">{t('Nenhuma coluna encontrada.', 'No column found.')}</span>}
+        {shown.length ? null : <span className="hint">{columns.length ? t('Nenhuma coluna encontrada.', 'No column found.') : noColumn(t)}</span>}
       </div>
     </fieldset>
   )
@@ -70,14 +72,16 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
   const field = (role: Role) => {
     // O resultado já escolhido não aparece entre as explicações.
     const single = d.roles.filter((r) => r.max === 1 && r.key !== role.key).flatMap((r) => o.roles[r.key])
-    const list = columns.filter(({ c, levels }) => fits(role, c, levels) && !single.includes(c.name)).map(({ c }) => c.name)
+    const all = columns.filter(({ c, levels }) => fits(role, c, levels)).map(({ c }) => c.name)
+    const list = all.filter((n) => !single.includes(n))
     if (role.max > 1) return <Checks key={role.key} role={role} columns={list} chosen={o.roles[role.key]} onChange={(v) => pick(role.key, v)} />
     return (
       <label key={role.key} className="field" data-field={role.key}>{role.label}
         <select value={o.roles[role.key][0] ?? ''} onChange={(e) => pick(role.key, e.target.value ? [e.target.value] : [])}>
           <option value="">{t('Escolha a coluna', 'Choose the column')}</option>
-          {columns.filter(({ c, levels }) => fits(role, c, levels)).map(({ c }) => <option key={c.name} value={c.name}>{c.name}</option>)}
+          {all.map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
+        {all.length ? null : <span className="hint">{noColumn(t)}</span>}
         {role.hint ? <span className="hint">{role.hint}</span> : null}
       </label>
     )
@@ -96,7 +100,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
         key: role.key, title: role.label, ok: names.length >= Math.max(role.min, want ? 1 : 0), none: short,
         text: [
           list ? (list.length === 1 ? t(`Escolha ${list[0]}.`, `Choose ${list[0]}.`) : run ? t(`Marque as ${list.length} colunas, de ${list[0]} a ${list.at(-1)}, ou aperte Marcar por mim.`, `Check the ${list.length} columns, from ${list[0]} to ${list.at(-1)}, or press Do it for me.`) : t(`Marque ${list.join(', ')}.`, `Check ${list.join(', ')}.`))
-            : short ? t('Os dados abertos não têm coluna que sirva aqui.', 'The open data have no column that suits this place.')
+            : short ? noColumn(t)
               : role.max === 1 ? t('Escolha a coluna.', 'Choose the column.') : role.min > 1 ? t(`Marque ${role.min} colunas ou mais.`, `Check ${role.min} or more columns.`) : t('Marque as colunas.', 'Check the columns.'),
           role.more ? t('Fica em Mais opções.', 'It is under More options.') : '', role.hint, !want && !role.min ? t('Este lugar é opcional: se não precisar, continue.', 'This place is optional: if you do not need it, continue.') : '',
         ].filter(Boolean).join(' '),

@@ -20,6 +20,7 @@ const { dataDefinition } = await import('../src/stats/index.ts')
 const { dataKey, gather } = await import('../src/stats/columns.ts')
 const { concepts } = await import('../src/document/concepts.ts')
 const { references } = await import('../src/report/references.ts')
+import { prepareData } from '../src/data/prepare.ts'
 import { asksReader, casual, citations, digits, lettering, outside, told, uncalled } from './report.ts'
 import type { Block, Doc } from '../src/document/blocks.ts'
 import type { Construct, Dataset, Model } from '../src/model/types.ts'
@@ -301,6 +302,18 @@ describe('relatório de análise por regras', () => {
       expect(said).toEqual(told(report(coded.p, coded.results, lang)))
     }
   }, 90000)
+  it('com respostas preenchidas antes, o relatório do modelo não diz que não houve ausentes', async () => {
+    const p = await openExample(examples.find((x) => x.id === 'corp')!, 'pt')
+    const items = p.models.find((m) => m.id === p.activeModel)!.constructs.flatMap((c) => c.items)
+    const holed: Dataset = { ...p.dataset!, columns: p.dataset!.columns.map((c) => (c.name === items[0] && c.kind === 'number' ? { ...c, values: c.values.map((v, i) => (i % 50 ? v : null)) } : c)) }
+    const out = prepareData(holed, { kind: 'fill', columns: items, how: 'mean' })
+    if (typeof out === 'string') throw new Error(out)
+    const filled = { ...p, dataset: out.dataset }
+    const text = report(filled, solve(filled), 'pt').body.map(say).join('\n')
+    expect(text).toMatch(/valores ausentes em .* foram substituídos pela média da variável/)
+    expect(text).toContain('Após a substituição descrita acima, não restaram valores ausentes nesses indicadores.')
+    expect(text).not.toContain('Não houve valores ausentes')
+  })
   it('regressões com razão dizem o que muda, e em quanto', async () => {
     const p = await openExample(examples.find((x) => x.id === 'corp')!, 'pt')
     const d = p.dataset!

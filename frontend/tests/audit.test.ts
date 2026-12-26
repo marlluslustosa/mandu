@@ -6,7 +6,7 @@ const { recordOpen, startRecorder } = await import('../src/audit/record.ts')
 const { openState } = await import('../src/audit/diff.ts')
 const { replay } = await import('../src/audit/replay.ts')
 const { append } = await import('../src/audit/log.ts')
-const { newProject, redo, undo, useProject } = await import('../src/state/project.ts')
+const { newProject, projectSchema, redo, undo, useProject } = await import('../src/state/project.ts')
 import type { Entry, OpenState } from '../src/audit/log.ts'
 import type { Dataset } from '../src/model/types.ts'
 
@@ -138,4 +138,10 @@ describe('registro de passos', () => {
     ])
     expect(list.map((e) => [e.kind, e.n])).toEqual([['click', undefined], ['layout', 2], ['path', undefined], ['layout', undefined]])
   })
+})
+
+it('um arquivo que aponta para um modelo que não está nele abre no primeiro', () => {
+  const p = newProject('Editado à mão', 'Modelo 1')
+  expect(projectSchema.parse({ ...p, activeModel: 'sumiu' }).activeModel).toBe(p.models[0].id)
+  expect(projectSchema.parse(p)).toEqual(p)
 })

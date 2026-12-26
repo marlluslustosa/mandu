@@ -44,7 +44,8 @@ export function coded(project: Project, results: Results): Coded {
   const active = project.models.find((m) => m.id === project.activeModel)
   const models = project.models.map((m) => (m === active ? swap(m) : m))
   const columns = dataset.columns.map((c, i) => ({ ...c, name: codes.find(([, name]) => name === names[i])?.[0] ?? c.name }))
-  const data = { ...dataset, columns }
+  const prepared = dataset.prepared?.map((p) => ({ ...p, made: swap(p.made), ...(p.from ? { from: swap(p.from) } : {}) }))
+  const data = { ...dataset, columns, ...(prepared ? { prepared } : {}) }
   const runs = project.dataRuns?.map((run) => {
     // Uma análise de dados que já mudaram não entra no relatório.
     if (run.key !== dataKey(dataset, run.id, run.options)) return { ...run, key: '' }

@@ -32,6 +32,7 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Abra a aba Modelo para desenhar.', en: 'Open the Model tab to draw.' },
     ],
     tips: [
+      { pt: 'As contas precisam de números. Se as respostas vierem em palavras, como as do Google Forms, a importação reconhece a escala, mostra a troca e deixa você desmarcar.', en: 'The calculations need numbers. If the answers come in words, like those from Google Forms, the import recognizes the scale, shows the replacement and lets you uncheck it.' },
       { pt: 'Assimetria ou curtose em excesso além de ±2 indica distribuição distante da normal. O PLS-SEM tolera, mas vale relatar.', en: 'Skewness or excess kurtosis beyond ±2 indicates a distribution far from normal. PLS-SEM tolerates it, but it is worth reporting.' },
       { pt: 'Para trocar o arquivo sem perder o desenho, use Substituir dados. Os nomes das colunas precisam ser os mesmos.', en: 'To change the file without losing the drawing, use Replace data. Column names must be the same.' },
     ],

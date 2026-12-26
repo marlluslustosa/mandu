@@ -16,6 +16,7 @@ import { describeSection } from '../../stats/describe.report.ts'
 import { describeColumns } from '../../stats/describe.ts'
 import { TOOL, toolName } from '../tool.ts'
 import type { Kit, Line } from './kit.ts'
+import { imputed } from './prepared.ts'
 
 export type Grade = 'ok' | 'warn' | 'bad' | 'none' | 'info'
 export interface Check { step: string; what: string; found: string; grade: Grade }
@@ -82,7 +83,8 @@ export function plsText({ k, project, dataset, results, e, input, sections, fore
   say(
     t(`A estimação do modelo utilizou ${count(e.n, 'caso', 'casos')} e ${count(spec.indicators.length, 'indicador', 'indicadores')}.`, `The estimation of the model used ${count(e.n, 'case', 'cases')} and ${count(spec.indicators.length, 'indicator', 'indicators')}.`),
     !facts.lost
-      ? t('Não houve valores ausentes nesses indicadores.', 'There were no missing values in these indicators.')
+      ? imputed(dataset, used) ? t('Após a substituição descrita acima, não restaram valores ausentes nesses indicadores.', 'After the replacement described above, no missing values remained in these indicators.')
+      : t('Não houve valores ausentes nesses indicadores.', 'There were no missing values in these indicators.')
       : t(`Os valores ausentes somaram ${n(facts.lost)} (${pct(lost)} do total de respostas) e foram tratados por ${settings.missing === 'mean' ? 'substituição pela média do indicador' : 'exclusão dos casos incompletos'}.`, `Missing values amounted to ${n(facts.lost)} (${pct(lost)} of all responses) and were handled by ${settings.missing === 'mean' ? 'replacement with the indicator mean' : 'excluding incomplete cases'}.`),
     // O limite do livro é por indicador, e não sobre o total de respostas.
     !facts.lost ? '' : heavy.length
