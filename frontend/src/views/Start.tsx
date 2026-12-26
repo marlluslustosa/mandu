@@ -17,8 +17,8 @@ export function Start() {
       <section className="hero">
         <LiveModel />
         <div className="hero-copy">
-          <h1>{t('Modelagem de equações estruturais por mínimos quadrados parciais', 'Partial least squares structural equation modeling')} <span>(PLS-SEM)</span></h1>
-          <p>{t('Desenhe o modelo e veja cada coeficiente na hora, no navegador. Seus dados não saem deste computador.', 'Draw the model and see each coefficient right away, in the browser. Your data never leave this computer.')}</p>
+          <h1>{t('PLS-SEM, bootstrapping e redes psicológicas,', 'PLS-SEM, bootstrapping and psychological networks,')} <span>{t('no seu computador', 'on your computer')}</span></h1>
+          <p><strong>{t('Privacidade de dados em primeiro lugar.', 'Data privacy first.')}</strong> {t('Todos os cálculos são feitos aqui, no navegador, e seus dados não saem deste computador.', 'Every calculation is done here, in the browser, and your data never leave this computer.')}</p>
           <div className="hero-actions">
             <button className="hero-main" data-tour="import" onClick={() => set({ dialog: { id: 'import' } })}>{t('Usar meus dados', 'Use my data')}</button>
             <button className="hero-main hero-guide" onClick={() => set({ dialog: { id: 'guide' } })}>{t('Fazer análise guiada', 'Take a guided analysis')}</button>
