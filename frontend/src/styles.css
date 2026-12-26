@@ -266,6 +266,10 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 .data th, .data td { padding: 5px 12px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
 .data thead th { font-weight: 600; font-size: 12.5px; background: var(--paper); border-bottom-color: var(--ink); vertical-align: bottom; white-space: normal; min-width: 72px; }
 .data tbody th { font-weight: 500; }
+/* Pergunta inteira como nome de coluna: em linhas, e não em uma linha que esconde os números. */
+.data .name { display: block; width: max-content; max-width: min(320px, 48vw); white-space: normal; overflow-wrap: anywhere; }
+.data thead .name { max-width: 200px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.data thead .num .name { margin-left: auto; }
 .data .num { text-align: right; font-variant-numeric: tabular-nums; }
 .data td.num { font-family: var(--mono); font-size: 13px; }
 .data .long { white-space: normal; min-width: 170px; max-width: 360px; }
@@ -312,6 +316,7 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 .sections li button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 10px; border-radius: 4px; color: var(--muted); }
 .sections li button:hover { background: var(--ground); color: var(--ink); }
 .sections li button[aria-current] { background: var(--accent-soft); color: var(--accent-dark); font-weight: 500; }
+.sections .entry { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .sections li small { font-size: 12px; color: var(--accent); }
 .sections .mark { margin: 0; }
 .export { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 8px; margin-top: auto; }

@@ -168,7 +168,10 @@ export function itemsSection(r: Items, t: T): Section {
 }
 export function itemsScript(r: Items, t: T, all: string): string {
   const names = r.items.map((i) => i.name)
-  const fit = r.binary ? (r.same ? 'ltm::rasch(d)' : 'ltm::ltm(d ~ z1)') : `ltm::grm(d, constrained = ${r.same ? 'TRUE' : 'FALSE'})`
+  // Com 61 pontos de integração em vez de 21, a terceira casa é a da tela. O grm não aceita tantos: para antes, em solução pior.
+  const fine = 'control = list(GHk = 61)'
+  const fit = r.binary ? (r.same ? `ltm::rasch(d, ${fine})` : `ltm::ltm(d ~ z1, ${fine})`)
+    : `ltm::grm(d, constrained = ${r.same ? 'TRUE' : 'FALSE'}) # ${t('o pacote integra com menos pontos: a terceira casa pode mudar', 'the package integrates with fewer points: the third decimal may change')}`
   return `# ${t('Teoria de resposta ao item; requer', 'Item response theory; requires')} install.packages("ltm")
 d <- na.omit(${all}[${list2r(names)}])
 d[] <- lapply(d, function(x) as.integer(factor(x))${r.binary ? ' - 1L' : ''})

@@ -6,6 +6,7 @@ import { uid } from '../model/types.ts'
 import { useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { Modal } from '../ui/Modal.tsx'
+import { Name } from '../ui/Name.tsx'
 
 /** Dois cálculos do projeto lado a lado, e o caminho de volta a qualquer um deles. */
 export function Versions() {
@@ -49,7 +50,7 @@ export function Versions() {
       <thead><tr><th>{corner}</th><th className="num">{t('Antes', 'Before')}</th><th className="num">{t('Depois', 'After')}</th><th className="num">{t('Diferença', 'Difference')}</th></tr></thead>
       <tbody>{rows.map((r) => {
         const d = r.before === null || r.after === null ? null : r.after - r.before
-        return <tr key={r.name}><th scope="row">{r.name}</th><td className="num">{n(r.before)}</td><td className="num">{n(r.after)}</td><td className={`num ${d !== null && Math.abs(d) >= 0.05 ? 'is-warn' : ''}`}>{d === null ? t(r.before === null ? 'novo' : 'saiu', r.before === null ? 'new' : 'removed') : n(d)}</td></tr>
+        return <tr key={r.name}><th scope="row"><Name text={r.name} /></th><td className="num">{n(r.before)}</td><td className="num">{n(r.after)}</td><td className={`num ${d !== null && Math.abs(d) >= 0.05 ? 'is-warn' : ''}`}>{d === null ? t(r.before === null ? 'novo' : 'saiu', r.before === null ? 'new' : 'removed') : n(d)}</td></tr>
       })}</tbody>
     </table></div>
   )

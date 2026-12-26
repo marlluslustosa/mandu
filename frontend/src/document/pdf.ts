@@ -126,20 +126,20 @@ function bodyNodes(body: Block[], pictures: Pictures): Node[] {
 
 /** Linha de sumário ou de lista: texto, pontilhado e página. */
 function leader(text: string, id: string, page: string, bold = false): Node {
-  // O pontilhado é a borda de baixo da célula; o texto desce até ele.
-  const low = { relativePosition: { x: 0, y: 4 } }
   return {
     table: {
       widths: ['auto', '*', 22],
       body: [[
-        { text, bold, linkToDestination: id, border: [false, false, false, false], ...low },
+        { text, bold, linkToDestination: id, border: [false, false, false, false] },
         { text: '', border: [false, false, false, true] },
-        { text: page, alignment: 'right', linkToDestination: id, border: [false, false, false, false], ...low },
+        { text: page, alignment: 'right', verticalAlignment: 'bottom', linkToDestination: id, border: [false, false, false, false] },
       ]],
     },
     layout: {
       hLineWidth: () => 0.7, vLineWidth: () => 0, hLineStyle: () => ({ dash: { length: 0.8, space: 2.6 } }),
-      paddingLeft: (i: number) => (i ? 4 : 0), paddingRight: () => 0, paddingTop: () => 1, paddingBottom: () => 1,
+      paddingLeft: (i: number) => (i ? 4 : 0), paddingRight: () => 0,
+      // O pontilhado é a borda de baixo da célula: sobe até a base da última linha do título, que pode ter várias.
+      paddingTop: () => 5, paddingBottom: () => -3,
     },
     lineHeight: 1.15,
   }

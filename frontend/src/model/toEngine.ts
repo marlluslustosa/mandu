@@ -31,7 +31,8 @@ export function toEngine(model: Model, dataset: Dataset, settings: Settings): En
   const dimensions = constructs.flatMap((c) => (c.dimensions ?? []).flatMap((d) => model.constructs.find((x) => x.id === d) ?? []))
   const label: Record<string, string> = {}
   const constructId: Record<string, string> = {}
-  const itemId: Record<string, string> = {}
+  // As chaves são nomes de colunas: sem herança, qualquer nome serve.
+  const itemId = Object.create(null) as Record<string, string>
   ;[...constructs, ...dimensions].forEach((c, i) => {
     constructId[c.id] = `c${i + 1}`
     label[`c${i + 1}`] = c.name

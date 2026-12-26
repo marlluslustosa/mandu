@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { formatNumber, useT, type Lang } from '../i18n.ts'
 import { ink, line, muted, reflective, sans } from '../ui/palette.ts'
+import { brief } from './brief.ts'
 import { ChartFrame } from './ChartFrame.tsx'
 import { digits, ticks } from './scale.ts'
 import type { ScatterPlot } from './types.ts'
@@ -17,6 +18,9 @@ const styleOf = (plot: ScatterPlot, i: number) => {
   return plot.distinct ? GROUPS[i % GROUPS.length] : LINES[i % LINES.length]
 }
 
+/** O nome ao lado do ponto; o inteiro aparece ao passar o mouse. */
+const tag = (q: ScatterPlot['points'][number]) => brief(q.name!, 44)
+
 /** Pontos, linhas e a região destacada, sem depender da interface: as exportações usam o mesmo desenho. */
 export function Scatter({ plot, lang }: { plot: ScatterPlot; lang: Lang }) {
   const px = (x: number) => M.left + ((x - plot.xRange[0]) / (plot.xRange[1] - plot.xRange[0])) * (W - M.left - M.right)
@@ -29,7 +33,7 @@ export function Scatter({ plot, lang }: { plot: ScatterPlot; lang: Lang }) {
     const taken: Spot[] = many ? [] : plot.points.map((q) => ({ x: px(q.x) - 6, y: py(q.y) - 6, w: 12, h: 12 }))
     let far = 0
     const labels = named.map((q) => {
-      const [x, y, w] = [px(q.x), py(q.y), q.name!.length * 6.1]
+      const [x, y, w] = [px(q.x), py(q.y), tag(q).length * 6.1]
       const spots = [0, -15, 15, -29, 29, -43, 43].flatMap((d) => [
         { x: x + 9, y: y + d, d, anchor: 'start' as const, left: x + 9 }, { x: x - 9, y: y + d, d, anchor: 'end' as const, left: x - 9 - w },
         ...(d ? [{ x, y: y + d, d, anchor: 'middle' as const, left: x - w / 2 }] : []),
@@ -61,8 +65,8 @@ export function Scatter({ plot, lang }: { plot: ScatterPlot; lang: Lang }) {
       ))}
       {tx.map((v) => <text key={v} x={px(v)} y={H - M.bottom + 18} textAnchor="middle" fontSize="11" fill={muted}>{formatNumber(v, lang, plot.whole ? 0 : digits(tx))}</text>)}
       <line x1={M.left} x2={W - M.right} y1={H - M.bottom} y2={H - M.bottom} stroke={line} />
-      <text x={(M.left + W - M.right) / 2} y={H - 8} textAnchor="middle" fontSize="12" fill={ink}>{plot.x}</text>
-      <text transform={`translate(13 ${(M.top + H - M.bottom) / 2}) rotate(-90)`} textAnchor="middle" fontSize="12" fill={ink}>{plot.y}</text>
+      <text x={(M.left + W - M.right) / 2} y={H - 8} textAnchor="middle" fontSize="12" fill={ink}>{brief(plot.x, 62)}</text>
+      <text transform={`translate(13 ${(M.top + H - M.bottom) / 2}) rotate(-90)`} textAnchor="middle" fontSize="12" fill={ink}>{brief(plot.y, 46)}</text>
       {plot.zero ? <line x1={M.left} x2={W - M.right} y1={py(0)} y2={py(0)} stroke={muted} strokeWidth="1.5" /> : null}
       {plot.cross ? (
         <g stroke={line} strokeDasharray="4 4">
@@ -74,7 +78,7 @@ export function Scatter({ plot, lang }: { plot: ScatterPlot; lang: Lang }) {
       {plot.points.map((q, i) => <circle key={i} cx={px(q.x)} cy={py(q.y)} r={many ? 2.6 : 5} fill={reflective.stroke} fillOpacity={many ? 0.45 : 1}>{q.name ? <title>{`${q.name}: ${formatNumber(q.x, lang, 3)}; ${formatNumber(q.y, lang, 1)}`}</title> : null}</circle>)}
       {plot.lines?.map((l, i) => <polyline key={i} points={l.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="none" stroke={styleOf(plot, i).color} strokeWidth="2" strokeDasharray={styleOf(plot, i).dash} />)}
       {labels.map(({ q, at }, i) => (Math.abs(at.d) > 15 ? <line key={i} x1={px(q.x)} y1={py(q.y) + Math.sign(at.d) * 6} x2={at.x} y2={at.y - Math.sign(at.d) * 7} stroke={muted} strokeWidth="0.8" /> : null))}
-      {labels.map(({ q, at }, i) => <text key={i} x={at.x} y={at.y + 4} textAnchor={at.anchor} fontSize="11.5" fill={ink} stroke="#fff" strokeWidth="3" paintOrder="stroke">{q.name}</text>)}
+      {labels.map(({ q, at }, i) => <text key={i} x={at.x} y={at.y + 4} textAnchor={at.anchor} fontSize="11.5" fill={ink} stroke="#fff" strokeWidth="3" paintOrder="stroke">{tag(q)}</text>)}
     </>
   )
 }
@@ -105,7 +109,7 @@ export function scatterSvg(plot: ScatterPlot, lang: Lang): { svg: string; width:
       {names.map(({ name, style }, i) => (
         <g key={name}>
           <line x1={M.left} x2={M.left + 24} y1={10 + 17 * i} y2={10 + 17 * i} stroke={style.color} strokeWidth="2" strokeDasharray={style.dash} />
-          <text x={M.left + 31} y={14 + 17 * i} fontSize="11" fill={ink}>{name}</text>
+          <text x={M.left + 31} y={14 + 17 * i} fontSize="11" fill={ink}>{brief(name, 68)}</text>
         </g>
       ))}
       <g transform={`translate(0 ${top})`}><Scatter plot={plot} lang={lang} /></g>

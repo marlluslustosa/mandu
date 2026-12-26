@@ -9,6 +9,7 @@ import { currentResults } from '../state/analysis.ts'
 import { useUi } from '../state/ui.ts'
 import { levelsOf } from '../stats/columns.ts'
 import { Modal } from '../ui/Modal.tsx'
+import { Name } from '../ui/Name.tsx'
 import { Checks } from './DataAnalysis.tsx'
 
 type Task = 'reverse' | 'combine' | 'values' | 'fill' | 'cases' | 'labels' | 'scores'
@@ -258,7 +259,7 @@ function Form({ task }: { task: Task }) {
         ) : null}
         {task === 'labels' ? (
           <table className="recode"><thead><tr><th>{t('Coluna', 'Column')}</th><th>{t('Texto da pergunta', 'Question text')}</th></tr></thead>
-            <tbody>{d.columns.map((c) => <tr key={c.name}><th scope="row">{c.name}</th><td><input aria-label={t(`Pergunta de ${c.name}`, `Question of ${c.name}`)} value={labels[c.name]} onChange={(e) => setLabels({ ...labels, [c.name]: e.target.value })} /></td></tr>)}</tbody>
+            <tbody>{d.columns.map((c) => <tr key={c.name}><th scope="row"><Name text={c.name} /></th><td><input aria-label={t(`Pergunta de ${c.name}`, `Question of ${c.name}`)} value={labels[c.name]} onChange={(e) => setLabels({ ...labels, [c.name]: e.target.value })} /></td></tr>)}</tbody>
           </table>
         ) : null}
         {task === 'scores' ? <p className="notice">{t('O escore é padronizado: zero é a média da amostra, e 1 é um desvio-padrão acima. As colunas não se atualizam se o modelo mudar.', 'The score is standardized: zero is the sample mean, and 1 is one standard deviation above. The columns do not update if the model changes.')}</p> : null}

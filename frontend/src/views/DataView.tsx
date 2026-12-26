@@ -9,6 +9,7 @@ import { formatNumber, useT } from '../i18n.ts'
 import { isMissing, type Column, type Dataset } from '../model/types.ts'
 import { useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
+import { Name } from '../ui/Name.tsx'
 
 /** Linhas por página: menos quando há centenas de colunas, para a tabela não travar a tela. */
 const pageSize = (columns: number) => Math.max(5, Math.min(50, Math.floor(15000 / columns)))
@@ -57,7 +58,7 @@ function Rows({ dataset, from, to, show }: { dataset: Dataset; from: number; to:
     requestAnimationFrame(() => body.current?.rows[row - from]?.cells[columns.indexOf(c) + 1]?.querySelector('button')?.focus())
   return (
     <table className="data">
-      <thead><tr><th className="num">#</th>{columns.map((c) => <th key={c.name} className={c.kind === 'number' ? 'num' : ''} title={c.label}>{c.name}</th>)}</tr></thead>
+      <thead><tr><th className="num">#</th>{columns.map((c) => <th key={c.name} className={c.kind === 'number' ? 'num' : ''} title={c.label}><Name text={c.name} /></th>)}</tr></thead>
       <tbody ref={body}>
         {Array.from({ length: to - from }, (_, i) => from + i).map((r) => (
           <tr key={r}>
@@ -188,7 +189,7 @@ export function DataView() {
             <tbody>
               {stats.map((c) => (
                 <tr key={c.name}>
-                  <th scope="row">{c.name}{labels.get(c.name) ? <small className="question">{labels.get(c.name)}</small> : null}</th>
+                  <th scope="row"><Name text={c.name} />{labels.get(c.name) ? <small className="question">{labels.get(c.name)}</small> : null}</th>
                   <td>{scale(c)}</td>
                   <td className="num">{c.valid}</td>
                   <td className={`num ${c.missing > dataset.rows * 0.05 ? 'is-warn' : ''}`}>{c.missing}</td>

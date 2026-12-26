@@ -18,11 +18,13 @@ import type { Prediction } from '../contract/engine.ts'
 import type { EngineInput } from '../model/toEngine.ts'
 import type { BootstrapSummary } from '../state/project.ts'
 
+/** Palavras que o R guarda para si. “NA” é também a sigla de afeto negativo. */
+const RESERVED = /^(if|else|repeat|while|function|for|next|break|in|TRUE|FALSE|NULL|Inf|NaN|NA|NA_(integer|real|complex|character)_)$/
 /** Nome seguro no R e no seminr: letras sem acento, números, ponto e sublinhado. */
 export function safeNames(names: string[], taken: Set<string> = new Set()): string[] {
   return names.map((n) => {
     const plain = n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9_.]+/g, '_').replace(/^_+|_+$/g, '')
-    const base = /^[A-Za-z]/.test(plain) ? plain : `v_${plain}`
+    const base = /^[A-Za-z]/.test(plain) && !RESERVED.test(plain) ? plain : `v_${plain}`
     let out = base
     for (let i = 2; taken.has(out.toLowerCase()); i++) out = `${base}_${i}`
     taken.add(out.toLowerCase())

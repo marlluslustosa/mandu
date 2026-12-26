@@ -5,6 +5,7 @@ import { translator, useT, type Lang } from '../i18n.ts'
 import { ink, muted, sans } from '../ui/palette.ts'
 import { useProject } from '../state/project.ts'
 import { Tip } from '../ui/Tip.tsx'
+import { brief } from './brief.ts'
 import { ChartFrame } from './ChartFrame.tsx'
 import type { GraphPlot } from './types.ts'
 
@@ -61,7 +62,7 @@ export function Graph({ plot, lang, onMove }: { plot: GraphPlot; lang: Lang; /**
       {plot.nodes.map((n) => (
         <g key={n.name} {...hold(n)}>
           <circle cx={X(n.x)} cy={Y(n.y)} r={R} fill={FILL[n.group % FILL.length]} stroke={ink} strokeWidth="1.2"><title>{n.name}</title></circle>
-          <text x={X(n.x)} y={Y(n.y) + (short(n.name) ? 4 : R + 12)} textAnchor="middle" fontSize={short(n.name) ? (n.name.length > 4 ? 9.5 : 11.5) : 10.5} fill={ink} stroke={short(n.name) ? 'none' : '#fff'} strokeWidth="3" paintOrder="stroke">{n.name.length > 18 ? `${n.name.slice(0, 17)}…` : n.name}</text>
+          <text x={X(n.x)} y={Y(n.y) + (short(n.name) ? 4 : R + 12)} textAnchor="middle" fontSize={short(n.name) ? (n.name.length > 4 ? 9.5 : 11.5) : 10.5} fill={ink} stroke={short(n.name) ? 'none' : '#fff'} strokeWidth="3" paintOrder="stroke">{brief(n.name, 18)}</text>
         </g>
       ))}
       <g fontSize="11" fill={muted}>

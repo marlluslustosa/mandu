@@ -68,6 +68,7 @@ const cases: [DataAnalysisId, Record<string, string[]>, object?][] = [
   ['agreement', { raters: ['comp_1', 'comp_2'] }], ['agreement', { raters: ['comp_1', 'comp_2', 'comp_3'] }], ['agreement', { raters: ['comp_1', 'comp_2'] }, { scale: 'order' }], ['agreement', { raters: ['nota A', 'nota B'] }, { scale: 'category' }], ['agreement', { raters: ['comp_1', 'comp_2', 'comp_3'] }, { scale: 'category' }],
   ['roc', { outcome: ['sexo'], tests: ['cusa', 'comp_1'] }], ['roc', { outcome: ['nota A'], tests: ['cusa'] }, { target: 'first' }],
   ['survival', { time: ['tempo'], event: ['status'], group: ['genero'], covariates: ['idade'] }], ['survival', { time: ['tempo'], event: ['status'], group: [], covariates: [] }],
+  ['survival', { time: ['tempo'], event: ['status'], group: ['cidade "A"'], covariates: [] }],
   ['series', { value: ['ar'] }, { period: 12 }], ['series', { value: ['efeito'] }],
   ['meta', { effect: ['efeito'], precision: ['erro'], study: [] }], ['meta', { effect: ['r'], precision: ['pessoas'], study: ['estudo'] }, { kind: 'r' }],
   ['regression', { outcome: ['cusa'], predictors: ['comp_1', 'like_1'], controls: ['sexo'] }], ['regression', { outcome: ['cusa'], predictors: ['comp_1', 'like_1'], controls: [] }],
@@ -76,15 +77,15 @@ interface Runner { total(o: unknown): number; chunk(s: null, d: unknown, o: unkn
 /** Como o navegador: linhas de 1 ao total, em blocos com as duas pontas incluídas. */
 const inBlocks = (f: Runner, data: unknown, o: unknown, total: number, size = 7) =>
   Float64Array.from(Array.from({ length: Math.ceil(total / size) }, (_, k) => [...f.chunk(null, data, o, k * size + 1, Math.min(total, (k + 1) * size))]).flat())
-const runOf = ([id, roles, more]: (typeof cases)[number], i: number): DataRun => {
+const runOf = ([id, roles, more]: (typeof cases)[number], i: number, base = dataset): DataRun => {
   const options = { ...dataDefinition(id, (pt) => pt).defaults, roles, ...more }
-  const { variables, data } = gather(dataset, options)
+  const { variables, data } = gather(base, options)
   const f = anyCompute(id) as unknown as Runner
   const full = { ...options, variables }
   const total = f.total(full)
-  return { uid: `r${i}`, id, key: dataKey(dataset, id, options), options, value: f.finish(null, data, full, total ? inBlocks(f, data, full, total) : new Float64Array()) }
+  return { uid: `r${i}`, id, key: dataKey(base, id, options), options, value: f.finish(null, data, full, total ? inBlocks(f, data, full, total) : new Float64Array()) }
 }
-const runs = cases.map(runOf)
+const runs = cases.map((x, i) => runOf(x, i))
 
 describe('análises estatísticas gerais, como o usuário as vê', () => {
   it('dividir o trabalho em blocos, como o navegador faz, não perde nem desloca linhas', () => {
@@ -156,6 +157,29 @@ describe('análises estatísticas gerais, como o usuário as vê', () => {
       for (const b of doc.body) if (b.kind === 'grid' && /preditibilidade|predictability/.test(b.caption)) expect(b.head.join('|')).toMatch(/Preditibilidade|Predictability/)
       const heads = doc.body.flatMap((b) => (b.kind === 'heading' ? [b.text] : []))
       expect(heads.filter((h, i) => heads.indexOf(h) !== i)).toEqual([])
+    }
+  })
+  it('com a pergunta inteira no nome da coluna, como no Google Forms, o relatório usa códigos e diz o mesmo', () => {
+    const report = (nameOf: (i: number) => string, lang: 'pt' | 'en') => {
+      const names = new Map(dataset.columns.map((c, i) => [c.name, nameOf(i)]))
+      const to = <X>(v: X): X => (typeof v === 'string' ? names.get(v) ?? v : Array.isArray(v) ? v.map(to) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [names.get(k) ?? k, to(x)])) : v) as X
+      const base = { ...dataset, columns: dataset.columns.map((c, i) => ({ ...c, name: nameOf(i) })) }
+      const process: (typeof cases)[number] = ['process', { outcome: ['cusa'], predictor: ['comp_1'], mediators: ['like_1'], moderator: ['qual_1'], covariates: [] }, { samples: 20 }]
+      const inspect: (typeof cases)[number] = ['inspect', { columns: ['cusa', 'comp_1', 'qual_1', 'idade'] }]
+      const dataRuns = dataAnalysisIds.map((id, i) => runOf(to([...cases, process, inspect].find(([x]) => x === id)!), i, base))
+      return buildAnalysis({ project: { ...newProject('p', 'm'), dataset: base, dataRuns }, results: noModel, cover: blank, lang, now: new Date(2026, 11, 25) }).body
+    }
+    // Um quadro a mais no começo muda só a numeração.
+    const counted = (s: string) => s.replace(/(Tabela|Quadro|Figura|Table|Figure)s? \d+((, | e | and | a | to )\d+)*/g, '§')
+    const told = (body: ReturnType<typeof report>) => body.map((b) => counted(b.kind === 'p' || b.kind === 'ref' ? flat(b.text) : b.kind === 'grid' ? JSON.stringify([b.caption, b.head, b.rows, b.note]) : b.kind === 'figure' ? b.caption + b.svg : JSON.stringify(b)))
+    for (const lang of ['pt', 'en'] as const) {
+      const long = report((i) => `${i + 1}. De 1 "nada" a 5 "tudo", o quanto você concorda com a frase a seguir? [Item ${i}, $& \\ da lista]`, lang)
+      const at = long.findIndex((b) => b.kind === 'grid')
+      const list = long[at]
+      expect(list.kind === 'grid' && list.rows[0]).toEqual(['V1', '1. De 1 "nada" a 5 "tudo", o quanto você concorda com a frase a seguir? [Item 0, $& \\ da lista]'])
+      const said = told(long.filter((_, i) => i !== at)).map((x) => x.replace(/ (As variáveis cujo nome|The variables whose name).*\(§\)\./, ''))
+      expect(said.join('\n')).not.toMatch(/o quanto você concorda/)
+      expect(said).toEqual(told(report((i) => `V${i + 1}`, lang)))
     }
   })
   it('todo resultado resiste a salvar e abrir', () => {

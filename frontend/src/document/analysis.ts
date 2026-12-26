@@ -12,6 +12,7 @@ import type { DataAnalysisId, DataRun } from '../stats/compute.ts'
 import { dataReport } from '../stats/index.ts'
 import { flat, marked, plain, type Doc, type Rich } from './blocks.ts'
 import { acronyms, writer } from './build.ts'
+import { coded } from './codes.ts'
 import { guide } from './guide.ts'
 import { TOOL, toolName } from './tool.ts'
 import { ipma, titles, writers, type Subject } from './academic/index.ts'
@@ -33,7 +34,8 @@ export interface AnalysisInput {
  * isso o texto e a tabela não se contradizem. Os nomes entram como a pessoa os
  * deu; o que eles significam fica para a teoria.
  */
-export function buildAnalysis({ project, results, cover, lang, now }: AnalysisInput): Doc {
+export function buildAnalysis({ cover, lang, now, ...given }: AnalysisInput): Doc {
+  const { project, results, codes } = coded(given.project, given.results)
   const w = writer({ project, lang, now })
   const { t, n } = w
   const k = makeKit(w, lang, t)
@@ -71,7 +73,9 @@ export function buildAnalysis({ project, results, cover, lang, now }: AnalysisIn
         ? t(`Os dados ${quote(dataset.name)} foram gerados a partir de uma matriz de correlações: os casos são fictícios e reproduzem as correlações da matriz.`, `The data ${quote(dataset.name)} were generated from a correlation matrix: the cases are fictitious and reproduce the correlations in the matrix.`)
         : t(`A base de dados ${quote(dataset.name)} contém ${k.count(dataset.rows, 'caso', 'casos')} e ${k.count(dataset.columns.length, 'variável', 'variáveis')}.`, `The data set ${quote(dataset.name)} contains ${k.count(dataset.rows, 'case', 'cases')} and ${k.count(dataset.columns.length, 'variable', 'variables')}.`),
       dataset.excluded?.cases.length ? t(`Antes da análise, ${s(dataset.excluded.cases.length, 'um caso foi excluído', `${n(dataset.excluded.cases.length)} casos foram excluídos`)}.`, `Before the analysis, ${s(dataset.excluded.cases.length, 'one case was excluded', `${n(dataset.excluded.cases.length)} cases were excluded`)}.`) : '',
+      codes.length ? t(`As variáveis cujo nome na base é o enunciado completo da pergunta são designadas por códigos, que indicam a posição da coluna (${see('codigos')}).`, `The variables whose name in the data set is the full wording of the question are designated by codes, which indicate the position of the column (${see('codigos')}).`) : '',
     )
+    if (codes.length) k.tab('codigos', t('Códigos das variáveis', 'Codes of the variables'), t('Código', 'Code'), [t('Nome na base de dados', 'Name in the data set')], codes)
   }
   if (!e && free.sections.length) say(t(`As análises foram realizadas no ${toolName(t)}, versão ${TOOL.version} (${TOOL.call}, ${TOOL.year}). Adotou-se o nível de significância de 5%, salvo indicação em contrário. O valor-p é a probabilidade de se obter, sob a hipótese nula, uma estatística ao menos tão extrema quanto a observada; a hipótese nula é rejeitada quando ele é inferior ao nível de significância. Os intervalos de confiança (IC) são de 95%.`,
     `The analyses were performed in ${toolName(t)}, version ${TOOL.version} (${TOOL.call}, ${TOOL.year}). A significance level of 5% was adopted, unless otherwise stated. The p-value is the probability of obtaining, under the null hypothesis, a statistic at least as extreme as the one observed; the null hypothesis is rejected when it is below the significance level. The confidence intervals (CI) are 95% intervals.`))

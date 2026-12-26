@@ -24,6 +24,7 @@ import { dataReport } from '../stats/index.ts'
 import { useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { IssueList, useIssues } from '../ui/CalculateButton.tsx'
+import { Name } from '../ui/Name.tsx'
 
 const groupName = (g: GroupId, t: T) =>
   ({ overview: '', final: t('Resultados finais', 'Final results'), quality: t('Critérios de qualidade', 'Quality criteria'), boot: 'Bootstrapping', predict: t('Predição', 'Prediction'), more: t('Mais análises', 'More analyses'), data: t('Outras análises', 'Other analyses'), config: t('Relato', 'Reporting') })[g]
@@ -59,7 +60,7 @@ function TableView({ tb, title }: { tb: Table; title: string }) {
       <div className="table-scroll">
         <table className="data">
           <thead><tr><th>{tb.corner}</th>{tb.columns.map((c, i) => <th key={i} className={isTextColumn(tb, i) ? '' : 'num'}>{c}</th>)}</tr></thead>
-          <tbody>{tb.rows.map((r, i) => <tr key={i}><th scope="row">{r.head}</th>{r.cells.map((c, k) => <CellView key={k} c={c} left={isTextColumn(tb, k)} />)}</tr>)}</tbody>
+          <tbody>{tb.rows.map((r, i) => <tr key={i}><th scope="row"><Name text={r.head} /></th>{r.cells.map((c, k) => <CellView key={k} c={c} left={isTextColumn(tb, k)} />)}</tr>)}</tbody>
         </table>
       </div>
       {tb.note ? <p className="hint">{tb.note}</p> : null}
@@ -280,7 +281,7 @@ export function ReportView() {
                   return (
                     <li key={s.id}>
                       <button data-section={s.id} aria-current={(shown?.id ?? gone?.id) === s.id ? 'true' : undefined} className={'needs' in s ? 'is-missing' : ''} onClick={() => set({ section: s.id })}>
-                        {s.title}
+                        <span className="entry" title={s.title}>{s.title}</span>
                         {f ? <span className={`mark ${f}`} title={statusText(f, t)}><i aria-hidden="true">{statusIcon[f]}</i><span className="sr-only">{statusText(f, t)}</span></span> : null}
                         {'needs' in s ? <small>{s.stale ? t('recalcular', 'recalculate') : t('rodar', 'run')}</small> : null}
                       </button>

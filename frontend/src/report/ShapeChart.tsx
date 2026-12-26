@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { formatNumber, translator, useT, type Lang } from '../i18n.ts'
 import { ink, line, muted, reflective, sans } from '../ui/palette.ts'
+import { brief } from './brief.ts'
 import { ChartFrame } from './ChartFrame.tsx'
 import type { Picture } from './image.ts'
 import { digits, ticks } from './scale.ts'
@@ -10,8 +11,7 @@ import type { Section, ShapePlot, StackPlot } from './types.ts'
 export type ShapeKind = 'rain' | 'hist' | 'bars'
 const W = 560
 const [CLOUD, STRONG] = ['#8fbac2', reflective.stroke]
-const clip = (s: string, most: number) => (s.length > most ? `${s.slice(0, most - 1)}…` : s)
-const room = (names: string[], most: number) => Math.max(...names.map((n) => clip(n, most).length)) * 6.8 + 14
+const room = (names: string[], most: number) => Math.max(...names.map((n) => brief(n, most).length)) * 6.8 + 14
 
 export const kindsOf = (p: ShapePlot): ShapeKind[] => (p.as === 'number' ? ['rain', 'hist'] : p.as === 'scale' && p.rows.some((r) => r.part.shape) ? ['bars', 'rain'] : ['bars'])
 
@@ -46,12 +46,12 @@ function Shapes({ plot: p, kind, lang }: { plot: ShapePlot; kind: ShapeKind; lan
           const y = top + k * step
           return (
             <g key={k}>
-              {several ? <text x={8} y={y + 13} fontSize="12" fontWeight="600" fill={ink}>{clip(l, 60)}</text> : null}
+              {several ? <text x={8} y={y + 13} fontSize="12" fontWeight="600" fill={ink}>{brief(l, 60)}</text> : null}
               {p.rows.map((r, i) => {
                 const at = y + (several ? 20 : 2) + i * 17
                 return (
                   <g key={i}>
-                    <text x={left - 8} y={at + 11} textAnchor="end" fontSize="12" fill={several ? muted : ink}>{clip(several ? r.name : l, several ? 22 : 26)}</text>
+                    <text x={left - 8} y={at + 11} textAnchor="end" fontSize="12" fill={several ? muted : ink}>{brief(several ? r.name : l, several ? 22 : 26)}</text>
                     <rect x={left} y={at} width={Math.max(0.5, (share(r, k) / most) * (W - left - 92))} height={14} rx={2} fill={STRONG}><title>{`${l}${several ? `, ${r.name}` : ''}: ${r.part.answers![k]}`}</title></rect>
                     <text x={left + (share(r, k) / most) * (W - left - 92) + 7} y={at + 11} fontSize="11.5" fill={ink}>{f(100 * share(r, k), 1)}% <tspan fill={muted}>({r.part.answers![k]})</tspan></text>
                   </g>
@@ -79,10 +79,10 @@ function Shapes({ plot: p, kind, lang }: { plot: ShapePlot; kind: ShapeKind; lan
     <>
       {marks.map((v) => <g key={v}><line x1={x(v)} x2={x(v)} y1={top} y2={floor} stroke={line} strokeOpacity="0.35" /><text x={x(v)} y={floor + 16} textAnchor="middle" fontSize="11" fill={muted}>{f(v, digits(marks))}</text></g>)}
       <line x1={left} x2={W - 20} y1={floor} y2={floor} stroke={line} />
-      <text x={(left + W - 20) / 2} y={floor + 36} textAnchor="middle" fontSize="12" fill={ink}>{clip(p.name, 70)}</text>
+      <text x={(left + W - 20) / 2} y={floor + 36} textAnchor="middle" fontSize="12" fill={ink}>{brief(p.name, 70)}</text>
       {p.rows.map((r, i) => {
         const y = top + i * step
-        const label = several ? <text x={left - 10} y={y + step * 0.5} textAnchor="end" fontSize="12" fill={ink}>{clip(r.name, 20)}<tspan x={left - 10} dy="14" fontSize="11" fill={muted}>n = {r.part.n}</tspan></text> : null
+        const label = several ? <text x={left - 10} y={y + step * 0.5} textAnchor="end" fontSize="12" fill={ink}>{brief(r.name, 20)}<tspan x={left - 10} dy="14" fontSize="11" fill={muted}>n = {r.part.n}</tspan></text> : null
         const [s, h] = [r.part.summary, r.part.shape]
         if (!s || !h) return <g key={i}>{label}<text x={left + 10} y={y + step * 0.5} fontSize="11.5" fill={muted}>{t('sem variação ou com menos de três casos', 'no variation or fewer than three cases')}</text></g>
         const tip = <title>{`${r.name ? `${r.name}: ` : ''}${t('média', 'mean')} ${f(s.mean)}; ${t('mediana', 'median')} ${f(s.median)}; ${t('desvio-padrão', 'standard deviation')} ${f(s.sd)}`}</title>
@@ -186,7 +186,7 @@ function Stack({ plot: p, lang }: { plot: StackPlot; lang: Lang }) {
         const y = 34 + i * 26
         return (
           <g key={r.name}>
-            <text x={left - 8} y={y + 14} textAnchor="end" fontSize="12" fill={ink}>{clip(r.name, 24)}</text>
+            <text x={left - 8} y={y + 14} textAnchor="end" fontSize="12" fill={ink}>{brief(r.name, 24)}</text>
             {r.counts.map((c, k) => {
               const before = r.counts.slice(0, k).reduce((a, b) => a + b, 0)
               const { fill, text } = tone(k, p.levels.length)

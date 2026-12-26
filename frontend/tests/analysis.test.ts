@@ -252,31 +252,53 @@ describe('relatório de análise por regras', () => {
     expect(x('pls')).toContain('desenvolvido por Wold (1975)')
     expect(x('pls')).toContain('por mínimos quadrados parciais')
   })
-  it('as 17 análises do modelo entram, nos dois idiomas, sem dar ordens a quem lê', async () => {
+  /** O exemplo Corporate com as 17 análises do modelo; `nameOf` troca o nome de cada coluna. */
+  const seventeen = async (nameOf: (name: string, i: number) => string, few = 60) => {
     const p = await openExample(examples.find((x) => x.id === 'corp')!, 'pt')
-    const dataset = p.dataset!, results = solve(p, { boot: 60 }), { spec, data } = results.input!
+    const names = new Map(p.dataset!.columns.map((c, i) => [c.name, nameOf(c.name, i)])), called = (x: string) => names.get(x)!
+    p.dataset!.columns.forEach((c) => { c.name = called(c.name) })
+    p.models.forEach((m) => m.constructs.forEach((c) => { c.items = c.items.map(called) }))
+    const dataset = p.dataset!, results = solve(p, { boot: 60, pred: few < 60 }), { spec, data } = results.input!
     const model = p.models.find((m) => m.id === p.activeModel)!
     const defs = describeAnalyses((a) => a)
-    const grouped = { column: 'servicetype', a: '1', b: '2' }
+    const grouped = { column: called('servicetype'), a: '1', b: '2' }
     const more: Record<string, object> = {
-      qca: { outcome: spec.paths.at(-1)![1] }, nested: { member: Array.from({ length: dataset.rows }, (_, i) => i % 12) },
-      redundancy: { construct: spec.constructs[0].id, column: 'cusa', values: numericColumn(dataset, 'cusa') },
+      qca: { outcome: spec.paths.at(-1)![1] }, nested: { column: called('servicetype'), member: Array.from({ length: dataset.rows }, (_, i) => i % 12) },
+      redundancy: { construct: spec.constructs[0].id, column: called('cusa'), values: numericColumn(dataset, called('cusa')) },
       groups: { ...grouped, member: membership(dataset, { samples: 1, seed: 1, ...grouped }) }, invariance: { ...grouped, member: membership(dataset, { samples: 1, seed: 1, ...grouped }) },
       ...Object.fromEntries(['fimix', 'pos', 'tree'].map((k) => [k, { columns: descriptors(dataset, new Set(model.constructs.flatMap((c) => c.items))) }])),
       models: { name: 'Atual', rivals: [{ id: 'r', name: 'Rival', design: '', shared: Object.fromEntries(spec.constructs.map((c) => [c.id, c.id])), spec: { ...spec, paths: spec.paths.slice(1) }, data }] },
     }
     const made17: Record<string, object> = {}
     for (const id of analysisIds) {
-      const o = { ...defs[id].defaults, ...('samples' in defs[id].defaults ? { samples: Math.min(Number((defs[id].defaults as { samples: number }).samples), id === 'fimix' || id === 'pos' ? 2 : id === 'simulation' ? 15 : 60) } : {}), ...more[id] } as never
+      const o = { ...defs[id].defaults, ...('samples' in defs[id].defaults ? { samples: Math.min(Number((defs[id].defaults as { samples: number }).samples), id === 'fimix' || id === 'pos' ? 2 : id === 'simulation' ? 15 : few) } : {}), ...more[id] } as never
       const c = computeOf(id), n = c.total(o)
       made17[id] = c.finish(spec, data, o, n ? c.chunk(spec, data, o, 1, n) : new Float64Array()) as object
     }
+    return { p, results: { ...results, analyses: made17 } as Results }
+  }
+  it('as 17 análises do modelo entram, nos dois idiomas, sem dar ordens a quem lê', async () => {
+    const { p, results } = await seventeen((name) => name)
     for (const lang of ['pt', 'en'] as const) {
-      const d = report(p, { ...results, analyses: made17 } as Results, lang)
+      const d = report(p, results, lang)
       if (process.env.VER === '17') print(d)
       clean(d)
       expect.soft(asksReader(prose(d))).toEqual([])
       expect(d.body.filter((b) => b.kind === 'heading').length).toBeGreaterThan(30)
+    }
+  }, 90000)
+  it('com a pergunta inteira no nome da coluna, o relatório do modelo usa códigos e diz o mesmo', async () => {
+    const question = 'De 1 "nada" a 5 "tudo", o quanto você concorda com a frase a seguir?'
+    const [asked, coded] = [await seventeen((_, i) => `${i + 1}. ${question} [Item ${i}, $& \\ da lista]`, 30), await seventeen((_, i) => `V${i + 1}`, 30)]
+    // O quadro de códigos muda só a numeração dos que vêm depois dele.
+    const counted = (x: string) => x.replace(/(Tabela|Quadro|Figura|Table|Figure)s? \d+((, | e | and | a | to )\d+)*/g, '§')
+    const told = (d: Doc) => d.body.map((b) => counted(b.kind === 'figure' ? b.caption + b.svg : say(b)))
+    for (const lang of ['pt', 'en'] as const) {
+      const long = report(asked.p, asked.results, lang)
+      const at = long.body.findIndex((b) => b.kind === 'grid' && b.rows[0][1]?.includes(question))
+      const said = told({ ...long, body: long.body.filter((_, i) => i !== at) }).map((x) => x.replace(/ (As variáveis cujo nome|The variables whose name).*?\(§\)\./, ''))
+      expect(said.join('\n')).not.toMatch(/o quanto você concorda/)
+      expect(said).toEqual(told(report(coded.p, coded.results, lang)))
     }
   }, 90000)
   it('regressões com razão dizem o que muda, e em quanto', async () => {

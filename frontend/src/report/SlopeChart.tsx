@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { formatNumber, translator, useT, type Lang } from '../i18n.ts'
 import { ink, line, muted, sans } from '../ui/palette.ts'
+import { brief } from './brief.ts'
 import { ChartFrame } from './ChartFrame.tsx'
 import { slopeSvg } from './figure.tsx'
 import type { SlopePlot } from './types.ts'
@@ -54,8 +55,8 @@ export function SlopeLines({ plot, lang }: { plot: SlopePlot; lang: Lang }) {
           {v < 0 ? t('−1 DP', '−1 SD') : v > 0 ? t('+1 DP', '+1 SD') : t('média', 'mean')}
         </text>
       ))}
-      <text x={(px(-1) + px(1)) / 2} y={H - 8} textAnchor="middle" fontSize="12" fill={ink}>{plot.x}</text>
-      <text transform={`translate(13 ${(M.top + H - M.bottom) / 2}) rotate(-90)`} textAnchor="middle" fontSize="12" fill={ink}>{plot.y}</text>
+      <text x={(px(-1) + px(1)) / 2} y={H - 8} textAnchor="middle" fontSize="12" fill={ink}>{brief(plot.x, 50)}</text>
+      <text transform={`translate(13 ${(M.top + H - M.bottom) / 2}) rotate(-90)`} textAnchor="middle" fontSize="12" fill={ink}>{brief(plot.y, 46)}</text>
       {plot.lines.map((l, i) => (
         <g key={l.level}>
           <line x1={px(-1)} y1={py(l.low)} x2={px(1)} y2={py(l.high)} stroke={COLORS[i]} strokeWidth="2" strokeDasharray={DASH[i]} />

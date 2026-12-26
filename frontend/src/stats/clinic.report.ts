@@ -75,6 +75,6 @@ export function survivalScript(r: Survival, t: T, all: string): string {
 library(survival)
 d <- na.omit(${all}[${list2r([...new Set([r.time, r.event, ...(r.group ? [r.group] : []), ...terms.map(([n]) => n)])])}])
 y <- Surv(d[[${text2r(r.time)}]], d[[${text2r(r.event)}]] == ${text2r(r.eventLevel)})
-print(survfit(y ~ ${r.group ? tick(r.group) : '1'}, d))
-${r.group ? `print(survdiff(y ~ ${tick(r.group)}, d))\n` : ''}${right.length ? `m <- coxph(y ~ ${right.join(' + ')}, d); print(summary(m))\nprint(cox.zph(m)) # ${t('a razão de risco muda com o tempo?', 'does the hazard ratio change over time?')}\n` : ''}`
+${r.group ? `g <- factor(d[[${text2r(r.group)}]])\nprint(survfit(y ~ g)); print(survdiff(y ~ g))` : 'print(survfit(y ~ 1))'}
+${right.length ? `m <- coxph(y ~ ${right.join(' + ')}, d); print(summary(m))\nprint(cox.zph(m)) # ${t('a razão de risco muda com o tempo?', 'does the hazard ratio change over time?')}\n` : ''}`
 }

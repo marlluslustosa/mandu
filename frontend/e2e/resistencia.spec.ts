@@ -155,3 +155,21 @@ test('exportação de sistema: página com tabela e nome .xls abre como planilha
   await expect(table).toContainText('nota')
   await expect(app.getByRole('dialog')).toContainText(/2 casos|2 linhas/)
 })
+
+test('perguntas inteiras do Google Forms: os números da tabela continuam à vista', async ({ app }) => {
+  const question = 'Indique o seu grau de concordância com as frases a seguir, sendo 1 "discordo totalmente" e 5 "concordo totalmente"'
+  const items = ['O aplicativo é fácil de usar no dia a dia', 'Eu recomendaria este serviço para amigos e colegas', 'O atendimento resolveu o meu problema na primeira tentativa']
+  const quoted = (s: string) => `"${s.replaceAll('"', '""')}"`
+  const rows = Array.from({ length: 30 }, (_, i) => [`2026/12/${String((i % 28) + 1).padStart(2, '0')} 10:0${i % 10}:00 AM GMT-3`, 1 + (i % 5), 1 + ((i * 3) % 5), 1 + ((i * 7) % 4)].join(','))
+  const csv = [['Carimbo de data/hora', ...items.map((x) => `${question} [${x}]`)].map(quoted).join(','), ...rows].join('\n')
+  await app.locator('.hero').getByRole('button', { name: 'Usar meus dados' }).click()
+  await app.locator('[role=dialog] input[type=file]').setInputFiles({ name: 'Respostas ao formulário 1.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) })
+  await app.getByRole('dialog').getByRole('button', { name: 'Importar', exact: true }).click()
+  await app.getByRole('navigation', { name: 'Telas do projeto' }).getByRole('button', { name: 'Dados' }).click()
+  await expect(app.getByRole('rowheader', { name: /O aplicativo é fácil de usar/ })).toBeVisible()
+  const wide = app.viewportSize()!.width
+  for (const name of ['Média', 'Desvio-padrão', 'Assimetria']) {
+    const box = (await app.getByRole('columnheader', { name }).boundingBox())!
+    expect(box.x + box.width).toBeLessThanOrEqual(wide)
+  }
+})

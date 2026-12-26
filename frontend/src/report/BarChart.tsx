@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { formatNumber, useT, type Lang } from '../i18n.ts'
 import { ink, line, muted, reflective, sans } from '../ui/palette.ts'
+import { brief } from './brief.ts'
 import { ChartFrame } from './ChartFrame.tsx'
 import type { BarPlot } from './types.ts'
 
@@ -12,7 +13,7 @@ const LINE = 34
 /** Nome em até três linhas, partido entre palavras. */
 const lines = (s: string): string[] => {
   const out: string[] = []
-  for (const w of s.split(' ')) {
+  for (const w of brief(s, 3 * LINE).split(' ')) {
     const last = out.at(-1)
     if (last !== undefined && `${last} ${w}`.length <= LINE) out[out.length - 1] = `${last} ${w}`
     else out.push(w.length > LINE ? `${w.slice(0, LINE - 1)}…` : w)

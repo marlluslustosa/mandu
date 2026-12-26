@@ -59,8 +59,11 @@ export async function toPng(f: { svg: string; width: number; height: number }, s
     const canvas = document.createElement('canvas')
     canvas.width = f.width * scale
     canvas.height = f.height * scale
-    const g = canvas.getContext('2d')!
+    // Sem transparência: o gerador de PDF copia a figura como está, em vez de descompactar e refazer cada uma.
+    const g = canvas.getContext('2d', { alpha: false })!
     g.scale(scale, scale)
+    g.fillStyle = '#ffffff'
+    g.fillRect(0, 0, f.width, f.height)
     g.drawImage(img, 0, 0)
     return await new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error('png'))), 'image/png'))
   } finally {

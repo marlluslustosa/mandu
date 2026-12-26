@@ -50,6 +50,8 @@ const higher: Model = {
 describe('código R gerado', () => {
   it('gera nomes seguros e sem repetição', () => {
     expect(safeNames(['Satisfação "A"', 'satisfacao A', '1x', 'COMP'])).toEqual(['Satisfacao_A', 'satisfacao_A_2', 'v_1x', 'COMP'])
+    // “NA” é a sigla de afeto negativo, e o R a guarda para si.
+    expect(safeNames(['NA', 'if', 'TRUE', 'NAo', 'Na'])).toEqual(['v_NA', 'v_if', 'v_TRUE', 'NAo', 'Na'])
   })
   const hasR = spawnSync('Rscript', ['-e', 'library(seminr)']).status === 0
   it.skipIf(!hasR).each(['mean', 'casewise'] as const)('a comparação de grupos roda em R e dá os mesmos números (%s)', { timeout: 90_000 }, (missing) => {

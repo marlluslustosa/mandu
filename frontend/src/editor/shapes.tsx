@@ -7,6 +7,7 @@ import {
   along, ellipseSize, itemAnchor, itemBoxes, labelWidth, nameLines, noteLines, noteSize, onEllipse, type Point, type Segment,
 } from '../model/geometry.ts'
 import { formative, ink, line, moderation, mono, muted, paper, problem, reflective, sans } from '../ui/palette.ts'
+import { brief } from '../report/brief.ts'
 
 export function Arrow({ seg, color, width = 1.4, dashed }: { seg: Segment; color: string; width?: number; dashed?: boolean }) {
   const dx = seg.to.x - seg.from.x
@@ -46,7 +47,6 @@ export function Chip({ at, text, size = 12, color = ink, strong }: { at: Point; 
   )
 }
 
-const clip = (s: string, chars: number) => (s.length > chars ? `${s.slice(0, chars - 1)}…` : s)
 
 export function ConstructShape({
   c, inner, itemLabels, invalid,
@@ -73,7 +73,7 @@ export function ConstructShape({
             <Arrow seg={seg} color={line} width={1.1} />
             <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={2} fill={paper} stroke={line} />
             <text x={b.x + b.w / 2} y={b.y + 15} textAnchor="middle" fontFamily={mono} fontSize={11.5} fill={ink}>
-              {clip(c.items[i], 19)}
+              {brief(c.items[i], 19)}
             </text>
             {itemLabels?.[i] ? <Chip at={labelAt} text={itemLabels[i]} size={10.5} color={muted} /> : null}
           </g>

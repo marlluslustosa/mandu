@@ -1,7 +1,8 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { along, bounds, insideEllipse, labelStops, nameLines, pathSegment } from '../src/model/geometry.ts'
 import { autoLayout } from '../src/model/layout.ts'
 import type { Construct, Model } from '../src/model/types.ts'
+import { brief } from '../src/report/brief.ts'
 import { scatterSvg } from '../src/report/ScatterChart.tsx'
 
 const build = (names: string[], links: [number, number][]): Model => ({
@@ -51,5 +52,25 @@ it('mapa de importância: cada nome fica junto do seu ponto, e não do vizinho',
     // Longe do ponto, só com o traço que liga os dois; e nunca encostado em ponto alheio.
     if (mine > 18) expect(svg).toContain(`x1="${dots[i][0]}"`)
     for (const [k, d] of dots.entries()) if (k !== i) expect(gap(d), `${q.name} × ${points[k].name}`).toBeGreaterThan(12)
+  })
+})
+
+describe('nomes compridos nos desenhos', () => {
+  it('cabem no lugar que têm', () => {
+    expect(brief('Confiança', 18)).toBe('Confiança')
+    expect(brief('Confiança na empresa e nos produtos', 18)).toBe('Confiança na empr…')
+    expect(brief('Confiança na empresa e nos produtos → Intenção de continuar usando', 40)).toBe('Confiança na empr… → Intenção de conti…')
+  })
+  it('no Google Forms, fica o item entre colchetes, que é o que distingue', () => {
+    const question = 'Indique o quanto concorda com as frases a seguir'
+    expect(brief(`${question} [O preço é justo]`, 19)).toBe('O preço é justo')
+    expect(brief(`${question} [O preço é justo para mim e para todos]`, 19)).toBe('O preço é justo pa…')
+    expect(brief(`1. ${question} [Preço] → 2. ${question} [Prazo]`, 60)).toBe('Preço → Prazo')
+  })
+  it('nenhum texto de um gráfico sai do desenho', () => {
+    const long = 'Indique o seu grau de concordância com as frases a seguir, de 1 a 5 [O atendimento resolveu o meu problema na primeira tentativa]'
+    const { svg, width } = scatterSvg({ title: '', x: long, y: long, points: [{ x: 1, y: 2, name: long }, { x: 3, y: 4, name: `2${long}` }], lines: [{ name: long, points: [[1, 2], [3, 4]] }], xRange: [0, 4], yRange: [0, 5] }, 'pt')
+    const texts = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1])
+    expect(texts.filter((x) => x.length * 6.4 > width)).toEqual([])
   })
 })
