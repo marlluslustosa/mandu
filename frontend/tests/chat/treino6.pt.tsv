@@ -1,0 +1,364 @@
+# escrita: lote de treino, fichas pouco cobertas
+convergente:oque	como saber se as perguntas falam da mesma coisa, que validade é essa?
+convergente:oque	validade convergente explicada fácil
+convergente:corte	quanto preciso na validade convergente?
+convergente:corte	validade convergente exige o quê?
+convergente:melhorar	validade convergente falhou num constructo
+convergente:melhorar	não passei na convergente
+convergente:relatar	parágrafo de validade convergente
+convergente:relatar	como apresento a convergente no texto
+cvpat:oque	CVPAT, que sigla é essa?
+cvpat:oque	que teste compara a previsão com a média?
+cvpat:ler	CVPAT negativo e significativo, isso é bom?
+cvpat:ler	como leio a diferença de perda do CVPAT
+cvpat:fazer	onde fica o CVPAT
+cvpat:fazer	como tiro o CVPAT
+nfi:oque	NFI é o quê?
+nfi:oque	esse NFI do ajuste serve pra quê?
+nfi:corte	NFI de 0,82 está ruim?
+nfi:corte	qual NFI eu preciso?
+ajusteexato:oque	d_ULS e d_G são o quê?
+ajusteexato:oque	teste de ajuste exato, explica
+ajusteexato:ler	d_ULS passou do limite de 95%, e aí?
+ajusteexato:ler	ajuste exato rejeitado, o que concluo?
+itemunico:quando	posso ter constructo com um indicador só?
+itemunico:quando	vale medir satisfação com uma pergunta?
+itemunico:melhorar	só tenho um item para esse conceito, tem problema?
+itemunico:melhorar	constructo de item único dá para salvar?
+quantositens	duas perguntas por constructo bastam?
+quantositens	mínimo de indicadores
+quantositens	quantas perguntas para medir um conceito?
+quantositens	três itens são suficientes?
+constructo:oque	constructo é a mesma coisa que variável latente?
+constructo:oque	aquele círculo do modelo representa o quê?
+constructo:fazer	como crio constructo
+constructo:fazer	por onde faço nascer um constructo
+indicador:oque	indicador é a pergunta do questionário?
+indicador:oque	os quadradinhos do modelo são o quê?
+indicador:fazer	como coloco mais um item no constructo
+indicador:fazer	acrescentar pergunta a um constructo que já existe
+plsc:oque	PLSc é outro algoritmo?
+plsc:oque	PLS consistente corrige o quê?
+plsc:quando	quando troco para o PLSc?
+plsc:quando	vale usar PLSc se tudo é reflexivo?
+plsc:fazer	ligar o PLSc
+plsc:fazer	em que menu fica o consistente?
+invariancia:oque	a escala funciona igual em homens e mulheres, como se chama isso?
+invariancia:oque	invariância é o quê?
+invariancia:corte	quanto o CFI pode cair na invariância?
+invariancia:corte	delta CFI aceitável
+invariancia:melhorar	a invariância escalar não passou
+invariancia:melhorar	invariância parcial serve?
+invariancia:quando	preciso de invariância antes de comparar médias entre países?
+fimix:oque	achar grupos que eu não conhecia dentro da amostra
+fimix:oque	FIMIX faz o quê?
+fimix:corte	quantos segmentos escolher no FIMIX
+fimix:corte	AIC3 e CAIC apontam números diferentes de segmentos
+pos:oque	PLS-POS é diferente do FIMIX?
+pos:oque	segmentar maximizando o que o modelo explica
+arvore:oque	PATHMOX é o quê?
+arvore:oque	árvore que separa pessoas por idade, sexo e renda no modelo
+arvore:ler	como leio os galhos da árvore de grupos
+copula:oque	endogeneidade é o quê?
+copula:oque	cópula gaussiana serve para quê?
+copula:ler	a cópula deu significativa, o que muda?
+copula:quando	quando preciso me preocupar com endogeneidade?
+cta:oque	CTA-PLS testa o quê?
+cta:oque	teste das tétrades
+cta:ler	tétrades diferentes de zero, então é formativo?
+redundancia:oque	validar constructo formativo com um item global, que análise é?
+redundancia:oque	análise de redundância serve pra quê?
+redundancia:corte	a redundância tem que dar 0,70?
+redundancia:corte	que coeficiente a redundância precisa ter?
+redundancia:fazer	rodar a redundância
+redundancia:fazer	onde está a redundância no menu
+pcm:ler	PCM positivo, o que quer dizer?
+pcm:ler	o mediador contribui pra previsão, como leio?
+modelos:oque	o BIC serve pra comparar modelos?
+modelos:oque	como escolho entre modelos concorrentes
+modelos:ler	BIC menor é melhor?
+modelos:ler	dois modelos com BIC quase igual
+modelos:fazer	onde vejo qual modelo é melhor
+modelos:fazer	colocar dois modelos lado a lado pelo BIC
+aninhado:quando	alunos dentro de escolas no PLS, dá?
+aninhado:quando	minha amostra vem de várias empresas, atrapalha o PLS?
+aninhado:fonte	quem citar em PLS com dados agrupados
+aninhado:oque	erros agrupados por escola no PLS são o quê?
+padronizado:oque	beta padronizado e não padronizado
+padronizado:oque	padronizado quer dizer em desvios-padrão?
+padronizado:ler	padronizado de 0,3 quer dizer o quê?
+relatorio:fazer	onde está o relatório
+relatorio:fazer	como abro os resultados
+relatorio:ler	por onde começo a ler os resultados?
+relatorio:ler	em que ordem leio o relatório?
+relatorio:melhorar	apareceu muita coisa em vermelho
+relatorio:melhorar	vários critérios não foram atendidos, por onde começo?
+comparar:oque	comparar médias é o quê, na prática?
+comparar:fazer	comparar a nota de dois grupos
+comparar:fazer	onde comparo grupos sem modelo?
+comparar:quando	quero saber se um grupo tira nota maior que o outro
+levene:oque	Levene serve pra quê?
+levene:oque	que história é essa de variâncias iguais?
+levene:ler	Levene deu 0,01, e agora?
+levene:ler	Levene significativo é ruim?
+levene:melhorar	variâncias diferentes entre os grupos, uso o quê?
+ancova:oque	comparar grupos descontando a nota inicial
+ancova:oque	ANCOVA é o quê?
+ancova:fazer	rodar ANCOVA
+ancova:fazer	onde coloco a covariável
+manova:oque	MANOVA difere da ANOVA em quê?
+manova:oque	várias respostas de uma vez entre grupos
+manova:relatar	como apresento o traço de Pillai
+manova:quando	tenho três resultados e quatro grupos
+bayes:oque	fator de Bayes, o que é?
+bayes:oque	BF10 é o quê?
+bayes:ler	BF de 5 quer dizer o quê?
+bayes:ler	fator de Bayes menor que 1
+bayes:fazer	tem análise bayesiana aqui?
+bayes:fazer	onde sai o fator de Bayes
+efeito:oque	significativo mas pequeno, que medida mostra isso?
+efeito:oque	d de cohen é o quê?
+efeito:corte	d de 0,3 é pequeno?
+efeito:corte	a partir de quanto o efeito é grande?
+efeito:fonte	quem definiu o que é efeito pequeno e grande?
+efeito:fonte	cohen 1988 serve pra tamanho de efeito?
+efeito:melhorar	deu significativo mas o efeito é minúsculo
+pearson:fazer	rodar pearson
+pearson:fazer	onde sai o r de pearson
+pearson:corte	r de 0,4 é forte?
+spearman:oque	spearman trabalha com postos?
+spearman:oque	rho de spearman é o quê?
+spearman:quando	correlação de dados ordinais
+spearman:quando	quando troco pearson por spearman?
+contagem:quando	número de faltas por aluno, que regressão uso?
+contagem:quando	quero explicar quantas vezes a pessoa foi ao médico
+contagem:ler	razão de taxas de 1,3 é o quê?
+processo:fazer	mediação sem desenhar modelo
+processo:fazer	fazer o PROCESS do Hayes aqui
+processo:oque	PROCESS do Hayes é o quê?
+descritivas:fazer	onde vejo média e desvio-padrão
+descritivas:fazer	quero gráfico das respostas
+descritivas:relatar	tabela 1 do artigo, como descrevo a amostra?
+descritivas:relatar	como apresento média e desvio
+descritivas:ler	desvio-padrão alto quer dizer o quê?
+kmo:oque	KMO mede o quê?
+kmo:oque	para que serve o Bartlett?
+kmo:corte	KMO de 0,6 dá?
+kmo:corte	KMO ruim é abaixo de quanto?
+kmo:melhorar	KMO baixo, tiro perguntas?
+kmo:quando	faço KMO e Bartlett antes do quê?
+kmo:quando	KMO é obrigatório?
+kmo:ler	Bartlett significativo é bom?
+escala:fazer	somar os pontos do questionário
+escala:fazer	como tiro a pontuação total
+escala:quando	posso tirar a média das perguntas?
+escala:quando	faz sentido somar esses itens?
+escala:meu	minha escala é confiável?
+discriminanteanalise:quando	quero prever em qual de três grupos a pessoa cai
+discriminanteanalise:quando	separar clientes em tipos já conhecidos
+discriminanteanalise:fazer	rodar análise discriminante
+canonica:oque	ligar um conjunto de variáveis a outro conjunto
+canonica:oque	correlação canônica é o quê?
+canonica:ler	como leio a primeira dimensão canônica?
+redeestavel:oque	a rede muda se eu tirar pessoas?
+redeestavel:oque	coeficiente CS é o quê?
+redeestavel:corte	CS de 0,25 basta?
+redeestavel:corte	estabilidade mínima da centralidade
+redeestavel:fazer	onde rodo o bootstrap da rede
+redeestavel:fazer	checar se a rede é confiável
+redes:oque	comparar a rede de homens com a de mulheres, que teste é?
+redes:oque	NCT é o quê?
+redes:fazer	comparar duas redes
+redes:fazer	onde comparo as redes de dois grupos
+redes:melhorar	as redes dos grupos saíram iguais
+redes:melhorar	teste entre redes sem significância
+redes:ler	força global diferente entre as redes, o que significa?
+classes:oque	descobrir tipos de respondentes
+classes:oque	perfil latente é o quê?
+classes:corte	quantas classes escolher?
+classes:corte	entropia de 0,7 serve?
+classes:fazer	agrupar pessoas com respostas parecidas
+tri:oque	TRI é aquilo do ENEM?
+tri:oque	teoria de resposta ao item serve pra quê?
+tri:ler	dificuldade de 1,5 na TRI quer dizer o quê?
+tri:ler	item com discriminação baixa
+tri:fazer	onde rodo TRI
+tri:fazer	calcular a dificuldade das questões da prova
+dif_item:oque	pergunta que favorece um grupo
+dif_item:oque	DIF é o quê?
+dif_item:melhorar	achei itens com DIF, tiro?
+concordancia:oque	medir se dois juízes concordam
+concordancia:oque	concordância entre avaliadores é o quê?
+concordancia:fazer	dois codificadores classificaram os textos, onde calculo?
+cox:oque	Cox faz o quê?
+cox:oque	razão de risco é o quê?
+cox:ler	hazard ratio de 2 quer dizer o quê?
+cox:ler	HR menor que 1
+heterogeneidade:oque	I² é o quê?
+heterogeneidade:oque	os estudos não concordam entre si, que medida mostra isso?
+heterogeneidade:corte	I² de 80% é muito?
+heterogeneidade:melhorar	os estudos deram resultados muito diferentes, e agora?
+funil:oque	viés de publicação é o quê?
+funil:oque	gráfico em forma de funil serve pra quê?
+funil:ler	funil torto, o que significa?
+funil:ler	Egger significativo
+did:oque	diferenças em diferenças é o quê?
+did:oque	comparar antes e depois com um grupo de controle
+did:quando	uma lei passou a valer só num estado, como avalio?
+did:melhorar	os grupos já iam por caminhos diferentes antes
+did:melhorar	tendência anterior diferente entre os grupos
+propensao:oque	parear pessoas parecidas é o quê?
+propensao:oque	escore de propensão é o quê?
+propensao:melhorar	os grupos continuam desbalanceados depois do pareamento
+propensao:fazer	como pareio participantes e não participantes
+crescimento:oque	curva de crescimento é o quê?
+crescimento:oque	cada pessoa com sua própria trajetória
+crescimento:ler	inclinação positiva na curva de crescimento
+crescimento:quando	medi a mesma coisa quatro vezes e quero ver a evolução
+estabilidade:oque	a escala mede o mesmo em cada momento?
+estabilidade:oque	invariância no tempo
+diades:quando	entrevistei marido e mulher
+diades:quando	pares de chefe e funcionário, como analiso?
+diades:ler	efeito do parceiro significativo, o que é?
+superficie:oque	quando a pessoa e a empresa combinam ou não combinam, que análise é?
+superficie:oque	superfície de resposta é o quê?
+superficie:ler	como leio o a1 e o a4?
+superficie:ler	linha de acordo na superfície
+superficie:melhorar	nenhum a da superfície foi significativo
+exame:fazer	checar se tem problema na planilha
+exame:fazer	procurar erros nos meus dados
+exame:ler	o exame apontou várias linhas, e daí?
+palavras	as respostas vieram por extenso
+palavras	tá tudo em texto, tipo "nunca, às vezes, sempre"
+palavras	minha escala está em palavras e não em números
+desenhar	criar bolinha
+desenhar	botar mais uma elipse
+desenhar	adicionar constructo no desenho
+conectar	puxar uma seta
+conectar	ligar satisfação com lealdade
+conectar	como faço a seta
+apagar	excluir constructo
+apagar	deletar uma seta
+apagar	tirar um círculo do modelo
+apagar	remover a flecha errada
+tirarindicador	tirar o item 3
+tirarindicador	remover uma pergunta do constructo
+tirarindicador	sair com um indicador
+desfazer	voltar atrás
+desfazer	fiz besteira, dá pra voltar?
+desfazer	control z funciona?
+renomear	trocar nome do constructo
+renomear	o nome ficou errado, onde mudo?
+organizar	o desenho ficou uma bagunça
+organizar	alinhar as elipses
+organizar	arrumar as setas cruzadas
+figura	imagem do modelo pra colocar no slide
+figura	baixar o desenho em alta resolução
+figura	png do modelo
+calcular	onde aperto pra rodar?
+calcular	como gero os resultados?
+calcular	rodar o modelo
+relatorioanalise	texto pronto dos resultados
+relatorioanalise	ele redige a seção de resultados?
+relatorioanalise	relatório escrito para o artigo
+replicacao	mandar tudo pra outro pesquisador refazer
+replicacao	arquivo com dados e código juntos
+replicacao	a revista pediu os materiais de replicação
+salvar	guardar o trabalho
+salvar	mandar o projeto pro meu orientador
+salvar	abrir em outro computador
+seminternet	roda offline?
+seminternet	no avião funciona?
+seminternet	e se cair a internet?
+instalar	tem que baixar?
+instalar	tem aplicativo?
+instalar	roda no mac?
+celular	abre no telefone?
+celular	dá pra usar no tablet?
+idioma	colocar em inglês
+idioma	trocar para português
+atalhos	teclas rápidas
+atalhos	lista de atalhos
+videos	tem vídeo ensinando?
+videos	onde estão os tutoriais em vídeo?
+guiada	nunca usei isso, me ensina
+guiada	sou iniciante, começo por onde?
+guiada	tem passo a passo?
+exemplos	quero ver um pronto
+exemplos	tem dados de teste?
+exemplos	abrir um modelo de demonstração
+smartpls	é igual ao SmartPLS?
+smartpls	abre arquivo do SmartPLS?
+smartpls	venho do SmartPLS
+conferir	posso confiar nas contas?
+conferir	os números batem com o R?
+conferir	o cálculo está certo mesmo?
+rlocal	usar o R que já tenho aqui
+rlocal	ligar no meu R
+sobre	é grátis?
+sobre	quem desenvolveu?
+sobre	precisa pagar?
+sobre	tem versão paga?
+mandu	de onde vem esse nome?
+mandu	quem foi Mandu Ladino?
+juntar	média de cinco colunas numa só
+juntar	criar uma coluna com a soma
+filtrar	analisar só as mulheres
+filtrar	deixar de fora quem não terminou
+filtrar	usar só maiores de 18
+trocarvalores	transformar idade em faixas
+trocarvalores	juntar duas categorias
+trocarvalores	recodificar 1 e 2 em sim e não
+editardado	digitaram 55 em vez de 5
+editardado	consertar uma célula
+editardado	mudar um valor da planilha
+substituir	chegaram mais respostas, como atualizo?
+substituir	trocar o arquivo e manter o desenho
+substituir	coletei mais gente, preciso refazer tudo?
+configurar	mudar o número de iterações
+configurar	esquema de ponderação
+configurar	ajustes do cálculo
+modelotexto	escrever o modelo com sintaxe
+modelotexto	sintaxe do lavaan
+modelotexto	colar o modelo em código
+oquefaz	que análises existem aqui?
+oquefaz	serve só para PLS?
+oquefaz	lista do que ele faz
+demora	está rodando há dez minutos
+demora	por que é tão lento?
+demora	bootstrapping não termina
+chat	você é o ChatGPT?
+chat	tem alguém aí respondendo?
+chat	de onde saem essas respostas?
+privacidade	meus dados são sigilosos, pode?
+privacidade	o comitê de ética pergunta onde ficam os dados
+privacidade	vocês guardam o que eu envio?
+amostra:melhorar	a taxa de resposta foi péssima
+amostra:melhorar	minha amostra ficou pequena
+grupos:relatar	como escrevo que os grupos diferem no caminho
+grupos:relatar	relatar a comparação multigrupo
+hipotese:relatar	escrever quais hipóteses foram suportadas
+hipotese:relatar	parágrafo com H1, H2 e H3
+sem:melhorar	o modelo ficou ruim no geral
+sem:melhorar	nada passou, o que conserto primeiro?
+nada	como faço bolo de chocolate
+nada	quem ganhou a copa
+nada	traduza este parágrafo
+nada	me conta uma piada
+nada	qual o sentido da vida
+nada	remédio para dor de cabeça
+nada	vagas de emprego
+nada	melhor celular para comprar
+nada	corrige meu português
+nada	encontre artigos sobre liderança
+nada	inventa dados para mim
+nada	cria um questionário sobre clima
+ave:melhorar	o que é AVE? >> a minha não passou
+htmt:corte	o que é HTMT? >> qual o limite?
+bootstrap:fazer	o que é bootstrapping? >> onde rodo?
+kruskal:relatar	quando uso kruskal wallis? >> e como escrevo?
+vif:fonte	qual o limite do VIF? >> de quem é isso?
+mediacao:fazer	o que é mediação? >> como faço aqui?
+srmr:melhorar	qual o SRMR aceitável? >> o meu passou disso
+anova:ler	como faço anova? >> como interpreto?
+r2:oque	qual o R² mínimo? >> mas o que é isso?

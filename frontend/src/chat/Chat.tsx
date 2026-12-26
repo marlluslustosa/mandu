@@ -113,6 +113,7 @@ export function Chat() {
               {r.numbers ? <Numbers of={r.numbers} t={t} /> : null}
               {r.source ? <p className="hint">{t('Fonte do limite:', 'Source of the limit:')} {r.source}</p> : null}
               {row(shown(r))}
+              {r.doubt ? <><p className="hint">{t('Se não era isso, talvez seja:', 'If that is not it, maybe:')}</p>{row(r.doubt)}</> : null}
             </div>
           </div>
         ))}

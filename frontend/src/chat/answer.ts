@@ -18,6 +18,8 @@ export interface Reply {
   issues?: string[]
   source?: string
   buttons: Button[]
+  /** Quando a leitura não é segura: outros assuntos que a pergunta pode ter pedido. */
+  doubt?: Button[]
 }
 
 /** O que cada botão de continuação pergunta. */
@@ -33,6 +35,15 @@ const next: Record<Intent, Intent[]> = {
 const clean = (s: string) => s.replace(/_/g, '')
 
 export function reply(m: Match, question: string, facts: Facts, lang: Lang): Reply {
+  const r = compose(m, question, facts, lang)
+  if (m.kind !== 'topic' || !m.doubt?.length) return r
+  const at = lang === 'pt' ? 0 : 1
+  return {
+    ...r, text: [translator(lang)(`Entendi que a pergunta é sobre ${cards[m.topic].name[0]}.`, `I understood the question is about ${cards[m.topic].name[1]}.`), ...r.text],
+    doubt: m.doubt.map((id) => ({ label: cards[id].name[at], ask: { topic: id, intent: !cards[id].only && has(id, m.intent) ? m.intent : 'oque' } })),
+  }
+}
+function compose(m: Match, question: string, facts: Facts, lang: Lang): Reply {
   const t = translator(lang)
   const pick = (p: P) => p[lang === 'pt' ? 0 : 1]
   const nameOf = (id: string) => pick(cards[id].name)

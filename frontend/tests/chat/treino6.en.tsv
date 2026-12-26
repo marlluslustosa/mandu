@@ -1,0 +1,334 @@
+# escrita: lote de treino, fichas pouco cobertas
+convergente:oque	how do I know the questions talk about the same thing, which validity is that?
+convergente:oque	convergent validity in simple words
+convergente:corte	what do I need for convergent validity?
+convergente:melhorar	convergent validity failed in one construct
+convergente:melhorar	I did not pass convergent validity
+convergente:relatar	convergent validity paragraph
+cvpat:oque	CVPAT, what is that acronym?
+cvpat:ler	negative and significant CVPAT, is that good?
+cvpat:ler	how do I read the CVPAT loss difference
+cvpat:fazer	where is the CVPAT
+cvpat:fazer	get the CVPAT
+nfi:oque	NFI is what?
+nfi:corte	is an NFI of 0.82 bad?
+nfi:corte	which NFI do I need?
+ajusteexato:oque	what are d_ULS and d_G?
+ajusteexato:oque	exact fit test, explain
+ajusteexato:ler	d_ULS went over the 95% limit, so what?
+ajusteexato:ler	exact fit rejected, what do I conclude?
+itemunico:quando	can a construct have just one indicator?
+itemunico:quando	is it ok to measure satisfaction with one question?
+itemunico:melhorar	I only have one item for this concept, is it a problem?
+quantositens	are two questions per construct enough?
+quantositens	minimum number of indicators
+quantositens	how many questions to measure a concept?
+constructo:oque	is a construct the same as a latent variable?
+constructo:oque	what does the circle in the model stand for?
+constructo:fazer	how do I make a construct
+indicador:oque	is an indicator the survey question?
+indicador:oque	what are the little boxes in the model?
+indicador:fazer	how do I put one more item in the construct
+plsc:oque	is PLSc another algorithm?
+plsc:oque	what does consistent PLS correct?
+plsc:quando	when do I switch to PLSc?
+plsc:corte	thresholds for consistent PLS
+plsc:corte	limits in PLSc
+plsc:fazer	turn on PLSc
+invariancia:oque	does the scale work the same for men and women, what is that called?
+invariancia:oque	invariance is what?
+invariancia:corte	how much can CFI drop in invariance?
+invariancia:corte	acceptable delta CFI
+invariancia:melhorar	scalar invariance did not pass
+invariancia:melhorar	is partial invariance ok?
+invariancia:quando	do I need invariance before comparing means across countries?
+fimix:oque	find groups I did not know about in the sample
+fimix:oque	what does FIMIX do?
+fimix:corte	how many segments to choose in FIMIX
+pos:oque	is PLS-POS different from FIMIX?
+arvore:oque	what is PATHMOX?
+arvore:oque	tree that splits people by age, sex and income in the model
+copula:oque	what is endogeneity?
+copula:oque	what is a gaussian copula for?
+copula:ler	the copula came out significant, what changes?
+copula:quando	when should I worry about endogeneity?
+cta:oque	what does CTA-PLS test?
+cta:oque	tetrad test
+cta:ler	tetrads different from zero, so it is formative?
+redundancia:oque	validate a formative construct with a global item, which analysis is it?
+redundancia:corte	must redundancy be 0.70?
+redundancia:fazer	run the redundancy analysis
+pcm:ler	positive PCM means what?
+modelos:oque	does BIC compare models?
+modelos:oque	how do I choose between competing models
+modelos:ler	is a lower BIC better?
+modelos:fazer	where do I see which model is better
+aninhado:quando	students within schools in PLS, possible?
+aninhado:quando	my sample comes from several companies, does it hurt PLS?
+aninhado:fonte	who do I cite for PLS with clustered data
+padronizado:oque	standardized versus unstandardized beta
+padronizado:oque	does standardized mean in standard deviations?
+relatorio:fazer	where is the report
+relatorio:fazer	how do I open the results
+relatorio:ler	where do I start reading the results?
+relatorio:melhorar	a lot of things came out red
+relatorio:melhorar	several criteria were not met, where do I start?
+comparar:fazer	compare the score of two groups
+comparar:fazer	where do I compare groups without a model?
+comparar:quando	I want to know if one group scores higher than the other
+levene:oque	what is Levene for?
+levene:oque	what is this thing about equal variances?
+levene:ler	Levene gave 0.01, now what?
+levene:ler	is a significant Levene bad?
+levene:melhorar	unequal variances between groups, what do I use?
+ancova:oque	compare groups adjusting for the initial score
+ancova:oque	ANCOVA is what?
+ancova:fazer	run an ANCOVA
+ancova:fazer	where do I put the covariate
+manova:oque	how is MANOVA different from ANOVA?
+manova:oque	several outcomes at once across groups
+manova:relatar	how do I present Pillai's trace
+bayes:oque	what is a bayes factor?
+bayes:oque	what is BF10?
+bayes:ler	a BF of 5 means what?
+bayes:ler	bayes factor below 1
+bayes:fazer	is there a bayesian analysis here?
+bayes:fazer	where does the bayes factor come out
+efeito:oque	significant but small, which measure shows that?
+efeito:oque	what is cohen's d?
+efeito:corte	is d of 0.3 small?
+efeito:corte	from what value is an effect large?
+efeito:fonte	who set what counts as a small or a big effect?
+efeito:fonte	is cohen 1988 the source for effect size?
+efeito:melhorar	significant but the effect is tiny
+pearson:fazer	run pearson
+pearson:fazer	where does pearson's r come out
+pearson:corte	is r of 0.4 strong?
+spearman:oque	does spearman work with ranks?
+spearman:oque	what is spearman's rho?
+spearman:quando	correlation of ordinal data
+spearman:quando	when do I swap pearson for spearman?
+contagem:quando	number of absences per student, which regression?
+contagem:quando	I want to explain how many times a person went to the doctor
+contagem:ler	a rate ratio of 1.3 is what?
+processo:fazer	mediation without drawing a model
+processo:fazer	do Hayes PROCESS here
+descritivas:fazer	where do I see mean and standard deviation
+descritivas:fazer	I want a chart of the answers
+descritivas:relatar	table 1 of the paper, how do I describe the sample?
+descritivas:ler	high standard deviation means what?
+kmo:oque	what does KMO measure?
+kmo:oque	what is Bartlett's test for?
+kmo:corte	is a KMO of 0.6 ok?
+kmo:melhorar	low KMO, do I drop questions?
+kmo:quando	is KMO mandatory?
+kmo:ler	is a significant Bartlett good?
+escala:fazer	add up the points of the questionnaire
+escala:fazer	how do I get the total score
+escala:quando	can I average the questions?
+escala:quando	does it make sense to sum these items?
+escala:meu	is my scale reliable?
+discriminanteanalise:quando	I want to predict which of three groups a person falls in
+discriminanteanalise:fazer	run a discriminant analysis
+canonica:oque	link one set of variables to another set
+canonica:oque	canonical correlation is what?
+canonica:ler	how do I read the first canonical dimension?
+redeestavel:oque	does the network change if I drop people?
+redeestavel:oque	what is the CS coefficient?
+redeestavel:corte	is a CS of 0.25 enough?
+redeestavel:fazer	where do I bootstrap the network
+redeestavel:fazer	check whether the network is reliable
+redes:oque	compare the network of men with the one of women, which test?
+redes:oque	what is the NCT?
+redes:fazer	compare two networks
+redes:melhorar	the networks of the groups came out the same
+redes:ler	different global strength between networks, what does it mean?
+classes:oque	discover types of respondents
+classes:oque	what is a latent profile?
+classes:corte	how many classes do I pick?
+classes:corte	is an entropy of 0.7 ok?
+classes:fazer	cluster people with similar answers
+tri:oque	what is item response theory for?
+tri:oque	IRT is what?
+tri:ler	difficulty of 1.5 in IRT means what?
+tri:ler	item with low discrimination
+tri:fazer	where do I run IRT
+tri:fazer	compute the difficulty of exam questions
+dif_item:oque	question that favors one group
+dif_item:oque	DIF is what?
+dif_item:melhorar	I found items with DIF, drop them?
+concordancia:oque	measure whether two judges agree
+concordancia:fazer	two coders classified the texts, where do I compute it?
+cox:oque	what does Cox do?
+cox:oque	what is a hazard ratio?
+cox:ler	a hazard ratio of 2 means what?
+cox:ler	HR below 1
+heterogeneidade:oque	what is I²?
+heterogeneidade:oque	the studies do not agree with each other, which measure shows it?
+heterogeneidade:corte	is an I² of 80% a lot?
+heterogeneidade:melhorar	the studies gave very different results, now what?
+funil:oque	what is publication bias?
+funil:oque	what is the funnel shaped plot for?
+funil:ler	a lopsided funnel means what?
+funil:ler	significant Egger
+did:oque	what is difference in differences?
+did:oque	compare before and after with a control group
+did:quando	a law took effect in only one state, how do I evaluate it?
+did:melhorar	the groups were already moving apart before
+propensao:oque	what is matching similar people?
+propensao:oque	what is a propensity score?
+propensao:melhorar	groups are still unbalanced after matching
+propensao:fazer	how do I match participants and non participants
+crescimento:oque	what is a growth curve?
+crescimento:oque	each person with their own trajectory
+crescimento:quando	I measured the same thing four times and want to see the change
+estabilidade:oque	does the scale measure the same at each moment?
+estabilidade:oque	invariance over time
+diades:quando	I interviewed husbands and wives
+diades:quando	pairs of boss and employee, how do I analyze them?
+diades:ler	significant partner effect, what is that?
+superficie:oque	when the person and the company match or do not match, which analysis?
+superficie:oque	what is a response surface?
+superficie:ler	how do I read a1 and a4?
+superficie:corte	when are a1 to a4 significant?
+superficie:corte	limits for the response surface
+exame:fazer	check whether my spreadsheet has problems
+exame:fazer	look for errors in my data
+exame:ler	the check flagged several rows, so what?
+exame:corte	what thresholds does the data check follow?
+curvas:corte	when does the squared term count as significant?
+curvas:corte	p value for a curved effect
+normalidade:corte	Shapiro-Wilk p above what?
+normalidade:corte	which p means the data are normal?
+hipotese:corte	from which p is a hypothesis supported?
+hipotese:corte	when can I accept a hypothesis?
+odds:fazer	where does the odds ratio come out
+odds:fazer	get odds ratios
+palavras	the answers came as words
+palavras	everything is text, like "never, sometimes, always"
+palavras	my scale is in words and not in numbers
+desenhar	create a bubble
+desenhar	put one more ellipse
+conectar	pull an arrow
+conectar	link satisfaction to loyalty
+conectar	how do I make the arrow
+apagar	delete a construct
+apagar	remove an arrow
+apagar	take a circle out of the model
+apagar	erase the wrong arrow
+tirarindicador	take out item 3
+tirarindicador	remove a question from the construct
+desfazer	go back one step
+desfazer	I messed up, can I go back?
+desfazer	does control z work?
+renomear	change the construct name
+renomear	the name came out wrong, where do I change it?
+organizar	the drawing is a mess
+organizar	align the ellipses
+organizar	tidy the crossed arrows
+figura	image of the model for a slide
+figura	download the drawing in high resolution
+figura	png of the model
+calcular	where do I press to run?
+calcular	how do I generate the results?
+calcular	run the model
+relatorioanalise	ready-made text of the results
+relatorioanalise	does it write the results section?
+relatorioanalise	written report for the paper
+replicacao	send everything to another researcher to redo
+replicacao	file with data and code together
+replicacao	the journal asked for replication materials
+salvar	keep my work
+salvar	send the project to my advisor
+salvar	open it on another computer
+seminternet	does it run offline?
+seminternet	does it work on a plane?
+seminternet	what if the internet drops?
+instalar	do I have to download it?
+instalar	is there an app?
+instalar	does it run on a mac?
+celular	does it open on the phone?
+celular	can I use it on a tablet?
+idioma	switch to portuguese
+idioma	change the language
+atalhos	hot keys
+atalhos	list of shortcuts
+videos	is there a video teaching it?
+videos	where are the video tutorials?
+guiada	I never used this, teach me
+guiada	I am new here, where do I begin?
+guiada	is there a step by step?
+exemplos	I want to see a ready one
+exemplos	is there test data?
+exemplos	open a demo model
+smartpls	does it open SmartPLS files?
+smartpls	I come from SmartPLS
+conferir	can I trust the math?
+conferir	do the numbers match R?
+conferir	is the calculation really right?
+rlocal	use the R I already have
+rlocal	connect to my R
+sobre	is it free?
+sobre	who built it?
+sobre	do I have to pay?
+mandu	where does this name come from?
+mandu	who was Mandu Ladino?
+juntar	average of five columns into one
+juntar	create a column with the sum
+filtrar	analyze only the women
+filtrar	leave out who did not finish
+filtrar	use only people over 18
+trocarvalores	turn age into ranges
+trocarvalores	merge two categories
+trocarvalores	recode 1 and 2 into yes and no
+editardado	someone typed 55 instead of 5
+editardado	fix one cell
+editardado	change a value in the spreadsheet
+substituir	more answers arrived, how do I update?
+substituir	swap the file and keep the drawing
+substituir	I collected more people, do I redo everything?
+configurar	change the number of iterations
+configurar	weighting scheme
+configurar	calculation settings
+modelotexto	write the model with syntax
+modelotexto	lavaan syntax
+modelotexto	paste the model as code
+oquefaz	which analyses exist here?
+oquefaz	is it only for PLS?
+oquefaz	list of what it does
+demora	it has been running for ten minutes
+demora	why is it so slow?
+demora	bootstrapping does not end
+chat	are you ChatGPT?
+chat	is someone there answering?
+chat	where do these answers come from?
+privacidade	my data are confidential, is it ok?
+privacidade	the ethics board asks where the data are kept
+privacidade	do you keep what I upload?
+amostra:melhorar	the response rate was terrible
+amostra:melhorar	my sample ended up small
+grupos:relatar	how do I write that the groups differ in the path
+grupos:relatar	report the multigroup comparison
+sem:melhorar	the model is bad overall
+sem:melhorar	nothing passed, what do I fix first?
+nada	how do I bake a chocolate cake
+nada	who won the world cup
+nada	translate this paragraph
+nada	tell me a joke
+nada	what is the meaning of life
+nada	medicine for a headache
+nada	job openings
+nada	best phone to buy
+nada	correct my english
+nada	find papers about leadership
+nada	make up data for me
+nada	create a questionnaire about climate
+ave:melhorar	what is AVE? >> mine did not pass
+htmt:corte	what is HTMT? >> what is the limit?
+bootstrap:fazer	what is bootstrapping? >> where do I run it?
+kruskal:relatar	when do I use kruskal wallis? >> and how do I write it?
+vif:fonte	what is the VIF limit? >> whose is that?
+mediacao:fazer	what is mediation? >> how do I do it here?
+srmr:melhorar	what SRMR is acceptable? >> mine went over that
+anova:ler	how do I run an anova? >> how do I interpret it?
+r2:oque	what is the minimum R²? >> but what is it?

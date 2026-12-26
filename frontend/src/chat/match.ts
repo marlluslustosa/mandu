@@ -14,7 +14,7 @@ export interface Context {
   names?: string[]
 }
 export type Match =
-  | { kind: 'topic'; topic: string; intent: Intent; also?: Intent; verdict?: true; values: number[]; names: string[]; sure: boolean; masked: string }
+  | { kind: 'topic'; topic: string; intent: Intent; also?: Intent; verdict?: true; values: number[]; names: string[]; sure: boolean; masked: string; /** De 0 a 1: quanto a tabela de pesos concorda com o assunto, e a folga do pedido sobre o segundo. */ trust?: { topic: number; intent: number }; /** Outros assuntos possíveis, quando a leitura não é segura. */ doubt?: string[] }
   | { kind: 'difference'; a: string; b: string; key: string | null }
   | { kind: 'choices'; topics: string[] }
   | { kind: 'hello' } | { kind: 'thanks' } 
@@ -250,6 +250,15 @@ const elsewhere: Record<Lang, RegExp> = {
   en: /\b(glmms?|gee|gamlss|tobit|probit|garch|stan|jags|winbugs|openmx|mplus|lifelines|lightgbm|scikit\w*|pandas|matlab|sas|minitab|jamovi|inverse gaussian|risk ratios?|relative risks?|prevalence ratios?|competing risks?|recurrent events?|triple differences?|time varying|with replacement|caliper|friedman|mcnemar|kendall s w|network meta analys[ie]s|multidimensional scaling|wlsmv|lme4|theorem|proof|conditional probability|(gamma|beta|weibull|negative binomial|exponential) distribution|markov chains?|fourier|the following code|explain (this|the) code|fraternal twins?|life table|generalized linear models?|biomarkers?)\b/,
 }
 export function match(question: string, context: Context, lang: Lang): Match {
+  const m = checked(question, context, lang)
+  if (m.kind !== 'topic') return m
+  const likely = guess(question, lang)
+  const p = likely.find((x) => x.topic === m.topic)?.p ?? 0
+  // Abaixo disso o assunto sai errado uma vez em cada quatro: a resposta diz como entendeu e oferece os outros.
+  const doubt = p < 0.6 && m.topic !== context.topic ? likely.filter((x) => x.topic !== m.topic && x.topic !== 'nada' && x.p >= 0.08).slice(0, 2).map((x) => x.topic) : []
+  return { ...m, trust: { topic: p, intent: m.trust?.intent ?? 1 }, ...(doubt.length ? { doubt } : {}) }
+}
+function checked(question: string, context: Context, lang: Lang): Match {
   const m = settle(question, context, lang)
   if (m.kind !== 'topic' && m.kind !== 'difference' && m.kind !== 'choices') return m
   const { rest } = takeNames(question.slice(0, 400), context.names ?? [], indexOf(lang))
@@ -326,6 +335,8 @@ function byWords(question: string, context: Context, lang: Lang): Match {
   const [first, ...others] = guess(question, lang)
   // "Perder peso" e "cozinhar" citam palavras daqui, mas a frase inteira é de outro mundo.
   if (named && everyday.has(named) && first?.topic === 'nada' && first.p >= 0.8) return { kind: 'none' }
+  // Dois assuntos citados na mesma frase: a tabela, quando tem certeza, diz qual é o principal.
+  if (clear && !follows && first && first.topic !== named && first.p >= 0.95 && cards[first.topic] && findTopics(tokens(normalize(question)).map(stem).map((w) => mend(w, lang, indexOf(lang))), indexOf(lang)).some((h) => h.topic === first.topic)) return to(first.topic)
   if (clear || follows) return own
   if (!first) return own
   // "Como escrevo o resultado das hipóteses" é sobre as hipóteses, e não sobre o relatório pronto.
@@ -445,8 +456,8 @@ function attempt(question: string, context: Context, lang: Lang, forced?: string
   // Muita coisa desconhecida em volta de uma palavra só: melhor perguntar que adivinhar.
   if (!forced && topic !== context.topic && !phrase && unknown.length >= 4 && Math.max(0, ...hits.filter((h) => h.topic === topic).map((h) => h.to - h.from)) < 2) return { kind: 'choices', topics: ranked.slice(0, 3).map(([k]) => k) }
   const masked = mask(plain, hits, topic)
-  const { intent, also, verdict: judged } = pickIntent(topic, masked, read, context, found.length > 0, values, lang)
-  return { kind: 'topic', topic, intent, ...(also ? { also } : {}), ...(judged ? { verdict: judged } : {}), values, names: found, sure, masked }
+  const { intent, also, verdict: judged, margin } = pickIntent(topic, masked, read, context, found.length > 0, values, lang)
+  return { kind: 'topic', topic, intent, ...(also ? { also } : {}), ...(judged ? { verdict: judged } : {}), values, names: found, sure, masked, trust: { topic: 0, intent: margin ?? 1 } }
 }
 
 const siblings = new Set(['pearson+spearman', 'ic+valorp', 'alfa+ave', 'alfa+rhoc', 'rhoa+rhoc', 'odds+cox', 'cox+odds', 'efeito+valorp', 'micom+grupos', 'grupos+micom', 'mediacao+moderacao', 'kappa+icc', 'icc+kappa', 'did+propensao', 'fatorial+tri', 'poder+amostra', 'amostra+poder'])
@@ -489,7 +500,7 @@ export function mask(plain: string[], hits: { topic: string; from: number; to: n
 }
 
 /** A intenção pedida e, quando a segunda também é provável, o complemento da resposta. */
-function pickIntent(topic: string, masked: string, read: Map<Intent, number>, context: Context, named: boolean, values: number[], lang: Lang): { intent: Intent; also?: Intent; verdict?: true } {
+function pickIntent(topic: string, masked: string, read: Map<Intent, number>, context: Context, named: boolean, values: number[], lang: Lang): { intent: Intent; also?: Intent; verdict?: true; margin?: number } {
   if (cards[topic].only) return { intent: 'oque' }
   const bare = masked.split(' ').filter((w) => !/^(assunto|e|o|a|os|as|do|da|dos|das|de|no|na|para|and|the|of|for|in|what|about|how|mas|sobre)$/.test(w))
   if (!bare.length && context.intent && context.topic) return { intent: context.intent }
@@ -507,5 +518,5 @@ function pickIntent(topic: string, masked: string, read: Map<Intent, number>, co
   // Quem cita um valor quer saber se ele passa e o que ele diz: vão os dois.
   const [first, second] = [...p].sort((a, b) => b[1] - a[1])
   if (values.length && (first[0] === 'corte' || first[0] === 'ler') && has(topic, 'corte') && has(topic, 'ler')) return { intent: first[0], also: first[0] === 'corte' ? 'ler' : 'corte' }
-  return { intent: first[0], ...(second[1] > 0.12 * first[1] ? { also: second[0] } : {}) }
+  return { intent: first[0], ...(second[1] > 0.12 * first[1] ? { also: second[0] } : {}), margin: 1 - second[1] / (first[1] || 1) }
 }

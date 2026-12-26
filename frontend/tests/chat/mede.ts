@@ -4,7 +4,7 @@ import { match, type Match } from '../../src/chat/match.ts'
 import type { Intent } from '../../src/chat/types.ts'
 
 /** Mede o chat contra um arquivo de perguntas rotuladas. */
-export interface Result { file: string; origin: string; label: string; question: string; got: string; ok: boolean; also: boolean; kind: 'certo' | 'tres' | 'recusa' | 'errado' }
+export interface Result { file: string; origin: string; label: string; question: string; got: string; trust?: { topic: number; intent: number }; doubt?: string[]; ok: boolean; also: boolean; kind: 'certo' | 'tres' | 'recusa' | 'errado' }
 /** Validação cruzada: só as perguntas que ficaram fora do treino. */
 const fold = process.argv.includes('--dobra') ? Number(process.argv[process.argv.indexOf('--dobra') + 1]) : -1
 const names = ['COMP', 'LIKE', 'CUSA', 'CUSL', 'QUAL', 'PERF', 'CSOR', 'ATTR']
@@ -36,21 +36,23 @@ export function measure(path: string): Result[] {
     const wanted = label.split('|').map((x) => (x.startsWith('dif:') ? `dif:${x.slice(4).split('+').sort().join('+')}` : cards[x.split(':')[0]]?.only ? x.split(':')[0] : x))
     const ok = wanted.includes(got) && (m.kind !== 'topic' || has(m.topic, m.intent))
     const also = ok || (m.kind === 'topic' && !!m.also && has(m.topic, m.also) && wanted.includes(`${m.topic}:${m.also}`)) || (m.kind === 'topic' && !!m.verdict && ['corte', 'ler', 'melhorar'].some((k) => wanted.includes(`${m.topic}:${k}`)))
-    out.push({ file: path, also, origin, label, question: asked, got, ok, kind: ok ? 'certo' : m.kind === 'choices' ? 'tres' : m.kind === 'none' ? 'recusa' : 'errado' })
+    out.push({ file: path, also, origin, label, question: asked, got, ...(m.kind === 'topic' ? { trust: m.trust, doubt: m.doubt } : {}), ok, kind: ok ? 'certo' : m.kind === 'choices' ? 'tres' : m.kind === 'none' ? 'recusa' : 'errado' })
   }
   return out
 }
 export function table(rows: Result[]): string {
   const n = (k: Result['kind']) => rows.filter((r) => r.kind === k).length
   const p = (k: Result['kind']) => `${((100 * n(k)) / rows.length).toFixed(1)}%`
-  return `${rows.length} perguntas: certo ${p('certo')}, com o complemento ${((100 * rows.filter((r) => r.also).length) / rows.length).toFixed(1)}%, três botões ${p('tres')}, disse que não sabe ${p('recusa')}, errado ${p('errado')}`
+  return `${rows.length} perguntas: certo ${p('certo')}, com o complemento ${((100 * rows.filter((r) => r.also).length) / rows.length).toFixed(1)}%, três botões ${p('tres')}, disse que não sabe ${p('recusa')}, errado ${p('errado')} (sem aviso ${((100 * rows.filter((r) => r.kind === 'errado' && !r.also && !r.doubt).length) / rows.length).toFixed(1)}%)`
 }
 if (process.argv[1]?.endsWith('mede.ts')) {
   const show = process.argv.includes('--erros')
+  const trust = process.argv.includes('--folga')
   for (const f of process.argv.slice(2).filter((a) => a.endsWith('.tsv'))) {
     const rows = measure(f)
     console.log(f.split('/').pop(), table(rows))
     for (const o of new Set(rows.map((r) => r.origin))) if (o) console.log('   ', o, table(rows.filter((r) => r.origin === o)))
+    if (trust) for (const r of rows) console.log(`@\t${r.kind}\t${r.also ? 1 : 0}\t${r.trust?.topic.toFixed(3) ?? '-'}\t${r.trust?.intent.toFixed(3) ?? '-'}\t${r.label}\t${r.got}\t${r.question}\t${(r.doubt ?? []).join(',')}`)
     if (show) for (const r of rows.filter((x) => !x.ok)) console.log(`${r.also ? ' (compl.)' : ''}  ${r.label}\t→ ${r.got}\t${r.question}`)
   }
 }
