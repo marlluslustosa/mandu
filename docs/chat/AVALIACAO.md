@@ -69,3 +69,18 @@ Groups; nenhuma mensagem foi copiada. O fórum do SmartPLS recusou a leitura aut
 Na `guardada`, o conjunto ficou em 82,7%, antes e depois. O ganho nas 200 equivale a 5 perguntas, dentro da margem de erro.
 Mesmo nas 800 que estudou, o chat acerta 78,6%. Uma tabela com pedaços de palavra, testada em validação cruzada, achou o
 assunto em 69% das vezes, o mesmo que a atual (68,8%). O limite é do método de contar palavras, e não da quantidade de frases.
+
+## Teste com modelo de sentido
+
+O `multilingual-e5-small` foi testado fora da ferramenta, somado às pistas de palavras e ao nome achado pela regra. A versão
+reduzida tem 30 mil pedaços de palavra e pesos em 8 bits, com cerca de 33 MB por estimativa, contra 118 MB da compacta oficial.
+As perguntas que continuam uma conversa ficaram de fora.
+
+| Certo | Chat atual | Reduzido | Completo |
+|---|---|---|---|
+| Dúvidas de aluno (190) | 52,6% | 55,8% | 56,8% |
+| `guardada`, diretas (80) | 92,5% | 90,0% | 90,0% |
+| `guardada`, elípticas (40) | 52,5% | 60,0% | 60,0% |
+| `guardada`, sem continuações (135) | 81,5% | 81,5% | 81,5% |
+
+O ganho fica dentro da margem de erro. O modelo não foi adotado.
