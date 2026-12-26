@@ -1,0 +1,98 @@
+import { abre, desenho as d, enganos, guardar, relatar, tabela, usar } from '../cartoes.mjs'
+export default {
+  titulo: ['Validar um constructo formativo', 'Validate a formative construct'],
+  arquivo: ['analise-de-redundancia', 'redundancy-analysis'],
+  exemplos: ['Qualidade da empresa (n = 344) e afinidade com o influenciador (n = 222)', 'Company quality (n = 344) and match with the influencer (n = 222)'],
+  receitas: ['model:redundancy corp-extended', 'model:redundancy influencer'],
+  antes: ['Vídeos 6 e 34', 'Videos 6 and 34'],
+  objetivo: ['Saber por que o formativo não usa alfa nem AVE, planejar a pergunta geral no questionário e ler a análise de redundância.', 'Know why formative constructs do not use alpha or AVE, plan the overall question in the questionnaire and read the redundancy analysis.'],
+  prepara: async () => {},
+  cenas: [
+    { nome: ['Faltou algum ingrediente?', 'Is an ingredient missing?'], tela: ['cartão com a pergunta.', 'card with the question.'],
+      cartao: abre(['Faltou algum ingrediente?', 'Is an ingredient missing?'], ['Você listou: farinha, ovo e leite', 'You listed: flour, eggs and milk'], ['Alguém prova e diz: “<strong>cadê o açúcar?</strong>”', 'Someone tastes it and says: “<strong>where is the sugar?</strong>”']),
+      falas: [
+        ['Você listou os ingredientes do bolo: farinha, ovo e leite. Parece completo.', 'You listed the ingredients of the cake: flour, eggs and milk. It looks complete.', (t) => t.revela(1)],
+        ['Aí alguém prova e pergunta: cadê o açúcar?', 'Then someone tastes it and asks: where is the sugar?', (t) => t.revela(2)],
+        ['Em um constructo formativo, as perguntas são os ingredientes. Como saber se não faltou nenhum? Peça para alguém provar.', 'In a formative construct, the questions are the ingredients. How do you know none is missing? Ask someone to taste it.'],
+      ] },
+    { nome: ['Por que não o alfa', 'Why not alpha'], tela: ['cartão: reflexivo e formativo, o que cada um confere.', 'card: reflective and formative, what each one checks.'],
+      cartao: (t) => tabela(t.L('Cada tipo tem a sua conferência', 'Each type has its own checks'), t.L(['Tipo', 'Perguntas', 'Conferir'], ['Type', 'Questions', 'Check']), [[t.L('Reflexivo', 'Reflective'), t.L('sintomas parecidos', 'similar symptoms'), t.L('alfa, AVE', 'alpha, AVE')], [t.L('Formativo', 'Formative'), t.L('ingredientes diferentes', 'different ingredients'), t.L('<strong class="lar">redundância</strong>, VIF, pesos', '<strong class="lar">redundancy</strong>, VIF, weights')]]),
+      falas: [
+        ['No reflexivo, as perguntas são parecidas, e por isso o alfa e a AVE funcionam.', 'In the reflective case, the questions are alike, and so alpha and AVE work.', (t) => t.revela(1)],
+        ['No formativo, elas são diferentes de propósito. Um alfa baixo não é defeito. Farinha não precisa combinar com ovo.', 'In the formative case, they are different on purpose. A low alpha is not a flaw. Flour does not have to match eggs.', (t) => t.revela(2)],
+        ['Então a conferência é outra, e começa pela análise de redundância.', 'So the check is another one, and it begins with redundancy analysis.'],
+      ] },
+    { nome: ['A pergunta geral', 'The overall question'], tela: ['cartão: ingredientes apontando para o conceito, e ele para a pergunta geral.', 'card: ingredients pointing at the concept, and the concept at the overall question.'],
+      cartao: (t) => d(t.L('Os ingredientes preveem a opinião geral?', 'Do the ingredients predict the overall opinion?'), 1040, 330, `<defs><marker id="rd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#0f2f36"/></marker></defs>${[t.L('produtos', 'products'), t.L('atendimento', 'service'), t.L('confiança', 'trust')].map((x, i) => `<rect x="20" y="${30 + i * 100}" width="200" height="60" rx="9" fill="#fff" stroke="#1f5c66" stroke-width="3"/><text x="120" y="${68 + i * 100}" text-anchor="middle" font-size="24" fill="#0f2f36">${x}</text><line x1="222" y1="${60 + i * 100}" x2="${i === 1 ? 372 : 392}" y2="${130 + i * 30}" stroke="#0f2f36" stroke-width="4" marker-end="url(#rd)"/>`).join('')}<ellipse cx="490" cy="160" rx="115" ry="60" fill="#e3efef" stroke="#1f5c66" stroke-width="3"/><text x="490" y="169" text-anchor="middle" font-size="27" font-weight="600" fill="#0f2f36">${t.L('Qualidade', 'Quality')}</text><g data-p="1"><line x1="607" y1="160" x2="735" y2="160" stroke="#b45f00" stroke-width="7" marker-end="url(#rd)"/><rect x="740" y="115" width="280" height="90" rx="10" fill="#f9ead2" stroke="#b45f00" stroke-width="3"/><text x="880" y="152" text-anchor="middle" font-size="23" fill="#0f2f36">${t.L('“No geral, a empresa', '“Overall, the company')}</text><text x="880" y="183" text-anchor="middle" font-size="23" fill="#0f2f36">${t.L('tem qualidade”', 'has quality”')}</text></g>`),
+      falas: [
+        ['O provador do bolo é uma pergunta geral. No questionário, além dos itens, você inclui uma frase que resume tudo: no geral, a empresa tem qualidade.', 'The cake taster is an overall question. In the questionnaire, besides the items, you include one sentence that sums it all up: overall, the company has quality.', (t) => t.revela(1)],
+        ['Se os ingredientes, juntos, preveem bem essa resposta, eles cobrem o conceito.', 'If the ingredients, together, predict that answer well, they cover the concept.'],
+        ['O nome vem daí: é a mesma ideia medida duas vezes. Redundante de propósito.', 'Hence the name: it is the same idea measured twice. Redundant on purpose.'],
+      ] },
+    usar([
+      ['Todo constructo <strong>formativo</strong>', 'Every <strong>formative</strong> construct', 'Use em todo constructo formativo. É a primeira conferência dele.', 'Use it for every formative construct. It is its first check.'],
+      ['Planeje a pergunta <strong>antes da coleta</strong>', 'Plan the question <strong>before collecting</strong>', 'E planeje a pergunta geral antes de coletar. Depois da coleta, não dá para voltar.', 'And plan the overall question before collecting. After that, there is no going back.'],
+    ]),
+    { nome: ['Abrir o exemplo', 'Open the example'], tela: ['exemplo da reputação estendida; três campos.', 'extended reputation example; three fields.'],
+      falas: [
+        ['Abro o modelo estendido da reputação. Ele tem conceitos formativos, como a qualidade.', 'I open the extended reputation model. It has formative concepts, such as quality.', (t) => t.receita('model:redundancy corp-extended')],
+        ['Aqui escolho o constructo formativo, QUAL.', 'Here I choose the formative construct, QUAL.', (t) => t.aponta(t.campo(0))],
+        ['E aqui a pergunta geral, que está nos dados, mas não entra no modelo.', 'And here the overall question, which is in the data, but does not go into the model.', (t) => t.aponta(t.campo(1))],
+        ['Iniciar.', 'Start.', (t) => t.inicia()],
+      ] },
+    { nome: ['Um número para olhar', 'One number to look at'], tela: ['tabela, coluna Coeficiente, e Critério.', 'table, Coefficient column, and Criterion.'], segue: true,
+      falas: [
+        ['O resultado é uma linha só. O coeficiente é 0,805.', 'The result is a single row. The coefficient is 0.805.', (t) => t.ve([0, 0, 1])],
+        ['O limite é 0,70. Passou: há validade convergente. Os itens de qualidade cobrem o conceito.', 'The limit is 0.70. It passed: there is convergent validity. The quality items cover the concept.', (t) => t.criterio(0)],
+      ] },
+    { nome: ['A faixa e o R²', 'The range and R²'], tela: ['colunas da faixa e do R².', 'range and R² columns.'], segue: true,
+      falas: [
+        ['A faixa vai de 0,771 a 0,849. Até o valor mais baixo passa do limite. Conclusão segura.', 'The range goes from 0.771 to 0.849. Even the lowest value is above the limit. A safe conclusion.', (t) => t.ve([0, 0, 2], [0, 0, 3])],
+        ['E o R² é 0,648: os itens explicam quase dois terços da opinião geral.', 'And R² is 0.648: the items explain almost two thirds of the overall opinion.', (t) => t.ve([0, 0, 4])],
+        ['É por isso que o limite é 0,70. Ele ao quadrado dá perto de metade: explicar pelo menos metade da opinião geral.', 'That is why the limit is 0.70. Squared, it gives about half: explaining at least half of the overall opinion.'],
+      ] },
+    { nome: ['Um caso mais apertado', 'A closer call'], tela: ['relatório dos influenciadores.', 'influencers report.'], segue: true,
+      falas: [
+        ['Segundo exemplo: a afinidade da pessoa com o influenciador, SIC.', 'Second example: how well the influencer matches the person, SIC.', (t) => t.outra('model:redundancy influencer')],
+        ['O coeficiente é 0,717. Passou, mas raspando.', 'The coefficient is 0.717. It passed, but barely.', (t) => t.ve([0, 0, 1])],
+        ['E a faixa começa em 0,639, abaixo do limite. Eu escreveria que a validade foi atendida, com margem pequena.', 'And the range starts at 0.639, below the limit. I would write that validity was met, by a small margin.', (t) => t.ve([0, 0, 2])],
+      ] },
+    { nome: ['E se não passar?', 'And if it does not pass?'], tela: ['cartão com três saídas.', 'card with three ways out.'],
+      cartao: (t) => tabela(t.L('Abaixo de 0,70', 'Below 0.70'), t.L(['Pode ser', 'O que fazer'], ['It may be', 'What to do']), [[t.L('Faltou ingrediente', 'A missing ingredient'), t.L('volte à teoria e às entrevistas', 'go back to theory and interviews')], [t.L('Pergunta geral ruim', 'A poor overall question'), t.L('ela resume mesmo o conceito?', 'does it really sum up the concept?')], [t.L('O conceito é outro', 'It is another concept'), t.L('mude o nome ou a definição', 'change the name or the definition')]]),
+      falas: [
+        ['E se der abaixo de 0,70? Talvez falte um ingrediente. Volte à teoria e converse com as pessoas.', 'And if it is below 0.70? Maybe an ingredient is missing. Go back to theory and talk to people.', (t) => t.revela(1)],
+        ['Talvez a pergunta geral seja ruim, e não resuma o conceito.', 'Maybe the overall question is poor, and does not sum up the concept.', (t) => t.revela(2)],
+        ['Ou talvez você tenha medido outra coisa. Com os dados prontos, relate como limitação.', 'Or maybe you measured something else. With the data already collected, report it as a limitation.', (t) => t.revela(3)],
+      ] },
+    { nome: ['O que falta conferir', 'What is left to check'], tela: ['cartão com os três passos do formativo.', 'card with the three formative steps.'],
+      cartao: abre(['Os três passos do formativo', 'The three formative steps'], ['1. Redundância: os itens cobrem o conceito?', '1. Redundancy: do the items cover the concept?'], ['2. VIF: dois itens dizem a mesma coisa?', '2. VIF: do two items say the same thing?'], ['3. Pesos: cada item contribui?', '3. Weights: does each item contribute?']),
+      falas: [
+        ['Passar aqui é só o primeiro passo de três.', 'Passing here is only the first step of three.', (t) => t.revela(1)],
+        ['Depois veja o VIF, para saber se dois itens não estão repetidos.', 'Then look at VIF, to know whether two items are not repeated.', (t) => t.revela(2)],
+        ['E, por fim, os pesos com bootstrapping, para saber se cada item contribui. O vídeo de modelo formativo mostra os dois.', 'And, finally, the weights with bootstrapping, to know whether each item contributes. The video on formative models shows both.', (t) => t.revela(3)],
+      ] },
+    relatar([
+      ['O <strong>texto</strong> da pergunta geral', 'The <strong>wording</strong> of the overall question', 'No artigo, mostre o texto da pergunta geral.', 'In the paper, show the wording of the overall question.'],
+      ['Coeficiente, <strong>faixa</strong> e R²', 'Coefficient, <strong>range</strong> and R²', 'Dê o coeficiente, a faixa e o R².', 'Give the coefficient, the range and R².'],
+      ['O limite de <strong>0,70</strong> e a fonte', 'The <strong>0.70</strong> limit and its source', 'E cite o limite de 0,70 com a fonte.', 'And cite the 0.70 limit with its source.'],
+    ]),
+    enganos([
+      ['Relatar <strong>alfa</strong> para um formativo', 'Reporting <strong>alpha</strong> for a formative construct', 'Erro comum: relatar alfa e AVE para um constructo formativo.', 'A common mistake: reporting alpha and AVE for a formative construct.'],
+      ['Pôr a pergunta geral <strong>dentro do modelo</strong>', 'Putting the overall question <strong>inside the model</strong>', 'Outro: colocar a pergunta geral como mais um item. Ela é o provador, não um ingrediente.', 'Another: adding the overall question as one more item. It is the taster, not an ingredient.'],
+    ]),
+    guardar([
+      ['Inclua uma <strong>pergunta geral</strong> no questionário', 'Include an <strong>overall question</strong> in the questionnaire', 'Para guardar. Inclua uma pergunta geral no questionário.', 'To remember. Include an overall question in the questionnaire.'],
+      ['Caminho de <strong>0,70 ou mais</strong>', 'Path of <strong>0.70 or more</strong>', 'O caminho precisa ser de 0,70 ou mais.', 'The path must be 0.70 or more.'],
+      ['Depois, <strong>VIF e pesos</strong>', 'Then, <strong>VIF and weights</strong>', 'E depois ainda faltam o VIF e os pesos.', 'And then there are still VIF and the weights.'],
+    ]),
+  ],
+  fora: {},
+  artigo: ['A validade convergente do constructo formativo qualidade foi avaliada por análise de redundância com uma medida global de item único: o caminho foi de 0,81 (IC 95% [0,77; 0,85]; R² = 0,65; 1.000 subamostras; n = 344), acima do limite de 0,70.', 'Convergent validity of the formative construct quality was assessed by redundancy analysis with a single-item global measure: the path was 0.81 (95% CI [0.77; 0.85]; R² = 0.65; 1,000 subsamples; n = 344), above the 0.70 limit.'],
+  erros: [
+    ['Relatar alfa, confiabilidade composta ou AVE para constructo formativo.', 'Reporting alpha, composite reliability or AVE for a formative construct.'],
+    ['Lembrar da pergunta geral só depois da coleta.', 'Remembering the overall question only after collecting.'],
+    ['Colocar a pergunta geral entre os itens.', 'Putting the overall question among the items.'],
+    ['Parar na redundância e não olhar VIF e pesos.', 'Stopping at redundancy and not looking at VIF and weights.'],
+  ],
+  exercicio: ['Escreva a pergunta geral de um conceito formativo da sua pesquisa. Uma pessoa de fora entenderia?', 'Write the overall question for a formative concept in your study. Would an outsider understand it?'],
+}

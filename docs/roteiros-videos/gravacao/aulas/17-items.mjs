@@ -1,0 +1,100 @@
+import { abre, desenho as d, enganos, guardar, relatar } from '../cartoes.mjs'
+const s = (x0, k) => { let p = ''; for (let i = 0; i <= 60; i++) { const x = -3 + i / 10; p += `${i ? 'L' : 'M'}${60 + i * 9} ${(250 - 200 / (1 + Math.exp(-k * (x - x0)))).toFixed(1)}` } return p }
+export default {
+  titulo: ['Ver se cada pergunta separa as pessoas', 'Seeing whether each question separates people'],
+  arquivo: ['resposta-ao-item', 'item-response'],
+  exemplos: ['12 perguntas de sim ou não sobre raiva (n = 316) e cinco de neuroticismo (n = 2.694)', '12 yes or no questions about anger (n = 316) and five on neuroticism (n = 2,694)'],
+  receitas: ['data:items verbal', 'data:items bfi'],
+  antes: ['Vídeos 15 e 16', 'Videos 15 and 16'],
+  objetivo: ['Entender discriminação e dificuldade, ver em que ponto o conjunto mede melhor e achar perguntas repetidas, com a teoria de resposta ao item.', 'Understand discrimination and difficulty, see where the set measures best and find repeated questions, with item response theory.'],
+  prepara: async () => {},
+  cenas: [
+    { nome: ['Perguntas que não separam ninguém', 'Questions that separate nobody'], tela: ['cartão com a pergunta.', 'card with the question.'],
+      cartao: abre(['Esta pergunta separa quem é de quem não é?', 'Does this question tell people apart?'], ['“Você já ficou com raiva alguma vez?”', '“Have you ever been angry?”'], ['Todo mundo diz sim. Ela não ensina nada.', 'Everyone says yes. It teaches nothing.']),
+      falas: [
+        ['Quero saber quem é mais esquentado. E pergunto: você já ficou com raiva alguma vez?', 'I want to know who has the hottest temper. And I ask: have you ever been angry?', (t) => t.revela(1)],
+        ['Todo mundo diz sim. A pergunta não separa ninguém.', 'Everyone says yes. The question separates nobody.', (t) => t.revela(2)],
+        ['A teoria de resposta ao item olha pergunta por pergunta. É a mesma ideia por trás da nota do ENEM.', 'Item response theory looks at each question. It is the same idea behind many large school exams.'],
+      ] },
+    { nome: ['Discriminação e dificuldade', 'Discrimination and difficulty'], tela: ['cartão com duas curvas em S, uma íngreme e uma suave.', 'card with two S-shaped curves, one steep and one gentle.'],
+      cartao: (t) => `<h1>${t.L('Quem tem mais raiva, diz sim mais vezes', 'The angrier the person, the more often they say yes')}</h1><svg viewBox="0 0 680 310" style="width:100%;max-height:430px"><path d="M60 250H640M60 250V40" stroke="#55646c" stroke-width="3" fill="none"/><path data-p="1" d="${s(0, 4)}" fill="none" stroke="#1f5c66" stroke-width="7"/><path data-p="2" d="${s(0, 0.7)}" fill="none" stroke="#b45f00" stroke-width="7"/><text x="350" y="290" text-anchor="middle" font-size="22">${t.L('raiva da pessoa', 'the person’s anger')}</text><text x="50" y="30" font-size="22">${t.L('chance de dizer sim', 'chance of saying yes')}</text><text data-p="1" x="420" y="75" font-size="22" font-weight="700">${t.L('separa bem', 'separates well')}</text><text data-p="2" x="470" y="160" font-size="22" font-weight="700">${t.L('separa mal', 'separates poorly')}</text></svg><p data-p="3">${t.L('<strong>Discriminação</strong>: a inclinação · <strong>Dificuldade</strong>: onde a chance chega à metade', '<strong>Discrimination</strong>: the slope · <strong>Difficulty</strong>: where the chance reaches one half')}</p>`,
+      falas: [
+        ['Imagine a curva de uma pergunta boa: quem tem pouca raiva quase nunca diz sim, e quem tem muita quase sempre diz.', 'Picture the curve of a good question: people with little anger hardly ever say yes, and those with a lot almost always do.', (t) => t.revela(1)],
+        ['Em uma pergunta fraca, a curva é quase deitada. A resposta não ajuda a adivinhar nada.', 'In a weak question, the curve is almost flat. The answer does not help you guess anything.', (t) => t.revela(2)],
+        ['A inclinação se chama discriminação. E a dificuldade é o ponto em que a pessoa tem metade da chance de dizer sim.', 'The slope is called discrimination. And difficulty is the point at which the person has a one-half chance of saying yes.', (t) => t.revela(3)],
+      ] },
+    { nome: ['Abrir o exemplo', 'Open the example'], tela: ['exemplo de agressão verbal; campo das perguntas; Mais opções.', 'verbal aggression example; questions field; More options.'],
+      falas: [
+        ['O exemplo tem 12 situações. O ônibus não para e você quer xingar? Quer gritar? 316 pessoas disseram sim ou não.', 'The example has 12 situations. The bus does not stop and you want to curse? To shout? 316 people said yes or no.', (t) => t.receita('data:items verbal')],
+        ['Entram só perguntas do mesmo assunto. Na dúvida, faça antes a análise fatorial.', 'Only questions on the same topic go in. If in doubt, run the factor analysis first.', (t) => t.aponta(t.campo(0))],
+        ['Em Mais opções, a discriminação fica em deixar os dados dizerem. A ferramenta testa se cada pergunta merece a sua.', 'Under More options, discrimination stays on letting the data decide. The tool tests whether each question deserves its own.', async (t) => { await t.mais(); await t.aponta(t.campo(1)) }],
+        ['Iniciar.', 'Start.', (t) => t.inicia()],
+      ] },
+    { nome: ['Quais separam melhor', 'Which ones separate best'], tela: ['primeira tabela, coluna Discriminação.', 'first table, Discrimination column.'], segue: true,
+      falas: [
+        ['A campeã é querer repreender quando se perde o trem: discriminação de 2,402. A coluna ao lado traduz: muito alta.', 'The champion is wanting to scold when the train is missed: a discrimination of 2.402. The next column translates it: very high.', (t) => t.ve([0, 4, 1], [0, 4, 3])],
+        ['A mais fraca é querer gritar quando o mercado fecha, com 0,853. Moderada, ainda útil.', 'The weakest is wanting to shout when the store closes, with 0.853. Moderate, still useful.', (t) => t.ve([0, 8, 1], [0, 8, 3])],
+        ['Abaixo de 0,64 seria baixa, e a pergunta mereceria revisão.', 'Below 0.64 would be low, and the question would deserve a review.', (t) => t.criterio(0)],
+      ] },
+    { nome: ['Quais são mais difíceis', 'Which ones are harder'], tela: ['coluna Dificuldade.', 'Difficulty column.'], segue: true,
+      falas: [
+        ['Difícil, aqui, não é prova. É o quanto de raiva a pessoa precisa ter para dizer sim. Zero é a pessoa média.', 'Difficult, here, is not about an exam. It is how much anger a person needs to say yes. Zero is the average person.', (t) => t.ve([0, 0, 4])],
+        ['Querer xingar ao perder o trem tem −1,04. Até gente calma diz sim.', 'Wanting to curse when missing the train has −1.04. Even calm people say yes.', (t) => t.ve([0, 3, 4])],
+        ['Querer gritar no mercado tem 1,54. Só quem tem bem mais raiva que a média.', 'Wanting to shout at the store has 1.54. Only people much angrier than average.', (t) => t.ve([0, 8, 4])],
+        ['Uma boa escala tem de tudo: perguntas fáceis, médias e difíceis.', 'A good scale has a bit of everything: easy, medium and hard questions.'],
+      ] },
+    { nome: ['Onde o conjunto mede melhor', 'Where the set measures best'], tela: ['tabela O conjunto mede bem e gráfico da informação.', 'Does the set measure well table and information chart.'], segue: true,
+      falas: [
+        ['Juntando tudo, a confiabilidade dos escores é 0,799.', 'All together, the reliability of the scores is 0.799.', (t) => t.ve([1, 0, 1])],
+        ['E o gráfico mostra para quem o conjunto mede melhor. O pico fica em −0,4, um pouco abaixo da média.', 'And the chart shows for whom the set measures best. The peak is at −0.4, a little below average.', (t) => t.aponta(t.fig(0))],
+        ['Nas pontas, a curva cai. Para pessoas muito calmas ou muito explosivas, este questionário enxerga mal.', 'At the ends, the curve drops. For people who are very calm or very explosive, this questionnaire sees poorly.'],
+      ] },
+    { nome: ['Perguntas parecidas demais', 'Questions that are too alike'], tela: ['tabela Há perguntas parecidas demais.', 'Are there questions that are too alike table.'], segue: true,
+      falas: [
+        ['A última tabela procura perguntas repetidas. Querer gritar no ônibus e querer gritar no trem ficaram com 27,9, acima do limite de 14,0.', 'The last table looks for repeated questions. Wanting to shout on the bus and wanting to shout on the train came out at 27.9, above the limit of 14.0.', (t) => t.ve([3, 0, 1], [3, 0, 2])],
+        ['As duas estão mais ligadas do que a raiva explica. Quem grita, grita em qualquer lugar. Gritar é quase um assunto à parte.', 'The two are more linked than anger explains. People who shout do so anywhere. Shouting is almost a topic of its own.', (t) => t.conselho(0)],
+        ['Se precisar encurtar o questionário, comece por aqui: fique com uma das duas.', 'If you need to shorten the questionnaire, start here: keep one of the two.'],
+      ] },
+    { nome: ['A mesma discriminação para todas?', 'The same discrimination for all?'], tela: ['abrir a primeira dobra: teste entre os dois modelos.', 'open the first fold: test between the two models.'], segue: true,
+      falas: [
+        ['E aquela opção que deixamos com os dados? Ela aparece aqui.', 'And that option we left to the data? It shows up here.', async (t) => { await t.dobra(0); await t.aponta(t.tab(2).locator('thead')) }],
+        ['O valor-p é 0,002. As perguntas não têm todas a mesma força, então cada uma ficou com a sua.', 'The p-value is 0.002. The questions do not all have the same strength, so each one kept its own.', (t) => t.ve([2, 0, 3])],
+        ['Quando a força é igual para todas, o modelo tem nome próprio: Rasch. É mais simples, e basta somar as respostas.', 'When the strength is the same for all, the model has its own name: Rasch. It is simpler, and adding up the answers is enough.'],
+      ] },
+    { nome: ['Respostas de 1 a 6', 'Answers from 1 to 6'], tela: ['relatório das cinco perguntas de neuroticismo, colunas de limites.', 'five neuroticism questions report, threshold columns.'], segue: true,
+      falas: [
+        ['E se a resposta não for sim ou não? Aqui estão as cinco perguntas de neuroticismo, de 1 a 6.', 'What if the answer is not yes or no? Here are the five neuroticism questions, from 1 to 6.', async (t) => { await t.outra('data:items bfi'); await t.aponta(t.tab(0).locator('thead')) }],
+        ['A dificuldade vira cinco limites, um para cada degrau entre uma resposta e a seguinte.', 'Difficulty becomes five thresholds, one for each step between one answer and the next.', (t) => t.ve([0, 0, 4], [0, 0, 8])],
+        ['N1 separa muito, com 3,136. N5, a do pânico, separa menos, com 1,116.', 'N1 separates a lot, with 3.136. N5, the one on panic, separates less, with 1.116.', (t) => t.ve([0, 0, 1], [0, 4, 1])],
+        ['Mas N1 e N2 estão ligadas demais: irritar-se fácil e ficar bravo fácil dizem quase a mesma coisa.', 'But N1 and N2 are too closely linked: getting angry easily and getting irritated easily say almost the same thing.', (t) => t.ve([3, 0, 1], [3, 0, 2])],
+      ] },
+    { nome: ['Quando usar', 'When to use it'], tela: ['último item de "O que fazer".', 'last item in "What to do".'], segue: true,
+      falas: [
+        ['Quando usar? Para criar, encurtar ou revisar uma escala. Para só somar perguntas já conhecidas, a confiabilidade resolve.', 'When should you use it? To create, shorten or review a scale. To simply add up well-known questions, reliability will do.', (t) => t.conselho(1)],
+        ['E lembre: ela supõe um assunto só. Se houver dois, os números saem, mas não querem dizer nada.', 'And remember: it assumes a single topic. If there are two, the numbers come out, but they mean nothing.'],
+      ] },
+    relatar([
+      ["Qual modelo: <strong>Rasch ou dois parâmetros</strong>", "Which model: <strong>Rasch or two parameters</strong>", "No artigo, conte qual modelo ficou: o de Rasch ou o de dois parâmetros, e o teste que decidiu.", "In the paper, say which model was kept: Rasch or two parameters, and the test that decided it."],
+      ["Discriminação e dificuldade de cada pergunta", "Discrimination and difficulty of each question", "Mostre a discriminação e a dificuldade de cada pergunta, em uma tabela.", "Show the discrimination and the difficulty of each question, in a table."],
+      ["O gráfico da <strong>informação</strong>", "The <strong>information</strong> chart", "E use o gráfico da informação para dizer para quem a escala mede bem.", "And use the information chart to say for whom the scale measures well."],
+    ]),
+    enganos([
+      ["Escala só com perguntas fáceis", "A scale with only easy questions", "Erro comum: montar uma escala só com perguntas fáceis. Ela não distingue quem tem muito de quem tem muitíssimo.", "A common mistake: building a scale with only easy questions. It cannot tell those who have a lot from those who have a great deal."],
+      ["Poucas pessoas", "Few people", "Outro: usar com poucas dezenas de pessoas. Os números saem, mas o erro-padrão é enorme.", "Another: using it with a few dozen people. The numbers come out, but the standard error is huge."],
+    ]),
+    guardar([
+      ['<strong>Discriminação</strong>: o quanto a pergunta separa', '<strong>Discrimination</strong>: how well the question separates', 'Para guardar. Discriminação é o quanto a pergunta separa as pessoas.', 'To remember. Discrimination is how well the question separates people.'],
+      ['<strong>Dificuldade</strong>: para quem ela serve', '<strong>Difficulty</strong>: for whom it works', 'Dificuldade diz para quem ela serve.', 'Difficulty tells for whom it works.'],
+      ['Misture perguntas <strong>fáceis e difíceis</strong>', 'Mix <strong>easy and hard</strong> questions', 'Misture perguntas fáceis e difíceis.', 'Mix easy and hard questions.'],
+      ['Ligadas demais: talvez <strong>uma baste</strong>', 'Too closely linked: perhaps <strong>one is enough</strong>', 'E, quando duas são parecidas demais, talvez uma baste.', 'And when two are too alike, perhaps one is enough.'],
+    ], ['No próximo vídeo, a pergunta é outra: ela funciona igual para homens e mulheres?', 'In the next video, the question is another one: does it work the same for men and women?']),
+  ],
+  artigo: ['Os 12 itens foram analisados pelo modelo logístico de dois parâmetros (n = 316). A discriminação ficou entre 0,85 e 2,40, e a dificuldade, entre −1,04 e 1,54. O modelo com discriminação própria ajustou-se melhor que o de discriminação comum (χ² = 30,05; gl = 11; p = 0,002). Dois pares de itens mostraram dependência local.', 'The 12 items were analysed with the two-parameter logistic model (n = 316). Discrimination was between 0.85 and 2.40, and difficulty between −1.04 and 1.54. The model with one discrimination per item fitted better than the one with a common discrimination (χ² = 30.05; df = 11; p = 0.002). Two pairs of items showed local dependence.'],
+  erros: [
+    ['Misturar assuntos diferentes no mesmo conjunto.', 'Mixing different topics in the same set.'],
+    ['Achar que pergunta difícil é pergunta ruim.', 'Thinking that a hard question is a bad question.'],
+    ['Ignorar o aviso de perguntas parecidas demais.', 'Ignoring the warning about questions that are too alike.'],
+    ['Usar com poucas dezenas de pessoas.', 'Using it with just a few dozen people.'],
+  ],
+  exercicio: ['Tire uma das duas perguntas ligadas demais e rode de novo. A confiabilidade caiu muito?', 'Remove one of the two questions that are too closely linked and run it again. Did reliability drop much?'],
+}

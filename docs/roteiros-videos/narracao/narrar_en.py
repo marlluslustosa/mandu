@@ -22,6 +22,10 @@ ESPERA = {
 }
 DIGITOS = "zero one two three four five six seven eight nine".split()
 SIGLAS = [
+    (r"\b([NEACO])(\d)\b", r"\1 \2"),
+    (r"\bMandu\b", "Mandoo"), (r"\bNCA\b", "N C A"), (r"\bCTA\b", "C T A"), (r"\bFIMIX\b", "fee mix"), (r"\bQCA\b", "Q C A"), (r"\bCB-SEM\b", "C B sem"),
+    (r"\bROC\b", "R O C"), (r"\bDIF\b", "diff"), (r"\bICC\b", "I C C"), (r"\bRMSEA\b", "R M S E A"), (r"\bCFI\b", "C F I"), (r"\bTLI\b", "T L I"),
+    (r"\bSRMR\b", "S R M R"), (r"\bAUC\b", "A U C"), (r"\bAIC\b", "A I C"), (r"\bBIC\b", "B I C"), (r"\bDOI\b", "D O I"), (r"\bIQ\b", "I Q"),
     (r"\bcorp_rep_data\b", "corp rep data"), (r"\bmydata\b", "my data"), (r"\bqual_global\b", "qual global"),
     (r"\bcomp_(\d)", r"comp \1"), (r"\bcusl_(\d)", r"C U S L \1"), (r"\bqual_(\d)", r"qual \1"),
     (r"\bPLS-SEM\b", "P L S sem"), (r"\bPLSpredict\b", "P L S predict"), (r"\bSmartPLS\b", "Smart P L S"),
@@ -43,7 +47,9 @@ def decimal(m: re.Match) -> str:
 
 
 def extenso(n: int) -> str:
-    """Inteiros até 999: em algarismos, a voz às vezes erra (344, 71)."""
+    """Inteiros até 999.999: em algarismos, a voz às vezes erra (344, 71)."""
+    if n >= 1000:
+        return f"{extenso(n // 1000)} thousand" + (f" {extenso(n % 1000)}" if n % 1000 else "")
     if n < 20:
         return (DIGITOS + "ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split())[n]
     if n < 100:
@@ -52,11 +58,14 @@ def extenso(n: int) -> str:
 
 
 def falado(texto: str) -> str:
+    texto = re.sub(r"[−-](?=\d)(?<!\w[−-])", "minus ", texto)
     for padrao, som in SIGLAS:
         texto = re.sub(padrao, som, texto)
+    texto = re.sub(r"(?<=\d),(?=\d{3}\b)", "", texto)
     texto = re.sub(r"(\d+)\.(\d+)(%?)", decimal, texto)
     texto = re.sub(r"(\d+)%", r"\1 percent", texto).replace('"', "")
-    return re.sub(r"(?<![\w.,])\d{1,3}(?!\w|[.,]\d)", lambda m: extenso(int(m[0])), texto)
+    # Anos (1900 a 2099) ficam em algarismos: a voz os lê como anos.
+    return re.sub(r"(?<![\w.,])(?!(?:19|20)\d\d\b)\d{1,6}(?!\w|[.,]\d)", lambda m: extenso(int(m[0])), texto)
 
 
 def espera(numero: str, cena: int, frase: str) -> float:
@@ -64,7 +73,7 @@ def espera(numero: str, cena: int, frase: str) -> float:
 
 
 def cenas(numero: str) -> tuple[str, list[str]]:
-    arquivo = next(RAIZ.glob(f"0{numero}-*.md"))
+    arquivo = next(RAIZ.glob(f"{numero.zfill(2)}-*.md"))
     falas = []
     for parte in re.split(r"^### Scene ", arquivo.read_text(encoding="utf-8"), flags=re.M)[1:]:
         linhas = [l[1:].strip() for l in parte.split("\n## ")[0].split("\n") if l.startswith(">")]

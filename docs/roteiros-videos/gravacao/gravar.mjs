@@ -8,15 +8,32 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
+import { completa } from './cartoes.mjs'
 
 const en = process.argv.includes('--en'), PT = (pt, ingles) => (en ? ingles : pt)
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), SITE_ = path.resolve(AQUI, '../../../frontend'), RAIZ = path.join(AQUI, '..', PT('', 'en'))
 const { chromium } = createRequire(`${SITE_}/package.json`)('@playwright/test')
 const numero = process.argv[2], ensaio = process.argv.includes('--ensaio')
-const nome = fs.readdirSync(RAIZ).find((f) => f.startsWith(`0${numero}-`) && f.endsWith('.md')).slice(0, -3)
+const nome = fs.readdirSync(RAIZ).find((f) => f.startsWith(`${numero.padStart(2, '0')}-`) && f.endsWith('.md')).slice(0, -3)
 const URL_ = process.env.PLSWEB_URL ?? 'http://127.0.0.1:5187/'
-const falas = JSON.parse(fs.readFileSync(`${RAIZ}/audio/${nome}/falas.json`)), dur = JSON.parse(fs.readFileSync(`${RAIZ}/audio/${nome}/duracoes.json`))
-const { default: roteiro } = await import(`./cenas${PT('', '-en')}/${numero}.mjs`)
+// Até o 9, um arquivo de cliques por idioma; do 10 em diante, uma aula para os dois.
+const aula = +numero > 9 ? completa((await import(`./aulas/${fs.readdirSync(`${AQUI}/aulas`).find((f) => f.startsWith(`${numero}-`) && f.endsWith('.mjs'))}`)).default, numero) : null
+const quantas = (s) => s.replace(/"/g, '').split(/(?<=[.?!])\s+/).filter(Boolean).length
+const frases = (s) => s.split(/(?<=[.?!]"?)\s+/).filter(Boolean)
+// O ensaio de uma aula não precisa da voz: basta o texto.
+const [falas, dur] = aula && ensaio ? [aula.cenas.map((c) => ({ texto: '', marcas: [], legendas: c.falas.flatMap((f) => frases(f[PT(0, 1)]).map((x) => [0, 0, x])) })), aula.cenas.map(() => 0)]
+  : ['falas', 'duracoes'].map((x) => JSON.parse(fs.readFileSync(`${RAIZ}/audio/${nome}/${x}.json`)))
+const roteiro = !aula ? (await import(`./cenas${PT('', '-en')}/${numero}.mjs`)).default : {
+  prepara: aula.prepara,
+  cenas: aula.cenas.map((c) => async (t) => {
+    if (c.cartao) await t.cartao(typeof c.cartao === 'function' ? c.cartao(t) : c.cartao)
+    else if (!c.segue) await t.fecha()
+    let k = 0
+    for (const f of c.falas) { if (f[2]) { dito = f[PT(0, 1)]; await t.frase(k, f[3]); await f[2](t) } k += quantas(f[PT(0, 1)]) }
+    if (!ensaio && k !== falas[cena].legendas.length) throw new Error(`${k} frases na aula e ${falas[cena].legendas.length} na voz`)
+  }),
+}
+let dito = ''
 const TMP = process.env.VIDEO_TMP ?? `${RAIZ}/video/tmp`, FOTOS = `${TMP}/fotos-${numero}`, QUADROS = `${TMP}/quadros-${numero}`
 for (const d of [`${RAIZ}/video`, ...(ensaio ? [FOTOS] : [QUADROS])]) { if (d !== `${RAIZ}/video`) fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true }) }
 
@@ -27,7 +44,7 @@ await contexto.addInitScript({ path: `${AQUI}/pagina.js` })
 // Mostra o botão ▶ como ficará depois de publicado, com a duração, e não “Vídeo em breve”.
 await contexto.route('**/videos.json', (r) => {
   const v = JSON.parse(fs.readFileSync(`${SITE_}/public/videos.json`))
-  for (const f of fs.readdirSync(`${RAIZ}/audio`, { withFileTypes: true }).filter((x) => x.isDirectory())) {
+  for (const f of fs.readdirSync(`${RAIZ}/audio`, { withFileTypes: true }).filter((x) => x.isDirectory() && fs.existsSync(`${RAIZ}/audio/${x.name}/duracoes.json`))) {
     const s = JSON.parse(fs.readFileSync(`${RAIZ}/audio/${f.name}/duracoes.json`)).reduce((a, b) => a + b + 1, 0), alvo = v[f.name.split('-')[1]]?.[PT('pt', 'en')]
     if (alvo) Object.assign(alvo, { url: 'https://youtu.be/video', duration: `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` })
   }
@@ -54,6 +71,9 @@ const t = {
   p, ensaio, URL: URL_, SITE: PT('https://endereço-da-ferramenta/', 'https://address-of-the-tool/'), RAIZ, TMP,
   /** Espera a voz chegar à n-ésima ocorrência do texto (adianto em segundos). */
   ate: async (texto, n = 1, adianto = 0.35) => { const s = instante(texto, n), atraso = (agora() - inicio - ATRASO) / 1000 - s; if (!ensaio && atraso > 1.2) console.log(`   atrasado ${atraso.toFixed(1)} s em “${texto}”`); await dorme(ensaio ? 30 : inicio + ATRASO + (s - adianto) * 1000 - agora()) },
+  /** Espera o começo da frase k da cena (adianto em segundos). */
+  frase: async (k, adianto = 0.3) => { const s = falas[cena].legendas[k][0], atraso = (agora() - inicio - ATRASO) / 1000 - s; if (!ensaio && atraso > 1.5) console.log(`   atrasado ${atraso.toFixed(1)} s na frase ${k + 1}`); await dorme(ensaio ? 30 : inicio + ATRASO + (s - adianto) * 1000 - agora()) },
+  L: PT, en,
   async corta(f) {
     if (ensaio || cortando) return f()
     const de = Date.now()
@@ -75,7 +95,9 @@ const t = {
     await alvo.waitFor()
     await alvo.evaluate((e) => { const r = window.__video.real(e); let some = false; for (let q = e.parentElement; q && q !== document.body; q = q.parentElement) if (/auto|scroll/.test(getComputedStyle(q).overflowY)) { const w = window.__video.real(q); some ||= r.h < w.h && (r.y < w.y - 1 || r.y + r.h > w.y + w.h + 1) } if (some || r.y < 60 || r.y + r.h > innerHeight - 70 || r.x < 0 || r.x + r.w > innerWidth) e.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' }) })
     await dorme(ensaio ? 500 : 350)
-    const b = await alvo.boundingBox()
+    // Em página comprida, a rolagem demora mais: só segue quando o alvo para.
+    let b = await alvo.boundingBox()
+    for (let k = 0; k < 40; k++) { await dorme(60); const c = await alvo.boundingBox(); const parou = b && c && Math.abs(c.y - b.y) < 0.5 && Math.abs(c.x - b.x) < 0.5; b = c; if (parou) break }
     return [b.x + b.width / 2, b.y + b.height / 2, b]
   },
   async clica(alvo, o = {}) { await t.limpa(); const [x, y] = await t.centro(alvo); await t.move(x, y); await dorme(ensaio ? 20 : 180); if (o.shift) await p.keyboard.down('Shift'); await p.mouse.click(x, y, { button: o.botao ?? 'left' }); if (o.shift) await p.keyboard.up('Shift') },
@@ -84,6 +106,12 @@ const t = {
     await V('limpa')
     await t.centro(alvos[0])
     const h = []
+    // No ensaio, confere se o número circulado é o que a frase diz (só nas aulas do 10 em diante).
+    if (ensaio && dito) for (const a of alvos) {
+      const [tipo, texto] = await a.evaluate((e) => [e.tagName, e.textContent.trim()])
+      const n = tipo === 'TD' && texto.match(/[−-]?\d[\d.,]*/)?.[0]
+      if (n && !dito.replace(/-(?=\d)/g, '−').includes(n.replace(/[.,]$/, ''))) console.log(`   ANEL cena ${cena + 1}: circulou “${texto}” e disse “${dito}”`)
+    }
     for (const a of alvos) { h.push(await a.elementHandle()); await a.evaluate((e) => window.__video.anel(e)) }
     const b = await p.evaluate((e) => window.__video.foca(e), h)
     await t.move(b.x + Math.min(b.w + 14, 420), Math.min(b.y + b.h + 12, 790))
@@ -118,6 +146,28 @@ const t = {
     if (semente) await t.digita(p.getByLabel(/Semente|Random seed/), String(semente))
     await t.seg(0.5); await t.clica(t.botao(PT('Iniciar', 'Start'))); await t.seg(1); if (espera) await t.corta(() => t.feito(PT('Significância dos caminhos', 'Path significance')))
   },
+  // Relatório das outras análises: tudo pela posição, que é igual nos dois idiomas.
+  conselho: (...k) => t.aponta(...k.map((i) => p.locator('section.advice li').nth(i))),
+  criterio: (k) => t.aponta(p.locator('section.criteria li').nth(k)),
+  tab: (k) => p.locator('.report-body .report-table').nth(k),
+  fig: (k = 0) => p.locator('.report-body figure').nth(k).locator('.chart-area').first(),
+  /** Célula: tabela, linha (posição ou começo do nome) e coluna (0 é o nome). */
+  c: (k, l, col) => (typeof l === 'number' ? t.tab(k).locator('tbody tr').nth(l) : t.tab(k).locator('tbody tr').filter({ has: p.locator('th,td').first().and(p.locator(`:text("${l}")`)) }).first()).locator('th,td').nth(col),
+  ve: (...x) => t.aponta(...x.map((a) => t.c(...a))),
+  dobra: async (k) => { await t.clica(p.locator('.report-body details.more > summary').nth(k)); await t.seg(0.3) },
+  campo: (k) => t.dialogo().locator('.field').nth(k),
+  mais: async () => { await t.clica(t.dialogo().locator('details.more > summary').first()); await t.seg(0.4) },
+  /** Na página inicial, mostra a lista de exemplos, abre o tema e clica no exemplo. */
+  async receita(id) {
+    const b = p.locator(`.start-gallery [data-recipe="${id}"]`), d = p.locator('.start-gallery details').filter({ has: p.locator(`[data-recipe="${id}"]`) })
+    if (!(await d.evaluate((e) => e.open))) { await t.clica(d.locator('summary')); await t.seg(0.5) }
+    await t.aponta(b); await t.seg(0.6); await t.clica(b); await t.dialogo().waitFor(); await t.seg(0.4)
+  },
+  /** Começa a análise e corta a espera. */
+  async inicia() { await t.clica(t.dialogo().getByRole('button', { name: PT('Iniciar', 'Start'), exact: true })); await t.seg(0.5); await t.corta(async () => { await p.locator('.job').waitFor({ state: 'detached', timeout: 150000 }); await p.locator('.report-body h1').waitFor({ timeout: 60000 }); await dorme(500) }) },
+  /** Tudo de uma vez, sem mostrar: para o segundo exemplo. */
+  outra: (id) => t.corta(async () => { await t.limpa(); await t.inicio(); const b = p.locator(`.start-gallery [data-recipe="${id}"]`); await b.evaluate((e) => e.click()); await t.dialogo().waitFor(); await t.dialogo().getByRole('button', { name: PT('Iniciar', 'Start'), exact: true }).click(); await t.dialogo().waitFor({ state: 'detached' }); await dorme(400); await p.locator('.job').waitFor({ state: 'detached', timeout: 150000 }); await p.locator('.report-body h1').waitFor({ timeout: 60000 }); await dorme(500) }),
+  revelar: (n) => () => t.revela(n),
   async feito(titulo) { await p.getByRole('heading', { name: titulo, exact: true, level: 1 }).waitFor({ timeout: 90000 }); await p.locator('.job').waitFor({ state: 'detached', timeout: 90000 }); await dorme(300) },
 }
 
@@ -147,7 +197,7 @@ if (!ensaio) {
 const inicios = []
 for (cena = 0; cena < dur.length; cena++) {
   inicio = agora(); inicios.push(inicio - t0)
-  try { await roteiro.cenas[cena](t) } catch (e) { falhas.push(`cena ${cena + 1}: ${e.message.split('\n').slice(0, 3).join(' ')}`); if (ensaio) await p.screenshot({ path: `${FOTOS}/${String(cena + 1).padStart(2, '0')}-FALHA.png` }) }
+  try { await roteiro.cenas[cena](t) } catch (e) { falhas.push(`cena ${cena + 1}: ${e.message.split('\n').slice(0, 3).join(' ')}`); if (ensaio) { await p.screenshot({ path: `${FOTOS}/${String(cena + 1).padStart(2, '0')}-FALHA.png` }); p.setDefaultTimeout(3000) } }
   const gasto = (agora() - inicio) / 1000
   if (ensaio) { await dorme(250); await p.screenshot({ path: `${FOTOS}/${String(cena + 1).padStart(2, '0')}.png` }) }
   else await dorme(inicio + ATRASO + dur[cena] * 1000 + (FOLGA - 600) - agora())
@@ -183,3 +233,4 @@ fs.writeFileSync(saida.replace('.mp4', '.srt'), srt)
 const titulos = [...fs.readFileSync(`${RAIZ}/${nome}.md`, 'utf8').matchAll(/^### (?:Cena|Scene) \d+\. (.*?)(?: · .*)?$/gm)].map((m) => m[1])
 fs.writeFileSync(saida.replace('.mp4', '.capitulos.txt'), titulos.map((x, i) => `${Math.floor(inicios[i] / 60000)}:${String(Math.floor(inicios[i] / 1000) % 60).padStart(2, '0')} ${x}`).join('\n') + '\n')
 console.log('PRONTO', saida, (total / 60000).toFixed(1), 'min', quadros.length, 'quadros')
+if (falhas.length || erros.length) process.exit(1)

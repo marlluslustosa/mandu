@@ -1,0 +1,95 @@
+import { abre, desenho as d, enganos, guardar, relatar, usar } from '../cartoes.mjs'
+export default {
+  titulo: ['Procurar uma causa escondida', 'Look for a hidden cause'],
+  arquivo: ['endogeneidade', 'endogeneity'],
+  exemplos: ['Satisfação de clientes de celular (n = 250) e influenciadores (n = 222)', 'Satisfaction of mobile phone customers (n = 250) and influencers (n = 222)'],
+  receitas: ['model:copula ecsi', 'model:copula influencer'],
+  antes: ['Vídeo 23', 'Video 23'],
+  objetivo: ['Entender o que é endogeneidade, saber quando o teste das cópulas funciona, ler o sinal e escrever com honestidade quando os dados não permitem saber.', 'Understand what endogeneity is, know when the copula test works, read the sign and write honestly when the data do not allow you to know.'],
+  prepara: async () => {},
+  cenas: [
+    { nome: ['Quem puxou os dois?', 'Who pulled both?'], tela: ['cartão com a pergunta.', 'card with the question.'],
+      cartao: abre(['O remédio é que curou?', 'Was it the medicine that cured?'], ['Quem toma vitamina adoece menos', 'People who take vitamins get ill less'], ['Mas quem toma vitamina também <strong>dorme bem e faz exercício</strong>', 'But people who take vitamins also <strong>sleep well and exercise</strong>']),
+      falas: [
+        ['Quem toma vitamina adoece menos. Foi a vitamina?', 'People who take vitamins get ill less. Was it the vitamins?', (t) => t.revela(1)],
+        ['Talvez não. Quem toma vitamina costuma também dormir bem e fazer exercício. Uma coisa que você não mediu puxa as duas.', 'Maybe not. People who take vitamins also tend to sleep well and exercise. Something you did not measure pulls both.', (t) => t.revela(2)],
+        ['Quando isso acontece, o caminho do seu modelo sai errado. O nome técnico é endogeneidade.', 'When that happens, the path in your model comes out wrong. The technical name is endogeneity.'],
+      ] },
+    { nome: ['A causa que ficou de fora', 'The cause left out'], tela: ['cartão: causa escondida apontando para as duas variáveis.', 'card: hidden cause pointing at both variables.'],
+      cartao: (t) => d(t.L('O que você não vê entra no número', 'What you do not see gets into the number'), 900, 340, `<defs><marker id="en" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#0f2f36"/></marker><marker id="en2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#8c2f2f"/></marker></defs><ellipse cx="170" cy="260" rx="130" ry="52" fill="#e3efef" stroke="#1f5c66" stroke-width="3"/><text x="170" y="269" text-anchor="middle" font-size="26" fill="#0f2f36">${t.L('Imagem', 'Image')}</text><ellipse cx="730" cy="260" rx="130" ry="52" fill="#e3efef" stroke="#1f5c66" stroke-width="3"/><text x="730" y="269" text-anchor="middle" font-size="26" fill="#0f2f36">${t.L('Expectativa', 'Expectation')}</text><line x1="303" y1="260" x2="595" y2="260" stroke="#0f2f36" stroke-width="6" marker-end="url(#en)"/><g data-p="1"><ellipse cx="450" cy="65" rx="170" ry="50" fill="#fff" stroke="#8c2f2f" stroke-width="3" stroke-dasharray="12 8"/><text x="450" y="74" text-anchor="middle" font-size="25" fill="#8c2f2f">${t.L('propaganda que viu', 'adverts they saw')}</text><line x1="330" y1="102" x2="215" y2="205" stroke="#8c2f2f" stroke-width="5" marker-end="url(#en2)"/><line x1="570" y1="102" x2="685" y2="205" stroke="#8c2f2f" stroke-width="5" marker-end="url(#en2)"/></g>`),
+      falas: [
+        ['No modelo, a imagem da empresa aumenta a expectativa do cliente.', 'In the model, the company image raises the customer’s expectation.'],
+        ['Mas e se a propaganda aumentou as duas? O seu número fica inflado, e você não vê por quê.', 'But what if advertising raised both? Your number is inflated, and you do not see why.', (t) => t.revela(1)],
+        ['A cópula gaussiana procura esse rastro dentro dos próprios dados, sem precisar medir a causa escondida.', 'The Gaussian copula looks for that trace within the data themselves, without having to measure the hidden cause.'],
+      ] },
+    usar([
+      ['Verificação de <strong>robustez</strong>', 'A <strong>robustness</strong> check', 'Use como verificação de robustez, quando você quer sustentar um caminho como efeito.', 'Use it as a robustness check, when you want to defend a path as an effect.'],
+      ['Amostra <strong>grande</strong> e origem <strong>torta</strong>', '<strong>Large</strong> sample and a <strong>skewed</strong> source', 'Ela só funciona com amostra grande e com uma causa de distribuição bem torta. Se for parecida com a curva normal, o método não enxerga nada.', 'It only works with a large sample and with a clearly skewed cause. If it looks like the normal curve, the method sees nothing.'],
+    ]),
+    { nome: ['Abrir o exemplo', 'Open the example'], tela: ['exemplo da satisfação; Subamostras.', 'satisfaction example; Subsamples.'],
+      falas: [
+        ['Abro o exemplo dos clientes de celular. A ferramenta vai testar todos os caminhos.', 'I open the mobile phone customers example. The tool will test every path.', (t) => t.receita('model:copula ecsi')],
+        ['Iniciar.', 'Start.', (t) => t.inicia()],
+      ] },
+    { nome: ['Primeiro: o teste funciona aqui?', 'First: does the test work here?'], tela: ['tabela 1, colunas Assimetria e Força do teste.', 'table 1, Skewness and Strength of the test columns.'], segue: true,
+      falas: [
+        ['A ferramenta começa pela pergunta que muita gente pula: este teste funciona com os meus dados?', 'The tool begins with the question many people skip: does this test work with my data?', (t) => t.aponta(t.tab(0).locator('thead'))],
+        ['A imagem tem assimetria de −0,40. Quase simétrica. Com 250 casos, a força do teste é fraca.', 'Image has a skewness of −0.40. Almost symmetric. With 250 cases, the strength of the test is weak.', (t) => t.ve([0, 0, 1], [0, 0, 3])],
+        ['A régua é exigente. Acima de 1.000 casos, pede assimetria de 0,77 ou mais. Com menos gente, ainda maior.', 'The ruler is demanding. Above 1,000 cases, it asks for a skewness of 0.77 or more. With fewer people, even larger.', (t) => t.criterio(1)],
+      ] },
+    { nome: ['Depois: há sinal?', 'Then: is there a sign?'], tela: ['tabela 2, primeira linha.', 'table 2, first row.'], segue: true,
+      falas: [
+        ['Da imagem para a expectativa, o termo da cópula é 0,657, com valor-p de 0,034. Abaixo de 0,05: há sinal de causa escondida.', 'From image to expectation, the copula term is 0.657, with a p-value of 0.034. Below 0.05: there is a sign of a hidden cause.', (t) => t.ve([1, 0, 3], [1, 0, 4])],
+        ['O efeito era 0,505, e corrigido vira −0,163. Mudou até de sinal.', 'The effect was 0.505, and corrected it becomes −0.163. Even its sign changed.', (t) => t.ve([1, 0, 1], [1, 0, 2])],
+        ['Não troque um pelo outro. Com teste fraco, o corrigido também é incerto. Ele serve de alerta.', 'Do not swap one for the other. With a weak test, the corrected one is uncertain too. It serves as a warning.', (t) => t.conselho(0)],
+      ] },
+    { nome: ['Não consegue dizer', 'It cannot tell'], tela: ['tabela 2, linhas sem conclusão.', 'table 2, rows with no conclusion.'], segue: true,
+      falas: [
+        ['Nos outros caminhos, a leitura é: o teste não consegue dizer.', 'In the other paths, the reading is: the test cannot tell.', (t) => t.ve([1, 1, 5], [1, 2, 5], [1, 3, 5])],
+        ['Isso é bem diferente de está tudo bem. Um detector de fumaça sem pilha também não apita.', 'That is very different from all is well. A smoke detector without a battery does not beep either.'],
+        ['No artigo, escreva que os dados não permitem testar, e não que não há endogeneidade.', 'In the paper, write that the data do not allow the test, and not that there is no endogeneity.', (t) => t.conselho(3)],
+      ] },
+    { nome: ['Uma segunda pista', 'A second clue'], tela: ['tabela 3, teste de Hausman.', 'table 3, Hausman test.'], segue: true,
+      falas: [
+        ['A ferramenta ainda tenta outro caminho: usar a imagem como instrumento.', 'The tool also tries another route: using image as an instrument.', (t) => t.aponta(t.tab(2).locator('thead'))],
+        ['É como descobrir o efeito da chuva na colheita sem depender do fazendeiro, porque ninguém escolhe a chuva.', 'It is like finding the effect of rain on the harvest without depending on the farmer, because nobody chooses the rain.'],
+        ['Da expectativa para a qualidade, o efeito vai de 0,557 para 1,483. Sinal de que falta algo, talvez uma seta direta da imagem para a qualidade.', 'From expectation to quality, the effect goes from 0.557 to 1.483. A sign that something is missing, maybe a direct arrow from image to quality.', (t) => t.ve([2, 0, 1], [2, 0, 2])],
+      ] },
+    { nome: ['Quando tudo acusa', 'When everything is flagged'], tela: ['relatório dos influenciadores, tabela 2.', 'influencers report, table 2.'], segue: true,
+      falas: [
+        ['Segundo exemplo, com 222 pessoas. Aqui quatro caminhos dão sinal, todos com teste fraco.', 'Second example, with 222 people. Here four paths show a sign, all with a weak test.', (t) => t.outra('model:copula influencer')],
+        ['Um deles vai de 0,676 para −0,508. Um efeito grande não vira o contrário assim.', 'One of them goes from 0.676 to −0.508. A large effect does not turn into its opposite like that.', (t) => t.ve([1, 3, 1], [1, 3, 2])],
+        ['Com tão pouca gente, isso conta mais sobre o limite do método do que sobre o seu modelo.', 'With so few people, this tells more about the limits of the method than about your model.', (t) => t.ve([1, 3, 5])],
+      ] },
+    { nome: ['O que fazer de verdade', 'What to really do'], tela: ['cartão com três saídas.', 'card with three ways out.'],
+      cartao: abre(['O melhor remédio vem antes', 'The best remedy comes first'], ['Pense no que pode puxar <strong>os dois</strong>', 'Think of what may pull <strong>both</strong>'], ['Meça e ponha como <strong>controle</strong>', 'Measure it and add it as a <strong>control</strong>'], ['Ou <strong>sorteie</strong>, em um experimento', 'Or <strong>randomize</strong>, in an experiment']),
+      falas: [
+        ['O melhor remédio vem antes da coleta. Pense no que pode puxar a causa e o resultado: idade, renda, experiência.', 'The best remedy comes before collecting. Think of what may pull both the cause and the outcome: age, income, experience.', (t) => t.revela(1)],
+        ['Meça, e inclua no modelo como controle.', 'Measure it, and include it in the model as a control.', (t) => t.revela(2)],
+        ['Ou, quando der, faça um experimento. O sorteio corta o laço com qualquer causa escondida.', 'Or, when you can, run an experiment. Randomizing cuts the tie with any hidden cause.', (t) => t.revela(3)],
+      ] },
+    relatar([
+      ['Se o teste <strong>era possível</strong>', 'Whether the test <strong>was possible</strong>', 'No artigo, diga primeiro se o teste era possível, com a assimetria e o número de casos.', 'In the paper, first say whether the test was possible, with the skewness and the number of cases.'],
+      ['O <strong>termo da cópula</strong> de cada caminho', 'The <strong>copula term</strong> of each path', 'Dê o termo da cópula e o valor-p de cada caminho.', 'Give the copula term and the p-value of each path.'],
+      ['Os <strong>controles</strong> e a teoria', 'The <strong>controls</strong> and the theory', 'E defenda, pela teoria, os controles que usou.', 'And defend, with theory, the controls you used.'],
+    ]),
+    enganos([
+      ['“Não significativo, então <strong>não há</strong>”', '“Not significant, so <strong>there is none</strong>”', 'Erro comum: concluir que não há problema porque o valor-p foi alto, com um teste fraco.', 'A common mistake: concluding that there is no problem because the p-value was high, with a weak test.'],
+      ['Publicar o efeito <strong>corrigido</strong> como certo', 'Publishing the <strong>corrected</strong> effect as right', 'Outro: trocar o seu resultado pelo corrigido, como se ele fosse a verdade.', 'Another: replacing your result with the corrected one, as if it were the truth.'],
+    ]),
+    guardar([
+      ['Causa de fora <strong>puxa os dois</strong>', 'A cause left out <strong>pulls both</strong>', 'Para guardar. Endogeneidade é uma causa de fora puxando os dois lados.', 'To remember. Endogeneity is an outside cause pulling both sides.'],
+      ['Primeiro veja se o teste <strong>funciona</strong>', 'First see whether the test <strong>works</strong>', 'Primeiro veja se o teste funciona com os seus dados.', 'First see whether the test works with your data.'],
+      ['“Não consigo dizer” <strong>não é</strong> “está bem”', '“I cannot tell” <strong>is not</strong> “all is well”', 'E não conseguir dizer não é o mesmo que estar tudo bem.', 'And not being able to tell is not the same as all being well.'],
+    ]),
+  ],
+  fora: {},
+  artigo: ['A endogeneidade foi examinada com cópulas gaussianas (1.000 subamostras; n = 250). As variáveis de origem tiveram assimetria fraca (entre −0,72 e −0,17), o que limita o teste. Somente o caminho da imagem para a expectativa mostrou termo significativo (0,66; p = 0,034). Nos demais, os dados não permitem concluir, e a especificação do modelo se apoia na teoria.', 'Endogeneity was examined with Gaussian copulas (1,000 subsamples; n = 250). The source variables had weak skewness (between −0.72 and −0.17), which limits the test. Only the path from image to expectation showed a significant term (0.66; p = 0.034). For the others, the data do not allow a conclusion, and the model specification rests on theory.'],
+  erros: [
+    ['Usar o teste com amostra pequena e origem quase normal.', 'Using the test with a small sample and an almost normal source.'],
+    ['Ler falta de sinal como ausência de endogeneidade.', 'Reading the lack of a sign as absence of endogeneity.'],
+    ['Substituir o coeficiente do modelo pelo corrigido.', 'Replacing the model coefficient with the corrected one.'],
+    ['Deixar para pensar nos controles depois da coleta.', 'Leaving the controls to be thought of after collecting.'],
+  ],
+  exercicio: ['No seu modelo, escolha uma seta. Que coisa que você não mediu poderia puxar os dois lados dela?', 'In your model, choose one arrow. What have you not measured that could pull both of its sides?'],
+}

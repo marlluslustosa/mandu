@@ -1,0 +1,101 @@
+import { abre, desenho as d, enganos, guardar, relatar } from '../cartoes.mjs'
+const sino = (x, w, c) => `<path d="M${x - w * 2} 230C${x - w} 225 ${x - w * 0.7} 60 ${x} 60C${x + w * 0.7} 60 ${x + w} 225 ${x + w * 2} 230Z" fill="${c}" fill-opacity=".45" stroke="${c}" stroke-width="4"/>`
+export default {
+  titulo: ['Comparar a média de grupos', 'Compare the mean of groups'],
+  arquivo: ['comparar-medias', 'compare-means'],
+  exemplos: ['Peso de pinguins de três espécies (n = 342) e simpatia por quem protesta (n = 129)', 'Weight of penguins of three species (n = 342) and liking of those who protest (n = 129)'],
+  receitas: ['data:compare penguins', 'data:compare protest'],
+  antes: ['Vídeo 14', 'Video 14'],
+  objetivo: ['Testar se dois ou mais grupos têm médias diferentes, ler o valor-p com o tamanho do efeito, ver quais pares diferem e relatar um resultado sem diferença.', 'Test whether two or more groups have different means, read the p-value with the effect size, see which pairs differ and report a result with no difference.'],
+  prepara: async () => {},
+  cenas: [
+    { nome: ['Os grupos são mesmo diferentes?', 'Are the groups really different?'], tela: ['cartão com a pergunta.', 'card with the question.'],
+      cartao: abre(['Os grupos são mesmo diferentes?', 'Are the groups really different?'], ['Turma A: 7,2 · Turma B: 7,5', 'Class A: 7.2 · Class B: 7.5'], ['Diferença ou <strong>sorte</strong>?', 'Difference or <strong>luck</strong>?']),
+      falas: [
+        ['A turma A tirou 7,2 de média, e a turma B tirou 7,5. A turma B é melhor?', 'Class A averaged 7.2, and class B averaged 7.5. Is class B better?', (t) => t.revela(1)],
+        ['Talvez. Ou talvez um aluno tenha dormido mal no dia da prova.', 'Maybe. Or maybe one pupil slept badly before the exam.'],
+        ['Médias quase nunca saem iguais. A pergunta é se a distância entre elas é maior do que a sorte faria.', 'Means almost never come out equal. The question is whether the distance between them is larger than luck would make.', (t) => t.revela(2)],
+      ] },
+    { nome: ['Distância e mistura', 'Distance and overlap'], tela: ['cartão com dois pares de curvas: separadas e sobrepostas.', 'card with two pairs of curves: apart and overlapping.'],
+      cartao: (t) => `<h1>${t.L('O mesmo passo, duas histórias', 'The same step, two stories')}</h1><div class="v-duas"><div class="v-caixa" data-p="1"><h2>${t.L('Pouca variação', 'Little variation')}</h2>${d.svg(500, 240, sino(170, 45, '#1f5c66') + sino(330, 45, '#b45f00'))}<p>${t.L('Os grupos se separam', 'The groups come apart')}</p></div><div class="v-caixa" data-p="2"><h2>${t.L('Muita variação', 'Much variation')}</h2>${d.svg(500, 240, sino(170, 120, '#1f5c66') + sino(330, 120, '#b45f00'))}<p>${t.L('Os grupos se misturam', 'The groups overlap')}</p></div></div>`,
+      falas: [
+        ['Para responder, olhamos duas coisas: a distância entre as médias e o quanto as pessoas variam dentro de cada grupo.', 'To answer, we look at two things: the distance between the means and how much people vary within each group.'],
+        ['Se cada grupo é bem parecido por dentro, uma distância pequena já chama atenção.', 'If each group is very much alike inside, a small distance already stands out.', (t) => t.revela(1)],
+        ['Se todo mundo varia muito, a mesma distância se perde na mistura.', 'If everyone varies a lot, the same distance gets lost in the overlap.', (t) => t.revela(2)],
+      ] },
+    { nome: ['Abrir o exemplo', 'Open the example'], tela: ['exemplo dos pinguins; campos O que comparar e Grupos.', 'penguins example; What to compare and Groups fields.'],
+      falas: [
+        ['Exemplo: três espécies de pinguim têm o mesmo peso?', 'Example: do three species of penguin have the same weight?', (t) => t.receita('data:compare penguins')],
+        ['Em O que comparar, vai o número. Em Grupos, a coluna que separa.', 'In What to compare goes the number. In Groups, the column that splits.', (t) => t.aponta(t.campo(0), t.campo(1))],
+        ['Com dois grupos, a ferramenta usa o teste t. Com três ou mais, a análise de variância. Você não precisa escolher.', 'With two groups, the tool uses the t test. With three or more, analysis of variance. You do not have to choose.'],
+        ['Iniciar.', 'Start.', (t) => t.inicia()],
+      ] },
+    { nome: ['Primeiro, o gráfico', 'First, the chart'], tela: ['gráfico das médias com faixa de 95%.', 'means chart with 95% range.'], segue: true,
+      falas: [
+        ['Comece pelo gráfico. Cada ponto é uma média, e o traço é a faixa onde ela pode estar.', 'Start with the chart. Each point is a mean, and the line is the range where it may be.', (t) => t.aponta(t.fig(0))],
+        ['Duas espécies ficam lado a lado, com faixas que se cruzam. A Gentoo está longe das duas.', 'Two species sit side by side, with ranges that cross. The Gentoo is far from both.'],
+        ['Já dá para adivinhar o resultado. Agora, os números confirmam.', 'You can already guess the result. Now the numbers confirm it.'],
+      ] },
+    { nome: ['O teste geral', 'The overall test'], tela: ['tabela Os grupos são diferentes.', 'Are the groups different table.'], segue: true,
+      falas: [
+        ['O teste se chama ANOVA de Welch. O valor-p é menor que 0,001: dificilmente a diferença é só acaso.', 'The test is called Welch’s ANOVA. The p-value is below 0.001: the difference is hardly just chance.', (t) => t.ve([1, 0, 3])],
+        ['Por que Welch? Porque ele não exige que os grupos variem igual, e quase nunca variam.', 'Why Welch? Because it does not require the groups to vary equally, and they hardly ever do.', (t) => t.criterio(1)],
+        ['E o tamanho do efeito é 0,67. A espécie explica 67% da variação do peso. Acima de 0,14 já seria grande.', 'And the effect size is 0.67. Species explains 67% of the variation in weight. Above 0.14 it would already be large.', (t) => t.ve([1, 0, 4])],
+      ] },
+    { nome: ['Quais pares diferem', 'Which pairs differ'], tela: ['tabela Quais grupos diferem entre si.', 'Which groups differ from each other table.'], segue: true,
+      falas: [
+        ['O teste geral diz que alguém é diferente, mas não diz quem. Para isso, esta tabela compara os pares.', 'The overall test says someone is different, but not who. For that, this table compares the pairs.', (t) => t.aponta(t.tab(2).locator('h3'))],
+        ['Chinstrap e Adelie: 32,426 gramas de diferença, com valor-p de 0,588. Não há evidência de que difiram.', 'Chinstrap and Adelie: 32.426 grams apart, with a p-value of 0.588. No evidence that they differ.', (t) => t.ve([2, 0, 1], [2, 0, 4])],
+        ['Gentoo e Adelie: 1375,354 gramas. A faixa vai de 1259,525 a 1491,183, bem longe do zero.', 'Gentoo and Adelie: 1375.354 grams. The range goes from 1259.525 to 1491.183, far from zero.', (t) => t.ve([2, 1, 1], [2, 1, 2], [2, 1, 3])],
+        ['O d de Cohen, 2,87, mede essa distância em desvios-padrão. É enorme.', 'Cohen’s d, 2.87, measures that distance in standard deviations. It is huge.', (t) => t.ve([2, 1, 5])],
+      ] },
+    { nome: ['Por que o valor-p é ajustado', 'Why the p-value is adjusted'], tela: ['coluna Valor-p ajustado e nota da tabela.', 'Adjusted p-value column and table note.'], segue: true,
+      falas: [
+        ['Repare no nome da coluna: valor-p ajustado.', 'Notice the name of the column: adjusted p-value.', (t) => t.ve([2, 0, 4], [2, 1, 4], [2, 2, 4])],
+        ['Quem compra muitos bilhetes tem mais chance de ganhar por sorte. Quem compara muitos pares, também. O ajuste de Holm cobra esse preço.', 'People who buy many tickets are more likely to win by luck. So are people who compare many pairs. The Holm adjustment charges for that.'],
+      ] },
+    { nome: ['Quando não há diferença', 'When there is no difference'], tela: ['relatório da simpatia pela advogada, por tipo de protesto.', 'report on liking of the lawyer, by type of protest.'], segue: true,
+      falas: [
+        ['Agora um resultado que dá medo em quem pesquisa: não deu diferença.', 'Now a result that scares researchers: no difference.', async (t) => { await t.outra('data:compare protest'); await t.aponta(t.p.locator('.report-body h1')) }],
+        ['Mulheres leram sobre uma advogada injustiçada. Em um grupo ela protesta pelas colegas, em outro, por si mesma, e em outro ela se cala. A simpatia por ela muda?', 'Women read about a lawyer who was treated unfairly. In one group she protests for her colleagues, in another for herself, and in another she stays silent. Does the liking of her change?', (t) => t.aponta(t.tab(0).locator('tbody'))],
+        ['O valor-p é 0,098. Não há evidência de diferença.', 'The p-value is 0.098. No evidence of a difference.', (t) => t.ve([1, 0, 3])],
+      ] },
+    { nome: ['O que o fator de Bayes acrescenta', 'What the Bayes factor adds'], tela: ['linha Fator de Bayes e segundo item de "O que fazer".', 'Bayes factor row and second item in "What to do".'], segue: true,
+      falas: [
+        ['Isso prova que tanto faz protestar? Não. Para saber, olhe o fator de Bayes: 0,93.', 'Does this prove that protesting makes no difference? No. To find out, look at the Bayes factor: 0.93.', (t) => t.ve([1, 2, 1])],
+        ['Acima de 3, os dados falam a favor da diferença. Abaixo de 0,33, a favor de não haver. No meio, eles não decidem.', 'Above 3, the data speak for a difference. Below 0.33, for there being none. In between, they do not decide.', (t) => t.criterio(3)],
+        ['Aqui ficou no meio. A frase honesta é: com estas 129 pessoas, não dá para saber.', 'Here it fell in between. The honest sentence is: with these 129 people, we cannot tell.', (t) => t.conselho(1)],
+      ] },
+    { nome: ['Duas opções que ajudam', 'Two helpful options'], tela: ['clicar em Mudar as escolhas; segundo agrupamento e Descontar o efeito de.', 'click Change the choices; second grouping and Discount the effect of.'], segue: true,
+      falas: [
+        ['Voltando à janela, há duas opções úteis.', 'Back in the window, there are two useful options.', async (t) => { await t.clica(t.p.locator('.next-step button').first()); await t.dialogo().waitFor(); await t.seg(0.4); const m = t.dialogo().locator('details.more'); if ((await m.count()) && !(await m.first().evaluate((e) => e.open))) await t.mais() }, 0.8],
+        ['Segundo agrupamento cruza dois fatores, como protesto e idade, e mostra se um muda o efeito do outro.', 'A second grouping crosses two factors, such as protest and age, and shows whether one changes the effect of the other.', (t) => t.aponta(t.campo(3))],
+        ['E Descontar o efeito de compara os grupos como se todos tivessem o mesmo valor em outra coluna, como a mesma idade.', 'And Discount the effect of compares the groups as if everyone had the same value in another column, such as the same age.', (t) => t.aponta(t.campo(4))],
+      ] },
+    relatar([
+      ["Média, desvio-padrão e <strong>quantos casos</strong>", "Mean, standard deviation and <strong>how many cases</strong>", "No artigo, dê a média, o desvio-padrão e o número de casos de cada grupo.", "In the paper, give the mean, the standard deviation and the number of cases in each group."],
+      ["O teste, com <strong>graus de liberdade</strong> e valor-p", "The test, with <strong>degrees of freedom</strong> and p-value", "Depois o teste, com os graus de liberdade e o valor-p.", "Then the test, with the degrees of freedom and the p-value."],
+      ["O <strong>tamanho do efeito</strong> e a faixa da diferença", "The <strong>effect size</strong> and the range of the difference", "E o que mais importa ao leitor: o tamanho do efeito e a faixa da diferença.", "And what matters most to the reader: the effect size and the range of the difference."],
+    ]),
+    enganos([
+      ["Vários testes t no lugar de um teste geral", "Several t tests instead of one overall test", "Erro comum: com três grupos, fazer três testes t separados. A chance de alarme falso cresce.", "A common mistake: with three groups, running three separate t tests. The chance of a false alarm grows."],
+      ["Achar que valor-p pequeno é <strong>efeito grande</strong>", "Thinking a small p-value is a <strong>large effect</strong>", "Outro: achar que valor-p pequeno quer dizer efeito grande. Com muita gente, até diferença sem importância passa no teste.", "Another: thinking that a small p-value means a large effect. With many people, even an unimportant difference passes the test."],
+      ["Faixas que se cruzam = iguais?", "Ranges that cross = equal?", "E outro: decidir só olhando se as faixas do gráfico se cruzam. Elas podem se cruzar um pouco e a diferença existir. Leia o teste do par.", "And another: deciding just by looking at whether the ranges in the chart cross. They may cross a little and the difference still exist. Read the test for the pair."],
+    ]),
+    guardar([
+      ['<strong>Gráfico</strong> primeiro, teste depois', '<strong>Chart</strong> first, test later', 'Para guardar. Gráfico primeiro, teste depois.', 'To remember. Chart first, test later.', ],
+      ['Valor-p <strong>e</strong> tamanho do efeito', 'P-value <strong>and</strong> effect size', 'Relate sempre o valor-p e o tamanho do efeito.', 'Always report the p-value and the effect size.'],
+      ['Três grupos ou mais: veja <strong>quais pares</strong>', 'Three groups or more: see <strong>which pairs</strong>', 'Com três grupos ou mais, veja quais pares diferem.', 'With three groups or more, see which pairs differ.'],
+      ['Sem diferença <strong>não é</strong> igualdade', 'No difference <strong>is not</strong> equality', 'E não achar diferença não prova igualdade.', 'And finding no difference does not prove equality.'],
+    ], ['Se as medidas são das mesmas pessoas em dois momentos, este não é o teste certo. Veja o próximo vídeo.', 'If the measures come from the same people at two moments, this is not the right test. See the next video.']),
+  ],
+  fora: { '7,2': 'exemplo inventado das turmas', '7,5': 'exemplo inventado das turmas', 67: '0,67 em porcentagem', 95: 'faixa de confiança' },
+  artigo: ['O peso diferiu entre as espécies (ANOVA de Welch: F(2; 189,5) = 317,57; p < 0,001; ω² = 0,67). Pelas comparações com ajuste de Holm, a Gentoo pesou mais que a Adelie (diferença de 1.375 g; IC 95% [1.260; 1.491]; d = 2,87) e que a Chinstrap (1.343 g; d = 2,89). Não houve evidência de diferença entre Chinstrap e Adelie (p = 0,588).', 'Weight differed between species (Welch’s ANOVA: F(2, 189.5) = 317.57; p < 0.001; ω² = 0.67). In the comparisons with the Holm adjustment, Gentoo weighed more than Adelie (difference of 1,375 g; 95% CI [1,260; 1,491]; d = 2.87) and Chinstrap (1,343 g; d = 2.89). There was no evidence of a difference between Chinstrap and Adelie (p = 0.588).'],
+  erros: [
+    ['Relatar só o valor-p, sem o tamanho do efeito.', 'Reporting only the p-value, without the effect size.'],
+    ['Fazer vários testes t em vez de um teste geral.', 'Running several t tests instead of one overall test.'],
+    ['Usar esta tela para antes e depois das mesmas pessoas.', 'Using this screen for before and after in the same people.'],
+    ['Escrever que os grupos são iguais porque o valor-p passou de 0,05.', 'Writing that the groups are equal because the p-value was above 0.05.'],
+  ],
+  exercicio: ['Compare a nadadeira das três espécies. Desta vez, todos os pares diferem?', 'Compare the flipper of the three species. This time, do all the pairs differ?'],
+}

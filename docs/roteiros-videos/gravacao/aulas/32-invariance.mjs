@@ -1,0 +1,93 @@
+import { abre, desenho as d, enganos, guardar, relatar, usar } from '../cartoes.mjs'
+export default {
+  titulo: ['Ver se as perguntas querem dizer o mesmo em cada grupo', 'See whether the questions mean the same in each group'],
+  arquivo: ['invariancia-da-mensuracao', 'measurement-invariance'],
+  exemplos: ['Testes de habilidade em duas escolas (n = 145 e 156) e reputação corporativa (n = 124 e 212)', 'Ability tests in two schools (n = 145 and 156) and corporate reputation (n = 124 and 212)'],
+  receitas: ['model:invariance abilities', 'model:invariance corp'],
+  antes: ['Vídeos 18 e 31', 'Videos 18 and 31'],
+  objetivo: ['Subir a escada da invariância (configural, métrica, escalar, estrita), parar no degrau que falha, saber o que cada degrau libera e achar a pergunta que muda.', 'Climb the ladder of invariance (configural, metric, scalar, strict), stop at the step that fails, know what each step allows and find the question that changes.'],
+  prepara: async () => {},
+  cenas: [
+    { nome: ['A mesma pergunta?', 'The same question?'], tela: ['cartão com a pergunta.', 'card with the question.'],
+      cartao: abre(['“Está tudo bem?”', '“How are you?”'], ['No Brasil, é um cumprimento', 'In Brazil, it is a greeting'], ['Em outro lugar, é uma <strong>pergunta de verdade</strong>', 'Elsewhere, it is a <strong>real question</strong>']),
+      falas: [
+        ['Está tudo bem? No Brasil, isso é quase um bom-dia. Em outros lugares, é uma pergunta de verdade, e a pessoa responde.', 'How are you? In Brazil, that is almost a good morning. Elsewhere, it is a real question, and people answer it.', (t) => t.revela(2)],
+        ['As mesmas palavras, com sentidos diferentes. Com um questionário acontece igual.', 'The same words, with different meanings. The same happens with a questionnaire.'],
+        ['Antes de dizer que um grupo tem média maior, confira se as perguntas querem dizer o mesmo nos dois.', 'Before saying that one group has a higher mean, check that the questions mean the same in both.'],
+      ] },
+    { nome: ['Uma escada de quatro degraus', 'A ladder with four steps'], tela: ['cartão com a escada: forma, cargas, interceptos, resíduos.', 'card with the ladder: form, loadings, intercepts, residuals.'],
+      cartao: (t) => d(t.L('A escada da invariância', 'The ladder of invariance'), 1000, 400, [[t.L('mesma forma', 'same form'), t.L('as mesmas perguntas em cada conceito', 'the same questions in each concept')], [t.L('mesmas cargas', 'same loadings'), t.L('libera comparar relações', 'allows comparing relationships')], [t.L('mesmos interceptos', 'same intercepts'), t.L('libera comparar médias', 'allows comparing means')], [t.L('mesmos resíduos', 'same residuals'), t.L('o mesmo erro de medida', 'the same measurement error')]].map(([a, b], i) => `<g data-p="${i + 1}"><rect x="${40 + i * 130}" y="${305 - i * 95}" width="${920 - i * 130}" height="85" rx="8" fill="${['#e3efef', '#cfe3e4', '#f9ead2', '#f3d9ae'][i]}" stroke="#1f5c66" stroke-width="2"/><text x="${62 + i * 130}" y="${342 - i * 95}" font-size="27" font-weight="600" fill="#0f2f36">${i + 1}. ${a}</text><text x="${62 + i * 130}" y="${374 - i * 95}" font-size="22" fill="#48646a">${b}</text></g>`).join('')),
+      falas: [
+        ['O teste sobe uma escada. No primeiro degrau, as mesmas perguntas formam os mesmos conceitos nos dois grupos.', 'The test climbs a ladder. On the first step, the same questions form the same concepts in both groups.', (t) => t.revela(1)],
+        ['No segundo, cada pergunta tem a mesma força. Isso libera comparar relações.', 'On the second, each question has the same strength. That allows comparing relationships.', (t) => t.revela(2)],
+        ['No terceiro, com o mesmo nível do conceito, as pessoas dão a mesma resposta. Só aí você pode comparar médias.', 'On the third, with the same level of the concept, people give the same answer. Only then can you compare means.', (t) => t.revela(3)],
+        ['No quarto, até o erro é igual. Quase ninguém precisa dele.', 'On the fourth, even the error is equal. Almost nobody needs it.', (t) => t.revela(4)],
+      ] },
+    usar([
+      ['Para comparar <strong>médias de conceitos</strong>', 'To compare <strong>means of concepts</strong>', 'Use quando você quer comparar a média de um conceito entre países, sexos ou idades.', 'Use it when you want to compare the mean of a concept between countries, sexes or ages.'],
+      ['Conceitos <strong>refletivos</strong>, com três perguntas ou mais', '<strong>Reflective</strong> concepts, with three questions or more', 'Ela serve para conceitos refletivos, de preferência com três perguntas ou mais.', 'It is for reflective concepts, preferably with three questions or more.'],
+      ['Para comparar <strong>caminhos</strong> no PLS-SEM: MICOM', 'To compare <strong>paths</strong> in PLS-SEM: MICOM', 'Para comparar caminhos no PLS-SEM, use o MICOM, em Comparar grupos.', 'To compare paths in PLS-SEM, use MICOM, in Compare groups.'],
+    ]),
+    { nome: ['Abrir o exemplo', 'Open the example'], tela: ['exemplo das habilidades por escola.', 'abilities by school example.'],
+      falas: [
+        ['O exemplo é clássico: nove testes, três habilidades, duas escolas. Uma com 145 alunos, a outra com 156.', 'The example is a classic: nine tests, three abilities, two schools. One with 145 pupils, the other with 156.', async (t) => { await t.receita('model:invariance abilities'); await t.aponta(t.campo(0), t.campo(1), t.campo(2)) }],
+        ['Só preciso dizer a coluna que separa. O modelo já está desenhado.', 'I only need to name the column that splits. The model is already drawn.'],
+        ['Iniciar.', 'Start.', (t) => t.inicia()],
+      ] },
+    { nome: ['O primeiro degrau', 'The first step'], tela: ['linha 1 da tabela e seção Critério.', 'row 1 of the table and Criterion section.'], segue: true,
+      falas: [
+        ['Primeiro degrau, com os grupos livres: o CFI é 0,921, e o RMSEA, 0,099.', 'First step, with the groups free: CFI is 0.921, and RMSEA, 0.099.', (t) => t.ve([0, 0, 1], [0, 0, 2])],
+        ['São duas notas de ajuste. O CFI deveria chegar perto de 0,95, e o RMSEA, ficar perto de 0,06 ou menos.', 'These are two marks of fit. CFI should come close to 0.95, and RMSEA should be near 0.06 or less.', (t) => t.criterio(0)],
+        ['Não chegou lá. A própria estrutura de três habilidades já não encaixa bem.', 'It did not get there. The very structure of three abilities already does not fit well.', (t) => t.conselho(0)],
+      ] },
+    { nome: ['As cargas aguentam', 'The loadings hold'], tela: ['linha 2 da tabela, Mudança do CFI.', 'row 2 of the table, Change in CFI.'], segue: true,
+      falas: [
+        ['Vamos seguir a escada para aprender a ler, sabendo que a conclusão já está limitada.', 'Let us follow the ladder to learn how to read it, knowing that the conclusion is already limited.'],
+        ['Aqui, as cargas foram obrigadas a ser iguais. O CFI mudou só −0,001. Quase nada.', 'Here, the loadings were forced to be equal. CFI changed only −0.001. Almost nothing.', (t) => t.ve([0, 1, 3])],
+        ['A regra: o degrau se sustenta se o CFI não cair mais que 0,01.', 'The rule: the step holds if CFI does not fall by more than 0.01.', (t) => t.criterio(1)],
+      ] },
+    { nome: ['Os interceptos quebram', 'The intercepts break'], tela: ['linha 3 da tabela.', 'row 3 of the table.'], segue: true,
+      falas: [
+        ['No terceiro degrau, a queda foi de −0,039. Quase quatro vezes o limite.', 'On the third step, the drop was −0.039. Almost four times the limit.', (t) => t.ve([0, 2, 3])],
+        ['Ou seja: dois alunos com a mesma habilidade, um de cada escola, tiram notas diferentes em alguma prova.', 'In other words: two pupils with the same ability, one from each school, get different scores in some test.'],
+        ['Então não dá para dizer que uma escola tem média maior nessa habilidade. Pare aqui.', 'So you cannot say that one school has a higher mean in that ability. Stop here.', (t) => t.ve([0, 2, 6])],
+      ] },
+    { nome: ['Qual pergunta é a culpada?', 'Which question is to blame?'], tela: ['tabela Quanto cada item muda de um grupo para o outro.', 'How much each item changes from one group to the other table.'], segue: true,
+      falas: [
+        ['Esta tabela mostra o tamanho da mudança em cada teste. Zero é nenhuma.', 'This table shows the size of the change in each test. Zero is none.', (t) => t.aponta(t.tab(1).locator('thead'))],
+        ['O teste dos losangos muda 0,55, mais de meio desvio-padrão, só por a pessoa ser da outra escola.', 'The lozenges test changes by 0.55, more than half a standard deviation, just because the person is from the other school.', (t) => t.ve([1, 2, 2])],
+        ['A soma rápida muda 0,41. Já a contagem de pontos, 0,04, quase nada.', 'Speeded addition changes by 0.41. Dot counting, on the other hand, 0.04, almost nothing.', (t) => t.ve([1, 6, 2], [1, 7, 2])],
+        ['Talvez uma das escolas treinasse mais aquele tipo de exercício. Quem conhece o lugar é quem explica.', 'Maybe one of the schools drilled that kind of exercise more. Whoever knows the place is the one to explain it.'],
+      ] },
+    { nome: ['Quando quase tudo aguenta', 'When almost everything holds'], tela: ['relatório da reputação corporativa.', 'corporate reputation report.'], segue: true,
+      falas: [
+        ['Segundo exemplo: a reputação de empresas, em clientes de dois serviços.', 'Second example: company reputation, among customers of two services.', (t) => t.outra('model:invariance corp')],
+        ['O CFI começa em 0,955, bom. Mas o RMSEA é 0,087, acima do recomendado, e a ferramenta não dá o primeiro degrau como certo.', 'CFI starts at 0.955, good. But RMSEA is 0.087, above the recommended level, and the tool does not take the first step as given.', (t) => t.ve([0, 0, 1], [0, 0, 2])],
+        ['Daí em diante, as quedas são pequenas. A maior é −0,009, dentro do limite.', 'From there on, the drops are small. The largest is −0.009, within the limit.', (t) => t.ve([0, 2, 3])],
+        ['O valor-p desse passo é 0,001. Não se assuste: com muita gente, ele acusa mudanças sem importância. Olhe o tamanho.', 'The p-value of that step is 0.001. Do not be alarmed: with many people, it flags changes that do not matter. Look at the size.', (t) => t.ve([0, 2, 5])],
+      ] },
+    relatar([
+      ['<strong>CFI e RMSEA</strong> de cada degrau, com as mudanças', '<strong>CFI and RMSEA</strong> of each step, with the changes', 'No artigo, mostre o CFI e o RMSEA de cada degrau, com as mudanças.', 'In the paper, show CFI and RMSEA of each step, with the changes.'],
+      ['Até que degrau <strong>se sustentou</strong>', 'Up to which step it <strong>held</strong>', 'Diga até que degrau a escala se sustentou.', 'Say up to which step the scale held.'],
+      ['Os itens que <strong>mais mudam</strong>', 'The items that <strong>change most</strong>', 'E aponte os itens que mais mudam, com o tamanho.', 'And point out the items that change most, with the size.'],
+    ]),
+    enganos([
+      ['Comparar <strong>médias</strong> com só as cargas iguais', 'Comparing <strong>means</strong> with only equal loadings', 'Erro comum: comparar médias depois do segundo degrau. As médias pedem o terceiro.', 'A common mistake: comparing means after the second step. Means need the third.'],
+      ['Ignorar o <strong>primeiro degrau</strong>', 'Ignoring the <strong>first step</strong>', 'Outro: pular o ajuste do primeiro degrau e só falar das mudanças.', 'Another: skipping the fit of the first step and only talking about the changes.'],
+    ]),
+    guardar([
+      ['Suba a escada e <strong>pare onde falhar</strong>', 'Climb the ladder and <strong>stop where it fails</strong>', 'Para guardar. Suba a escada e pare no degrau que falhar.', 'To remember. Climb the ladder and stop at the step that fails.'],
+      ['Médias só com <strong>interceptos iguais</strong>', 'Means only with <strong>equal intercepts</strong>', 'Médias só se comparam com interceptos iguais.', 'Means are only compared with equal intercepts.'],
+      ['Procure o <strong>item</strong> que muda', 'Look for the <strong>item</strong> that changes', 'E, se falhou, procure o item que muda.', 'And, if it failed, look for the item that changes.'],
+    ]),
+  ],
+  fora: { '0,01': 'limite da mudança do CFI', '0,95': 'limite do CFI', '0,06': 'limite do RMSEA' },
+  artigo: ['A invariância entre as escolas (n = 145 e 156) foi testada por passos. O modelo configural teve ajuste abaixo do recomendado (CFI = 0,92; RMSEA = 0,10). A igualdade das cargas não alterou o ajuste (ΔCFI = −0,001), mas a dos interceptos o piorou (ΔCFI = −0,039), sobretudo em losangos (dMACS = 0,55) e soma rápida (0,41). As médias dos fatores não foram comparadas.', 'Invariance between the schools (n = 145 and 156) was tested in steps. The configural model had fit below the recommended level (CFI = 0.92; RMSEA = 0.10). Equal loadings did not change the fit (ΔCFI = −0.001), but equal intercepts worsened it (ΔCFI = −0.039), mainly in lozenges (dMACS = 0.55) and speeded addition (0.41). Factor means were not compared.'],
+  erros: [
+    ['Comparar médias sem invariância escalar.', 'Comparing means without scalar invariance.'],
+    ['Decidir só pelo valor-p do qui-quadrado.', 'Deciding only by the chi-square p-value.'],
+    ['Seguir a escada depois de um degrau que falhou.', 'Going up the ladder after a step that failed.'],
+    ['Usar este teste para liberar a comparação de caminhos no PLS-SEM.', 'Using this test to allow comparing paths in PLS-SEM.'],
+  ],
+  exercicio: ['No exemplo da reputação, abra a tabela dos itens. Qual pergunta de lealdade muda mais entre os serviços?', 'In the reputation example, open the table of items. Which loyalty question changes most between the services?'],
+}

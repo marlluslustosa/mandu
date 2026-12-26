@@ -14,6 +14,11 @@ RAIZ = Path(__file__).resolve().parent.parent
 DIGITOS = "zero um dois três quatro cinco seis sete oito nove".split()
 CUSL = "cê u ésse éle"
 SIGLAS = [
+    (r"\bN(\d)\b", r"ene \1"), (r"\bE(\d)\b", r"é \1"), (r"\bA(\d)\b", r"á \1"), (r"\bC(\d)\b", r"cê \1"), (r"\bO(\d)\b", r"ó \1"),
+    (r"\bMandu\b", "Mandú"), (r"\bNCA\b", "ene cê á"), (r"\bCTA\b", "cê tê á"), (r"\bFIMIX\b", "fímix"), (r"\bQCA\b", "quê cê á"), (r"\bCB-SEM\b", "cê bê séme"),
+    (r"\bROC\b", "róqui"), (r"\bDIF\b", "díf"), (r"\bICC\b", "i cê cê"), (r"\bRMSEA\b", "érre ême ésse é á"), (r"\bCFI\b", "cê éfe i"), (r"\bTLI\b", "tê éle i"),
+    (r"\bSRMR\b", "ésse érre ême érre"), (r"\bAUC\b", "á u cê"), (r"\bAIC\b", "á i cê"), (r"\bBIC\b", "bê i cê"), (r"\bDOI\b", "dê ó i"), (r"\bQI\b", "quê i"),
+    (r"\bWord\b", "uórd"), (r"\b[Ll]ogit\b", "lógit"), (r"\bCronbach\b", "Crônbaque"), (r"\bz\b", "zê"),
     (r"\bcorp_rep_data\b", "córp rép deita"), (r"\bqual_global\b", "quáu globáu"),
     (r"\bcomp_(\d)", r"comp \1"), (r"\bcusl_(\d)", CUSL + r" \1"), (r"\bqual_(\d)", r"quáu \1"),
     (r"\bPLS-SEM\b", "pê éle ésse séme"), (r"\bPLSpredict\b", "pê éle ésse predíct"), (r"\bSmartPLS\b", "ismárt pê éle ésse"),
@@ -41,14 +46,16 @@ def decimal(m: re.Match) -> str:
 
 
 def falado(texto: str) -> str:
+    texto = re.sub(r"[−-](?=\d)(?<!\w[−-])", "menos ", texto)
     for padrao, som in SIGLAS:
         texto = re.sub(padrao, som, texto)
+    texto = re.sub(r"(?<=\d)\.(?=\d{3}\b)", "", texto)
     texto = re.sub(r"(\d+),(\d+)(%?)", decimal, texto)
     return re.sub(r"(\d+)%", r"\1 por cento", texto).replace("?\"", "?").replace('"', "")
 
 
 def cenas(numero: str) -> tuple[str, list[str]]:
-    arquivo = next(RAIZ.glob(f"0{numero}-*.md"))
+    arquivo = next(RAIZ.glob(f"{numero.zfill(2)}-*.md"))
     partes = re.split(r"^### Cena ", arquivo.read_text(encoding="utf-8"), flags=re.M)[1:]
     falas = []
     for parte in partes:
