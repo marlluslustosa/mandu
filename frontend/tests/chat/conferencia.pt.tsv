@@ -1,0 +1,119 @@
+# escrita
+ave:corte	valor de referência da ave
+ave:melhorar	como aumentar a ave
+ave:meu	minhas aves passaram?
+alfa:oque	alfa mede o quê
+alfa:corte	alfa 0,72 passa?
+alfa:relatar	como relatar o alfa
+rhoc:oque	confiabilidade composta serve pra quê
+rhoc:melhorar	confiabilidade composta passou de 0,95
+carga:melhorar	carga baixa tira ou deixa
+carga:corte	0,708 é o corte de quê
+carga:fonte	quem falou em carga de 0,708
+peso:meu	meus pesos são significativos?
+htmt:oque	pra que olhar o htmt
+htmt:corte	htmt 0,85 ou 0,90
+htmt:melhorar	dois constructos com htmt alto, junto os dois?
+vif:corte	limite do vif é 3 ou 5
+vif:melhorar	vif estourou
+caminho:corte|caminho:ler	coeficiente bom é a partir de quanto
+caminho:meu	qual variável mais influencia CUSL
+valorp:ler	o que quer dizer p menor que 0,001
+valorp:meu|caminho:meu|hipotese:meu	quais caminhos são significativos
+valorp:melhorar	hipótese rejeitada, o que escrevo
+ic:oque	pra que serve o intervalo de confiança
+bootstrap:relatar	como descrevo o bootstrapping no método
+bootstrap:quando|bootstrap:oque	preciso mesmo fazer bootstrap?
+r2:ler	r2 de 0,56 significa o quê
+r2:relatar	como reportar r2
+f2:melhorar|f2:ler	f2 deu quase zero
+q2predict:oque	explica o q2predict
+plspredict:meu	meu modelo prevê bem?
+srmr:fonte	de onde vem o 0,08 do srmr
+mediacao:quando	quando faz sentido testar mediação
+mediacao:fonte	referência pra mediação
+moderacao:meu	minha moderação deu significativa?
+moderacao:melhorar	moderação não deu nada
+formativo:quando	quando devo usar formativo
+ordem:quando	quando vale usar segunda ordem
+pls:fonte	referência pra justificar o pls
+amostra:fazer	calcular tamanho da amostra
+vies:melhorar	deu viés do método, e agora
+ipma:meu	o que devo priorizar segundo o mapa
+grupos:quando	tenho poucos homens e muitas mulheres, posso comparar?
+nca:quando	quando usar nca
+copula:melhorar	deu endogeneidade
+cta:fazer	como rodo o cta
+testet:ler	como ler o resultado do teste t
+testet:relatar	como escrevo o teste t
+anova:quando	posso fazer anova com likert
+mann:relatar	como reportar mann-whitney
+dif:anova+kruskal	anova ou kruskal
+dif:quiquadrado+correlacao|qualteste	correlação ou qui quadrado
+quiquadrado:relatar	como escrever o qui-quadrado
+correlacao:oque|correlacao:ler	correlação quer dizer que um causa o outro?
+regressao:ler	como interpretar o beta da regressão
+regressao:melhorar	resíduos não normais na regressão
+logistica:fazer	fazer regressão logística
+normalidade:oque	pra que testar normalidade
+ausentes:quando	posso trocar vazio pela média
+atipicos:oque	outlier é o que
+fatorial:melhorar|cruzada:melhorar	item carregando em dois fatores
+fatorial:relatar	como relatar a análise fatorial
+rede:fazer	montar uma rede com meus itens
+rede:relatar	como descrever a rede no artigo
+classes:fazer	quero separar as pessoas em tipos
+tri:fazer	rodar tri
+kappa:oque	kappa de cohen
+icc:corte	icc aceitável
+sobrevivencia:ler	como ler a curva de sobrevivência
+meta:fazer	juntar resultados de vários artigos
+did:quando	quando usar diferenças em diferenças
+multinivel:quando	alunos dentro de escolas
+bayes:ler	bf10 de 4
+importar	abrir planilha
+importar	formato do arquivo
+desenhar	criar elipse
+conectar	fazer flecha entre dois construtos
+renomear	trocar o nome do constructo
+figura	exportar o desenho em svg
+calcular	rodar o modelo
+bloqueado	não deixa eu rodar
+sumiu	cadê meu resultado
+exportar	gerar pdf
+passos	registro do que fiz
+salvar	guardar o projeto
+privacidade	onde ficam guardados os meus dados
+seminternet	uso offline
+celular	usar no tablet
+idioma	quero em português
+guiada	me ensina
+exemplos	dados de exemplo
+smartpls	qual a diferença daqui pro smartpls
+codigor	quero o script do r
+citar	referência abnt do mandu
+sobre	quem é o autor
+mandu	mandu é quem
+inverter	item reverso
+juntar	média das perguntas numa coluna
+filtrar	usar só parte da amostra
+versoes	duplicar o modelo
+substituir	trocar o arquivo de dados
+demora	muito lento
+contato	reportar bug
+tirarindicador	remover pergunta do constructo
+qualteste	que análise eu faço
+oquefaz	pra que serve isso aqui
+relatorio:meu	tá tudo certo com meu modelo?
+relatorio:ler	como leio o relatório
+relatorio:meu	o que deu errado
+r2:meu	o que é R²? >> quanto deu o meu
+ave:fonte	ave mínima >> qual a referência
+htmt:melhorar	meu htmt está ok? >> o que eu faço então
+kruskal:fazer	o que é kruskal >> como rodo
+nada	qual o melhor celular
+nada	receita de pão
+nada	me ajuda com matemática financeira
+nada	quem descobriu o brasil
+oi	olá
+obrigado	brigada

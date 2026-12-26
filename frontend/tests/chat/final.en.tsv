@@ -1,0 +1,222 @@
+# escrita
+ave:oque	what is AVE?
+ave:corte	minimum AVE
+ave:corte	is an ave of 0.45 ok
+ave:melhorar	my AVE is below 0.5 what should I do
+ave:meu	is the AVE of my model fine?
+alfa:oque	what does cronbach's alpha tell me
+alfa:corte	acceptable cronbach alpha
+alfa:melhorar	how can I improve a low alpha
+rhoc:corte	composite reliability cutoff
+rhoa:oque	what is rho_A
+dif:alfa+rhoc	alpha vs composite reliability
+carga:corte	what loading is acceptable
+carga:melhorar|tirarindicador	should I delete an indicator with loading 0.42
+carga:meu	which of my items have low loadings
+dif:carga+peso	difference between loadings and weights
+htmt:oque	explain HTMT
+htmt:corte	how high can htmt be
+htmt:melhorar	HTMT is above 0.90, how do I fix it
+htmt:meu	do I have discriminant validity?
+fornell:oque	what is the fornell-larcker criterion
+dif:htmt+fornell	should I report HTMT or Fornell-Larcker
+cruzada:oque	what are cross loadings
+vif:oque	what is VIF
+vif:corte	vif threshold
+vif:melhorar	how do I deal with collinearity
+caminho:ler	how to interpret a path coefficient of 0.3
+caminho:ler	what does a negative path mean
+caminho:meu|hipotese:meu	which hypotheses are supported?
+valorp:oque	what is a p value
+valorp:melhorar	my path is not significant, now what
+valort:corte	what t value do I need
+ic:ler	confidence interval includes zero
+bootstrap:oque	what is bootstrapping for
+bootstrap:fazer	where do I run bootstrapping
+bootstrap:corte	how many subsamples should I use
+demora	bootstrapping takes forever
+r2:corte	what is a good R squared
+r2:meu	how much variance does my model explain
+r2:melhorar	my r square is really low
+f2:corte	f square small medium large
+q2predict:ler|q2predict:melhorar	negative Q2predict
+plspredict:oque	what is plspredict
+srmr:corte	srmr cutoff
+srmr:meu	does my model fit well?
+mediacao:oque	what is mediation
+mediacao:fazer	how do I test a mediation
+mediacao:ler	partial or full mediation?
+dif:mediacao+moderacao	mediator vs moderator
+moderacao:fazer	how do I add a moderator
+moderacao:ler	how to read the simple slopes plot
+dif:reflexivo+formativo	reflective vs formative
+formativo:fazer	how do I make a construct formative
+ordem:oque	what is a higher order construct
+itemunico:quando|itemunico	can I use a single item construct
+quantositens	how many indicators per construct
+pls:oque	what is pls-sem
+pls:quando	when should I use PLS
+dif:pls+cbsem	PLS-SEM or CB-SEM
+amostra:corte	is 90 respondents enough
+amostra:corte|amostra:fazer	what sample size do I need
+vies:fazer	how to check common method bias
+ipma:oque	what is an importance performance map
+controle:fazer|controle	add a control variable
+grupos:fazer	compare men and women
+micom:oque	what is MICOM
+nca:oque	what is necessary condition analysis
+copula:oque	what is endogeneity
+curvas:fazer|curvas:oque	test for nonlinear effects
+testet:quando	when to use a t test
+anova:oque	what is anova
+dif:testet+mann	t test or mann whitney
+kruskal:oque	what is kruskal wallis for
+antesdepois:fazer	same people before and after the course
+quiquadrado:oque	what is a chi square test
+efeito:corte	is cohen's d of 0.4 large
+dif:pearson+spearman	pearson or spearman
+regressao:fazer	how do I run a multiple regression
+logistica:quando	my outcome is yes or no
+odds:ler	what does an odds ratio of 2.5 mean
+normalidade:quando	my data are not normal
+normalidade:fazer	how to test normality
+ausentes:fazer	what to do with missing values
+atipicos:fazer	how to find outliers
+fatorial:oque	what is exploratory factor analysis
+nfatores:fazer|nfatores:corte	how many factors should I keep
+omega:oque	what is mcdonald's omega
+rede:oque	what is a psychological network
+centralidade:oque	what is node strength
+classes:oque	what is latent class analysis
+tri:oque	what is item response theory
+concordancia:fazer	two raters coded the texts, do they agree
+roc:corte|roc:ler	is an auc of 0.7 good
+sobrevivencia:oque	what is a kaplan meier curve
+meta:oque	what is a meta analysis
+did:oque	what is difference in differences
+qualteste	which test should I use
+importar	how do I load my excel file
+palavras	my answers are words like agree and disagree
+desenhar	how do I draw a construct
+conectar	how do I connect two constructs
+desfazer	undo
+figura	save the model as an image
+bloqueado	calculate button is grayed out
+sumiu	where did my results go
+exportar	export to word
+relatorioanalise	can it write the results section
+salvar	how do I save my project
+privacidade	is my data uploaded anywhere
+seminternet	does it work offline
+idioma	how do I change the language
+guiada	I have no idea where to start
+exemplos	show me an example
+smartpls	I come from SmartPLS
+codigor	can I see the R code
+conferir	how do I know the numbers are right
+citar	how do I cite this tool
+sobre	is it free
+mandu	why is it called Mandu
+inverter	reverse coded items
+filtrar	analyze only women
+versoes	can I have two models
+semente	why do I get different results every time
+relatorio:meu	is my model good?
+relatorio:ler	what does the red mark mean
+valorp:melhorar	nothing is significant help
+ave:corte	what is AVE? >> what is the cutoff?
+alfa:meu	minimum alpha? >> did mine pass?
+htmt:fonte	htmt limit >> who said that?
+r2:meu	what is the R² of CUSA? >> and CUSL?
+nada	what is the weather today
+nada	tell me a joke
+nada	who won the world cup
+nada	write my essay
+oi	hello
+obrigado	thanks
+# real
+nfatores:fazer|nfatores:corte	How many factors to retain in EFA (Exploratory Factor Analysis)?
+dif:valorp+ic|valorp:relatar|efeito:relatar|ic:relatar	Does one still need to report p-value & effect size if one has reported the confidence interval (CI)?
+cox:ler|moderacao:ler	interpretation of interaction effects in a Cox-regression
+normalidade:quando	Large sample size and multivariate normality assumption
+meta:fazer|meta:ler	Metaanalysis and influence analysis
+odds:ler	How to interpret odds ratio
+moderacao:ler	Help: Interpretation of Interaction Effect using a Linear regression in R
+ausentes:fazer|fatorial:quando	Factor analysis missing data multiple imputation
+vif:oque|dif:vif+correlacao	What information VIF can provide but correlation matrix cannot in detecting multicollinearity?
+mediacao:fazer	Setting up a mediation model
+odds:ler|logistica:ler	How to interpret a logistic regression model with negative coefficients of varying magnitudes and odds ratios <1?
+atipicos:fazer|atipicos:melhorar	Removal of multi-dimensional outliers?
+efeito:oque|efeito:quando	Effect size in the paper: Cohen's d or z-score?
+dif:quiquadrado+mann|qualteste	Chi- square test or Mann Whitney test?
+mann:quando	Can I use Mann-Whitney U test for within group analysis?
+r2:ler|r2:melhorar	Why is my R-squared so low when my t-statistics are so large?
+moderacao:ler	Interaction insignificant, main effects significant
+dif:alfa+ave	How are Cronbach's Alpha and Average Variance Extracted different in their interpretation?
+dif:r2+valorp|r2:ler|regressao:ler	Regression Analysis: R squared and p-value
+propensao:oque	Understanding the matching propensity score
+vif:oque|vif:ler|vif:fazer	Multicollinearity Using VIF and Condition Indeces
+roc:ler	AUC-ROC interpretation
+efeito:quando|poder:fazer|poder:oque|efeito:corte	Finding the right effect size to calculate statistical power
+likert:quando|likert	3 point likert scale?
+vif:meu|vif:fazer|vif:oque	Do I have multicollinearity?
+atipicos:melhorar	Greater than 30% outliers in small dataset - what to do? Standard test? Test with outliers removed? Robust statistics?
+meta:relatar|meta:ler	How to discuss the results of this meta-analysis?
+correlacao:corte	Cutoff values for Pearson and Spearman r
+atipicos:fazer|atipicos:melhorar	Outlier Removal in Non-Normal Data
+tri:quando|tri:oque	Unidimensionality in IRT
+dif:pearson+spearman	Pearson and Spearman correlations - how to determine if they are "similar"?
+mann:quando	Can Mann-Whitney U be used for Likert-Type Item?
+classes:corte|classes:ler|classes:fazer	How do we correctly select the final number of classes in latent class analysis?
+alfa:melhorar	Improving Cronbach Alpha after removing highly correlated questions
+moderacao:ler	Interpretation of interaction plot from GLM
+invariancia:oque|estabilidade:oque|invariancia:fazer	Measurement invariance across groups and time
+painel:oque	What is cross-lagged panel design?
+anova:quando|likert:quando	Running an ANOVA on a likert scale question
+mediacao:fazer	Performing a Mediation Analysis for Fixed Effects Model using bootstrap
+logistica:ler|odds:ler	Interpreting Logistic Regression Categorical Coefficients
+mediacao:oque|mediacao:ler	What is the 'real-world' meaning of a mediation effect?
+efeito:oque	What is effect size... and why is it even useful?
+propensao:fazer|propensao:quando	Choosing variables for propensity score matching
+atipicos:quando|atipicos:melhorar|atipicos:fazer	When removing outlier is right? Removing techniques for outliers in R
+kruskal:quando|anova:quando|likert:quando|dif:anova+kruskal	Likert scale questionnaires with ANOVA and Kruskal-Wallis test
+likert:quando|likert:oque	Likert data and Likert scales - ordinal or interval?
+moderacao:ler	Interpreting Non-Significant Moderated Regression for Multiple Interactions and a Surprisingly Significant Main Effect
+vif:quando|vif:ler|moderacao:quando	VIF interactions
+normalidade:fazer|normalidade:oque	normality testing
+ausentes:fazer|ausentes:quando	Mean imputation/estimation of missing data
+dif:valorp+ic|ic:ler|valorp:ler	Confidence interval and p value from prop.test() in R contradict each other
+dif:tri+cfa|tri:oque|tri:quando	Item Response Theory vs Confirmatory Factor Analysis
+dif:pearson+spearman|spearman:ler	What does it indicate when the Spearman correlation is a definite amount less than Pearson?
+regressao:ler	interpretation of coefficients in multiple regression with categorical and continuous predictors
+atipicos:quando|atipicos:melhorar	When to remove outliers?
+icc:quando|icc:fazer|concordancia:fazer|icc:oque	Which ICC model for comparing one rater vs. several raters?
+amostra:fazer|quiquadrado:quando|poder:fazer|amostra:corte	How to determine sample size for Chi-squared test?
+posthoc:oque	Bonferroni correction
+antesdepois:relatar|testet:relatar|efeito:relatar	Reporting operative effect in paired t test
+sobrevivencia:oque|sobrevivencia:fazer	Survival analysis using Kaplan-Meier estimator
+odds:ler|logistica:ler	Logistic regression with ordinal independent variable: How to interpret odds-ratio?
+qualteste|kruskal:quando|comparar:quando|levene:melhorar	How to test group differences when neither parametric nor nonparametric assumptions are met?
+fisher:quando|quiquadrado:quando	Fisher Exact / Chi Squared Type I/II for low expected counts
+atipicos:quando|atipicos:melhorar	Can you remove outliers if they are less than 10% of the datapoints?
+logistica:ler	interpretation of model coefficient in logistic regression
+likert:quando|likert	Different Likert scales used in statistical anlysis
+vif:fonte|vif:oque	Theoretical backing for VIF
+normalidade:ler|normalidade:fazer	My distribution is normal; Kolmogorov-Smirnov test doesn't agree
+anova:quando|normalidade:quando|anova:melhorar	ANOVA with non-normal distribution, doubting whether I can apply CLT/what else to do
+r2:ler|r2:melhorar|logistica:ler	Low R-squared for logistic regression while every variable is significant
+correlacao:quando	Requirements for the Pearson Correlation Coefficient
+srmr:melhorar|cbsem:melhorar	How to cure Poor Fit Indices for CFA?
+antesdepois:quando|normalidade:quando|testet:quando|wilcoxon:quando|antesdepois:melhorar	Paired t-test of non-normal data - help please
+moderacao:relatar	How to report the interaction effect in the paper?
+normalidade:quando|normalidade:melhorar	Violation of normality assumption
+funil:oque|funil:ler	Egger's regression test for funnel-plot asymmetry in a meta-analysis using metafor
+dif:valorp+ic|valorp:ler|ic:ler	P value and 95% confidence Interval
+quiquadrado:melhorar|quiquadrado:quando|fisher:quando	What to do when assumptions are not met in a chi squared test?
+quiquadrado:quando|fisher:quando|quiquadrado:melhorar	Chi squared test assumptions not met
+vif:fazer|vif:ler|vif:corte	VIF calculation in regression
+nada	How to Resolve Variational Autoencoder (VAE) Model Collapse in Reconstruction Task Using Sensor Data?
+nada	XGBoost can handle missing data in the forecasting phase
+nada	Can GAN's be used to fill in gaps?
+nada	K-means validation
+nada	Extensions to modelling "Catch (Chase) the Ace!"
