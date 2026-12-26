@@ -75,7 +75,7 @@ Página inicial aberta, sem projeto. As opções da janela ficam como vêm, com 
 **Tela:** tabela Os efeitos são iguais nos dois papéis.
 
 **Fala:**
-> Será que essa diferença entre os papéis é real? O teste dá valor-p abaixo de 0,001: é.
+> Será que essa diferença entre os papéis é real? O teste dá valor-p abaixo de 0,001: é real, sim.
 > Então relate os dois lados separados.
 
 ### Cena 8. Duplas trocáveis

@@ -45,7 +45,7 @@ export default {
     { nome: ['Os estudos combinam?', 'Do the studies agree?'], tela: ['tabela Os estudos combinam entre si.', 'Do the studies agree table.'], segue: true,
       falas: [
         ['Por quê? Porque os estudos diferem de verdade. O I² é 61,7%: mais da metade da diferença entre eles não é acaso.', 'Why? Because the studies really differ. The I² is 61.7%: more than half of the difference between them is not chance.', (t) => t.ve([1, 0, 1])],
-        ['Então a pergunta boa não é só qual é a média. É: o que os estudos de efeito maior têm de diferente?', 'So the good question is not only what the average is. It is: what is different about the studies with larger effects?', (t) => t.conselho(2)],
+        ['Então a pergunta boa não é só qual é a média. É também o que os estudos de efeito maior têm de diferente.', 'So the good question is not only what the average is. It is: what is different about the studies with larger effects?', (t) => t.conselho(2)],
       ] },
     { nome: ['A gaveta', 'The drawer'], tela: ['gráfico de funil e linha de Egger.', 'funnel plot and Egger row.'], segue: true,
       falas: [

@@ -14,6 +14,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 DIGITOS = "zero um dois três quatro cinco seis sete oito nove".split()
 CUSL = "cê u ésse éle"
 SIGLAS = [
+    (r"\bKMO\b", "cá ême ó"), (r"\bCAIC\b", "cê á i cê"), (r"\bAIC3\b", "á i cê três"), (r"\bRI-CLPM\b", "érre i, cê éle pê ême"),
+    (r"\bMcDonald\b", "Méc Dônald"), (r"\braincloud\b", "rêincláud"), (r"\bdpi\b", "dê pê i"), (r"\blike\b", "láique"),
     (r"\bN(\d)\b", r"ene \1"), (r"\bE(\d)\b", r"é \1"), (r"\bA(\d)\b", r"á \1"), (r"\bC(\d)\b", r"cê \1"), (r"\bO(\d)\b", r"ó \1"),
     (r"\bMandu\b", "Mandú"), (r"\bNCA\b", "ene cê á"), (r"\bCTA\b", "cê tê á"), (r"\bFIMIX\b", "fímix"), (r"\bQCA\b", "quê cê á"), (r"\bCB-SEM\b", "cê bê séme"),
     (r"\bROC\b", "róqui"), (r"\bDIF\b", "díf"), (r"\bICC\b", "i cê cê"), (r"\bRMSEA\b", "érre ême ésse é á"), (r"\bCFI\b", "cê éfe i"), (r"\bTLI\b", "tê éle i"),

@@ -23,7 +23,7 @@ ESPERA = {
 DIGITOS = "zero one two three four five six seven eight nine".split()
 SIGLAS = [
     (r"\b([NEACO])(\d)\b", r"\1 \2"),
-    (r"\bMandu\b", "Mandoo"), (r"\bNCA\b", "N C A"), (r"\bCTA\b", "C T A"), (r"\bFIMIX\b", "fee mix"), (r"\bQCA\b", "Q C A"), (r"\bCB-SEM\b", "C B sem"),
+    (r"\bCAIC\b", "C A I C"), (r"\bcsor_(\d)", r"C S O R \1"), (r"\bMandu\b", "Mandoo"), (r"\bNCA\b", "N C A"), (r"\bCTA\b", "C T A"), (r"\bFIMIX\b", "fee mix"), (r"\bQCA\b", "Q C A"), (r"\bCB-SEM\b", "C B sem"),
     (r"\bROC\b", "R O C"), (r"\bDIF\b", "diff"), (r"\bICC\b", "I C C"), (r"\bRMSEA\b", "R M S E A"), (r"\bCFI\b", "C F I"), (r"\bTLI\b", "T L I"),
     (r"\bSRMR\b", "S R M R"), (r"\bAUC\b", "A U C"), (r"\bAIC\b", "A I C"), (r"\bBIC\b", "B I C"), (r"\bDOI\b", "D O I"), (r"\bIQ\b", "I Q"),
     (r"\bcorp_rep_data\b", "corp rep data"), (r"\bmydata\b", "my data"), (r"\bqual_global\b", "qual global"),

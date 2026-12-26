@@ -46,7 +46,7 @@ export default {
       ] },
     { nome: ['Os papéis importam?', 'Do the roles matter?'], tela: ['tabela Os efeitos são iguais nos dois papéis.', 'Are the effects equal in both roles table.'], segue: true,
       falas: [
-        ['Será que essa diferença entre os papéis é real? O teste dá valor-p abaixo de 0,001: é.', 'Is this difference between the roles real? The test gives a p-value below 0.001: it is.', (t) => t.ve([1, 0, 3])],
+        ['Será que essa diferença entre os papéis é real? O teste dá valor-p abaixo de 0,001: é real, sim.', 'Is this difference between the roles real? The test gives a p-value below 0.001: it is.', (t) => t.ve([1, 0, 3])],
         ['Então relate os dois lados separados.', 'So report both sides separately.', (t) => t.conselho(2)],
       ] },
     { nome: ['Duplas trocáveis', 'Exchangeable pairs'], tela: ['relatório dos amigos.', 'friends report.'], segue: true,

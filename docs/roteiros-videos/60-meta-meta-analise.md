@@ -75,7 +75,7 @@ Página inicial aberta, sem projeto. As opções da janela ficam como vêm, com 
 
 **Fala:**
 > Por quê? Porque os estudos diferem de verdade. O I² é 61,7%: mais da metade da diferença entre eles não é acaso.
-> Então a pergunta boa não é só qual é a média. É: o que os estudos de efeito maior têm de diferente?
+> Então a pergunta boa não é só qual é a média. É também o que os estudos de efeito maior têm de diferente.
 
 ### Cena 8. A gaveta
 
