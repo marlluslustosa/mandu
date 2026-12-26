@@ -1,0 +1,213 @@
+# escrita
+ave:oque	não entendi direito o que a AVE mede
+ave:corte	qual valor de AVE a literatura aceita?
+ave:relatar	me dá um exemplo de frase sobre a AVE pra minha dissertação
+ave:melhorar	AVE do constructo lealdade está em 0,41, o que faço?
+alfa:oque	pra que eu calculo o alfa?
+alfa:corte	0,78 de alfa tá ok?
+alfa:ler	alfa muito alto, tipo 0,97, significa o quê?
+rhoc:corte	qual a confiabilidade composta mínima
+rhoc:meu	a confiabilidade dos meus constructos está boa?
+dif:alfa+rhoc	confiabilidade composta ou alfa, qual a diferença?
+carga:oque	o que são cargas externas
+carga:corte	a partir de quanto a carga é boa?
+carga:melhorar	posso excluir item com carga baixa?
+carga:relatar	como apresento as cargas no texto
+dif:carga+peso	carga e peso não são a mesma coisa?
+peso:oque	o que são os pesos dos indicadores
+htmt:oque	que negócio é HTMT
+htmt:corte	htmt de 0,82 está bom?
+htmt:relatar	como descrevo o htmt nos resultados
+htmt:fonte	que referência uso para o corte do HTMT?
+dif:htmt+fornell	htmt ou fornell-larcker, qual usar?
+vif:oque	vif é o quê mesmo?
+vif:corte	até que valor de VIF é aceitável
+caminho:oque	o que é coeficiente de caminho
+caminho:meu	qual o caminho mais forte do meu modelo?
+hipotese:melhorar	nenhuma hipótese minha foi aceita, e agora?
+valorp:ler	o que significa p menor que 0,001
+valort:corte	valor t tem que ser maior que quanto?
+ic:oque	o que é intervalo de confiança
+dif:ic+valorp	olho o p ou o intervalo de confiança?
+bootstrap:ler	como leio a tabela do bootstrapping
+bootstrap:corte	posso usar 500 subamostras?
+r2:oque	r² mede o quê
+r2:corte	r2 de 0,60 é bom?
+r2:melhorar	como aumento o R² do modelo?
+f2:ler	como interpreto o tamanho de efeito f²
+f2:meu	qual variável tem mais impacto segundo o f2 no meu modelo?
+q2:corte	q2 maior que zero já basta?
+plspredict:oque	o que é PLSpredict
+srmr:oque	o que é SRMR
+srmr:melhorar	meu SRMR ficou em 0,12, o que faço?
+indireto:meu	os efeitos indiretos foram significativos?
+dif:indireto+total	efeito indireto e efeito total são diferentes em quê?
+mediacao:oque	o que faz uma variável mediadora
+mediacao:relatar	como escrevo o resultado da mediação
+moderacao:meu	minha moderação deu certo?
+moderacao:melhorar	a interação não deu significativa, e agora?
+reflexivo:oque	o que quer dizer constructo reflexivo
+formativo:fazer	como mudo um constructo para formativo aqui
+formativo:corte	quais critérios um constructo formativo precisa atender?
+ordem:oque	o que é constructo de ordem superior
+sem:quando	quando faz sentido usar equações estruturais?
+pls:oque	o que significa PLS-SEM
+cbsem:oque	o que é CB-SEM
+amostra:corte	quantos questionários preciso coletar?
+amostra:relatar	como justifico o tamanho da minha amostra
+poder:fazer	como calculo o poder do teste
+vies:corte	qual limite indica viés do método?
+ipma:oque	pra que serve a matriz importância-desempenho
+controle:fazer	como incluo variável de controle, tipo idade e renda?
+grupos:ler	a multigrupo deu p de 0,03, como leio?
+micom:fazer	como rodo o micom
+fimix:ler	como escolho o número de segmentos no fimix
+nca:quando	quando compensa usar NCA junto com PLS?
+qca:ler	como leio as receitas da qca
+curvas:oque	o que é efeito quadrático
+copula:quando	preciso me preocupar com endogeneidade?
+modelos:fazer	quero saber qual dos meus dois modelos é o melhor
+testet:oque	explica o teste t
+testet:ler	teste t deu p = 0,02, o que concluo?
+testet:relatar	como relato o teste t no artigo
+anova:fazer	como faço uma anova de um fator
+anova:ler	a anova deu significativa, o que isso quer dizer?
+posthoc:quando	depois da anova preciso fazer mais algum teste?
+dif:anova+testet	teste t ou anova?
+levene:melhorar	as variâncias não são iguais, o que faço
+mann:oque	o que é o teste U de mann-whitney
+mann:relatar	como apresento o mann-whitney no texto
+kruskal:oque	o que faz o kruskal-wallis
+antesdepois:quando	pesei 30 pessoas antes e depois da dieta, qual teste?
+ancova:oque	o que é ancova
+bayes:ler	fator de bayes de 5 quer dizer o quê?
+efeito:quando	preciso informar o tamanho de efeito?
+quiquadrado:oque	o que o qui-quadrado testa
+quiquadrado:quando	quero ver se escolaridade está associada a votar ou não
+quiquadrado:melhorar	tem célula com menos de 5 casos no qui-quadrado
+correlacao:oque	o que é correlação
+correlacao:ler	correlação de -0,6 significa o quê
+spearman:quando|dif:pearson+spearman	quando uso spearman?
+regressao:oque	para que serve a regressão linear
+regressao:quando	o que a regressão exige dos dados?
+regressao:relatar	como escrevo os resultados da regressão
+logistica:oque	o que é regressão logística
+odds:oque	o que é razão de chances
+normalidade:oque	o que é distribuição normal
+normalidade:melhorar	meus dados não são normais, e agora?
+ausentes:melhorar|ausentes:fazer	muita gente deixou pergunta sem responder
+atipicos:oque	o que é um outlier
+descritivas:relatar	como descrevo minha amostra no texto
+fatorial:oque	o que é análise fatorial exploratória
+fatorial:melhorar	um item carregou em dois fatores
+dif:fatorial+cfa	exploratória e confirmatória, qual a diferença?
+kmo:oque	pra que serve o KMO
+omega:corte	ômega de 0,75 é bom?
+likert:oque	o que é escala likert
+rede:ler	como interpreto a rede psicológica
+rede:relatar	como descrevo a análise de rede no artigo
+centralidade:oque	o que é centralidade
+classes:corte|classes:fazer	quantas classes devo escolher?
+tri:quando	quando usar TRI em vez de somar os acertos
+kappa:oque	o que é kappa de cohen
+icc:corte	icc de 0,8 é bom?
+roc:oque	o que é curva ROC
+sobrevivencia:ler	como leio a curva de kaplan-meier
+cox:oque	o que é regressão de cox
+meta:fazer	como faço uma meta-análise aqui
+heterogeneidade:oque	o que é heterogeneidade na meta-análise
+serie:oque	o que é série temporal
+did:fazer	como rodo diferença em diferenças
+multinivel:oque	o que é modelo multinível
+estabilidade:oque|estabilidade:fazer	como sei se a escala mede igual ao longo do tempo?
+diades:quando	entrevistei mães e filhas, dá pra analisar os pares?
+qualteste	qual análise é melhor pro meu trabalho?
+# escrita: uso da ferramenta
+importar	como abro meu arquivo do excel?
+palavras	minha planilha tem "sempre, às vezes, nunca" em vez de número
+desenhar	como adiciono uma variável latente
+montar	dá pra ele criar os constructos sozinho?
+tirarindicador	como tiro uma pergunta de dentro do constructo
+desfazer	fiz besteira, como volto atrás?
+rotulos	como mostro o p nas setas
+figura	exportar o desenho em alta resolução
+bloqueado	por que não deixa calcular?
+sumiu	fechei o navegador e perdi tudo
+exportar	como copio a tabela pro meu artigo
+relatorioanalise	tem um texto pronto com a interpretação dos resultados?
+salvar	ele salva sozinho?
+privacidade	meus dados ficam sigilosos?
+seminternet	roda sem internet?
+instalar	tem que baixar programa?
+idioma	como coloco em inglês
+guiada	nunca mexi com isso, me ensina
+smartpls	o resultado é igual ao do smartpls?
+codigor	quero o código do R da minha análise
+conferir	como sei que os cálculos estão certos?
+citar	qual a referência do Mandu pra colocar no artigo
+sobre	quem desenvolveu isso?
+mandu	quem foi Mandu Ladino?
+inverter	uma questão está ao contrário das outras
+filtrar	usar somente os respondentes de fortaleza
+trocarvalores	quero transformar idade em faixas
+editardado	digitei um valor errado na planilha
+substituir	chegou mais resposta, como troco a base sem perder o modelo
+oquefaz	o que esse programa faz?
+chat	quem escreveu suas respostas?
+# escrita: conversa que continua
+rhoc:corte	o que é confiabilidade composta >> qual o valor mínimo?
+vif:melhorar	vif de 7 é alto? >> como resolvo?
+moderacao:fazer	o que é moderação >> como faço isso aqui
+f2:fonte	f2 de 0,15 é médio? >> quem disse?
+kruskal:quando	o que é anova >> e kruskal-wallis, quando uso?
+kappa:relatar	kappa de 0,8 é bom? >> como escrevo isso no artigo
+# escrita: fora do assunto
+nada	como cadastro meu cpf no gov
+nada	me conta uma curiosidade
+nada	qual a previsão pro fim de semana
+nada	faz um resumo desse livro pra mim
+nada	quantos anos tem o papa
+nada	como tirar mancha de café
+nada	que horas abre o banco
+nada	me ajuda com a lista de exercícios de física
+# real: títulos do Stack Exchange, em ordem, traduzidos
+dif:sobrevivencia+cox|cox:ler|sobrevivencia:ler	Por que minhas curvas de sobrevivência do Cox são diferentes das de Kaplan-Meier no modelo mais simples?
+propensao:ler|propensao:quando|nada	Escore de propensão em dados de painel, R² baixo na regressão logit do primeiro estágio
+dif:pearson+spearman|spearman:ler|correlacao:ler	Correlação de Spearman maior, mas de Pearson menor?
+likert:quando|regressao:quando|normalidade:quando	Likert: suposições de normalidade e de regressão múltipla?
+nada|dif:odds+quiquadrado|quiquadrado:quando|odds:quando	Teste do logaritmo da razão de chances e teste qui-quadrado
+quiquadrado:ler	Interpretar os resíduos no teste qui-quadrado
+odds:ler|logistica:ler	Regressão logística: qual é um exemplo de interpretação da razão de chances padronizada?
+meta:quando|heterogeneidade:melhorar|heterogeneidade:quando|meta:oque	É mais adequado usar efeitos aleatórios na meta-análise quando os estudos têm alta heterogeneidade, mas não são randomizados?
+antesdepois:quando|testet:quando|normalidade:quando	Teste t pareado com dados não normais e amostra de 66
+sobrevivencia:quando|sobrevivencia:corte	O estimador de Kaplan-Meier é adequado quando observei só um evento?
+nada|processo:fazer|processo:quando	Tenho que reajustar o modelo antes de usar o plugin do Hayes?
+nada	Que tamanho de amostra relatar ao usar exclusão por pares com WLSMV?
+meta:fazer|meta:quando|meta:oque|nada	Meta-análise de proporções
+logistica:ler	Como interpretar o coeficiente da regressão logística
+nada	Combinar meta-análise e aprendizado de máquina (levando em conta a heterogeneidade)
+nada	Priors horseshoe e regressões com inclinação e intercepto aleatórios
+dif:pearson+spearman	Correlação de Spearman e correlação de Pearson
+nada	Raiz do erro quadrático médio normalizada (NRMSE) ou RMSE
+amostra:fazer|amostra:corte|poder:fazer|nada	Tamanho da amostra para detectar uma interação de três vias?
+mediacao:quando|mediacao:melhorar|mediacao:ler	Modelo de mediação: está errado?
+dif:pearson+spearman	Correlações: Pearson e Spearman
+nada|moderacao:ler	Como interpretar interações de três ou quatro vias em regressão logística com gráficos no R
+propensao:oque|propensao:quando|propensao:fazer	Pareamento por escore de propensão com covariáveis anteriores ao tratamento
+nada|propensao:quando|propensao:oque|propensao:fazer	Pareamento por escore de propensão e análise de regressão ponderada
+likert:quando|likert:oque|likert:fazer|likert:melhorar	Escala Likert: estou fazendo errado?
+nada|efeito:fazer|posthoc:fazer|efeito:oque	Tamanho de efeito para testes post hoc não paramétricos: alternativas ao r calculado do escore z?
+nada	Intuição para usar pesos espaciais "caóticos" na estimação de covariância
+fatorial:melhorar|fatorial:fazer|carga:melhorar|quantositens	Reduzir o número de observáveis na análise fatorial
+nada	Interpretação do r quadrado de modelos mistos inflados de zeros do glmmTMB
+meta:melhorar|meta:fazer|nada|meta:quando	Como lidar com estudos que não informam o tamanho de efeito em uma meta-análise?
+atipicos:quando|atipicos:melhorar	Os outliers devem ser removidos para testes de ajuste?
+quiquadrado:melhorar|quiquadrado:quando|fisher:quando	Qui-quadrado para tabelas grandes com algumas células esperadas iguais a zero
+discriminanteanalise:ler|discriminanteanalise:quando|discriminanteanalise:melhorar	Análise discriminante no SPSS: separa bem, mas o M de Box é 0,000. A análise não vale nada?
+nada|q2predict:ler|r2:ler|q2predict:melhorar|q2predict:corte	R quadrado fora da amostra é NEGATIVO
+nada|propensao:quando	Pareamento por escore de propensão depois de imputação múltipla
+dif:ic+valorp	valores p e intervalos de confiança
+amostra:fazer|poder:fazer	Calcular o tamanho da amostra com análise de poder
+atipicos:quando|atipicos:fazer|atipicos:melhorar	É válido remover tentativas como outliers usando a amplitude interquartil?
+nada|ic:fazer	Como calcular intervalo de confiança e valor p da mudança percentual do tratamento em relação ao controle?
+dif:ic+valorp|bootstrap:ler|ic:ler	valor p e intervalo de confiança obtidos no bootstrapping

@@ -178,6 +178,21 @@ sinal | bolinha vermelha na tabela | o que é o ponto de exclamação amarelo
 salvar | abrir meu projeto em outro notebook | perco tudo se fechar o navegador | baixar o arquivo do projeto
 contato | mandar uma sugestão | reportar um bug | a ferramenta tem um defeito
 versoes | guardar uma cópia do modelo antes de mexer | testar outra versão do modelo sem perder esta
+sumiu | fechei a página e perdi tudo | meu trabalho não está mais aqui | cadê o que eu fiz ontem
+exportar | copiar a tabela para o meu artigo | colocar a tabela no meu texto | passar os números para o word
+estabilidade:oque | saber se a escala mede igual ao longo do tempo | a escala mede a mesma coisa nos dois momentos
+ausentes:melhorar | muita gente não respondeu tudo | gente que deixou pergunta em branco | faltam respostas em algumas perguntas
+fatorial:melhorar | um item carregou em dois fatores | item em mais de um fator | item não carregou em nenhum fator
+qualteste | qual análise é melhor para o meu trabalho | qual análise combina com minha pesquisa | o que uso no meu tcc
+chat | quem escreveu suas respostas | de onde você tira as respostas | suas respostas são confiáveis | você inventa resposta | você aprende comigo
+diades:quando | entrevistei mães e filhas e quero analisar os pares | pares de irmãos | dados de casal
+bootstrap:corte | usar 500 subamostras | 1000 reamostragens bastam | quantas subamostras
+quiquadrado:melhorar | célula com menos de 5 casos | poucas pessoas em uma casa da tabela
+rhoc:meu | a confiabilidade dos meus constructos está boa | meus constructos são confiáveis
+posthoc:quando | depois da anova preciso fazer mais algum teste | a anova deu diferença mas entre quais grupos | saber quais grupos diferem
+srmr:meu | meu modelo se ajusta bem | o ajuste do meu modelo está bom
+relatorio:meu | meu modelo está bom | posso confiar no meu modelo | meu modelo passou em tudo | o que falta no meu modelo | tem algo errado nos meus resultados
+r2:meu | quanto o meu modelo explica | quanto da satisfação é explicado no meu modelo
 `,
   en: `
 comparar:fazer | compare the scores of boys and girls | compare men and women | compare two groups | is the average different between men and women | see if one group is higher than another | differences in subscales by gender | compare public and private schools | do groups differ
@@ -361,5 +376,20 @@ guiada | where should I begin | I am new to this | walk me through it | guide me
 qualteste | help me choose an analysis | what kind of analysis fits my study | no idea which statistic to use | I am not sure which test is right
 chat | are you a robot | am I talking to a person | are you chatgpt | who writes your answers
 correlacao:corte | is r of 0.4 strong | how strong is a correlation of 0.3
+sumiu | I closed the page and lost everything | my work is not here anymore | where is what I did yesterday
+palavras | my file says always sometimes never | text answers instead of numbers | yes and no as words
+ausentes:melhorar | many people skipped questions | some questions were left blank | people did not answer everything
+fatorial:melhorar | an item loaded on two factors | an item loads on no factor
+qualteste | the best analysis for my study | which analysis fits my thesis | what should I use for my research
+chat | where do your answers come from | can I trust your answers | do you make things up | do you learn from me
+diades:quando | I interviewed mothers and daughters | pairs of siblings | couple data
+bootstrap:corte | are 500 subsamples enough | how many resamples
+quiquadrado:melhorar | cells with fewer than 5 cases | few people in one cell of the table
+rhoc:meu | are my constructs reliable | is the reliability of my constructs good
+posthoc:quando | do I need another test after the anova | the anova is significant but between which groups | which groups differ
+srmr:meu | does my model fit well | is my model fit good
+relatorio:meu | is my model good | can I trust my model | did my model pass | what is wrong with my results
+r2:meu | how much does my model explain
+amostra:corte | how many people should answer my survey | how many responses should I collect | how many participants are enough
 `,
 }

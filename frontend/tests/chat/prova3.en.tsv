@@ -1,0 +1,153 @@
+# escrita
+ave:oque	I don't really get what AVE measures
+ave:corte	what AVE is acceptable
+ave:relatar	give me an example sentence reporting AVE
+alfa:corte	is .78 a good alpha
+alfa:melhorar	my cronbach alpha is 0.52, what can I do about it
+dif:alfa+rhoc	composite reliability or alpha, what's the difference
+rhoc:meu	is my composite reliability ok?
+carga:oque	what are outer loadings
+carga:corte	how high should a loading be
+dif:carga+peso	aren't loadings and weights the same
+peso:ler	how do I read the outer weights
+htmt:oque	what is this HTMT thing
+htmt:relatar	how do I describe the HTMT in my results
+htmt:fonte	which reference should I use for the HTMT cutoff
+vif:oque	what is VIF again
+vif:melhorar	how do I get rid of collinearity
+caminho:oque	what is a path coefficient
+caminho:meu	what is the strongest path in my model
+hipotese:melhorar	none of my hypotheses were supported, now what
+valorp:ler	what does p < .001 mean
+valort:corte	how large does the t value have to be
+ic:oque	what is a confidence interval
+bootstrap:ler	how do I read the bootstrapping table
+r2:oque	what does R squared measure
+r2:corte	is an r2 of 0.6 good
+r2:melhorar	how can I raise my R2
+f2:ler	how do I interpret f squared
+q2:oque	what is Q2
+plspredict:oque	what does PLSpredict do
+srmr:melhorar	SRMR came out at 0.12, what do I do
+srmr:meu|ajusteexato:meu	does my model fit well
+indireto:meu	were my indirect effects significant
+mediacao:oque	what does a mediator do
+mediacao:relatar	how do I write the mediation results
+moderacao:melhorar	the interaction was not significant, what now
+reflexivo:oque	what is a reflective construct
+formativo:fazer	how do I switch a construct to formative
+ordem:oque	what are higher-order constructs
+pls:oque	what does PLS-SEM stand for
+amostra:corte	how many people should answer my survey
+amostra:relatar	how do I justify my sample size
+poder:oque	what is statistical power
+ipma:ler	how do I read the importance-performance map
+controle:fazer	how do I add control variables like age
+micom:fazer	how do I run MICOM
+nca:ler	how do I interpret the NCA results
+qca:oque	what is fsQCA
+copula:oque	what is a gaussian copula
+modelos:fazer	which of my two models is better
+testet:oque	explain the t test
+testet:relatar	how do I report a t test
+anova:ler	my anova came out significant, what does it mean
+posthoc:quando	do I need another test after the anova
+levene:melhorar	the variances are not equal, what do I do
+mann:oque	what is the mann-whitney U test
+kruskal:oque	what does kruskal-wallis test
+antesdepois:quando	weighed 30 people before and after a diet, which test?
+bayes:ler	what does a bayes factor of 5 mean
+quiquadrado:oque	what does the chi-square test check
+quiquadrado:melhorar	some cells have fewer than 5 cases in my chi-square
+correlacao:ler	what does a correlation of -0.6 mean
+spearman:quando|dif:pearson+spearman	when do I use spearman
+regressao:quando	what does regression require of the data
+regressao:relatar	how do I write up a regression
+logistica:oque	what is logistic regression
+odds:oque	what is an odds ratio
+normalidade:melhorar	my data aren't normal, now what
+atipicos:oque	what is an outlier
+fatorial:oque	what is exploratory factor analysis
+fatorial:melhorar	an item loaded on two factors
+kmo:oque	what is KMO for
+rede:ler	how do I interpret a network plot
+centralidade:oque	what is centrality
+tri:oque	what is IRT
+kappa:oque	what is cohen's kappa
+icc:corte	is an ICC of 0.8 good
+roc:corte	is an AUC of 0.65 any good
+sobrevivencia:ler	how do I read a kaplan-meier curve
+cox:oque	what is cox regression
+meta:fazer	how do I run a meta-analysis here
+multinivel:oque	what is a multilevel model
+qualteste	what is the best analysis for my study
+importar	how do I open my spreadsheet
+palavras	my file says always, sometimes, never instead of numbers
+desenhar	how do I add a latent variable
+tirarindicador	how do I take a question out of a construct
+desfazer	I messed up, how do I go back
+figura	export the diagram in high resolution
+bloqueado	why won't it let me calculate
+sumiu	I closed the browser and lost everything
+exportar	how do I copy a table into my paper
+salvar	does it save automatically
+seminternet	can I use it with no internet
+instalar	do I have to download a program
+guiada	I've never done this before, teach me
+conferir	how do I know the numbers are right
+sobre	who made this
+inverter	one question is worded the opposite way
+filtrar	use only respondents from Texas
+trocarvalores	turn age into age groups
+editardado	I typed a wrong value in the data
+oquefaz	what does this tool do
+rhoc:corte	what is composite reliability >> what's the minimum?
+vif:melhorar	is a vif of 7 high >> how do I fix it
+f2:fonte	is f2 of 0.15 medium >> who said that
+nada	how do I remove a coffee stain
+nada	tell me a fun fact
+nada	how old is the pope
+nada	what time does the bank open
+nada	help me with my physics homework
+nada	where can I buy cheap shoes
+# real: títulos do Stack Exchange, em ordem
+nada	What's the meaning of a posterior inclusion probability in Bayesian?
+roc:ler|roc:oque	AUC ROC and probabilistic interpretation
+nada	Multi factor classification
+nada|estabilidade:quando	Using items with different numbers of response categories across time points in longitudinal modeling
+nada	Data Imputation Without Ground-truth
+meta:fazer|meta:oque|meta:quando|efeito:fazer	Meta-analysis effect size computation
+nada	Plots in R vs Summary of model
+invariancia:oque|invariancia:fazer|invariancia:quando	SEM Diagram and Measurement Invariance
+nada|posthoc:oque|posthoc:quando|posthoc:ler	What are the (practical) differences between Tukey's HSD and the Dunn-Sidak correction procedures?
+atipicos:quando|atipicos:melhorar	Rationale behind iterating standard deviation after removing outliers
+invariancia:ler|invariancia:melhorar	Strange pattern of fit indices in Measurement invariance testing
+nada	Metropolis-Hastings Reversibility: What is the measure used in the definition of reversibility?
+nada|multinivel:ler	Standard Deviations of Random Effects
+odds:ler|dif:ic+valorp|ic:ler|valorp:ler	Why is lower 95% Confidence Interval below 1 when p value is significant
+nada|atipicos:quando|atipicos:melhorar	When should you remove Outliers - Entire Dataset or Train Dataset?
+nada|odds:melhorar|odds:ler	What can explain large Odds Ratios 95% confidence intervals in multilevel binomial logistic regression (glmer)?
+nada	Spearman correlation of two Weibull distributions
+nada	Can I do a meta-analysis by Monte-Carlo synthetic data?
+nada	Preprocessing of non-linear and censored variables
+icc:quando|icc:oque|icc:fazer|concordancia:fazer|concordancia:quando	Inter-rater reliability using Intra-class correlation with ratings for multiple objects on multiple properties
+antesdepois:quando|antesdepois:oque|nada	Repeated-measures ANOVA vs. Friedman-Test (normality?)
+nada|ausentes:quando|ausentes:fazer	Imputation for categorical data missing at random in negative samples only
+sobrevivencia:ler|sobrevivencia:quando	Interpretation and assumptions of Kaplan-Meier survival rates
+atipicos:quando|atipicos:melhorar	Is it acceptable to remove a block of data from an experiment due to outliers
+sobrevivencia:fazer|sobrevivencia:oque|codigor	Kaplan-Meier, survival analysis and plots in R
+alfa:oque|alfa:ler	Confusion relating to Cronbach's $\alpha$
+nada|dif:sobrevivencia+cox|cox:quando	How to compare fitted survival model with covariates vs. Kaplan-Meier?
+nada|dif:ic+valorp|anova:ler	non-central F-statistic confidence intervals seem inconsistent with ANOVA p-values
+qualteste|correlacao:quando|correlacao:fazer|nada	Which analysis to use for correlating EEG data to symptomatology?
+nada	Sparsify meaningful data following a Gaussian distribution
+efeito:corte	When an effect size has to be considered sufficiently large?
+ausentes:fazer|ausentes:quando|ausentes:melhorar|nada	Missing data imputation in longitudinal data in R
+modelos:quando|modelos:oque|modelos:ler|modelos:corte|nada	AIC/BIC Based Model Selection And Sample Size
+nada	Estimating maximum effect size and Skillings-Mack test
+alfa:quando	Should you use Cronbach's alpha to calculate reliability on various measures of company patenting behavior?
+nada|fatorial:quando|fatorial:melhorar	How to deal with floor effects in factor analysis
+nada|logistica:oque|logistica:fazer|multinivel:quando	Hierarchical Logistic regression
+nada|heterogeneidade:oque	In meta-analysis Q-statistic, is there a better way to compute the degrees of freedom?
+nada	Can statistical software (AMOS, LISREL, SEM, LAVAAN etc) suggest possible sem models without user specification?
+nada	Tobit with difference-in-differences specification

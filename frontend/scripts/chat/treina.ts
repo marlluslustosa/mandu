@@ -10,6 +10,7 @@ import { clues } from '../../src/chat/situate.ts'
 import { situations } from '../../src/chat/situations.ts'
 import { features } from '../../src/chat/model.ts'
 import { normalize } from '../../src/chat/text.ts'
+import { possible, sampled } from './pedidos.ts'
 import { generated } from './gera.ts'
 import { intents, type Intent } from '../../src/chat/types.ts'
 
@@ -22,13 +23,15 @@ const out: Record<string, Record<string, number[]>> = {}
 for (const lang of ['pt', 'en'] as const) {
   const rows: { f: string[]; y: number[]; w: number }[] = []
   let now: Intent = 'oque'
+  const plain = (line: string) => normalize(line.replace(/\bX\b/g, ' qwx ').replace(/\bY\b/g, ' qwy ').replace(/\bnum\b/g, '0.5')).replace(/qwx/g, 'assunto').replace(/qwy/g, 'outro')
+  for (const a of sampled(lang)) rows.push({ f: features(plain(a.text), lang), y: [intents.indexOf(a.intent)], w: 0.05 })
+  console.log(lang, possible(lang), 'pedidos possíveis')
   for (const line of readFileSync(`${root}scripts/chat/frases.${lang}.txt`, 'utf8').split('\n')) {
     if (line.startsWith('[')) { now = line.slice(1, -1) as Intent; continue }
     if (!line.trim()) continue
-    const text = normalize(line.replace(/\bX\b/g, ' qwx ').replace(/\bY\b/g, ' qwy ').replace(/\bnum\b/g, '0.5')).replace(/qwx/g, 'assunto').replace(/qwy/g, 'outro')
-    rows.push({ f: features(text, lang), y: [intents.indexOf(now)], w: 1 })
+    rows.push({ f: features(plain(line), lang), y: [intents.indexOf(now)], w: 1 })
   }
-  const files = ['treino', 'treino2', 'treino3', 'treino4', 'treino5', 'conferencia', 'final', 'prova2'].map((n) => `${n}.${lang}.tsv`)
+  const files = ['treino', 'treino2', 'treino3', 'treino4', 'treino5', 'conferencia', 'final', 'prova2', 'prova3'].map((n) => `${n}.${lang}.tsv`)
   if (lang === 'en') files.push('treino.real.en.tsv')
   for (const file of files) {
     if (file.startsWith(skip) && skip) continue
@@ -78,7 +81,7 @@ for (const lang of ['pt', 'en'] as const) {
   for (const [id, c] of Object.entries(cards)) for (const w of c.words[lang === 'pt' ? 0 : 1]) add(w, id, 0.6)
   for (const line of readFileSync(`${root}scripts/chat/fora.${lang}.txt`, 'utf8').trim().split('\n')) add(line, 'nada', 1)
   for (const g of generated(lang)) add(g.text, g.topic, 0.3)
-  for (const n of ['treino', 'treino2', 'treino3', 'treino4', 'treino5', 'conferencia', 'final', 'prova2', ...(lang === 'en' ? ['treino.real'] : [])]) {
+  for (const n of ['treino', 'treino2', 'treino3', 'treino4', 'treino5', 'conferencia', 'final', 'prova2', 'prova3', ...(lang === 'en' ? ['treino.real'] : [])]) {
     const file = `${n}.${lang}.tsv`
     if ((skip && file.startsWith(skip)) || !existsSync(`${root}tests/chat/${file}`)) continue
     for (const [at, line] of readFileSync(`${root}tests/chat/${file}`, 'utf8').split('\n').entries()) {
