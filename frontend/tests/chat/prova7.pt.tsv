@@ -1,0 +1,101 @@
+# escrita: temas sorteados entre as fichas
+constructo:relatar	como apresento os constructos do modelo na metodologia?
+privacidade	posso colocar dados confidenciais aqui sem medo?
+f2:oque	o f² diz o quê sobre cada relação?
+kmo:quando	preciso do KMO antes da análise fatorial?
+invariancia:fonte	que autor eu cito para invariância de medida?
+roc:oque	pra que serve uma curva ROC?
+palavras	na minha planilha está escrito "discordo totalmente", ele entende?
+amostra:corte	quantos participantes são suficientes pra um PLS?
+srmr:melhorar	o SRMR passou do limite, como resolvo?
+constructo:oque	o que é um constructo, em termos simples?
+plsc:fazer	como ativo o PLS consistente?
+normalidade:relatar	como escrevo que os dados não seguem distribuição normal?
+itemunico:melhorar	meu constructo só tem uma pergunta, o que posso fazer?
+modelotexto	dá pra digitar o modelo em vez de desenhar?
+antesdepois:fazer	como faço um teste t pareado aqui?
+amostra:melhorar	poucas pessoas responderam, o que eu faço agora?
+ancova:relatar	como relato uma ANCOVA?
+apagar	como apago um constructo do desenho?
+sem:melhorar	meu modelo estrutural ficou ruim, por onde começo a arrumar?
+normalidade:ler	shapiro deu 0,03, isso quer dizer que não é normal?
+exame:oque	o que é o exame dos dados?
+renomear	quero mudar o nome de um constructo
+calcular	qual botão calcula o modelo?
+celular	consigo usar pelo celular?
+chat	você é um robô com inteligência artificial?
+srmr:fazer	onde vejo o SRMR?
+efeito:melhorar	meu tamanho de efeito deu pequeno, e agora?
+aninhado:fonte	referência para PLS com pessoas dentro de grupos
+likert:fonte	quem criou a escala likert?
+sem:oque	o que são equações estruturais?
+configurar	onde mudo as opções do algoritmo?
+sumiu	cadê meu projeto de ontem?
+redeestavel:fazer	como testo a estabilidade da rede?
+desenhar	como coloco um círculo novo no modelo?
+anova:meu	qual foi o resultado da minha anova?
+mandu	por que a ferramenta se chama Mandu?
+qualteste	que teste estatístico combina com meus dados?
+instalar	preciso instalar o programa no computador?
+tri:ler	como interpreto os resultados da TRI?
+controle:ler	a variável de controle deu significativa, o que isso significa?
+efeito:relatar	como relato o d de cohen?
+replicacao	como gero um pacote pra outra pessoa repetir minha análise?
+bootstrap:ler	como interpreto os resultados do bootstrapping?
+organizar	tem como arrumar o desenho automaticamente?
+figura	quero salvar o diagrama como imagem
+escala:fazer	como calculo a nota total de uma escala?
+discriminanteanalise:oque	para que serve a análise discriminante?
+superficie:melhorar	a superfície de resposta não deu nada significativo, o que faço?
+pcm:oque	o que é a contribuição do mediador, o tal PCM?
+atalhos	tem atalho de teclado?
+painel:quando	quando uso o painel cruzado?
+r2aj:oque	o que é R² ajustado?
+rotulos	como mudo os números que aparecem nas setas?
+pearson:ler	pearson de 0,7 quer dizer o quê?
+indireto:relatar	como descrevo um efeito indireto no artigo?
+bayes:relatar	como escrevo o fator de bayes no texto?
+cbsem:fazer	como rodo um CB-SEM aqui?
+relatorioanalise	a ferramenta escreve a interpretação dos resultados por mim?
+meta:relatar	como apresento uma meta-análise no artigo?
+regressao:meu	o que deu minha regressão?
+versoes	posso ter dois modelos no mesmo projeto?
+nfatores:fazer	como descubro o número de fatores?
+formativo:relatar	como relato um constructo formativo?
+diades:corte	quantos casais preciso para a análise de díades?
+ordem:meu	meu constructo de segunda ordem ficou bom?
+quantositens	quantos itens cada constructo deve ter?
+caminho:fazer	onde vejo os coeficientes de caminho?
+padronizado:oque	o que é um coeficiente padronizado?
+salvar	como salvo meu projeto?
+manova:fazer	como rodo uma MANOVA?
+did:melhorar	as tendências não são paralelas, o que faço?
+posthoc:relatar	como escrevo o resultado do teste post hoc?
+invariancia:meu	minha medida ficou invariante entre os grupos?
+htmt:relatar	como relato o HTMT na tese?
+sobre	quem fez essa ferramenta?
+icc:corte	qual ICC é considerado bom?
+redundancia:fazer	como faço a análise de redundância?
+levene:corte	que valor de p o teste de Levene deve ter?
+grupos:relatar	como escrevo os resultados da análise multigrupo?
+hipotese:melhorar	uma hipótese não se confirmou, o que eu faço?
+tri:corte	que discriminação é boa na TRI?
+substituir	como troco minha planilha por uma versão nova?
+redes:meu	minhas duas redes deram diferentes?
+indireto:corte	quando um efeito indireto é considerado significativo?
+idioma	dá pra mudar a língua da tela?
+diades:oque	o que é uma análise de díades?
+importar	como trago minha planilha?
+vies:oque	o que é common method bias?
+htmt:corte	HTMT de 0,89 está dentro do limite?
+comparar:oque	o que é comparar médias?
+redes:melhorar	a comparação de redes não deu diferença, o que faço?
+carga:oque	o que é a carga de um item?
+meta:fonte	que livro cito para meta-análise?
+hipotese:relatar	como escrevo o resultado das hipóteses?
+q2:meu	qual foi o Q² do meu modelo?
+cbsem:oque	o que é modelagem baseada em covariância?
+ordem:corte	que critérios um constructo de ordem superior precisa cumprir?
+rhoc:corte	confiabilidade composta de 0,72 está boa?
+ave:fazer	onde encontro a AVE?
+formativo:fonte	quem devo citar sobre constructos formativos?

@@ -129,8 +129,8 @@ describe('perguntas', () => {
   it('as perguntas de treino continuam reconhecidas', () => {
     const dir = new URL('./chat/', import.meta.url).pathname
     const share = (re: RegExp) => { const rows = readdirSync(dir).filter((f) => re.test(f)).flatMap((f) => measure(dir + f)); return rows.filter((r) => r.ok).length / rows.length }
-    expect(share(/^(treino|final|conferencia).*pt\.tsv$/)).toBeGreaterThan(0.93)
-    expect(share(/^(treino\d*|final)\.en\.tsv$/)).toBeGreaterThan(0.9)
+    expect(share(/^(treino|final|conferencia|prova).*pt\.tsv$/)).toBeGreaterThan(0.93)
+    expect(share(/^(treino\d*|final|prova\d)\.en\.tsv$/)).toBeGreaterThan(0.9)
   })
   it('a diferença citada pelo casador tem texto', () => {
     expect(differenceOf('pls', 'cbsem')?.text[0]).toContain('CB-SEM')

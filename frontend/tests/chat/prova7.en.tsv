@@ -1,0 +1,101 @@
+# escrita: temas sorteados entre as fichas
+discriminante:oque	what is discriminant validity?
+cvpat:oque	what is the CVPAT?
+superficie:corte	what values should the response surface have?
+substituir	how do I replace my spreadsheet with a newer one?
+efeito:ler	what does a Cohen's d of 0.6 tell me?
+mann:fonte	who created the Mann-Whitney test?
+icc:melhorar	my ICC is low, what can I do?
+formativo:fazer	how do I make a construct formative?
+valort:corte	what t value is significant?
+salvar	how do I save my project?
+rlocal	can I use my own R installation?
+escala:quando	when can I add the items of a scale together?
+descritivas:melhorar	my descriptives look strange, what should I do?
+crescimento:quando	when should I use a growth curve?
+atipicos:relatar	how do I report that I removed outliers?
+heterogeneidade:melhorar	what can I do about high heterogeneity?
+heterogeneidade:fazer	where do I see the heterogeneity?
+r2aj:corte	what is a good adjusted R²?
+mandu	why is the tool named Mandu?
+celular	can I use it on my cell phone?
+bayes:fazer	how do I get a Bayes factor?
+exame:corte	what limits does the data check use?
+controle:oque	what does a control variable do?
+atipicos:corte	how far does a value have to be to count as an outlier?
+vif:corte	is a VIF of 4 acceptable?
+roc:meu	what was the AUC of my test?
+oquefaz	what can I do with this software?
+sumiu	where did my project from yesterday go?
+palavras	my spreadsheet says "strongly disagree", does it understand that?
+efeito:fonte	who defined small, medium and large effects?
+poder:fazer	how do I calculate statistical power?
+levene:quando	do I need Levene's test before an anova?
+canonica:corte	what canonical correlation is good?
+seminternet	does it work when I'm offline?
+indicador:oque	what is an indicator?
+vies:oque	what is common method bias?
+chat	are you some kind of artificial intelligence?
+conectar	how do I connect two constructs?
+f2:oque	what does the f² effect size tell me about each path?
+r2aj:fazer	where do I see the adjusted R²?
+painel:oque	what is a cross-lagged panel?
+controle:relatar	how do I report control variables?
+r2aj:melhorar	my adjusted R² is much lower than R², what do I do?
+ipma:oque	what is an importance-performance map?
+indicador:relatar	how do I describe my indicators in the paper?
+diades:oque	what is dyadic analysis?
+importar	how do I bring in my spreadsheet?
+funil:relatar	how do I report the funnel plot?
+modelotexto	can I type the model instead of drawing it?
+rotulos	how do I change the numbers on the arrows?
+superficie:fazer	how do I run a response surface analysis?
+logistica:oque	what is a logistic regression for?
+discriminante:fazer	where can I check discriminant validity?
+pos:corte	how many segments should I choose in PLS-POS?
+micom:corte	what p value does MICOM need?
+srmr:meu	what SRMR did my model get?
+plsc:corte	what limits apply to consistent PLS?
+filtrar	how do I analyze only part of my sample?
+spearman:fonte	who came up with Spearman's correlation?
+odds:relatar	how do I report odds ratios?
+amostra:corte	how many participants are enough for PLS?
+cruzada:meu	are my cross-loadings ok?
+kruskal:melhorar	Kruskal-Wallis was not significant, what now?
+instalar	do I need to install anything on my computer?
+likert:ler	how do I interpret the average of a Likert item?
+ausentes:quando	when should I impute missing values?
+escores	how do I download the construct scores?
+cruzada:ler	how do I read the cross-loadings table?
+hipotese:corte	what p value supports a hypothesis?
+mann:melhorar	Mann-Whitney found nothing, what do I do?
+icc:ler	what does an ICC of 0.6 mean?
+cbsem:melhorar	my CB-SEM fit is bad, how do I improve it?
+atipicos:melhorar	I found outliers, what do I do with them?
+q2predict:ler	what does a Q²predict of 0.2 mean?
+pls:ler	how do I interpret a PLS-SEM model?
+odds:fazer	how do I get odds ratios here?
+guiada	I'm a beginner, can you walk me through it?
+trocarvalores	how do I turn income into ranges?
+painel:relatar	how do I write up a cross-lagged model?
+normalidade:corte	what p value in Shapiro-Wilk means normal?
+meta:fazer	where do I run a meta-analysis?
+alfa:corte	is an alpha of 0.66 acceptable?
+ausentes:oque	what are missing values?
+inverter	how do I flip a negatively worded question?
+omega:fazer	how do I compute McDonald's omega?
+q2:corte	what Q² is good?
+relatorio:melhorar	some results in my report are red, what do I do?
+sobre	who developed this tool?
+alfa:oque	what is Cronbach's alpha?
+smartpls	is this the same as SmartPLS?
+configurar	where do I change the algorithm settings?
+fatorial:meu	how did my factor analysis turn out?
+kruskal:relatar	how do I write the Kruskal-Wallis result?
+normalidade:meu	are my data normal?
+indireto:melhorar	my indirect effect is not significant, what should I do?
+cruzada:melhorar	an item loads more on another construct, how do I fix it?
+desenhar	how do I add a new circle to the model?
+curvas:corte	when is a quadratic effect significant?
+pcm:meu	what was the mediator contribution in my model?
+vif:melhorar	my VIF is too high, how do I lower it?

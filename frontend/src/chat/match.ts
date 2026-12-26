@@ -328,6 +328,8 @@ function byWords(question: string, context: Context, lang: Lang): Match {
   if (named && everyday.has(named) && first?.topic === 'nada' && first.p >= 0.8) return { kind: 'none' }
   if (clear || follows) return own
   if (!first) return own
+  // "Como escrevo o resultado das hipóteses" é sobre as hipóteses, e não sobre o relatório pronto.
+  if (own.kind === 'topic' && !tool.has(named) && tool.has(first.topic) && strong[lang].some(([k, re]) => (k === 'relatar' || k === 'fonte') && re.test(own.masked))) return own
   const ruled = named ? ([first, ...others].find((x) => x.topic === named)?.p ?? 0) : 0
   if (first.topic === 'nada') return first.p >= (named ? 0.8 : 0.35) ? { kind: 'none' } : own
   if (first.topic === named) return own
