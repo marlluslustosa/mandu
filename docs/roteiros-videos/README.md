@@ -1,8 +1,8 @@
-# Roteiros dos vídeos do PLS-SEM Web
+# Roteiros dos vídeos do Mandu
 
 Autor: Marllus Lustosa
 
-São nove roteiros, um para cada tema da janela **Vídeos** da ferramenta. Cada um traz o objetivo, a preparação, as cenas com os cliques e a fala pronta, um modelo de texto para o artigo, os erros comuns e um exercício.
+São 62 roteiros em português e 62 em inglês, um para cada tema da janela **Vídeos** da ferramenta. Os nove primeiros ensinam o caminho principal; os outros 53 são uma mini aula sobre cada recurso. Cada um traz o objetivo, a preparação, as cenas com os cliques e a fala pronta, um modelo de texto para o artigo, os erros comuns e um exercício.
 
 ## Ordem, chave e duração
 
@@ -20,6 +20,70 @@ São nove roteiros, um para cada tema da janela **Vídeos** da ferramenta. Cada 
 
 Total: 71 minutos.
 
+### Aulas dos recursos
+
+Cada aula conta uma história do dia a dia, mostra o recurso em dois exemplos da própria ferramenta, diz o que escrever no artigo, os erros comuns e um exercício. A tabela traz a duração dos vídeos já gravados e é refeita por `node docs/roteiros-videos/gravacao/lista.mjs`.
+
+<!-- aulas -->
+| Nº | Aula | Em inglês | Chave | pt | en |
+|---|---|---|---|---|---|
+| 10 | [Descobrir quais perguntas puxam as outras](10-network-rede-psicologica.md) | [Find out which questions pull the others](en/10-network-psychological-network.md) | `network` | 6:20 | 5:27 |
+| 11 | [Comparar a rede de dois grupos](11-networks-comparar-redes.md) | [Compare the network of two groups](en/11-networks-compare-networks.md) | `networks` | 5:32 | 4:42 |
+| 12 | [Preparar os dados antes de calcular](12-prepare-preparar-os-dados.md) | [Prepare the data before calculating](en/12-prepare-prepare-the-data.md) | `prepare` |  |  |
+| 13 | [Examinar os dados](13-inspect-examinar-os-dados.md) | [Check the data for problems](en/13-inspect-check-the-data.md) | `inspect` | 5:32 | 4:47 |
+| 14 | [Ver médias e distribuições](14-describe-medias-e-distribuicoes.md) | [See means and distributions](en/14-describe-means-and-distributions.md) | `describe` | 5:39 | 4:53 |
+| 15 | [Posso somar estas perguntas?](15-reliability-confiabilidade-da-escala.md) | [Can I add these questions together?](en/15-reliability-scale-reliability.md) | `reliability` | 5:41 | 4:59 |
+| 16 | [Descobrir quais perguntas andam juntas](16-factor-analise-fatorial.md) | [Find out which questions go together](en/16-factor-factor-analysis.md) | `factor` | 5:51 | 5:00 |
+| 17 | [Ver se cada pergunta separa as pessoas](17-items-resposta-ao-item.md) | [Seeing whether each question separates people](en/17-items-item-response.md) | `items` |  |  |
+| 18 | [Ver se as perguntas servem para todos os grupos](18-dif-perguntas-que-mudam-com-o-grupo.md) | [Seeing whether the questions work for all groups](en/18-dif-questions-that-change-with-the-group.md) | `dif` |  |  |
+| 19 | [Comparar a média de grupos](19-compare-comparar-medias.md) | [Compare the mean of groups](en/19-compare-compare-means.md) | `compare` |  |  |
+| 20 | [Comparar antes e depois](20-repeated-antes-e-depois.md) | [Compare before and after](en/20-repeated-before-and-after.md) | `repeated` |  |  |
+| 21 | [Cruzar duas colunas de categorias](21-crosstab-tabela-cruzada.md) | [Cross two columns of categories](en/21-crosstab-cross-table.md) | `crosstab` |  |  |
+| 22 | [Ver quais colunas andam juntas](22-relate-correlacao.md) | [See which columns move together](en/22-relate-correlation.md) | `relate` |  |  |
+| 23 | [Fazer uma regressão, sem modelo](23-regression-regressao.md) | [Run a regression, without a model](en/23-regression-regression.md) | `regression` |  |  |
+| 24 | [Ver por que caminho e em que condição um efeito acontece](24-process-mediacao-e-moderacao.md) | [See by which path and under what condition an effect happens](en/24-process-mediation-and-moderation.md) | `process` |  |  |
+| 25 | [Ver se o acordo entre duas medidas importa](25-surface-acordo-e-diferenca.md) | [See whether agreement between two measures matters](en/25-surface-agreement-and-difference.md) | `surface` |  |  |
+| 26 | [Relacionar dois conjuntos de variáveis](26-canonical-correlacao-canonica.md) | [Relate two sets of variables](en/26-canonical-canonical-correlation.md) | `canonical` |  |  |
+| 27 | [Descobrir o que separa os grupos](27-discriminant-analise-discriminante.md) | [Find what separates the groups](en/27-discriminant-discriminant-analysis.md) | `discriminant` |  |  |
+| 28 | [Descobrir tipos de pessoas](28-types-tipos-de-pessoas.md) | [Find types of people](en/28-types-types-of-people.md) | `types` |  |  |
+| 29 | [Ver se avaliadores concordam](29-agreement-concordancia-entre-avaliadores.md) | [See whether raters agree](en/29-agreement-agreement-between-raters.md) | `agreement` |  |  |
+| 30 | [Escolher um ponto de corte](30-roc-curva-roc-e-ponto-de-corte.md) | [Choose a cutoff](en/30-roc-roc-curve-and-cutoff.md) | `roc` |  |  |
+| 31 | [Comparar os caminhos entre grupos](31-groups-comparar-grupos.md) | [Compare paths between groups](en/31-groups-compare-groups.md) | `groups` |  |  |
+| 32 | [Ver se as perguntas querem dizer o mesmo em cada grupo](32-invariance-invariancia-da-mensuracao.md) | [See whether the questions mean the same in each group](en/32-invariance-measurement-invariance.md) | `invariance` |  |  |
+| 33 | [Ver se uma relação é curva](33-curves-relacoes-em-curva.md) | [See whether a relationship is curved](en/33-curves-curved-relationships.md) | `curves` |  |  |
+| 34 | [Reflexivo ou formativo? O teste das tétrades](34-cta-reflexivo-ou-formativo.md) | [Reflective or formative? The tetrad test](en/34-cta-reflective-or-formative.md) | `cta` |  |  |
+| 35 | [Quantas pessoas eu preciso?](35-sample-tamanho-da-amostra.md) | [How many people do I need?](en/35-sample-sample-size.md) | `sample` |  |  |
+| 36 | [Escolher entre modelos rivais](36-models-comparar-modelos.md) | [Choose between rival models](en/36-models-compare-models.md) | `models` |  |  |
+| 37 | [Descobrir o que não pode faltar](37-nca-condicoes-necessarias.md) | [Find what cannot be missing](en/37-nca-necessary-conditions.md) | `nca` |  |  |
+| 38 | [Validar um constructo formativo](38-redundancy-analise-de-redundancia.md) | [Validate a formative construct](en/38-redundancy-redundancy-analysis.md) | `redundancy` |  |  |
+| 39 | [Procurar uma causa escondida](39-copula-endogeneidade.md) | [Look for a hidden cause](en/39-copula-endogeneity.md) | `copula` |  |  |
+| 40 | [Descobrir grupos escondidos no modelo](40-fimix-grupos-escondidos.md) | [Find hidden groups in the model](en/40-fimix-hidden-groups.md) | `fimix` |  |  |
+| 41 | [Formar segmentos que o modelo explica melhor](41-pos-segmentos-pela-predicao.md) | [Form segments the model explains best](en/41-pos-prediction-oriented-segments.md) | `pos` |  |  |
+| 42 | [Escolher o tipo de estimação](42-estimation-tipo-de-estimacao.md) | [Choose the estimation type](en/42-estimation-estimation-type.md) | `estimation` |  |  |
+| 43 | [O mesmo modelo no PLS-SEM e no CB-SEM](43-cbsem-comparar-com-cb-sem.md) | [The same model in PLS-SEM and CB-SEM](en/43-cbsem-compare-with-cb-sem.md) | `cbsem` |  |  |
+| 44 | [Achar receitas que levam ao resultado](44-qca-combinacoes-que-bastam.md) | [Find recipes that lead to the outcome](en/44-qca-sufficient-combinations.md) | `qca` |  |  |
+| 45 | [O mediador ajuda a prever?](45-pcm-contribuicao-do-mediador.md) | [Does the mediator help to predict?](en/45-pcm-mediator-contribution.md) | `pcm` |  |  |
+| 46 | [Descobrir que característica muda o modelo](46-tree-arvore-de-grupos.md) | [Find which trait changes the model](en/46-tree-group-tree.md) | `tree` |  |  |
+| 47 | [Ensaiar a pesquisa antes de coletar](47-simulation-simulacao-de-poder.md) | [Rehearse the study before collecting](en/47-simulation-power-simulation.md) | `simulation` |  |  |
+| 48 | [Refazer o modelo de um artigo](48-matrix-matriz-de-correlacao.md) | [Redo the model of an article](en/48-matrix-correlation-matrix.md) | `matrix` |  |  |
+| 49 | [Escrever o modelo em texto](49-modelText-modelo-em-texto.md) | [Write the model as text](en/49-modelText-model-as-text.md) | `modelText` |  |  |
+| 50 | [Quanto tempo leva até acontecer](50-survival-tempo-ate-acontecer.md) | [How long until it happens](en/50-survival-time-to-event.md) | `survival` |  |  |
+| 51 | [Ler uma série no tempo e prever](51-series-serie-no-tempo.md) | [Read a series over time and forecast](en/51-series-time-series.md) | `series` |  |  |
+| 52 | [Traçar a mudança de cada pessoa](52-growth-curva-de-crescimento.md) | [Draw how each person changes](en/52-growth-growth-curve.md) | `growth` |  |  |
+| 53 | [O que vem antes: o estresse ou o sono?](53-panel-painel-cruzado.md) | [Which comes first: stress or sleep?](en/53-panel-cross-lagged-panel.md) | `panel` |  |  |
+| 54 | [A pergunta ainda quer dizer o mesmo?](54-stability-mesma-medida-no-tempo.md) | [Does the question still mean the same?](en/54-stability-same-measure-over-time.md) | `stability` |  |  |
+| 55 | [Pessoas dentro de grupos: a regressão multinível](55-multilevel-regressao-multinivel.md) | [People within groups: multilevel regression](en/55-multilevel-multilevel-regression.md) | `multilevel` |  |  |
+| 56 | [O modelo PLS com pessoas dentro de grupos](56-nested-modelo-com-grupos.md) | [The PLS model with people within groups](en/56-nested-model-with-groups.md) | `nested` |  |  |
+| 57 | [Duplas: o que vem de mim e o que vem do outro](57-dyads-duplas.md) | [Pairs: what comes from me and what comes from the other](en/57-dyads-pairs.md) | `dyads` |  |  |
+| 58 | [Comparar pessoas parecidas](58-causal-escore-de-propensao.md) | [Compare people who are alike](en/58-causal-propensity-score.md) | `causal` |  |  |
+| 59 | [Quem mudou mais: diferenças em diferenças](59-did-diferencas-em-diferencas.md) | [Who changed more: difference in differences](en/59-did-difference-in-differences.md) | `did` |  |  |
+| 60 | [Juntar muitos estudos em um resultado](60-meta-meta-analise.md) | [Bring many studies into one result](en/60-meta-meta-analysis.md) | `meta` |  |  |
+| 61 | [Preparar a entrega do trabalho](61-publish-preparar-a-entrega.md) | [Prepare the submission](en/61-publish-prepare-the-submission.md) | `publish` |  |  |
+| 62 | [Comparar versões do modelo](62-versions-comparar-versoes.md) | [Compare versions of the model](en/62-versions-compare-versions.md) | `versions` |  |  |
+<!-- fim das aulas -->
+
+As falas, os cliques e os cartões de cada aula ficam em um arquivo só, `gravacao/aulas/NN-chave.mjs`, nos dois idiomas. Os `.md` são gerados a partir dele. O formato está em [gravacao/aulas/README.md](gravacao/aulas/README.md).
+
 A ferramenta aceita um vídeo por tema e idioma. Por isso, os temas longos são um vídeo só, com capítulos, e não uma sequência de partes.
 
 Para publicar aos poucos, comece por `start`, `data`, `model` e `report`: são os abertos pelos botões das telas principais. Depois, `bootstrap`.
@@ -32,7 +96,7 @@ Cada recurso segue a mesma sequência: que pergunta ele responde, como funciona,
 
 ## Vídeos prontos
 
-A pasta `video/` tem os nove vídeos, com a tela gravada e a narração juntas, em 1920 × 1080. Para cada um:
+A pasta `video/` tem os vídeos em português, e `en/video/`, os em inglês, com a tela gravada e a narração juntas, em 1920 × 1080. Para cada um:
 
 - `video/<roteiro>.mp4`: o vídeo;
 - `video/<roteiro>.srt`: legenda em português, sincronizada;
@@ -40,7 +104,7 @@ A pasta `video/` tem os nove vídeos, com a tela gravada e a narração juntas, 
 
 Os vídeos e os áudios ficam fora do git, por causa do tamanho.
 
-A gravação é automática. O programa `gravacao/gravar.mjs` abre a ferramenta, faz os cliques de `gravacao/cenas/N.mjs` e espera a voz chegar a cada palavra marcada. O cursor, o contorno laranja, a aproximação e os cartões são desenhados só na gravação; não existem na ferramenta. O botão ▶ aparece com a duração, como ficará depois de publicado.
+A gravação é automática. O programa `gravacao/gravar.mjs` abre a ferramenta, faz os cliques de `gravacao/cenas/N.mjs` (vídeos 1 a 9) ou de `gravacao/aulas/NN-chave.mjs` (10 em diante) e espera a voz chegar a cada palavra marcada. O cursor, o contorno laranja, a aproximação e os cartões são desenhados só na gravação; não existem na ferramenta. O botão ▶ aparece com a duração, como ficará depois de publicado.
 
 Para regravar um vídeo, troque `N` pelo número:
 
@@ -108,7 +172,7 @@ node gravacao/gravar.mjs N --ensaio --en
 node gravacao/gravar.mjs N --en
 ```
 
-Os cliques em inglês ficam em `gravacao/cenas-en/`. Mudou um botão ou uma cena em português? Mude também lá.
+Nos vídeos 1 a 9, os cliques em inglês ficam em `gravacao/cenas-en/`. Mudou um botão ou uma cena em português? Mude também lá.
 
 ## Exemplos usados
 
@@ -191,7 +255,7 @@ Os vídeos ficam no R2 e a ferramenta no Pages, como no Radar Científico. Os en
    bash docs/roteiros-videos/publicar/publicar.sh videos site
    ```
 
-   O script cria o bucket `mandu` e o projeto `mandu`, envia os 18 vídeos, compila a ferramenta e a envia. Para repetir uma parte, use só `videos` ou só `site`.
+   O script cria o bucket `mandu` e o projeto `mandu`, envia os vídeos, compila a ferramenta e a envia. Para repetir uma parte, use só `videos` ou só `site`.
 
 3. No painel, ligue os dois domínios. O próprio Cloudflare cria os registros de DNS; feitos à mão, eles dão erro.
    - Vídeos: R2 > `mandu` > Settings > Custom Domains > Add > `videos-mandu.marllus.com` > Continue > Connect Domain.
@@ -218,7 +282,7 @@ bash docs/roteiros-videos/publicar/publicar.sh videos site
 
 O vídeo toca no player da própria ferramenta (Plyr), com velocidade, tela cheia e retorno ao ponto em que a pessoa parou. O endereço, em `frontend/public/videos.json`, precisa ser o de um arquivo MP4 em https; links do YouTube não servem.
 
-Os nove temas já têm lugar no arquivo.
+Todos os temas já têm lugar no arquivo.
 
 Os dois idiomas são obrigatórios, mesmo com `url` vazia. Se faltar um, ou se houver erro de vírgula, a ferramenta ignora o arquivo inteiro e todos os vídeos voltam a "Vídeo em breve".
 

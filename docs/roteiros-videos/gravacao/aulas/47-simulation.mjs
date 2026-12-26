@@ -28,7 +28,7 @@ export default {
     { nome: ['Abrir o exemplo', 'Open the example'], tela: ['exemplo da reputação; Força, tamanho e pesquisas.', 'reputation example; Strength, size and studies.'],
       falas: [
         ['Abro o exemplo da reputação. Primeiro campo: a força dos caminhos. Em 100%, ele supõe os efeitos que o seu modelo achou.', 'I open the reputation example. First field: the strength of the paths. At 100%, it assumes the effects that your model found.', async (t) => { await t.receita('model:simulation corp'); await t.aponta(t.campo(0)) }],
-        ['E são 200 pesquisas simuladas para cada tamanho.', 'And there are 200 simulated studies for each size.', (t) => t.aponta(t.campo(2))],
+        ['E são 200 pesquisas simuladas para cada tamanho.', 'And there are 200 simulated studies for each size.', async (t) => { await t.mais(); await t.aponta(t.campo(2)) }],
         ['Iniciar. É a conta mais longa da ferramenta, tenha um pouco de paciência.', 'Start. It is the longest calculation in the tool, so be a little patient.', (t) => t.inicia()],
       ] },
     { nome: ['Ler a tabela', 'Read the table'], tela: ['tabela Chance de cada caminho sair significativo.', 'Chance of each path being significant table.'], segue: true,

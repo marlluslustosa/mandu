@@ -29,7 +29,7 @@ export default {
     { nome: ['Abrir o exemplo', 'Open the example'], tela: ['exemplo das habilidades; Subamostras.', 'abilities example; Subsamples.'],
       falas: [
         ['Abro o exemplo clássico das habilidades: 301 alunos e 9 testes. O desenho é o mesmo, não preciso refazer nada.', 'I open the classic abilities example: 301 students and 9 tests. The drawing is the same, I do not have to redo anything.', (t) => t.receita('model:cbsem abilities')],
-        ['O bootstrapping aqui é opcional. Deixo em zero.', 'Bootstrapping here is optional. I leave it at zero.', (t) => t.aponta(t.campo(0))],
+        ['O bootstrapping aqui é opcional. Deixo em zero.', 'Bootstrapping here is optional. I leave it at zero.', async (t) => { await t.mais(); await t.aponta(t.campo(0)) }],
         ['Iniciar.', 'Start.', (t) => t.inicia()],
       ] },
     { nome: ['O modelo recria os dados?', 'Does the model recreate the data?'], tela: ['tabela de ajuste e Critério.', 'fit table and Criterion.'], segue: true,

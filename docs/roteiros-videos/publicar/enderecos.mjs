@@ -8,7 +8,7 @@ const raiz = new URL('../', import.meta.url), json = new URL(process.env.VIDEOS_
 const v = JSON.parse(fs.readFileSync(json))
 for (const [lang, pasta] of [['pt', 'video/'], ['en', 'en/video/']]) {
   const dir = new URL(pasta, raiz)
-  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^0\d-.*\.mp4$/.test(f)) : []) {
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^\d\d-.*\.mp4$/.test(f)) : []) {
     const tela = f.split('-')[1], s = Math.round(+execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', new URL(f, dir).pathname]))
     Object.assign(v[tela][lang], { url: `${base}/${lang}/${tela}.mp4`, duration: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` })
     console.log(lang, tela, v[tela][lang].duration)

@@ -30,7 +30,7 @@ export default {
     { nome: ['Abrir o exemplo', 'Open the example'], tela: ['exemplo dos clientes; resultado e limites.', 'customers example; outcome and limits.'],
       falas: [
         ['Abro o exemplo dos clientes de celular. O resultado que quero explicar é a lealdade, Loyalty.', 'I open the mobile phone customers example. The outcome I want to explain is Loyalty.', async (t) => { await t.receita('model:qca ecsi'); await t.aponta(t.campo(0)) }],
-        ['Exijo consistência mínima de 80%. É o padrão, e é um bom padrão.', 'I require a minimum consistency of 80%. It is the default, and a good one.', (t) => t.aponta(t.campo(1))],
+        ['Exijo consistência mínima de 80%. É o padrão, e é um bom padrão.', 'I require a minimum consistency of 80%. It is the default, and a good one.', async (t) => { await t.mais(); await t.aponta(t.campo(1)) }],
         ['Iniciar.', 'Start.', (t) => t.inicia()],
       ] },
     { nome: ['As receitas', 'The recipes'], tela: ['tabela Receitas para Loyalty alto.', 'Recipes for high Loyalty table.'], segue: true,

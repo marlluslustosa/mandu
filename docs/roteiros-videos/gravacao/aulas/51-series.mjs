@@ -30,7 +30,7 @@ export default {
     { nome: ['Abrir o exemplo', 'Open the example'], tela: ['exemplo dos passageiros; três campos.', 'passengers example; three fields.'],
       falas: [
         ['Um exemplo clássico: passageiros de avião, em milhares, mês a mês.', 'A classic example: airline passengers, in thousands, month by month.', async (t) => { await t.receita('data:series air'); await t.aponta(t.campo(0)) }],
-        ['Um ciclo tem 12 momentos, porque são meses e o padrão é anual. Se fossem dias com padrão semanal, seria 7.', 'A cycle has 12 moments, because these are months and the pattern is yearly. If they were days with a weekly pattern, it would be 7.', (t) => t.aponta(t.campo(1))],
+        ['Um ciclo tem 12 momentos, porque são meses e o padrão é anual. Se fossem dias com padrão semanal, seria 7.', 'A cycle has 12 moments, because these are months and the pattern is yearly. If they were days with a weekly pattern, it would be 7.', async (t) => { await t.mais(); await t.aponta(t.campo(1)) }],
         ['E peço 12 meses de previsão. Iniciar.', 'And I ask for 12 months of forecast. Start.', async (t) => { await t.aponta(t.campo(2)); await t.inicia() }],
       ] },
     { nome: ['Sobe ou desce?', 'Up or down?'], tela: ['tabela Sobe ou desce.', 'Up or down table.'], segue: true,
