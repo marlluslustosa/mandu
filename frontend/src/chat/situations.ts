@@ -212,6 +212,16 @@ instalar | funciona direto no navegador | roda no windows e no mac | precisa de 
 salvar | onde fica gravado | salva automático | backup do projeto | mudar de computador
 videos | tem vídeo ensinando | aula gravada | assistir uma demonstração
 sobre | quem é o autor da ferramenta | é gratuito | tem versão paga | qual universidade fez
+importar | fazer upload dos dados | subir minha base | carregar o arquivo | anexar a planilha
+instalar | preciso baixar ou é online | é um site ou um programa | tem que fazer download
+escala:fazer | juntar os itens em um escore só | transformar várias perguntas em uma nota
+calcular | mandar calcular | fazer o programa calcular
+bloqueado | aparece que falta alguma coisa para calcular | diz que tem algo a corrigir
+vif:melhorar | duas variáveis muito correlacionadas entre si o que faço | variáveis repetidas no modelo
+bootstrap:fazer | saber se os caminhos são significativos aqui na ferramenta | como testo a significância
+nfatores:corte | com quantos fatores eu fico
+ipma:ler | quadrante de alta importância e baixo desempenho
+exemplos | ver um modelo pronto | exemplo já montado
 `,
   en: `
 comparar:fazer | compare the scores of boys and girls | compare men and women | compare two groups | is the average different between men and women | see if one group is higher than another | differences in subscales by gender | compare public and private schools | do groups differ
@@ -431,5 +441,17 @@ instalar | does it run in the browser | works on windows and mac
 salvar | where is it stored | autosave | back up the project | switch computers
 videos | is there a video lesson | watch a demo
 sobre | who is the author of the tool | is it free of charge | which university made it
+importar | upload my data | load the file | attach the spreadsheet
+instalar | do I need to download it or is it online | is it a website or a program
+escala:fazer | combine the items into one score | turn several questions into one score
+calcular | make it calculate | get it to calculate
+bloqueado | it says something is missing before I can calculate | it says there is something to fix
+vif:melhorar | two of my variables are highly correlated what do I do
+bootstrap:fazer | find out if the paths are significant here | test the significance
+nfatores:corte | how many factors do I keep
+ipma:ler | quadrant of high importance and low performance
+exemplos | see a ready made model | a model that is already built
+conferir | do the results match R | are the calculations the same as in R
+palavras | the answers came as partly agree
 `,
 }

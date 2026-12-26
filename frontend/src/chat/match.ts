@@ -211,6 +211,29 @@ const circumstance: Record<Lang, Set<string>> = {
   pt: new Set('em no na nos nas com para usando quando num numa sem dentro'.split(' ')),
   en: new Set('in for using with when within on under without during'.split(' ')),
 }
+/** Assuntos com nome de palavra comum. */
+const everyday = new Set([...tool, ...broad, 'peso', 'rede', 'escala', 'poder', 'atipicos', 'curvas', 'grupos', 'serie', 'carga', 'ordem', 'concordancia', 'exame', 'classes', 'painel', 'superficie', 'funil', 'total'])
+/** Desenhos de pesquisa que se reconhecem pela estrutura da frase, com qualquer tema. */
+const designs: Record<Lang, [RegExp, string][]> = {
+  pt: [
+    [/\b(prever|previsao|explicar|saber|chance|probabilidade)( de| d?o que faz)? (quem|se (a pessoa|o aluno|o cliente|o paciente|alguem|vai))\b|\b(ou nao|sim ou nao|sim e nao|0 ou 1|zero ou um|binari[oa])\b.*\b(dependente|desfecho|resultado|prever)\b|\b(dependente|desfecho|resultado|prever)\b.*\b(ou nao|sim ou nao|sim e nao|0 ou 1|zero ou um|binari[oa])\b/, 'logistica'],
+    [/\b(tabela )?(2 ?(x|por) ?2|dois por dois)\b.*\b(pequen[oa]|poucos?)\b|\b(pequen[oa]|poucos?)\b.*\b(2 ?(x|por) ?2|dois por dois)\b/, 'fisher'],
+    [/\b(mesm[oa]s|mesma pessoa)\b.*\b(antes|depois|comeco|inicio|fim|final|duas vezes|dois momentos)\b|\b(antes e (o )?depois|comeco e (no )?(fim|final)|inicio e (no )?(fim|final))\b(?!.*\b(controle|tratad[oa]s?|politica|lei)\b)/, 'antesdepois'],
+    [/\b([3-9]|tres|quatro|cinco|seis|sete|varios|varias|mais de (2|dois)) (\w+ )?(grupos|turmas|cursos|cidades|escolas|lojas|bairros|regioes|marcas|tratamentos|faixas|niveis|categorias|empresas|paises)\b.*\b(compar\w+|diferen\w+|media\w*|notas?)\b|\bcompar\w+ .*\b([3-9]|tres|quatro|cinco|seis|varios|varias) (grupos|turmas|cursos|cidades|escolas|lojas|bairros|regioes|marcas|tratamentos|faixas|niveis|categorias|empresas|paises)\b/, 'anova'],
+    [/\b(numero|quantidade|contagem) de (?!(fator\w*|indicador\w*|pesso\w*|respondent\w*|cas\w*|segment\w*|class\w*|pergunt\w*|ite\w*|subamostr\w*|reamostr\w*))\w+.*\b(dependente|desfecho|qual (modelo|teste|analise)|que (modelo|teste|analise))\b|\b(dependente|desfecho)\b.*\b(numero|quantidade|contagem) de\b/, 'contagem'],
+    [/\b(sexo|genero|estado civil|religiao|cor|raca|escolaridade|profissao|curso|bairro|partido|regiao)\b.*\b(tem|existe|ha|esta|influencia|depende|muda)?\b.*\b(relacao|relacionad[oa]|associad[oa]|associacao|depende)\b/, 'quiquadrado'],
+    [/\b(alunos|professores|pacientes|funcionarios|clientes|moradores|atletas|medicos|pessoas) (de|em|por|dentro de|agrupad[oa]s em) (varias|varios|diferentes|muitas|muitos)? ?(escolas|turmas|hospitais|empresas|cidades|lojas|bairros|times|equipes|clinicas)\b/, 'multinivel'],
+  ],
+  en: [
+    [/\b(predict|explain|know|chance|probability|likelihood)( of)? (who|whether|if (the |a )?(person|student|customer|patient|someone))\b|\b(yes ?(or|and) ?no|yes no|or not|binary|0 or 1|zero or one)\b.*\b(outcome|dependent|predict|regression)\b|\b(outcome|dependent|predict)\b.*\b(yes ?(or|and) ?no|yes no|or not|binary|0 or 1|zero or one)\b/, 'logistica'],
+    [/\b(2 ?(x|by) ?2|two by two)\b.*\b(small|few)\b|\b(small|few)\b.*\b(2 ?(x|by) ?2|two by two)\b/, 'fisher'],
+    [/\bsame (people|students|patients|participants|person|group|subjects)\b.*\b(before|after|start|end|beginning|twice|two times|time points)\b|\b(before and after|start and (the )?end|beginning and (the )?end)\b(?!.*\b(control|treated|policy|law)\b)/, 'antesdepois'],
+    [/\b([3-9]|three|four|five|six|seven|several|more than (2|two)) (\w+ )?(groups|classes|courses|cities|schools|stores|regions|brands|treatments|levels|categories|companies|countries|neighborhoods)\b.*\b(compar\w+|differ\w*|mean\w*|grades?|scores?)\b|\bcompar\w+ .*\b([3-9]|three|four|five|six|several) (groups|classes|courses|cities|schools|stores|regions|brands|treatments|levels|categories|companies|countries|neighborhoods)\b/, 'anova'],
+    [/\b(outcome|dependent)\b.*\b(number|count) of\b|\b(number|count) of (?!(factors?|indicators?|people|respondents|cases|segments|class\w*|questions|items|subsamples|samples))\w+.*\b(outcome|dependent|which (model|test|analysis)|what (model|test|analysis))\b/, 'contagem'],
+    [/\b(sex|gender|marital status|religion|race|occupation|party|region|major)\b.*\b(related|relationship|associated|association|depends?|linked)\b/, 'quiquadrado'],
+    [/\b(students|teachers|patients|employees|customers|residents|athletes|doctors|people) (from|in|within|nested in|of|across) (several|many|different|various)? ?(schools|classrooms|classes|hospitals|companies|cities|stores|neighborhoods|teams|clinics)\b/, 'multinivel'],
+  ],
+}
 const refers: Record<Lang, RegExp> = {
   pt: /^(e )?(como|onde|quando) (eu )?(faco|rodo|calculo|uso|vejo|acho|testo|leio|interpreto|relato|escrevo|melhoro|resolvo|corrijo) (isso|ele|ela|esse|essa|esse teste|essa analise)?( aqui)?$|^(e )?(quem (disse|falou|definiu)|(de )?que(m| autor)|segundo que autor|de onde (saiu|vem|tiraram)|qual a fonte|segundo quem)( isso)?$|^(e )?(para que serve|quando uso|como escrevo|qual o (minimo|limite|ideal|criterio)|quanto (tem que|deve) (dar|ser))( isso)?$/,
   en: /^(and )?(how|where|when) (do|can|should) i (do|run|calculate|use|see|find|test|read|interpret|report|write|improve|fix) (it|this|that|this test)( here| up)?$|^(and )?(says who|(which|what) (author|reference|source)|according to who|who (says|said)( so| that)?|according to whom|where does (it|that|this) come from|source)$|^(and )?(what is it for|what is the (minimum|limit|cutoff|threshold|criterion)|how high should it be)$/,
@@ -233,7 +256,10 @@ export function match(question: string, context: Context, lang: Lang): Match {
   const strange = elsewhere[lang].exec(normalize(rest))?.[0]
   const topic = m.kind === 'topic' ? m.topic : m.kind === 'difference' ? m.a : m.topics[0]
   if (strange && !(m.kind === 'topic' && (cards[topic].only || cards[topic].words.some((l) => l.some((w) => normalize(w).includes(strange)))))) return { kind: 'none', near: topic, term: strange }
-  const lost = unfamiliar(rest, lang)
+  // O tema da pesquisa pode ter qualquer palavra; o desenho dela é que foi reconhecido.
+  if (m.kind === 'topic' && designs[lang].some(([re, id]) => id === topic && re.test(normalize(rest)))) return m
+  const [likely] = guess(question, lang)
+  const lost = likely?.topic === topic && likely.p >= (cards[topic].only ? 0.9 : 0.97) && unfamiliar(rest, lang).length < 3 ? [] : unfamiliar(rest, lang)
   // Pedido de uso da ferramenta com uma palavra estranha costuma ser de outro mundo: "escolher um presente".
   return lost.length >= (m.kind === 'choices' || cards[topic].only ? 1 : 2) ? { kind: 'none', ...(cards[topic].only ? {} : { near: topic, term: lost.join(', ') }) } : m
 }
@@ -272,7 +298,7 @@ function clean(normal: string, hits: Hit[], plain: string[]): string {
 
 /** Pedidos de outro mundo que usam palavras daqui: tempo, peso, equação, celular. */
 const outside: Record<Lang, RegExp> = {
-  pt: /\b(previsao do tempo|vai chover|clima (de|em|para)|perder peso|emagrec\w+|senha d[oa]|wi ?fi|resolv\w+ (essa |esta |a |uma )?(equacao|conta)|quanto e [\d.]+ (x|vezes|mais|menos|dividido)|(melhor|comprar|qual) (um )?(celular|carro|notebook|time)|receita de|piada|poema|horoscopo|futebol|presidente|capital d[aeo]|sentido da vida|prova de (historia|matematica|portugues|geografia|quimica|fisica|biologia)|cotacao|dolar|iphone|traduz\w*|wordpress|(minha|a) tese (para|pra) mim|instal\w+ o (windows|office|linux)|redes? neura(l|is)|machine learning|deep learning|aprendizado de maquina|k ?means|lasso|ridge|naive bayes|random forest|florestas? aleatorias?|svm|xgboost|python|cadeias? de markov)\b/,
+  pt: /\b(previsao do tempo|vai chover|clima (de|em|para)|perder peso|emagrec\w+|senha d[oa]|wi ?fi|resolv\w+ (essa |esta |a |uma )?(equacao|conta)|quanto e [\d.]+ (x|vezes|mais|menos|dividido)|(melhor|comprar|qual) (um )?(celular|carro|notebook|time)|receita de|piada|poema|horoscopo|futebol|presidente|capital d[aeo]|sentido da vida|prova de (historia|matematica|portugues|geografia|quimica|fisica|biologia)|cotacao|dolar|traduz\w*|wordpress|(minha|a) tese (para|pra) mim|instal\w+ o (windows|office|linux)|redes? neura(l|is)|machine learning|deep learning|aprendizado de maquina|k ?means|lasso|ridge|naive bayes|random forest|florestas? aleatorias?|svm|xgboost|python|cadeias? de markov)\b/,
   en: /\b(weather|lose weight|wifi|password|solve [\dxy]|solve (this |the |an )?equation|what is \d+ (plus|times|minus|divided)|(best|buy) (a |an )?(phone|car|laptop|team)|recipe|joke|poem|horoscope|football|soccer|president|capital of|meaning of life|exchange rate|stock price|translate|neural networks?|machine learning|deep learning|k ?means|lasso|ridge|naive bayes|random forests?|svm|svd|xgboost|keras|python|markov chain|gaussian process|multi class|classifiers?|recommender)\b/,
 }
 /**
@@ -299,7 +325,7 @@ function byWords(question: string, context: Context, lang: Lang): Match {
   if (near && near.topic === named && near.intent && near.score >= 0.8) return to(near.topic, near.intent)
   const [first, ...others] = guess(question, lang)
   // "Perder peso" e "cozinhar" citam palavras daqui, mas a frase inteira é de outro mundo.
-  if (named && first?.topic === 'nada' && first.p >= 0.95) return { kind: 'none' }
+  if (named && everyday.has(named) && first?.topic === 'nada' && first.p >= 0.8) return { kind: 'none' }
   if (clear || follows) return own
   if (!first) return own
   const ruled = named ? ([first, ...others].find((x) => x.topic === named)?.p ?? 0) : 0
@@ -365,6 +391,9 @@ function attempt(question: string, context: Context, lang: Lang, forced?: string
     if (/\b([3-9]|tres|quatro|cinco|seis|varios|varias|three|four|five|six|several|more than two|mais de (dois|2)) \w+/.test(normal)) score.set('kruskal', 9)
     else if (/\b(2|dois|duas|two) (grupos|turmas|groups|classes)\b/.test(normal)) score.set('mann', 9)
   }
+  // Só quando a frase não diz o nome de nenhuma análise.
+  const design = designs[lang].find(([re]) => re.test(normal))
+  if (design && ![...score.keys()].some((k) => !broad.has(k) && !tool.has(k) && k !== design[1] && !['grupos', 'comparar', 'constructo', 'testet'].includes(k)) && !/\b(modelo|model|constructos?|constructs?|caminhos?|paths?|pls)\b/.test(normal)) score.set(design[1], 8)
   // "r = 0,4 é forte?"
   if (!score.size && /\br (= ?|de |of |deu )?0?\.\d/.test(normal)) score.set('correlacao', 5)
 

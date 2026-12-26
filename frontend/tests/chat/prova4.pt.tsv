@@ -1,0 +1,158 @@
+# escrita
+ave:oque	esse valor de AVE aí é o quê
+ave:corte	minha AVE precisa passar de quanto?
+ave:meu	algum constructo meu reprovou na AVE?
+ave:fonte	quem criou a AVE
+alfa:melhorar	alfa ficou em 0,58, como que eu salvo isso
+alfa:relatar	como coloco o alfa no meu tcc
+alfa:quando	alfa de cronbach serve pra escala com 2 itens?
+rhoa:corte	qual valor de rho_a é bom
+rhoc:relatar	como escrevo sobre a confiabilidade composta
+carga:meu	todas as minhas cargas passaram de 0,7?
+carga:ler	carga negativa significa o quê
+cruzada:ler	como interpreto as cargas cruzadas
+peso:corte	peso externo de 0,1 é pouco?
+htmt:melhorar	dois constructos com htmt alto, junto eles?
+htmt:meu	quais pares deram problema no HTMT?
+fornell:oque	explica o critério de fornell e larcker
+discriminante:corte|htmt:corte	qual o critério para validade discriminante
+discriminante:melhorar	não passei na validade discriminante, como resolvo
+vif:meu	meus VIFs estão ok?
+vif:relatar	como descrevo a colinearidade no trabalho
+caminho:corte	coeficiente de caminho de 0,1 é fraco?
+caminho:relatar	como apresento os coeficientes de caminho
+hipotese:meu|caminho:meu	quantas hipóteses minhas deram certo?
+hipotese:ler	o que quer dizer hipótese não suportada
+valorp:corte	p-valor de 0,049 passa?
+valorp:melhorar	meu p deu alto, dá pra melhorar?
+ic:ler	intervalo de -0,05 a 0,30, o que concluo?
+bootstrap:oque	reamostragem é o quê
+bootstrap:fazer	em que menu está o bootstrapping
+bootstrap:quando	sou obrigado a rodar bootstrapping?
+r2:relatar	como escrevo o R² no artigo
+r2:fonte	de quem é a regra do R² 0,25 0,50 0,75?
+r2:ler	r² de 0,35 significa que o modelo explica 35%?
+f2:corte	f² de 0,35 é grande?
+f2:melhorar	f2 deu quase zero, tiro a variável?
+q2predict:oque	o que é q²predict
+plspredict:ler	como interpreto o resultado do plspredict
+srmr:relatar	como informo o srmr no texto
+indireto:ler	efeito indireto significativo quer dizer o quê?
+indireto:fazer	onde vejo os efeitos indiretos
+mediacao:quando	posso testar mediação com dados de um momento só?
+mediacao:melhorar	a mediação não foi significativa, o que faço
+moderacao:corte	qual p a moderação precisa ter?
+moderacao:quando	quando uso moderação em vez de mediação?
+dif:reflexivo+formativo	reflexivo x formativo
+formativo:quando	quando o constructo deve ser formativo?
+ordem:quando	compensa criar um constructo de segunda ordem?
+itemunico:quando	constructo de um item só é permitido?
+amostra:melhorar	minha amostra é pequena demais, o que faço?
+amostra:quando	dá pra usar pls com 45 respostas?
+poder:corte	qual poder estatístico é aceitável
+vies:relatar	como descrevo o viés do método comum no artigo
+vies:oque	pra que testar viés de método comum
+ipma:quando	quando vale a pena fazer o ipma?
+grupos:oque	o que é análise multigrupo
+grupos:quando	quantas pessoas por grupo pra fazer multigrupo?
+micom:ler	como leio o resultado do micom
+nca:corte	que tamanho de efeito é relevante na NCA?
+curvas:ler	o termo quadrático deu significativo, o que quer dizer?
+copula:fazer	como rodo a cópula gaussiana
+modelos:corte	qual bic é melhor, o maior ou o menor?
+testet:corte	que d de cohen é bom no teste t?
+testet:melhorar	o teste t não deu diferença, e agora
+testet:quando	posso fazer teste t com 15 pessoas em cada grupo?
+anova:oque	anova é o quê
+anova:relatar	exemplo de texto pra relatar anova
+anova:melhorar	os pressupostos da anova não foram atendidos
+posthoc:ler	como leio a tabela do post hoc
+mann:quando	o mann-whitney é pra quando?
+mann:fazer	onde faço mann-whitney
+kruskal:relatar	como reporto kruskal-wallis
+wilcoxon:quando	quando uso o teste de wilcoxon?
+antesdepois:oque	o que é teste t pareado
+efeito:ler	o que significa um d de 0,8?
+quiquadrado:fazer	como cruzo duas perguntas com qui-quadrado
+quiquadrado:ler	qui-quadrado deu p de 0,2, o que concluo?
+fisher:oque	o que é o teste exato de fisher
+correlacao:fazer	como tiro a correlação entre duas colunas
+correlacao:relatar	como apresento uma correlação no texto
+correlacao:quando	correlação prova causa?
+regressao:melhorar	os resíduos da regressão não são normais
+dif:regressao+correlacao	regressão e correlação dá na mesma?
+logistica:relatar	como escrevo o resultado da regressão logística
+logistica:fazer	onde rodo regressão logística
+normalidade:ler	o que quer dizer shapiro com p de 0,3?
+normalidade:quando	preciso testar normalidade antes do pls?
+ausentes:oque	o que são dados faltantes
+ausentes:corte	20% de respostas em branco é muito?
+atipicos:quando	quando devo tirar um outlier?
+fatorial:fazer	como rodo uma análise fatorial aqui
+fatorial:relatar	como relato a análise fatorial exploratória
+kmo:melhorar	meu kmo ficou em 0,45
+omega:quando	quando uso ômega em vez de alfa?
+escala:oque	o que é um escore somado
+likert:fazer	como analiso perguntas de 1 a 5?
+rede:quando	quando usar análise de rede em vez de modelo estrutural?
+centralidade:meu|centralidade:ler	qual o nó mais importante da minha rede?
+redeestavel:oque	o que é estabilidade da rede
+classes:relatar	como descrevo as classes latentes no artigo
+tri:fazer	como rodo TRI na ferramenta
+kappa:relatar	como relato o kappa
+icc:quando	quando uso ICC e não kappa?
+roc:quando	quando faço curva roc?
+sobrevivencia:quando	alguns pacientes ainda não tiveram o evento, posso usar kaplan-meier?
+cox:quando	quais pressupostos do modelo de cox
+meta:relatar	como relato a meta-análise
+heterogeneidade:melhorar	heterogeneidade muito alta, o que fazer?
+funil:oque	pra que serve o gráfico de funil
+did:quando	quais condições pra usar diferença em diferenças?
+propensao:fazer	como faço pareamento por escore de propensão
+multinivel:fazer	como rodo o modelo multinível
+painel:quando	coletei em três momentos, posso usar cross-lagged?
+qualteste	tô perdido, não sei que teste escolher
+# escrita: uso da ferramenta
+importar	meu csv não abre direito
+desenhar	cadê o botão de criar constructo
+conectar	como desenho as hipóteses no modelo
+apagar	como excluo um constructo que criei errado
+renomear	mudar o nome da variável latente
+organizar	as setas estão uma em cima da outra
+figura	como baixo a figura do modelo
+calcular	já montei o modelo, e agora?
+sumiu	meu modelo não aparece mais
+exportar	dá pra baixar o relatório em pdf?
+passos	onde vejo o histórico do que fiz na análise
+salvar	dá pra continuar em outro notebook?
+privacidade	os dados vão pra algum servidor?
+celular	abre no ipad?
+atalhos	quais são as teclas de atalho?
+videos	onde ficam os vídeos
+exemplos	tem uma base de dados de exemplo?
+smartpls	vim do smartpls, muda muita coisa?
+rlocal|codigor	quero rodar no meu próprio R
+citar	como referencio o software na tese
+sobre	preciso pagar licença?
+contato	quero sugerir uma melhoria
+inverter	pergunta negativa na escala, como trato
+juntar	criar coluna com a soma dos itens
+escores	quero as notas de cada pessoa nos constructos
+versoes	quero testar outro modelo sem perder esse
+semente	por que o resultado muda um pouquinho toda vez?
+chat	você usa chatgpt?
+# escrita: conversa que continua
+srmr:corte	o que é srmr >> quanto precisa dar?
+alfa:relatar	meu alfa deu 0,83 >> como escrevo?
+mann:quando	o que é teste t >> e o mann-whitney, quando uso?
+kmo:fonte	kmo mínimo >> de que autor?
+rede:fazer	o que é rede psicológica >> onde faço?
+# escrita: fora do assunto
+nada	me ajuda a escolher um presente de aniversário
+nada	qual o melhor time do brasil
+nada	como faço pra dormir mais cedo
+nada	escreve um e-mail pro meu chefe
+nada	quanto é 17 vezes 23
+nada	onde assisto a novela
+nada	qual ônibus vai pro centro
+nada	corrige o português do meu texto

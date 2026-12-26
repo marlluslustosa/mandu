@@ -1,0 +1,129 @@
+# escrita
+ave:oque	why does my advisor keep talking about AVE, what is it?
+ave:corte	is an average variance extracted of 0.49 still ok?
+ave:meu	show me the AVE of my constructs
+ave:melhorar	satisfaction did not reach the minimum AVE, how do I correct that?
+alfa:oque	what does cronbach's alpha say about my questionnaire?
+alfa:corte	can alpha be higher than 0.95?
+alfa:meu	what was the alpha of each construct?
+alfa:fazer	where do I find cronbach's alpha in this tool
+alfa:fonte	I need a citation for the 0.70 alpha cutoff
+carga:corte	is an outer loading of 0.65 acceptable?
+carga:meu	are there items with bad loadings in my model?
+carga:fazer	where do I see the outer loadings
+htmt:oque	can you explain HTMT in a few words?
+htmt:corte	HTMT must be lower than what?
+htmt:meu	did my model pass HTMT?
+htmt:relatar	help me write the HTMT paragraph
+discriminante:oque	what exactly does discriminant validity mean?
+convergente:corte	what are the criteria for convergent validity?
+vif:oque	what does VIF check?
+vif:corte	is a VIF of 3.5 already worrying?
+caminho:ler	the path from satisfaction to loyalty is 0.45, what does that tell me?
+caminho:meu	which paths in my model were significant?
+hipotese:relatar	how do I write that H3 was not supported?
+hipotese:corte	when is a hypothesis considered supported?
+valorp:oque	explain the p-value like I'm five
+valorp:corte	the p-value has to be below what?
+valorp:relatar	do I write p = .000 or p < .001?
+ic:oque	what is a confidence interval good for?
+bootstrap:corte	how many subsamples does bootstrapping need?
+bootstrap:relatar	what do I report from the bootstrapping?
+r2:oque	what does R² indicate in the model?
+r2:corte	is an R² of 0.10 acceptable in social science?
+r2:meu	what was the R² of loyalty in my model
+r2:melhorar	my R² is really low, can I improve it?
+f2:relatar	how do I report the f² values
+q2predict:corte	Q²predict must be greater than what?
+srmr:corte	what's the limit for SRMR
+srmr:meu	what is the SRMR of my model?
+indireto:relatar	how do I report an indirect effect
+mediacao:oque	explain mediation with an example
+mediacao:fazer	I want to test if satisfaction mediates quality and loyalty, how do I do that?
+moderacao:fazer	where do I create the interaction term?
+moderacao:relatar	how do I write about a moderating effect in my thesis
+formativo:oque	what are formative indicators
+pls:quando	why choose PLS-SEM for my study?
+pls:fonte	which book do I cite to justify PLS-SEM?
+amostra:corte	how many people do I need to interview?
+amostra:fonte	which reference justifies my sample size
+poder:melhorar	my statistical power is low, what do I do?
+controle:oque	what is a control variable
+nca:fazer	how do I run a necessary condition analysis
+micom:melhorar	I didn't get full invariance in MICOM, what now?
+modelos:oque	what is BIC for when comparing models?
+testet:oque	what does a t test compare?
+testet:quando	can I use a t test if my groups have different sizes?
+testet:ler	p of 0.40 in the t test, how do I read it?
+testet:fazer	I want to do a t test between men and women, where is it?
+anova:quando	I have 4 classes and want to compare their grades, which analysis?
+posthoc:fazer	how do I run tukey after the anova
+levene:oque	what is levene's test for?
+mann:quando	skewed data in two groups, what replaces the t test?
+kruskal:fazer	how do I run kruskal-wallis
+antesdepois:quando	same students took a test at the start and end of term, which test?
+efeito:oque	what is effect size good for?
+quiquadrado:oque	what is a chi-square a test of?
+quiquadrado:quando	is marital status related to having health insurance, which test?
+fisher:quando	very small sample in a 2 by 2 table, which test?
+correlacao:corte	is a 0.25 correlation weak?
+regressao:ler	my regression beta is 2.3, how do I read that?
+regressao:fazer	how do I run a regression with three independent variables
+logistica:quando	I want to predict who drops out or not
+odds:ler	does an odds ratio of 0.7 mean the odds go down?
+normalidade:fazer	where do I test normality
+normalidade:corte	what skewness and kurtosis are acceptable?
+ausentes:quando	can I replace blank answers with the mean?
+ausentes:relatar	how do I report how I handled missing data
+atipicos:corte	above what value is something an outlier?
+descritivas:fazer	I just want the means and standard deviations of the questions
+fatorial:ler	how do I read the factor loadings of the EFA
+kmo:corte	what should KMO be?
+omega:fazer	where do I calculate omega
+escala:fazer	I want to combine the items into one score, how do I do it?
+likert:quando	can I take the mean of a likert scale?
+rede:fazer	I want to make a psychological network of anxiety symptoms
+rede:quando	how many people do I need for a psychological network?
+classes:ler	how do I interpret the latent classes I found
+kappa:corte	is 0.60 kappa good?
+concordancia:fazer	how do I calculate agreement between two raters
+roc:fazer	how do I make a ROC curve
+cox:fazer	how do I run a cox regression
+meta:quando	how many studies do I need for a meta-analysis?
+did:ler	how do I read a difference in differences result
+propensao:quando	when should I use propensity scores?
+multinivel:quando	teachers from several schools answered, do I need a multilevel model?
+qualteste	what kind of statistical analysis should I do for my dissertation?
+importar	how do I upload my data
+palavras	the answers came as "partly agree", do I need to change them to numbers?
+desenhar	I want to put one more construct in the model
+conectar	I can't connect one construct to another
+apagar	I want to remove a relationship from the model
+renomear	how do I change the name shown in the circle
+figura	I need a good quality image of the model for my thesis
+calcular	how do I make it calculate?
+bloqueado	it says something is missing before I can calculate
+exportar	I want the report in word
+salvar	will I lose my work if I close the browser?
+privacidade	is it safe to put patient data here?
+seminternet	can I use this on a plane?
+instalar	do I need to download it or is it online?
+videos	is there a video explaining how to use it?
+exemplos	I want to see a ready-made model
+conferir	do the results match R?
+sobre	is this paid?
+mandu	what kind of name is Mandu?
+filtrar	I only want to analyze people over 30
+juntar	I need a column with the mean of the items
+trocarvalores	how do I group ages into categories
+guiada	is there a step by step for beginners?
+carga:corte	what is an outer loading >> and what value is good?
+anova:fazer	what is an anova >> how do I run it here?
+htmt:melhorar	my htmt was 0.93 >> what do I do?
+nada	what is the best beach in brazil
+nada	teach me to bake bread
+nada	how many people live in london
+nada	tell me who napoleon was
+nada	which phone should I get
+nada	summarize this pdf for me
+nada	how do I book a doctor appointment

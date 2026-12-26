@@ -1,0 +1,172 @@
+# escrita
+ave:oque	por que meu orientador fala tanto de AVE, o que é isso?
+ave:corte	a variância média extraída de 0,49 ainda dá?
+ave:meu	quero ver como estão as AVEs do meu modelo
+ave:melhorar	a AVE da satisfação não atingiu o mínimo, qual o caminho pra corrigir?
+alfa:oque	o que o alfa de cronbach diz sobre meu questionário?
+alfa:corte	o alfa pode ser maior que 0,95?
+alfa:meu	quanto deu o alfa de cada constructo?
+alfa:fazer	onde encontro o alfa de cronbach nessa ferramenta
+alfa:fonte	preciso de uma citação pro limite de 0,70 do alfa
+rhoc:oque	confiabilidade composta serve pra quê?
+rhoc:melhorar	a confiabilidade composta ficou acima de 0,95, tem problema? o que faço?
+carga:corte	carga externa de 0,65 é aceitável?
+carga:meu	tem algum item com carga ruim no meu modelo?
+carga:melhorar	olha, um dos meus itens ficou com carga de 0,35, eu tiro ele ou não?
+carga:fazer	onde eu vejo as cargas externas
+htmt:oque	pode me explicar o HTMT em poucas palavras?
+htmt:corte	htmt tem que ser menor que quanto?
+htmt:meu	meu modelo passou no HTMT?
+htmt:relatar	me ajuda a escrever o parágrafo do HTMT
+fornell:fazer	onde está a tabela de fornell-larcker
+discriminante:oque	validade discriminante quer dizer o que exatamente?
+convergente:corte	quais os critérios de validade convergente?
+vif:oque	o que o VIF verifica?
+vif:corte	vif de 3,5 já é preocupante?
+vif:melhorar	duas variáveis minhas estão muito correlacionadas, o vif estourou, como arrumo?
+caminho:ler	o caminho de satisfação pra lealdade deu 0,45, isso quer dizer o quê?
+caminho:meu	quais caminhos do meu modelo deram significativos?
+hipotese:relatar	como escrevo que a hipótese H3 não foi suportada?
+hipotese:corte	quando uma hipótese é considerada aceita?
+valorp:oque	me explica o p-valor como se eu fosse leigo
+valorp:corte	o p tem que ser menor que quanto?
+valorp:relatar	escrevo p = 0,000 ou p < 0,001?
+ic:oque	pra que serve o intervalo de confiança?
+ic:quando	por que usar intervalo de confiança se já tenho o valor p?
+bootstrap:fazer	como faço pra saber se os caminhos são significativos aqui na ferramenta
+bootstrap:corte	quantas subamostras o bootstrapping precisa?
+bootstrap:relatar	que informações do bootstrapping eu coloco no artigo?
+r2:oque	o R² indica o quê no modelo?
+r2:corte	um R² de 0,10 é aceitável em ciências humanas?
+r2:meu	qual foi o R² da lealdade no meu modelo
+r2:melhorar	o R² saiu muito baixo, tem como melhorar?
+f2:oque	pra que olhar o f²?
+f2:relatar	como relato os valores de f²
+q2predict:corte	q²predict precisa ser maior que quanto?
+plspredict:quando	preciso mesmo rodar o PLSpredict na minha dissertação?
+srmr:corte	qual o limite do SRMR
+srmr:meu	quanto deu o SRMR do meu modelo?
+ajusteexato:quando|srmr:quando	preciso reportar o ajuste do modelo no PLS?
+indireto:oque	efeito indireto é aquele que passa por outra variável?
+indireto:relatar	como relato efeito indireto
+mediacao:oque	explica mediação com um exemplo
+mediacao:fazer	quero testar se a satisfação faz a mediação entre qualidade e lealdade, como faço?
+mediacao:ler	mediação complementar e competitiva, como interpreto?
+moderacao:oque	moderação é o quê, na prática?
+moderacao:fazer	onde eu crio o termo de interação?
+moderacao:relatar	como escrevo sobre o efeito moderador na dissertação
+formativo:oque	o que são indicadores formativos
+formativo:melhorar	um indicador formativo deu peso não significativo, posso apagar?
+ordem:relatar	como relato um constructo de segunda ordem?
+pls:quando	por que escolher PLS-SEM na minha pesquisa?
+pls:fonte	que livro eu cito para justificar o uso do PLS-SEM?
+dif:pls+cbsem	qual a diferença entre smartpls e amos, em termos de método?
+amostra:corte	quantas pessoas eu preciso entrevistar?
+amostra:fonte	qual referência uso pra justificar o tamanho da amostra
+poder:melhorar	meu poder estatístico ficou baixo, o que fazer?
+vies:fazer	como eu testo o viés do método comum com o VIF?
+ipma:ler	o que quer dizer um constructo no quadrante de alta importância e baixo desempenho?
+controle:oque	o que é variável de controle
+grupos:relatar	como relato a comparação entre grupos no PLS
+micom:melhorar	não consegui invariância total no micom, e agora?
+nca:fazer	como rodo a análise de condição necessária
+curvas:quando	quando devo testar relação não linear?
+modelos:oque	pra que serve o BIC na comparação de modelos?
+testet:oque	teste t compara o quê?
+testet:quando	posso usar teste t se os grupos têm tamanhos diferentes?
+testet:ler	p de 0,40 no teste t, como interpreto?
+testet:fazer	quero fazer um teste t entre homens e mulheres, onde é?
+anova:quando	tenho 4 turmas e quero comparar as notas, que análise uso?
+anova:melhorar	a anova não deu significativa, e agora?
+posthoc:fazer	como faço tukey depois da anova
+levene:oque	pra que serve o teste de levene?
+mann:ler	mann-whitney deu p de 0,03, o que isso diz?
+mann:quando	dados tortos em dois grupos, qual teste substitui o t?
+kruskal:fazer	como eu rodo o kruskal-wallis
+kruskal:ler	kruskal deu significativo, qual a conclusão?
+antesdepois:quando	apliquei prova no começo e no fim do semestre com os mesmos alunos, que teste?
+efeito:oque	tamanho de efeito serve pra quê?
+efeito:relatar	como coloco o tamanho de efeito no texto
+quiquadrado:oque	qui-quadrado é um teste de quê?
+quiquadrado:quando	quero saber se estado civil tem relação com ter plano de saúde
+fisher:quando	amostra bem pequena numa tabela 2 por 2, qual teste?
+correlacao:oque	correlação mede o quê?
+correlacao:corte	0,25 de correlação é fraco?
+correlacao:melhorar	a correlação que eu esperava não apareceu
+regressao:oque	regressão linear múltipla é o quê
+regressao:ler	o beta da regressão deu 2,3, como leio isso?
+regressao:fazer	como faço uma regressão com três variáveis independentes
+logistica:quando	quero prever quem vai evadir ou não do curso
+odds:ler	razão de chances de 0,7 quer dizer que diminui a chance?
+normalidade:fazer	onde testo a normalidade
+normalidade:corte	qual assimetria e curtose são aceitáveis?
+normalidade:melhorar	os dados não passaram no shapiro, o que uso no lugar?
+ausentes:quando	posso trocar resposta em branco pela média?
+ausentes:relatar	como relato o tratamento dos dados ausentes
+atipicos:corte	a partir de que valor é considerado outlier?
+descritivas:fazer	quero só as médias e os desvios das perguntas
+fatorial:oque	análise fatorial faz o quê com as perguntas?
+fatorial:ler	como leio as cargas da análise fatorial
+nfatores:corte|nfatores:fazer	com quantos fatores eu fico?
+kmo:corte	kmo tem que dar quanto?
+omega:fazer	onde calculo o ômega
+escala:fazer	quero juntar os itens num escore só, como faço?
+likert:quando	posso calcular média de escala likert?
+rede:fazer	quero fazer uma rede psicológica com os sintomas de ansiedade
+rede:quando	quantas pessoas preciso pra fazer rede psicológica?
+centralidade:quando	é confiável interpretar a centralidade?
+redeestavel:melhorar	a estabilidade da rede deu ruim, o que faço?
+classes:ler	como interpreto as classes latentes encontradas
+tri:ler	como leio a curva característica do item
+kappa:corte	0,60 de kappa é bom?
+concordancia:fazer	como calculo a concordância entre dois avaliadores
+icc:ler	icc deu 0,55, o que quer dizer?
+roc:fazer	como faço a curva roc
+sobrevivencia:fazer	quero comparar a sobrevivência de dois tratamentos, onde faço?
+cox:fazer	como rodo uma regressão de cox
+meta:quando	com quantos estudos dá pra fazer meta-análise?
+serie:fazer	como faço previsão de vendas aqui?
+did:ler	como leio o resultado do diferença em diferenças
+propensao:quando	quando devo usar escore de propensão?
+multinivel:quando	professores de várias escolas responderam, preciso de modelo multinível?
+qualteste	que tipo de análise estatística eu deveria fazer na minha dissertação?
+# escrita: uso da ferramenta
+importar	como faço upload dos meus dados
+palavras	as respostas vieram como "concordo parcialmente", preciso mudar pra número?
+desenhar	quero colocar mais um constructo no modelo
+conectar	não consigo ligar um constructo no outro
+apagar	quero tirar uma relação do modelo
+renomear	como altero o nome que aparece no círculo
+figura	preciso da imagem do modelo com boa qualidade pra tese
+calcular	como mando calcular?
+bloqueado	aparece que falta alguma coisa pra calcular
+exportar	quero o relatório em word
+salvar	se eu fechar o navegador eu perco meu trabalho?
+privacidade	é seguro colocar dados de pacientes aqui?
+seminternet	posso usar no avião?
+instalar	preciso baixar ou é online?
+videos	existe algum vídeo explicando como usar?
+exemplos	quero ver um modelo pronto pra entender
+smartpls	posso confiar igual confio no smartpls?
+conferir	os resultados batem com o R?
+sobre	isso aqui é pago?
+mandu	que nome é esse, Mandu?
+filtrar	quero analisar só quem tem mais de 30 anos
+juntar	preciso de uma coluna com a média dos itens
+trocarvalores	como agrupo as idades em categorias
+guiada	tem algum passo a passo pra iniciante?
+# escrita: conversa que continua
+carga:corte	o que é carga externa >> e qual valor é bom?
+mediacao:relatar	o que é mediação >> como escrevo isso?
+anova:fazer	o que é anova >> como rodo aqui?
+htmt:melhorar	meu htmt deu 0,93 >> o que eu faço?
+q2:corte	o que é r2 >> e o q2, qual o mínimo?
+# escrita: fora do assunto
+nada	qual a melhor praia do ceará
+nada	me ensina a fazer pão
+nada	quantos habitantes tem fortaleza
+nada	como faço pra emagrecer rápido
+nada	me conta quem foi dom pedro
+nada	qual celular eu compro
+nada	resume esse pdf pra mim
+nada	como marco consulta no posto

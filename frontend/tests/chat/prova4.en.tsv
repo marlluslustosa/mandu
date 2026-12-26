@@ -1,0 +1,158 @@
+# escrita
+ave:oque	remind me what AVE is
+ave:corte	AVE has to be above what?
+ave:meu	did any of my constructs fail on AVE?
+ave:fonte	who introduced the AVE
+alfa:melhorar	alpha ended up at 0.58, how do I rescue it
+alfa:relatar	how do I put cronbach's alpha in my thesis
+rhoc:oque	composite reliability, what is that
+rhoa:corte	what rho_A is good
+carga:meu	are all my loadings above 0.7?
+carga:ler	what does a negative loading mean
+carga:melhorar	one of my items has a terrible loading
+cruzada:ler	how do I interpret cross-loadings
+peso:corte	is an outer weight of 0.1 too small
+htmt:meu	which pairs had an HTMT problem?
+htmt:melhorar	two constructs have a high HTMT, should I merge them
+fornell:oque	explain the fornell-larcker criterion
+discriminante:melhorar	I failed discriminant validity, how do I fix it
+vif:relatar	how do I write about collinearity in the paper
+caminho:corte	is a path coefficient of 0.1 weak
+hipotese:meu|caminho:meu	how many of my hypotheses held up
+valorp:corte	does p = 0.049 count
+ic:ler	interval from -0.05 to 0.30, what do I conclude
+bootstrap:oque	resampling is what exactly
+bootstrap:quando	do I really have to bootstrap
+bootstrap:relatar	how do I describe the bootstrapping in my methods
+r2:relatar	how do I write R squared in the paper
+r2:ler	does R2 = 0.35 mean the model explains 35%
+r2:fonte	whose rule is the 0.25 0.50 0.75 for R2
+f2:oque	what is f2 for
+f2:melhorar	f2 is almost zero, do I drop the variable
+plspredict:ler	how do I read the PLSpredict output
+srmr:oque	what does SRMR stand for
+indireto:fazer	where do I see the indirect effects
+mediacao:quando	can I test mediation with cross-sectional data
+mediacao:melhorar	mediation was not significant, what do I do
+moderacao:oque	what does a moderator do
+moderacao:ler	how do I read the interaction plot
+dif:reflexivo+formativo	reflective vs formative
+formativo:quando	when should a construct be formative
+amostra:melhorar	my sample is too small, what can I do
+amostra:quando	can I use pls with 45 answers
+poder:corte	what power is acceptable
+vies:oque	why test for common method bias
+ipma:fazer	where do I find the IPMA
+grupos:oque	what is multigroup analysis
+micom:ler	how do I read the MICOM results
+curvas:ler	the quadratic term is significant, what does that mean
+modelos:corte	is a lower BIC better
+testet:melhorar	the t test found no difference, now what
+testet:ler	t test gave p = 0.02, what do I conclude
+anova:relatar	example text for reporting an anova
+anova:quando	what are the assumptions of anova
+posthoc:oque	what is a post hoc test
+mann:fazer	where do I run mann-whitney
+kruskal:relatar	how do I report kruskal-wallis
+wilcoxon:quando	when is the wilcoxon test used
+antesdepois:oque	what is a paired t test
+efeito:oque	what is an effect size
+quiquadrado:ler	chi-square gave p of 0.2, what do I conclude
+quiquadrado:relatar	how do I report a chi-square
+fisher:quando	when do I need fisher's exact test
+correlacao:fazer	how do I get the correlation between two columns
+correlacao:oque	what is a correlation
+regressao:melhorar	the residuals of my regression are not normal
+regressao:fazer	where do I run a multiple regression
+logistica:ler	how do I read the logistic regression output
+normalidade:quando	do I need to test normality before PLS
+ausentes:corte	is 20% missing data too much
+atipicos:quando	when should I remove an outlier
+fatorial:fazer	how do I run a factor analysis here
+kmo:melhorar	my KMO is only 0.45
+omega:corte	is an omega of 0.75 good
+likert:fazer	how do I analyze 1 to 5 questions
+rede:fazer	how do I make a network of symptoms
+redeestavel:oque	what is network stability
+classes:oque	what is latent class analysis
+tri:fazer	can I run IRT in this tool
+kappa:relatar	how do I report kappa
+icc:oque	explain the ICC
+roc:oque	what is a ROC curve for
+sobrevivencia:oque	what does kaplan-meier do
+cox:quando	assumptions of the cox model
+meta:oque	what is a meta-analysis
+heterogeneidade:melhorar	heterogeneity is very high, what do I do
+funil:ler	how do I read a funnel plot
+did:oque	what is difference in differences
+propensao:fazer	how do I do propensity score matching
+serie:quando	I have monthly sales, how do I forecast the next ones
+concordancia:quando|kappa:quando	two raters coded the same interviews, how do I check agreement
+qualteste	I'm lost, no idea what test to choose
+importar	my csv doesn't open properly
+desenhar	where is the button to create a construct
+apagar	how do I delete a construct I made by mistake
+renomear	change the name of a latent variable
+organizar	the arrows are on top of each other
+calcular	I built the model, now what
+exportar	can I download the report as pdf
+salvar	can I continue on another laptop
+celular	does it open on an ipad
+atalhos	what are the keyboard shortcuts
+exemplos	is there a sample dataset
+citar	how do I reference the software in my thesis
+sobre	do I need to pay for a license
+contato	I want to suggest an improvement
+juntar	create a column with the sum of the items
+semente	why does the result change a little each time
+chat	do you use chatgpt
+srmr:corte	what is srmr >> how low does it need to be
+alfa:relatar	my alpha is 0.83 >> how do I write that
+kmo:fonte	minimum kmo >> which author
+nada	help me pick a birthday present
+nada	how can I fall asleep earlier
+nada	write an email to my boss
+nada	what is 17 times 23
+nada	which bus goes downtown
+nada	who wrote hamlet
+# real: títulos do Stack Exchange, em ordem
+quiquadrado:quando	Is chi-squared necessary if comparing entire populations?
+sobrevivencia:quando|sobrevivencia:ler|sobrevivencia:fazer|nada	Comparison Kaplan Meier survival across different time periods
+nada	Difference between cross-correlation and Pearson / Spearman
+nada	Software for multigroup Rasch measurement with latent change, SEM regression and clustered data
+nada	Integrate Kaplan-Meier estimator quickly in R
+nada	Multiple groups - how to regularise estimate of level 1 parameters based on level 2
+anova:quando|anova:melhorar|levene:melhorar|normalidade:melhorar	ANOVA for non-normal, heteroskedastic response
+anova:melhorar|kruskal:melhorar|kruskal:quando|levene:melhorar|qualteste	What to do when assumptions of both ANOVA and Kruskal-Wallis are violated?
+nada|atipicos:quando|atipicos:melhorar	Do I remove outliers within training set or duplicate of original?
+roc:ler	pattern of ROC curve and choice of AUC
+nada|multinivel:oque|multinivel:quando	Is a random intercept multilevel model the same as a fixed effects model?
+nada	How many experiments to run (sample-size) if I know I am going to feed them to a non-parametric regression?
+nada	Coding resources: Accessible introductions to Bayesian Structural Time series?
+amostra:fazer|poder:fazer|amostra:corte	Estimating sample size required from previous study
+nada	R-squared for linear mixed effects model
+nada	lme / lmer - split-plot with Non orthogonal subdesign
+odds:ler	Logistic regression: odds ratio when change in the independent variable values is less than 1 unit
+fatorial:melhorar	How to increase total variance in exploratory factor analsis using Principal Axis Factoring?
+propensao:quando|propensao:corte|propensao:ler|propensao:melhorar	Propensity score matching - different sample size
+nada	Logistic Classification using R::caret
+nada|invariancia:fazer	measurement invariance using measEq.syntax
+correlacao:quando|kruskal:quando|quiquadrado:quando|likert:quando|qualteste	Correlation between Likert scale and four-categorical nominal scale
+nada	ML vs WLSMV: which is better for categorical data and why?
+normalidade:ler	Disagreement between normality tests and histogram graphs
+regressao:ler|r2:ler	Interpretation R-squared and F statistics
+nada|cox:ler	Interpreting Cox & Binomial Regression: non-significant Chi-Square values w/ significant wald statistics
+nada|multinivel:ler|crescimento:oque|crescimento:quando|crescimento:fazer|multinivel:fazer	Finding the effect of time from a multilevel model?
+bootstrap:corte	Size of bootstrap samples
+normalidade:ler	Conflicting Normality Tests
+sem:quando|sem:oque|cbsem:quando|nada	Path analysis or a full SEM?
+nada	Creating deliberate missing data to impute a counter factual
+nada|moderacao:ler	Interpreting orthogonal polynomial interaction terms with continuous predictors?
+atipicos:fazer|atipicos:quando|atipicos:melhorar	Remove outliers from mostly linear data
+anova:melhorar|anova:quando	Violation of assumptions for a one Way ANOVA analysis
+anova:quando	Is an ANOVA applicable for these data?
+nada|antesdepois:quando|posthoc:quando	A priori comparisons in a repeated measures design
+dif:ic+valorp|ic:ler|valorp:ler|odds:ler	Discordant significance of OR's confidence interval and p-value in glm(quasibinomial) model [R]
+nada|multinivel:fonte	Book recomendation introducing multilevel models for a pure mathematician
+vif:quando|vif:fazer|formativo:corte|formativo:fazer|vif:corte	Whether and how to perform VIF and Condition Index on formative measurement model?
+dif:alfa+carga|alfa:ler|alfa:oque|nada	What is the relationship between scale reliability measures (Cronbach's alpha etc.) and component/factor loadings?
