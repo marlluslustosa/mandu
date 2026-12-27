@@ -28,28 +28,28 @@
     "en": { "title": "Add a moderation", "url": "https://videos-mandu.marllus.com/en/moderation.mp4", "duration": "6:35" }
   },
   "groups": {
-    "pt": { "title": "Comparar grupos", "url": "", "duration": "" },
-    "en": { "title": "Compare groups", "url": "", "duration": "" }
+    "pt": { "title": "Comparar grupos", "url": "https://videos-mandu.marllus.com/pt/groups.mp4", "duration": "4:49" },
+    "en": { "title": "Compare groups", "url": "https://videos-mandu.marllus.com/en/groups.mp4", "duration": "4:10" }
   },
   "curves": {
-    "pt": { "title": "Testar se há curva nos caminhos", "url": "", "duration": "" },
-    "en": { "title": "Test whether the paths bend", "url": "", "duration": "" }
+    "pt": { "title": "Testar se há curva nos caminhos", "url": "https://videos-mandu.marllus.com/pt/curves.mp4", "duration": "4:06" },
+    "en": { "title": "Test whether the paths bend", "url": "https://videos-mandu.marllus.com/en/curves.mp4", "duration": "3:45" }
   },
   "cta": {
-    "pt": { "title": "Conferir se um constructo é reflexivo", "url": "", "duration": "" },
-    "en": { "title": "Check whether a construct is reflective", "url": "", "duration": "" }
+    "pt": { "title": "Conferir se um constructo é reflexivo", "url": "https://videos-mandu.marllus.com/pt/cta.mp4", "duration": "4:21" },
+    "en": { "title": "Check whether a construct is reflective", "url": "https://videos-mandu.marllus.com/en/cta.mp4", "duration": "3:48" }
   },
   "sample": {
-    "pt": { "title": "Saber quantos respondentes são necessários", "url": "", "duration": "" },
-    "en": { "title": "Find out how many respondents are needed", "url": "", "duration": "" }
+    "pt": { "title": "Saber quantos respondentes são necessários", "url": "https://videos-mandu.marllus.com/pt/sample.mp4", "duration": "4:12" },
+    "en": { "title": "Find out how many respondents are needed", "url": "https://videos-mandu.marllus.com/en/sample.mp4", "duration": "3:40" }
   },
   "models": {
-    "pt": { "title": "Escolher entre dois modelos", "url": "", "duration": "" },
-    "en": { "title": "Choose between two models", "url": "", "duration": "" }
+    "pt": { "title": "Escolher entre dois modelos", "url": "https://videos-mandu.marllus.com/pt/models.mp4", "duration": "4:19" },
+    "en": { "title": "Choose between two models", "url": "https://videos-mandu.marllus.com/en/models.mp4", "duration": "3:49" }
   },
   "nca": {
-    "pt": { "title": "Descobrir o que não pode faltar (NCA)", "url": "", "duration": "" },
-    "en": { "title": "Find out what cannot be missing (NCA)", "url": "", "duration": "" }
+    "pt": { "title": "Descobrir o que não pode faltar (NCA)", "url": "https://videos-mandu.marllus.com/pt/nca.mp4", "duration": "4:32" },
+    "en": { "title": "Find out what cannot be missing (NCA)", "url": "https://videos-mandu.marllus.com/en/nca.mp4", "duration": "4:02" }
   },
   "steps": {
     "pt": { "title": "Guardar, levar e relatar o que você fez", "url": "https://videos-mandu.marllus.com/pt/steps.mp4", "duration": "4:53" },
@@ -60,191 +60,191 @@
     "en": { "title": "Use R together with the tool", "url": "https://videos-mandu.marllus.com/en/r.mp4", "duration": "4:51" }
   },
   "redundancy": {
-    "pt": { "title": "Validar um constructo formativo", "url": "", "duration": "" },
-    "en": { "title": "Validate a formative construct", "url": "", "duration": "" }
+    "pt": { "title": "Validar um constructo formativo", "url": "https://videos-mandu.marllus.com/pt/redundancy.mp4", "duration": "4:10" },
+    "en": { "title": "Validate a formative construct", "url": "https://videos-mandu.marllus.com/en/redundancy.mp4", "duration": "3:37" }
   },
   "copula": {
-    "pt": { "title": "Procurar causas que ficaram de fora", "url": "", "duration": "" },
-    "en": { "title": "Look for causes that were left out", "url": "", "duration": "" }
+    "pt": { "title": "Procurar causas que ficaram de fora", "url": "https://videos-mandu.marllus.com/pt/copula.mp4", "duration": "4:27" },
+    "en": { "title": "Look for causes that were left out", "url": "https://videos-mandu.marllus.com/en/copula.mp4", "duration": "3:54" }
   },
   "fimix": {
-    "pt": { "title": "Descobrir grupos escondidos", "url": "", "duration": "" },
-    "en": { "title": "Find hidden groups", "url": "", "duration": "" }
+    "pt": { "title": "Descobrir grupos escondidos", "url": "https://videos-mandu.marllus.com/pt/fimix.mp4", "duration": "4:12" },
+    "en": { "title": "Find hidden groups", "url": "https://videos-mandu.marllus.com/en/fimix.mp4", "duration": "3:38" }
   },
   "pos": {
-    "pt": { "title": "Formar segmentos que explicam mais", "url": "", "duration": "" },
-    "en": { "title": "Form segments that explain more", "url": "", "duration": "" }
+    "pt": { "title": "Formar segmentos que explicam mais", "url": "https://videos-mandu.marllus.com/pt/pos.mp4", "duration": "4:04" },
+    "en": { "title": "Form segments that explain more", "url": "https://videos-mandu.marllus.com/en/pos.mp4", "duration": "3:34" }
   },
   "estimation": {
-    "pt": { "title": "Escolher o tipo de estimação", "url": "", "duration": "" },
-    "en": { "title": "Choose the estimation type", "url": "", "duration": "" }
+    "pt": { "title": "Escolher o tipo de estimação", "url": "https://videos-mandu.marllus.com/pt/estimation.mp4", "duration": "5:13" },
+    "en": { "title": "Choose the estimation type", "url": "https://videos-mandu.marllus.com/en/estimation.mp4", "duration": "4:27" }
   },
   "matrix": {
-    "pt": { "title": "Começar por uma matriz de correlação", "url": "", "duration": "" },
-    "en": { "title": "Start from a correlation matrix", "url": "", "duration": "" }
+    "pt": { "title": "Começar por uma matriz de correlação", "url": "https://videos-mandu.marllus.com/pt/matrix.mp4", "duration": "4:42" },
+    "en": { "title": "Start from a correlation matrix", "url": "https://videos-mandu.marllus.com/en/matrix.mp4", "duration": "4:05" }
   },
   "modelText": {
-    "pt": { "title": "Escrever o modelo em texto", "url": "", "duration": "" },
-    "en": { "title": "Write the model as text", "url": "", "duration": "" }
+    "pt": { "title": "Escrever o modelo em texto", "url": "https://videos-mandu.marllus.com/pt/modelText.mp4", "duration": "3:54" },
+    "en": { "title": "Write the model as text", "url": "https://videos-mandu.marllus.com/en/modelText.mp4", "duration": "3:33" }
   },
   "publish": {
-    "pt": { "title": "Preparar a entrega do trabalho", "url": "", "duration": "" },
-    "en": { "title": "Prepare the submission", "url": "", "duration": "" }
+    "pt": { "title": "Preparar a entrega do trabalho", "url": "https://videos-mandu.marllus.com/pt/publish.mp4", "duration": "4:08" },
+    "en": { "title": "Prepare the submission", "url": "https://videos-mandu.marllus.com/en/publish.mp4", "duration": "3:38" }
   },
   "versions": {
-    "pt": { "title": "Comparar versões do modelo", "url": "", "duration": "" },
-    "en": { "title": "Compare versions of the model", "url": "", "duration": "" }
+    "pt": { "title": "Comparar versões do modelo", "url": "https://videos-mandu.marllus.com/pt/versions.mp4", "duration": "4:15" },
+    "en": { "title": "Compare versions of the model", "url": "https://videos-mandu.marllus.com/en/versions.mp4", "duration": "3:39" }
   },
   "prepare": {
-    "pt": { "title": "Preparar os dados", "url": "", "duration": "" },
-    "en": { "title": "Prepare the data", "url": "", "duration": "" }
+    "pt": { "title": "Preparar os dados", "url": "https://videos-mandu.marllus.com/pt/prepare.mp4", "duration": "5:32" },
+    "en": { "title": "Prepare the data", "url": "https://videos-mandu.marllus.com/en/prepare.mp4", "duration": "4:45" }
   },
   "inspect": {
-    "pt": { "title": "Examinar os dados", "url": "", "duration": "" },
-    "en": { "title": "Check the data for problems", "url": "", "duration": "" }
+    "pt": { "title": "Examinar os dados", "url": "https://videos-mandu.marllus.com/pt/inspect.mp4", "duration": "5:32" },
+    "en": { "title": "Check the data for problems", "url": "https://videos-mandu.marllus.com/en/inspect.mp4", "duration": "4:47" }
   },
   "reliability": {
-    "pt": { "title": "Posso somar estas perguntas?", "url": "", "duration": "" },
-    "en": { "title": "Can I add these questions together?", "url": "", "duration": "" }
+    "pt": { "title": "Posso somar estas perguntas?", "url": "https://videos-mandu.marllus.com/pt/reliability.mp4", "duration": "5:41" },
+    "en": { "title": "Can I add these questions together?", "url": "https://videos-mandu.marllus.com/en/reliability.mp4", "duration": "4:59" }
   },
   "factor": {
-    "pt": { "title": "Descobrir quais perguntas andam juntas", "url": "", "duration": "" },
-    "en": { "title": "Find out which questions go together", "url": "", "duration": "" }
+    "pt": { "title": "Descobrir quais perguntas andam juntas", "url": "https://videos-mandu.marllus.com/pt/factor.mp4", "duration": "5:51" },
+    "en": { "title": "Find out which questions go together", "url": "https://videos-mandu.marllus.com/en/factor.mp4", "duration": "5:00" }
   },
   "compare": {
-    "pt": { "title": "Comparar a média de grupos", "url": "", "duration": "" },
-    "en": { "title": "Compare the mean of groups", "url": "", "duration": "" }
+    "pt": { "title": "Comparar a média de grupos", "url": "https://videos-mandu.marllus.com/pt/compare.mp4", "duration": "5:15" },
+    "en": { "title": "Compare the mean of groups", "url": "https://videos-mandu.marllus.com/en/compare.mp4", "duration": "4:35" }
   },
   "repeated": {
-    "pt": { "title": "Comparar antes e depois", "url": "", "duration": "" },
-    "en": { "title": "Compare before and after", "url": "", "duration": "" }
+    "pt": { "title": "Comparar antes e depois", "url": "https://videos-mandu.marllus.com/pt/repeated.mp4", "duration": "5:27" },
+    "en": { "title": "Compare before and after", "url": "https://videos-mandu.marllus.com/en/repeated.mp4", "duration": "4:41" }
   },
   "crosstab": {
-    "pt": { "title": "Cruzar duas colunas de categorias", "url": "", "duration": "" },
-    "en": { "title": "Cross two columns of categories", "url": "", "duration": "" }
+    "pt": { "title": "Cruzar duas colunas de categorias", "url": "https://videos-mandu.marllus.com/pt/crosstab.mp4", "duration": "5:37" },
+    "en": { "title": "Cross two columns of categories", "url": "https://videos-mandu.marllus.com/en/crosstab.mp4", "duration": "4:51" }
   },
   "discriminant": {
-    "pt": { "title": "Descobrir o que separa os grupos", "url": "", "duration": "" },
-    "en": { "title": "Find out what separates the groups", "url": "", "duration": "" }
+    "pt": { "title": "Descobrir o que separa os grupos", "url": "https://videos-mandu.marllus.com/pt/discriminant.mp4", "duration": "4:30" },
+    "en": { "title": "Find out what separates the groups", "url": "https://videos-mandu.marllus.com/en/discriminant.mp4", "duration": "3:57" }
   },
   "relate": {
-    "pt": { "title": "Ver quais colunas andam juntas", "url": "", "duration": "" },
-    "en": { "title": "See which columns move together", "url": "", "duration": "" }
+    "pt": { "title": "Ver quais colunas andam juntas", "url": "https://videos-mandu.marllus.com/pt/relate.mp4", "duration": "5:01" },
+    "en": { "title": "See which columns move together", "url": "https://videos-mandu.marllus.com/en/relate.mp4", "duration": "4:25" }
   },
   "canonical": {
-    "pt": { "title": "Ligar dois conjuntos de variáveis", "url": "", "duration": "" },
-    "en": { "title": "Link two sets of variables", "url": "", "duration": "" }
+    "pt": { "title": "Ligar dois conjuntos de variáveis", "url": "https://videos-mandu.marllus.com/pt/canonical.mp4", "duration": "4:36" },
+    "en": { "title": "Link two sets of variables", "url": "https://videos-mandu.marllus.com/en/canonical.mp4", "duration": "4:03" }
   },
   "agreement": {
-    "pt": { "title": "Ver se os avaliadores concordam", "url": "", "duration": "" },
-    "en": { "title": "See whether the raters agree", "url": "", "duration": "" }
+    "pt": { "title": "Ver se os avaliadores concordam", "url": "https://videos-mandu.marllus.com/pt/agreement.mp4", "duration": "4:34" },
+    "en": { "title": "See whether the raters agree", "url": "https://videos-mandu.marllus.com/en/agreement.mp4", "duration": "4:03" }
   },
   "roc": {
-    "pt": { "title": "Escolher um corte com a curva ROC", "url": "", "duration": "" },
-    "en": { "title": "Choose a cut-off with the ROC curve", "url": "", "duration": "" }
+    "pt": { "title": "Escolher um corte com a curva ROC", "url": "https://videos-mandu.marllus.com/pt/roc.mp4", "duration": "4:46" },
+    "en": { "title": "Choose a cut-off with the ROC curve", "url": "https://videos-mandu.marllus.com/en/roc.mp4", "duration": "4:10" }
   },
   "survival": {
-    "pt": { "title": "Medir quanto tempo leva até acontecer", "url": "", "duration": "" },
-    "en": { "title": "Measure how long it takes to happen", "url": "", "duration": "" }
+    "pt": { "title": "Medir quanto tempo leva até acontecer", "url": "https://videos-mandu.marllus.com/pt/survival.mp4", "duration": "4:33" },
+    "en": { "title": "Measure how long it takes to happen", "url": "https://videos-mandu.marllus.com/en/survival.mp4", "duration": "4:00" }
   },
   "series": {
-    "pt": { "title": "Ler uma série no tempo", "url": "", "duration": "" },
-    "en": { "title": "Read a time series", "url": "", "duration": "" }
+    "pt": { "title": "Ler uma série no tempo", "url": "https://videos-mandu.marllus.com/pt/series.mp4", "duration": "4:04" },
+    "en": { "title": "Read a time series", "url": "https://videos-mandu.marllus.com/en/series.mp4", "duration": "3:38" }
   },
   "meta": {
-    "pt": { "title": "Juntar os resultados de vários estudos", "url": "", "duration": "" },
-    "en": { "title": "Combine the results of several studies", "url": "", "duration": "" }
+    "pt": { "title": "Juntar os resultados de vários estudos", "url": "https://videos-mandu.marllus.com/pt/meta.mp4", "duration": "4:14" },
+    "en": { "title": "Combine the results of several studies", "url": "https://videos-mandu.marllus.com/en/meta.mp4", "duration": "3:47" }
   },
   "network": {
-    "pt": { "title": "Descobrir quais perguntas puxam as outras", "url": "", "duration": "" },
-    "en": { "title": "Find out which questions pull the others", "url": "", "duration": "" }
+    "pt": { "title": "Descobrir quais perguntas puxam as outras", "url": "https://videos-mandu.marllus.com/pt/network.mp4", "duration": "6:20" },
+    "en": { "title": "Find out which questions pull the others", "url": "https://videos-mandu.marllus.com/en/network.mp4", "duration": "5:27" }
   },
   "networks": {
-    "pt": { "title": "Comparar a rede de dois grupos", "url": "", "duration": "" },
-    "en": { "title": "Compare the network of two groups", "url": "", "duration": "" }
+    "pt": { "title": "Comparar a rede de dois grupos", "url": "https://videos-mandu.marllus.com/pt/networks.mp4", "duration": "5:32" },
+    "en": { "title": "Compare the network of two groups", "url": "https://videos-mandu.marllus.com/en/networks.mp4", "duration": "4:42" }
   },
   "simulation": {
-    "pt": { "title": "Planejar a amostra pelo seu modelo", "url": "", "duration": "" },
-    "en": { "title": "Plan the sample from your model", "url": "", "duration": "" }
+    "pt": { "title": "Planejar a amostra pelo seu modelo", "url": "https://videos-mandu.marllus.com/pt/simulation.mp4", "duration": "4:41" },
+    "en": { "title": "Plan the sample from your model", "url": "https://videos-mandu.marllus.com/en/simulation.mp4", "duration": "4:03" }
   },
   "multilevel": {
-    "pt": { "title": "Pessoas dentro de turmas, equipes ou lojas", "url": "", "duration": "" },
-    "en": { "title": "People within classes, teams or stores", "url": "", "duration": "" }
+    "pt": { "title": "Pessoas dentro de turmas, equipes ou lojas", "url": "https://videos-mandu.marllus.com/pt/multilevel.mp4", "duration": "4:10" },
+    "en": { "title": "People within classes, teams or stores", "url": "https://videos-mandu.marllus.com/en/multilevel.mp4", "duration": "3:48" }
   },
   "nested": {
-    "pt": { "title": "Modelo PLS com pessoas dentro de grupos", "url": "", "duration": "" },
-    "en": { "title": "PLS model with people within groups", "url": "", "duration": "" }
+    "pt": { "title": "Modelo PLS com pessoas dentro de grupos", "url": "https://videos-mandu.marllus.com/pt/nested.mp4", "duration": "4:07" },
+    "en": { "title": "PLS model with people within groups", "url": "https://videos-mandu.marllus.com/en/nested.mp4", "duration": "3:37" }
   },
   "growth": {
-    "pt": { "title": "Como cada pessoa muda com o tempo", "url": "", "duration": "" },
-    "en": { "title": "How each person changes over time", "url": "", "duration": "" }
+    "pt": { "title": "Como cada pessoa muda com o tempo", "url": "https://videos-mandu.marllus.com/pt/growth.mp4", "duration": "4:10" },
+    "en": { "title": "How each person changes over time", "url": "https://videos-mandu.marllus.com/en/growth.mp4", "duration": "3:39" }
   },
   "panel": {
-    "pt": { "title": "O que vem antes no tempo", "url": "", "duration": "" },
-    "en": { "title": "What comes first in time", "url": "", "duration": "" }
+    "pt": { "title": "O que vem antes no tempo", "url": "https://videos-mandu.marllus.com/pt/panel.mp4", "duration": "4:07" },
+    "en": { "title": "What comes first in time", "url": "https://videos-mandu.marllus.com/en/panel.mp4", "duration": "3:42" }
   },
   "stability": {
-    "pt": { "title": "A mesma medida em momentos diferentes", "url": "", "duration": "" },
-    "en": { "title": "The same measure at different moments", "url": "", "duration": "" }
+    "pt": { "title": "A mesma medida em momentos diferentes", "url": "https://videos-mandu.marllus.com/pt/stability.mp4", "duration": "4:18" },
+    "en": { "title": "The same measure at different moments", "url": "https://videos-mandu.marllus.com/en/stability.mp4", "duration": "3:48" }
   },
   "causal": {
-    "pt": { "title": "Comparar pessoas parecidas", "url": "", "duration": "" },
-    "en": { "title": "Comparing similar people", "url": "", "duration": "" }
+    "pt": { "title": "Comparar pessoas parecidas", "url": "https://videos-mandu.marllus.com/pt/causal.mp4", "duration": "4:25" },
+    "en": { "title": "Comparing similar people", "url": "https://videos-mandu.marllus.com/en/causal.mp4", "duration": "3:45" }
   },
   "did": {
-    "pt": { "title": "Quem participou mudou mais?", "url": "", "duration": "" },
-    "en": { "title": "Did those who participated change more?", "url": "", "duration": "" }
+    "pt": { "title": "Quem participou mudou mais?", "url": "https://videos-mandu.marllus.com/pt/did.mp4", "duration": "3:59" },
+    "en": { "title": "Did those who participated change more?", "url": "https://videos-mandu.marllus.com/en/did.mp4", "duration": "3:36" }
   },
   "types": {
-    "pt": { "title": "Descobrir tipos de pessoas", "url": "", "duration": "" },
-    "en": { "title": "Finding types of people", "url": "", "duration": "" }
+    "pt": { "title": "Descobrir tipos de pessoas", "url": "https://videos-mandu.marllus.com/pt/types.mp4", "duration": "5:00" },
+    "en": { "title": "Finding types of people", "url": "https://videos-mandu.marllus.com/en/types.mp4", "duration": "4:20" }
   },
   "items": {
-    "pt": { "title": "Ver se cada pergunta separa as pessoas", "url": "", "duration": "" },
-    "en": { "title": "Seeing whether each question separates people", "url": "", "duration": "" }
+    "pt": { "title": "Ver se cada pergunta separa as pessoas", "url": "https://videos-mandu.marllus.com/pt/items.mp4", "duration": "5:17" },
+    "en": { "title": "Seeing whether each question separates people", "url": "https://videos-mandu.marllus.com/en/items.mp4", "duration": "4:33" }
   },
   "dif": {
-    "pt": { "title": "Ver se as perguntas servem para todos os grupos", "url": "", "duration": "" },
-    "en": { "title": "Seeing whether the questions work for all groups", "url": "", "duration": "" }
+    "pt": { "title": "Ver se as perguntas servem para todos os grupos", "url": "https://videos-mandu.marllus.com/pt/dif.mp4", "duration": "5:29" },
+    "en": { "title": "Seeing whether the questions work for all groups", "url": "https://videos-mandu.marllus.com/en/dif.mp4", "duration": "4:46" }
   },
   "surface": {
-    "pt": { "title": "Ver se duas medidas combinam", "url": "", "duration": "" },
-    "en": { "title": "Seeing whether two measures match", "url": "", "duration": "" }
+    "pt": { "title": "Ver se duas medidas combinam", "url": "https://videos-mandu.marllus.com/pt/surface.mp4", "duration": "4:43" },
+    "en": { "title": "Seeing whether two measures match", "url": "https://videos-mandu.marllus.com/en/surface.mp4", "duration": "4:10" }
   },
   "dyads": {
-    "pt": { "title": "Analisar duplas de pessoas", "url": "", "duration": "" },
-    "en": { "title": "Analysing pairs of people", "url": "", "duration": "" }
+    "pt": { "title": "Analisar duplas de pessoas", "url": "https://videos-mandu.marllus.com/pt/dyads.mp4", "duration": "4:01" },
+    "en": { "title": "Analysing pairs of people", "url": "https://videos-mandu.marllus.com/en/dyads.mp4", "duration": "3:35" }
   },
   "describe": {
-    "pt": { "title": "Ver médias e distribuições", "url": "", "duration": "" },
-    "en": { "title": "See means and distributions", "url": "", "duration": "" }
+    "pt": { "title": "Ver médias e distribuições", "url": "https://videos-mandu.marllus.com/pt/describe.mp4", "duration": "5:39" },
+    "en": { "title": "See means and distributions", "url": "https://videos-mandu.marllus.com/en/describe.mp4", "duration": "4:53" }
   },
   "regression": {
-    "pt": { "title": "Fazer uma regressão, sem modelo", "url": "", "duration": "" },
-    "en": { "title": "Run a regression, without a model", "url": "", "duration": "" }
+    "pt": { "title": "Fazer uma regressão, sem modelo", "url": "https://videos-mandu.marllus.com/pt/regression.mp4", "duration": "5:26" },
+    "en": { "title": "Run a regression, without a model", "url": "https://videos-mandu.marllus.com/en/regression.mp4", "duration": "4:46" }
   },
   "process": {
-    "pt": { "title": "Mediação e moderação, sem modelo", "url": "", "duration": "" },
-    "en": { "title": "Mediation and moderation, without a model", "url": "", "duration": "" }
+    "pt": { "title": "Mediação e moderação, sem modelo", "url": "https://videos-mandu.marllus.com/pt/process.mp4", "duration": "5:21" },
+    "en": { "title": "Mediation and moderation, without a model", "url": "https://videos-mandu.marllus.com/en/process.mp4", "duration": "4:46" }
   },
   "cbsem": {
-    "pt": { "title": "Calcular também pelo CB-SEM", "url": "", "duration": "" },
-    "en": { "title": "Also calculate with CB-SEM", "url": "", "duration": "" }
+    "pt": { "title": "Calcular também pelo CB-SEM", "url": "https://videos-mandu.marllus.com/pt/cbsem.mp4", "duration": "4:56" },
+    "en": { "title": "Also calculate with CB-SEM", "url": "https://videos-mandu.marllus.com/en/cbsem.mp4", "duration": "4:27" }
   },
   "invariance": {
-    "pt": { "title": "Testar a invariância", "url": "", "duration": "" },
-    "en": { "title": "Test invariance", "url": "", "duration": "" }
+    "pt": { "title": "Testar a invariância", "url": "https://videos-mandu.marllus.com/pt/invariance.mp4", "duration": "4:38" },
+    "en": { "title": "Test invariance", "url": "https://videos-mandu.marllus.com/en/invariance.mp4", "duration": "4:05" }
   },
   "qca": {
-    "pt": { "title": "Que combinações levam ao resultado?", "url": "", "duration": "" },
-    "en": { "title": "Which combinations lead to the outcome?", "url": "", "duration": "" }
+    "pt": { "title": "Que combinações levam ao resultado?", "url": "https://videos-mandu.marllus.com/pt/qca.mp4", "duration": "4:42" },
+    "en": { "title": "Which combinations lead to the outcome?", "url": "https://videos-mandu.marllus.com/en/qca.mp4", "duration": "4:14" }
   },
   "pcm": {
-    "pt": { "title": "O mediador ajuda a prever?", "url": "", "duration": "" },
-    "en": { "title": "Does the mediator help predict?", "url": "", "duration": "" }
+    "pt": { "title": "O mediador ajuda a prever?", "url": "https://videos-mandu.marllus.com/pt/pcm.mp4", "duration": "4:15" },
+    "en": { "title": "Does the mediator help predict?", "url": "https://videos-mandu.marllus.com/en/pcm.mp4", "duration": "3:44" }
   },
   "tree": {
-    "pt": { "title": "Que característica muda o modelo?", "url": "", "duration": "" },
-    "en": { "title": "Which characteristic changes the model?", "url": "", "duration": "" }
+    "pt": { "title": "Que característica muda o modelo?", "url": "https://videos-mandu.marllus.com/pt/tree.mp4", "duration": "3:58" },
+    "en": { "title": "Which characteristic changes the model?", "url": "https://videos-mandu.marllus.com/en/tree.mp4", "duration": "3:31" }
   }
 }

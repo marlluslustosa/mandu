@@ -4,6 +4,7 @@
 #   npx --yes wrangler@4.60.0 login
 # Uso, com qualquer combinação das três partes (sem nenhuma, faz as três):
 #   bash docs/roteiros-videos/publicar/publicar.sh [videos] [site] [conferir]
+# SO='1[0-9]' envia só os vídeos com esses números.
 # LOCAL=<pasta> ensaia o envio dos vídeos nessa pasta, sem tocar na conta.
 set -euo pipefail
 balde=mandu
@@ -13,7 +14,8 @@ roteiros="$(cd "$(dirname "$0")/.." && pwd)"
 site="$(cd "$roteiros/../../frontend" && pwd)"
 export WRANGLER_SEND_METRICS=false
 # Versão fixa: as mais novas exigem Node 22.
-cf() { npx --yes wrangler@4.60.0 "$@"; }
+# WRANGLER=<caminho> usa uma cópia já instalada.
+cf() { if [ -n "${WRANGLER:-}" ]; then "$WRANGLER" "$@"; else npx --yes wrangler@4.60.0 "$@"; fi; }
 
 videos() {
   local onde=(--remote) par lang f tela vez
@@ -21,7 +23,7 @@ videos() {
   else cf r2 bucket info "$balde" >/dev/null 2>&1 || cf r2 bucket create "$balde"; fi
   for par in "pt:$roteiros/video" "en:$roteiros/en/video"; do
     lang="${par%%:*}"
-    for f in "${par#*:}"/[0-9][0-9]-*.mp4; do
+    for f in "${par#*:}"/${SO:-[0-9][0-9]}-*.mp4; do
       tela="$(basename "$f" | cut -d- -f2)"
       # Se a rede falhar, tenta até três vezes; na terceira falha, para.
       for vez in 1 2 3; do
