@@ -36,7 +36,7 @@ export default {
     ]),
     { nome: ['A primeira foto', 'The first photo'], tela: ['modelo simples, Calcular.', 'simple model, Calculate.'],
       falas: [
-        ['Abro o modelo simples da reputação e calculo. Pronto, a primeira foto está guardada.', 'I open the simple reputation model and calculate. Done, the first photo is saved.', async (t) => { await t.exemplo(t.L('modelo simples', 'simple model')); await t.calcular() }],
+        ['Abro o modelo simples da reputação e calculo. Pronto, a primeira foto está guardada.', 'I open the simple reputation model and calculate. Done, the first photo is saved.', async (t) => { await t.exemplo(t.L('empresas (simples)', 'model (simple)')); await t.calcular() }],
         ['Volto ao modelo. O caminho de competência para lealdade é 0,009. Quase nada.', 'I go back to the model. The path from competence to loyalty is 0.009. Almost nothing.', async (t) => { await modelo(t); await t.seg(0.5); await t.aponta(t.num(t.L('0,009', '0.009'))) }],
         ['O que acontece se eu tirar? Clico na seta e aperto Delete. E calculo.', 'What happens if I remove it? I click the arrow and press Delete. And I calculate.', async (t) => { await apaga(t, '0,009', '0.009'); await t.calcular() }],
       ] },
@@ -57,7 +57,7 @@ export default {
       ] },
     { nome: ['Agora, uma que dói', 'Now, one that hurts'], tela: ['modelo sem o caminho de satisfação para lealdade.', 'model without the path from satisfaction to loyalty.'],
       falas: [
-        ['Volto ao começo e faço o contrário. Tiro a seta mais forte, de satisfação para lealdade, que vale 0,504.', 'I go back to the start and do the opposite. I remove the strongest arrow, from satisfaction to loyalty, worth 0.504.', async (t) => { await t.corta(async () => { await fecha(t); await t.inicio(); await t.exemplo(t.L('modelo simples', 'simple model')); await t.calcular(); await modelo(t); await t.seg(0.8) }); await apaga(t, '0,504', '0.504') }],
+        ['Volto ao começo e faço o contrário. Tiro a seta mais forte, de satisfação para lealdade, que vale 0,504.', 'I go back to the start and do the opposite. I remove the strongest arrow, from satisfaction to loyalty, worth 0.504.', async (t) => { await t.corta(async () => { await fecha(t); await t.inicio(); await t.exemplo(t.L('empresas (simples)', 'model (simple)')); await t.calcular(); await modelo(t); await t.seg(0.8) }); await apaga(t, '0,504', '0.504') }],
         ['Calculo e comparo.', 'I calculate and compare.', async (t) => { await t.calcular(); await compara(t) }],
         ['O R² da lealdade caiu de 0,562 para 0,386. Essa seta fazia falta.', 'The R² of loyalty fell from 0.562 to 0.386. That arrow was needed.', (t) => t.aponta(cel(t, 1, 1, 1), cel(t, 1, 1, 2))],
       ] },

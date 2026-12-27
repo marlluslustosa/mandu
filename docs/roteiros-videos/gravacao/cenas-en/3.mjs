@@ -1,7 +1,7 @@
 import { desenho as d, lista } from '../cartoes.mjs'
 const marca = async (t, quais) => { const l = t.dialogo().locator('tbody tr'); for (let i = 0, n = await l.count(); i < n; i++) { const nome = await l.nth(i).locator('input').nth(1).inputValue(), c = l.nth(i).locator('[type=checkbox]'), quer = quais.includes(nome); if ((await c.isChecked()) !== quer) await t.clica(c) } }
 export default {
-  prepara: async (t) => { await t.exemplo('simple model'); await t.clica(t.botao('New model')) },
+  prepara: async (t) => { await t.exemplo('model (simple)'); await t.clica(t.botao('New model')) },
   cenas: [
     async (t) => {
       await t.cartao(lista('First the sentence, then the arrow', ['Competence increases satisfaction', 'Liking increases satisfaction', 'Competence and liking increase loyalty', 'Satisfaction increases loyalty']))

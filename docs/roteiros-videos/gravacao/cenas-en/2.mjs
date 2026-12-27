@@ -23,7 +23,7 @@ export default { cenas: [
     await t.ate('And what happens'); await t.limpa(); await t.ate('Above that'); await t.aponta(t.p.locator('thead th').filter({ hasText: 'Missing' }))
   },
   async (t) => {
-    await t.inicio(); await t.exemplo('simple model'); await t.ate('the R² of satisfaction is'); await t.aponta(t.num('R² 0.295')); await t.ate('0.562'); await t.aponta(t.num('R² 0.562'))
+    await t.inicio(); await t.exemplo('model (simple)'); await t.ate('the R² of satisfaction is'); await t.aponta(t.num('R² 0.295')); await t.ate('0.562'); await t.aponta(t.num('R² 0.562'))
     await t.ate('Now I will delete'); await t.clica(t.aba('Data')); await t.digita(t.p.getByLabel('Missing value codes'), '', { enter: true }); await t.ate('The tool now believes'); await t.aponta(t.p.locator('.page-head p'))
     await t.ate('Look at the model'); await t.clica(t.aba('Model')); await t.num('R² 0.015').waitFor(); await t.aponta(t.num('R² 0.015')); await t.ate('The path from LIKE'); await t.aponta(t.num('−0.047')); await t.ate('And the loading of cusl_1'); await t.aponta(t.num('−0.002'), t.num('cusl_1')); await t.ate('That is 11 cells'); await t.limpa()
   },

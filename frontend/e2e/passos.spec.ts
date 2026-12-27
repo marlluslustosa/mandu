@@ -24,7 +24,7 @@ const textOf = (xml: string) => xml.replace(/<text:(p|h|table-cell)[ >]/g, '\n$&
 /** Uma sessão de verdade: calcula, corrige, desfaz, renomeia, cancela, exclui e recalcula. */
 test('passos da execução guardam cada momento como ele foi', async ({ app }) => {
   test.setTimeout(150_000)
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await go(app, 'Dados')
   await app.getByRole('tab', { name: 'Casos' }).click()
   await app.getByRole('button', { name: /^cusa, caso 1:/ }).click()
@@ -82,7 +82,7 @@ test('passos da execução guardam cada momento como ele foi', async ({ app }) =
   await expect(dialog.getByText(/Maria do Exemplo/)).toHaveCount(0)
 
   const odt = await save(app, 'ODT')
-  expect(odt.name).toBe('Reputação corporativa - passos da execução.odt')
+  expect(odt.name).toBe('Modelo de reputação de empresas - passos da execução.odt')
   expect(odt.bytes.subarray(30, 77).toString()).toBe('mimetypeapplication/vnd.oasis.opendocument.text')
   const files = unzipSync(odt.bytes)
   const text = textOf(strFromU8(files['content.xml']))
@@ -102,13 +102,13 @@ test('passos da execução guardam cada momento como ele foi', async ({ app }) =
   expect(text).toMatch(/Coeficientes de caminho[\s\S]*LIKE[\s\S]*Coeficientes de caminho[\s\S]*SIMPATIA/)
 
   const pdf = await save(app, 'PDF')
-  expect(pdf.name).toBe('Reputação corporativa - passos da execução.pdf')
+  expect(pdf.name).toBe('Modelo de reputação de empresas - passos da execução.pdf')
   expect(pdf.bytes.subarray(0, 5).toString()).toBe('%PDF-')
   expect(pdf.bytes.length).toBeGreaterThan(60_000)
 })
 
 test('editar durante o bootstrapping não tira o cálculo do registro', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await calc(app, /Bootstrapping/)
   await app.getByLabel(/Subamostras/).fill('12000')
   await app.getByRole('button', { name: 'Iniciar' }).click()
@@ -133,7 +133,7 @@ async function calcFromMenu(app: Page, item: RegExp) {
 
 test('relatório de análise: lido na tela, com objetivo do estudo, e baixado nos três formatos', async ({ app }) => {
   test.setTimeout(120_000)
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await calc(app, /Bootstrapping/)
   await app.getByRole('dialog').getByRole('button', { name: /^(Iniciar|Rodar)/ }).click()
   await expect(app.locator('.report h1')).toBeVisible({ timeout: 60_000 })

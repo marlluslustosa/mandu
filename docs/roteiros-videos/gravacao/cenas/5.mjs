@@ -5,7 +5,7 @@ const S = 'Significância dos caminhos', X = (v) => 40 + ((v - H.min) / (H.passo
 const hist = (k, media, cor) => `<svg viewBox="0 0 600 330" style="width:100%">${H[k].map((n, i) => `<rect x="${X(H.min + i * H.passo)}" y="${280 - n / 4}" width="9.6" height="${n / 4}" fill="${cor}"/>`).join('')}<path d="M30 280H575" stroke="#55646c" stroke-width="2"/><path d="M${X(0)} 40V292" stroke="#a02c22" stroke-width="4" stroke-dasharray="8 6"/><text x="${X(0)}" y="318" font-size="22" text-anchor="middle">0</text><text x="${X(media) + (media > 0.1 ? 0 : 34)}" y="318" font-size="22" text-anchor="middle" font-weight="700">${String(media).replace('.', ',')}</text></svg>`
 const ap = async (t, l, c, tab) => t.aponta(await t.cel(l, c, tab))
 export default {
-  prepara: (t) => t.exemplo('modelo simples'),
+  prepara: (t) => t.exemplo('empresas (simples)'),
   cenas: [
     async (t) => { await t.ate('com 0,162'); await t.aponta(t.num('0,162')); await t.ate('Mas isso veio'); await t.aponta(t.p.locator('dl.facts')); await t.ate('Se eu tivesse'); await t.aponta(t.num('0,162')); await t.ate('É essa a pergunta'); await t.limpa() },
     async (t) => {

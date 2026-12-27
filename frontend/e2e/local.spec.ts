@@ -33,7 +33,7 @@ test.skip(!installed, 'pacote mandu não instalado neste R')
 test('R local: conecta, calcula, faz bootstrap e roda o console', async ({ page, address }) => {
   await page.goto(address)
   expect(new URL(page.url()).search).toBe('')
-  await page.locator('.cards button', { hasText: 'Influenciadores' }).click()
+  await page.locator('.cards li', { hasText: 'influenciadores' }).click()
   await expect(page.locator('.canvas')).toContainText('R²')
   await page.getByRole('menuitem', { name: 'R', exact: true }).click()
   await page.getByRole('menuitemradio', { name: /R local/ }).click()

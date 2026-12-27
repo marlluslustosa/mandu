@@ -11,7 +11,7 @@ const go = (app: Page, name: string) => app.getByRole('navigation', { name: 'Tel
 
 test('modelo em texto: mudar o texto muda o desenho, e a comparação mostra o que mudou e volta atrás', async ({ app }) => {
   app.setDefaultTimeout(10_000)
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await go(app, 'Relatório')
   await expect(app.locator('.report h1')).toHaveText('Resumo')
   await menu(app, 'Editar', /Modelo em texto/)
@@ -36,7 +36,7 @@ test('modelo em texto: mudar o texto muda o desenho, e a comparação mostra o q
 
 test('figura para revista, lista para revisores e pacote de replicação', async ({ app }) => {
   app.setDefaultTimeout(10_000)
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await go(app, 'Relatório')
   await app.locator('nav.sections').getByRole('button', { name: 'Lista para revisores' }).click()
   await expect(app.getByRole('row', { name: /^Significância dos caminhos/ })).toContainText('falta')
@@ -64,7 +64,7 @@ test('depois da primeira visita, abre e calcula sem internet', async ({ app }) =
   await app.waitForFunction(() => !!navigator.serviceWorker.controller)
   await app.context().setOffline(true)
   await app.reload()
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await expect(app.locator('.canvas')).toContainText('R² 0,295')
   await app.context().setOffline(false)
 })

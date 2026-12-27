@@ -3,7 +3,7 @@ import { example, expect, test } from './helpers.ts'
 const nav = 'Telas do projeto'
 
 test('recarregar volta à mesma tela, seção e opções de exibição', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await app.getByRole('navigation', { name: nav }).getByRole('button', { name: 'Relatório' }).click()
   await app.getByRole('button', { name: /Validade discriminante/ }).click()
   await app.reload()
@@ -15,11 +15,11 @@ test('recarregar volta à mesma tela, seção e opções de exibição', async (
   await app.getByRole('menuitem', { name: 'Arquivo' }).click()
   await app.getByRole('menuitem', { name: 'Início' }).click()
   await app.reload()
-  await expect(app.getByRole('button', { name: /Abrir o exemplo do livro/ })).toBeVisible()
+  await expect(app.getByRole('button', { name: /Ver um exemplo pronto/ })).toBeVisible()
 })
 
 test('o rodapé acende o passo da tela aberta', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   const steps = app.getByRole('list', { name: 'Passos' })
   for (const [name, n] of [['Dados', 1], ['Modelo', 2], ['Calcular', 3], ['Interpretar', 4]] as const) {
     await steps.getByRole('button', { name }).click()
@@ -32,7 +32,7 @@ test('o rodapé acende o passo da tela aberta', async ({ app }) => {
 })
 
 test('corrigir uma célula recalcula, desfaz e sobrevive à recarga', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   const steps = app.getByRole('list', { name: 'Passos' })
   await steps.getByRole('button', { name: 'Dados' }).click()
   await app.getByRole('tab', { name: 'Casos' }).click()
@@ -71,7 +71,7 @@ test('corrigir uma célula recalcula, desfaz e sobrevive à recarga', async ({ a
 })
 
 test('recarregar no meio do bootstrapping recomeça o cálculo', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await app.getByRole('button', { name: 'Escolher cálculo' }).click()
   await app.getByRole('menuitem', { name: /Bootstrapping/ }).click()
   await app.getByLabel(/Subamostras/).fill('20000')
@@ -87,7 +87,7 @@ test('recarregar no meio do bootstrapping recomeça o cálculo', async ({ app })
 })
 
 test('o código do Console R continua lá', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   const open = async () => {
     await app.getByRole('menuitem', { name: 'R', exact: true }).click()
     await app.getByRole('menuitem', { name: /Console R/ }).click()

@@ -5,7 +5,7 @@ import readXlsx from 'read-excel-file/node'
 import { brazilianCsv, center, drag, dragItems, example, expect, paths, seq, test, corp } from './helpers.ts'
 
 test('exemplo do livro abre calculado e o relatório traz os valores publicados', async ({ app }) => {
-  await app.getByRole('button', { name: /Abrir o exemplo do livro/ }).click()
+  await app.getByRole('button', { name: /Ver um exemplo pronto/ }).click()
   await expect(app.locator('.canvas')).toContainText('R² 0,295')
   await expect(app.locator('.canvas')).toContainText('R² 0,562')
   await app.locator('.calculate').getByRole('button', { name: 'Calcular', exact: true }).click()
@@ -79,7 +79,7 @@ test('montar a partir dos dados, desfazer, refazer e recarregar', async ({ app }
 })
 
 test('editar sem pausa e recarregar na hora não perde o trabalho', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await app.locator('.react-flow__node', { hasText: 'COMP' }).first().click()
   const name = app.getByLabel('Nome', { exact: true })
   // Menos de meio segundo entre mudanças, por mais de dois segundos.
@@ -93,7 +93,7 @@ test('editar sem pausa e recarregar na hora não perde o trabalho', async ({ app
 })
 
 test('excluir, renomear, inverter e desfazer atualizam os números', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   const c = await center(app, 'LIKE')
   await app.mouse.click(c.x, c.y, { button: 'right' })
   await app.getByRole('menuitem', { name: /Tornar formativo/ }).click()
@@ -114,7 +114,7 @@ test('excluir, renomear, inverter e desfazer atualizam os números', async ({ ap
 })
 
 test('bootstrap: balão de tempo, valores do livro e aviso de desatualizado', async ({ app }) => {
-  await example(app, 'modelo estendido')
+  await example(app, 'empresas (completo)')
   await app.getByRole('button', { name: 'Escolher cálculo' }).click()
   await app.getByRole('menuitem', { name: /Bootstrapping/ }).click()
   await expect(app.getByText(/Neste computador: cerca de/)).toBeVisible({ timeout: 20_000 })
@@ -141,7 +141,7 @@ test('bootstrap: balão de tempo, valores do livro e aviso de desatualizado', as
 })
 
 test('cancelar o bootstrap devolve a tela', async ({ app }) => {
-  await example(app, 'modelo estendido')
+  await example(app, 'empresas (completo)')
   await app.getByRole('button', { name: 'Escolher cálculo' }).click()
   await app.getByRole('menuitem', { name: /Bootstrapping/ }).click()
   await app.getByLabel(/Subamostras/).fill('50000')
@@ -170,7 +170,7 @@ test('moderação desenhada do moderador até a seta', async ({ app }) => {
 })
 
 test('PLSpredict', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await app.getByRole('button', { name: 'Escolher cálculo' }).click()
   await app.getByRole('menuitem', { name: /PLSpredict/ }).click()
   await app.getByRole('button', { name: 'Iniciar' }).click()
@@ -179,14 +179,14 @@ test('PLSpredict', async ({ app }) => {
 })
 
 test('exportações', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   const save = async (item: RegExp) => {
     await app.getByRole('button', { name: 'Exportar', exact: true }).click()
     const [d] = await Promise.all([app.waitForEvent('download'), app.getByRole('menuitem', { name: item }).click()])
     return { name: d.suggestedFilename(), path: await d.path() }
   }
   const xlsx = await save(/Excel/)
-  expect(xlsx.name).toBe('Reputação corporativa - Simples.xlsx')
+  expect(xlsx.name).toBe('Modelo de reputação de empresas - Simples.xlsx')
   const sheets = await readXlsx(xlsx.path)
   const rel = sheets.find((s) => s.sheet.startsWith('Confiabilidade'))!.data
   const comp = rel.find((r) => r[0] === 'COMP')!
@@ -203,7 +203,7 @@ test('exportações', async ({ app }) => {
 })
 
 test('projeto completo: exporta tudo em um arquivo e importa sem apagar o que já existe', async ({ app, browser, baseURL }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   const importar = async (page: Page, buffer: Buffer) => {
     await page.getByRole('button', { name: 'Importar', exact: true }).click()
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('menuitem', { name: /Projeto completo/ }).click()])
@@ -213,7 +213,7 @@ test('projeto completo: exporta tudo em um arquivo e importa sem apagar o que j�
   await app.getByRole('button', { name: 'Cargas externas' }).click()
   await app.getByRole('button', { name: 'Exportar', exact: true }).click()
   const [d] = await Promise.all([app.waitForEvent('download'), app.getByRole('menuitem', { name: /Projeto completo/ }).click()])
-  expect(d.suggestedFilename()).toBe('Reputação corporativa.mandu')
+  expect(d.suggestedFilename()).toBe('Modelo de reputação de empresas.mandu')
   const file = await readFile(await d.path())
   const json = JSON.parse(file.toString()) as { derived: { script: string; svg: string }[]; dataset: { columns: unknown[] }; models: unknown[] }
   expect(json.derived[0].script).toContain('estimate_pls(')
@@ -243,7 +243,7 @@ test('projeto completo: exporta tudo em um arquivo e importa sem apagar o que j�
 })
 
 test('copiar tabela', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await app.getByRole('button', { name: 'Relatório' }).click()
   await app.getByRole('button', { name: 'Copiar tabela' }).first().click()
   await expect(app.getByText(/Tabela copiada/)).toBeVisible()
@@ -302,7 +302,7 @@ test('arquivo XLSX entra como dados', async ({ app }) => {
 })
 
 test('R local: arquivo para Windows e linha única para os outros', async ({ app, baseURL }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await app.getByRole('menuitem', { name: 'R', exact: true }).click()
   await app.getByRole('menuitemradio', { name: /R local/ }).click()
   await app.getByRole('tab', { name: 'Windows' }).click()
@@ -339,7 +339,7 @@ test.describe('em inglês', () => {
       expect(text.split('\n').filter((l) => portuguese.test(l.replace(/(marllus|github)\.com/g, '')) && !l.includes('mandu::abrir()'))).toEqual([])
     }
     await check()
-    await app.locator('.cards button', { hasText: 'influencers' }).click()
+    await app.locator('.cards li', { hasText: 'influencers' }).click()
     await expect(app.locator('.canvas')).toContainText('R²')
     for (const menu of ['File', 'Edit', 'Calculate', 'R', 'Help']) {
       const bar = app.getByRole('menubar').getByRole('menuitem', { name: menu, exact: true })
@@ -381,7 +381,7 @@ test.describe('em inglês', () => {
 })
 
 test('constructo de ordem superior: cria pelas propriedades, herda os caminhos e aparece no relatório', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await app.getByRole('button', { name: 'Constructo', exact: true }).click()
   await app.locator('.canvas').click({ position: { x: 420, y: 90 } })
   await app.getByRole('textbox', { name: 'Nome' }).fill('REPU')
@@ -409,7 +409,7 @@ test('constructo de ordem superior: cria pelas propriedades, herda os caminhos e
 })
 
 test('comparar grupos: a janela já vem preenchida e o relatório responde às duas perguntas', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await app.getByRole('button', { name: 'Escolher cálculo' }).click()
   await app.getByRole('menuitem', { name: /Mais análises/ }).click()
   await app.getByRole('button', { name: /O modelo muda de um grupo para outro/ }).click()
@@ -430,7 +430,7 @@ test('comparar grupos: a janela já vem preenchida e o relatório responde às d
 })
 
 test('NCA: parte do mapa de importância e volta a ele com a resposta', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await app.getByRole('navigation', { name: 'Telas do projeto' }).getByRole('button', { name: 'Relatório' }).click()
   await app.getByRole('button', { name: 'Importância e desempenho' }).click()
   await expect(app.getByRole('row', { name: /LIKE.*prioridade/ })).toBeVisible()
@@ -442,7 +442,7 @@ test('NCA: parte do mapa de importância e volta a ele com a resposta', async ({
 })
 
 test('mais análises: comparar modelos, tamanho da amostra e relações em curva', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   const more = async (question: string) => {
     await app.getByRole('button', { name: 'Escolher cálculo' }).click()
     await app.getByRole('menuitem', { name: /Mais análises/ }).click()
@@ -462,7 +462,7 @@ test('mais análises: comparar modelos, tamanho da amostra e relações em curva
 })
 
 test('comparar modelos sem outro modelo: mostra que setas testar, exporta e reabre', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   for (const name of ['Estendido', 'Ordem superior', 'Moderação']) {
     await app.getByRole('button', { name, exact: true }).click()
     await app.getByRole('button', { name: 'Excluir modelo' }).click()
@@ -490,7 +490,7 @@ test('comparar modelos sem outro modelo: mostra que setas testar, exporta e reab
 })
 
 test('mais análises da 1.3: receitas, tipo de estimação e segmentos guardados como coluna', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   const calculate = async (item: string | RegExp) => {
     await app.getByRole('menubar').getByRole('menuitem', { name: 'Calcular', exact: true }).click()
     await app.getByRole('menuitem', { name: item }).click()

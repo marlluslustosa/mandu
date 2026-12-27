@@ -27,8 +27,8 @@ const linked = (m: Model | null, a: string, b: string) => {
 
 const steps: Step[] = [
   {
-    title: { pt: 'O modelo do livro', en: 'The model from the book' },
-    text: { pt: 'Vamos desenhar o modelo simples de reputação corporativa, de Hair e colegas. Competência (COMP) e simpatia (LIKE) explicam satisfação (CUSA) e lealdade (CUSL). Os dados, com 344 respondentes, já estão abertos.', en: 'Let’s draw the simple corporate reputation model by Hair and colleagues. Competence (COMP) and likeability (LIKE) explain satisfaction (CUSA) and loyalty (CUSL). The data, with 344 respondents, are already open.' },
+    title: { pt: 'O modelo de reputação de empresas', en: 'The corporate reputation model' },
+    text: { pt: 'Vamos desenhar o modelo simples de reputação de empresas, de Hair e colegas. Competência (COMP) e simpatia (LIKE) explicam satisfação (CUSA) e lealdade (CUSL). Os dados, com 344 respondentes, já estão abertos.', en: 'Let’s draw the simple corporate reputation model by Hair and colleagues. Competence (COMP) and likeability (LIKE) explain satisfaction (CUSA) and loyalty (CUSL). The data, with 344 respondents, are already open.' },
   },
   {
     title: { pt: 'Crie COMP', en: 'Create COMP' }, target: 'indicators',
@@ -52,7 +52,7 @@ const steps: Step[] = [
   },
   {
     title: { pt: 'Calcule', en: 'Calculate' }, target: 'calculate',
-    text: { pt: 'Os números já apareceram no desenho: R² de 0,295 em CUSA e 0,562 em CUSL, como no livro. Clique em Calcular para abrir o relatório.', en: 'The numbers are already on the drawing: R² of 0.295 for CUSA and 0.562 for CUSL, as in the book. Click Calculate to open the report.' },
+    text: { pt: 'Os números já apareceram no desenho: R² de 0,295 em CUSA e 0,562 em CUSL, como em Hair et al. (2021). Clique em Calcular para abrir o relatório.', en: 'The numbers are already on the drawing: R² of 0.295 for CUSA and 0.562 for CUSL, as in Hair et al. (2021). Click Calculate to open the report.' },
     done: ({ view }) => view === 'report',
   },
   {

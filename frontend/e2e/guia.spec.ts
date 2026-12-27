@@ -132,7 +132,7 @@ test('trazer outro arquivo não perde o que acabou de mudar no projeto aberto', 
   await app.getByRole('button', { name: /Trazer outro arquivo/ }).click()
   await app.getByRole('button', { name: 'Cancelar' }).click()
   await expect(title(app)).toHaveText('Traga os seus dados')
-  await app.locator('.start').getByRole('button', { name: /Reputação corporativa/ }).first().click()
+  await app.locator('.start').getByRole('button', { name: /Modelo de reputação de empresas/ }).first().click()
   await app.getByRole('tab', { name: /Hipóteses/ }).click()
   await expect(app.locator('.hypotheses li')).toHaveCount(count - 1)
 })

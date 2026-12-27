@@ -44,7 +44,7 @@ export default {
     ]),
     { nome: ['A primeira foto', 'The first photo'], tela: ['modelo simples calculado.', 'simple model calculated.'],
       falas: [
-        ['Abro o modelo simples da reputação. Simpatia e competência explicam satisfação e lealdade.', 'I open the simple reputation model. Likeability and competence explain satisfaction and loyalty.', (t) => t.exemplo(t.L('modelo simples', 'simple model'))],
+        ['Abro o modelo simples da reputação. Simpatia e competência explicam satisfação e lealdade.', 'I open the simple reputation model. Likeability and competence explain satisfaction and loyalty.', (t) => t.exemplo(t.L('empresas (simples)', 'model (simple)'))],
         ['Este caminho, de simpatia para lealdade, é 0,342.', 'This path, from likeability to loyalty, is 0.342.', (t) => t.aponta(t.num(t.L('0,342', '0.342')))],
         ['Calculo. Assim, esta primeira versão fica guardada para comparar.', 'I calculate. That way, this first version is kept for comparison.', (t) => t.calcular()],
       ] },

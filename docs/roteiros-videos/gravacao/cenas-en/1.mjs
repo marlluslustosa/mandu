@@ -2,7 +2,7 @@ import { lista } from '../cartoes.mjs'
 export default { cenas: [
   async (t) => { await t.move(560, 520); await t.ate('Notice that'); await t.move(1010, 300); await t.ate('In this video'); await t.aponta(t.p.locator('.hero-copy h1')); await t.ate("You don't need"); await t.limpa() },
   async (t) => {
-    await t.clica(t.botao('Open the example from the book')); await t.pronto()
+    await t.clica(t.botao('See a ready example')); await t.pronto()
     await t.ate('Each ellipse'); await t.aponta(...['COMP', 'LIKE', 'CUSA', 'CUSL'].map(t.elipse))
     for (const c of ['LIKE', 'COMP', 'CUSA', 'CUSL']) { await t.ate(`${c} is`); await t.aponta(t.elipse(c)) }
     await t.ate('Each rectangle'); await t.aponta(...[1, 2, 3].map((i) => t.num(`like_${i}`)))

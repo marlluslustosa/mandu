@@ -104,7 +104,7 @@ export function BootstrapDialog() {
         <label className="field">{t('Subamostras', 'Subsamples')}
           <NumberInput value={samples} min={20} max={50000} step={100} onChange={setSamples} list="samples" />
           <datalist id="samples"><option value="1000" /><option value="5000" /><option value="10000" /></datalist>
-          <span className="hint">{t('O livro recomenda 10.000 para o resultado final.', 'The book recommends 10,000 for the final result.')}</span>
+          <span className="hint">{t('Hair et al. (2021) recomendam 10.000 para o resultado final.', 'Hair et al. (2021) recommend 10,000 for the final result.')}</span>
         </label>
         <TimeEstimate samples={int(String(samples), 20, 50000)} />
         <div className="columns">

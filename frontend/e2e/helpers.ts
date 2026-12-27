@@ -22,7 +22,7 @@ export const test = base.extend<{ app: Page }>({
 export { expect }
 
 export const example = async (page: Page, title: string) => {
-  await page.locator('.cards button', { hasText: title }).click()
+  await page.locator('.cards li', { hasText: title }).click()
   await expect(page.locator('.canvas')).toContainText('R²')
 }
 export const paths = (page: Page) => page.locator('.hypotheses code')

@@ -67,7 +67,7 @@ function animate(svg: SVGSVGElement, number: (v: number) => string): () => void 
       const home = {
         x: (small ? (n.x - 0.5) * 1.75 + 0.12 : n.x) * w + Math.sin(t * 0.55 + i * 1.7) * (small ? 6 : 12),
         // Em tela estreita o desenho fica no alto, e o texto embaixo.
-        y: (small ? (n.y * 0.62 + 0.02) * Math.min(h, 540) : (n.y * 0.86 + 0.06) * h) + Math.cos(t * 0.43 + i * 2.1) * (small ? 6 : 14),
+        y: (small ? (n.y * 0.62 + 0.02) * Math.min(h, 490) : (n.y * 0.86 + 0.06) * h) + Math.cos(t * 0.43 + i * 2.1) * (small ? 6 : 14),
       }
       const p = (n.at ??= { ...home })
       const [dx, dy] = [p.x - mouse.x, p.y - mouse.y]

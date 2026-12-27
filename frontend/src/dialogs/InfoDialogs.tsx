@@ -24,15 +24,13 @@ const published = examples.filter((e) => !samples.includes(e))
 export function ExampleList({ of = published }: { of?: Example[] }) {
   const { t, x } = useT()
   return (
-    <ul className="cards">
+    <ul className="cards examples">
       {of.map((e) => (
         <li key={e.id}>
-          <button onClick={() => void startExample(e)}>
-            <b>{x(e.title)}</b>
-            <span>{x(e.about)}</span>
-            <small>{x(e.source)}</small>
-            <span className="card-action">{t('Abrir', 'Open')}</span>
-          </button>
+          <b>{x(e.title)}</b>
+          <span>{x(e.about)}</span>
+          <small>{x(e.source)}{e.link ? <> · <a href={e.link} target="_blank" rel="noreferrer">{t('Ver a fonte', 'See the source')}</a></> : null}</small>
+          <button className="card-action" aria-label={t(`Abrir: ${x(e.title)}`, `Open: ${x(e.title)}`)} onClick={() => void startExample(e)}>{t('Abrir', 'Open')}</button>
         </li>
       ))}
     </ul>
@@ -42,7 +40,7 @@ export function ExampleList({ of = published }: { of?: Example[] }) {
 export function Examples() {
   const { t } = useT()
   return (
-    <Modal wide title={t('Exemplos', 'Examples')} lead={t('Os mesmos modelos e dados usados na literatura. O projeto atual continua salvo em Meus projetos.', 'The same models and data used in the literature. The current project stays saved in My projects.')}>
+    <Modal wide title={t('Exemplos', 'Examples')} lead={t('Modelos e dados publicados em livros, artigos e pacotes do R. O projeto atual continua salvo em Meus projetos.', 'Models and data published in books, articles and R packages. The current project stays saved in My projects.')}>
       <ExampleList />
       <h3 className="gallery-title">{t('Um exemplo pronto para cada análise', 'A ready example for each analysis')}</h3>
       <Gallery />

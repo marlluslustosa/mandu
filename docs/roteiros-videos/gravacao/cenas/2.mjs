@@ -23,7 +23,7 @@ export default { cenas: [
     await t.ate('E o que acontece'); await t.limpa(); await t.ate('Acima disso'); await t.aponta(t.p.locator('thead th').filter({ hasText: 'Ausentes' }))
   },
   async (t) => {
-    await t.inicio(); await t.exemplo('modelo simples'); await t.ate('o R² da satisfação é'); await t.aponta(t.num('R² 0,295')); await t.ate('0,562'); await t.aponta(t.num('R² 0,562'))
+    await t.inicio(); await t.exemplo('empresas (simples)'); await t.ate('o R² da satisfação é'); await t.aponta(t.num('R² 0,295')); await t.ate('0,562'); await t.aponta(t.num('R² 0,562'))
     await t.ate('Agora vou apagar'); await t.clica(t.aba('Dados')); await t.digita(t.p.getByLabel('Códigos de ausente'), '', { enter: true }); await t.ate('A ferramenta passa'); await t.aponta(t.p.locator('.page-head p'))
     await t.ate('Olhe o modelo'); await t.clica(t.aba('Modelo')); await t.num('R² 0,015').waitFor(); await t.aponta(t.num('R² 0,015')); await t.ate('O caminho de LIKE'); await t.aponta(t.num('−0,047')); await t.ate('E a carga de cusl_1'); await t.aponta(t.num('−0,002'), t.num('cusl_1')); await t.ate('São 11 células'); await t.limpa()
   },

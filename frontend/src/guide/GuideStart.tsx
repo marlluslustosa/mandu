@@ -27,7 +27,7 @@ export function GuideStart() {
       <section className="theme">
         <h3>{t('Treinar com um exemplo', 'Practice with an example')}</h3>
         <ul className="ready options">
-          {key === 'model:pls' ? option('book', t('Desenhar o modelo do livro, do zero', 'Draw the model from the book, from scratch'), t('Reputação corporativa: criar os conceitos, ligar as setas e calcular', 'Corporate reputation: create the concepts, link the arrows and calculate'), () => void startTutorial()) : null}
+          {key === 'model:pls' ? option('book', t('Desenhar o modelo de reputação de empresas, do zero', 'Draw the corporate reputation model, from scratch'), t('Criar os conceitos, ligar as setas e calcular', 'Create the concepts, link the arrows and calculate'), () => void startTutorial()) : null}
           {recipes[key].map((r) => option(r.example, x(r.ask), x(exampleOf(r.example)!.title), () => void guideExample(key, r)))}
         </ul>
       </section>

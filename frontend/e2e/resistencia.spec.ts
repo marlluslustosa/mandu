@@ -22,7 +22,7 @@ base('com os cookies bloqueados, a ferramenta abre, calcula e troca de idioma', 
   const errors = await start(page, () => {
     for (const k of ['localStorage', 'sessionStorage', 'indexedDB']) Object.defineProperty(window, k, { get() { throw new DOMException('negado', 'SecurityError') } })
   })
-  await example(page, 'modelo simples')
+  await example(page, 'empresas (simples)')
   await expect(page.getByText(/não permitiu salvar o projeto/)).toBeVisible()
   await page.locator('.calculate .button').first().click()
   await expect(page.getByRole('heading', { name: 'Resumo' })).toBeVisible()
@@ -42,11 +42,11 @@ base('com o espaço dos textos cheio, o projeto continua sendo salvo', async ({ 
   const errors = await start(page, () => {
     Storage.prototype.setItem = () => { throw new DOMException('cheio', 'QuotaExceededError') }
   })
-  await example(page, 'modelo simples')
+  await example(page, 'empresas (simples)')
   await page.waitForTimeout(1200)
   await expect(page.getByText(/não permitiu salvar/)).toHaveCount(0)
   await page.reload()
-  await expect(page.locator('.project')).toContainText('Reputação corporativa')
+  await expect(page.locator('.project')).toContainText('Modelo de reputação de empresas')
   expect(errors).toEqual([])
 })
 
@@ -58,17 +58,17 @@ base('um erro ao desenhar mostra a saída, e não uma página em branco', async 
       return real.call(this, d)
     }
   })
-  await example(page, 'modelo simples')
+  await example(page, 'empresas (simples)')
   // No mesmo instante do clique: qualquer desenho no meio do caminho já mostraria o erro.
   await page.evaluate(() => { (window as { broken?: boolean }).broken = true; document.querySelector<HTMLButtonElement>('[data-tour="tab-report"]')!.click() })
   await expect(page.getByRole('heading', { name: 'Um erro parou esta tela' })).toBeVisible()
   await expect(page.locator('.crash pre')).toContainText('quebrou de propósito')
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Baixar o projeto' }).click()])
-  expect(file.suggestedFilename()).toBe('Reputação corporativa.mandu')
+  expect(file.suggestedFilename()).toBe('Modelo de reputação de empresas.mandu')
   await page.getByRole('button', { name: 'Voltar ao Início' }).click()
   // Não reabre sozinho o projeto que falhou, mas ele continua na lista e o arquivo abre.
-  await expect(page.getByRole('button', { name: /Abrir o exemplo do livro/ })).toBeVisible()
-  await expect(page.locator('.project')).toContainText('Reputação corporativa')
+  await expect(page.getByRole('button', { name: /Ver um exemplo pronto/ })).toBeVisible()
+  await expect(page.locator('.project')).toContainText('Modelo de reputação de empresas')
   await openFile(page, await file.path())
   await expect(page.locator('.canvas')).toContainText('R²')
 })
@@ -76,7 +76,7 @@ base('um erro ao desenhar mostra a saída, e não uma página em branco', async 
 base('uma janela que não carrega avisa e deixa a tela como estava', async ({ page }) => {
   await page.route(/\/assets\/(Steps|AnalysisReport|browser|formats)-.*\.js/, (r) => r.abort())
   await page.goto('./')
-  await example(page, 'modelo simples')
+  await example(page, 'empresas (simples)')
   const menu = () => page.getByRole('button', { name: 'Exportar' }).click()
   await menu()
   await page.getByRole('menuitem', { name: /Passos da execução/ }).click()
@@ -89,7 +89,7 @@ base('uma janela que não carrega avisa e deixa a tela como estava', async ({ pa
 })
 
 test('duas abas no mesmo projeto não apagam o trabalho uma da outra', async ({ app, context, baseURL }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await app.waitForTimeout(900)
   const other = await context.newPage()
   await other.goto(baseURL!)
@@ -107,7 +107,7 @@ test('duas abas no mesmo projeto não apagam o trabalho uma da outra', async ({ 
 })
 
 test('os campos de número deixam apagar para digitar outro', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await app.getByRole('button', { name: 'Escolher cálculo' }).click()
   await app.getByRole('menuitem', { name: /Opções do algoritmo/ }).click()
   const field = app.getByLabel('Máximo de iterações')
@@ -125,7 +125,7 @@ test('os campos de número deixam apagar para digitar outro', async ({ app }) =>
 })
 
 test('pedir outra análise durante um cálculo explica por que não começou', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await app.getByRole('button', { name: 'Escolher cálculo' }).click()
   await app.getByRole('menuitem', { name: /Bootstrapping/ }).click()
   await app.getByLabel(/Subamostras/).fill('50000')
@@ -142,7 +142,7 @@ test('pedir outra análise durante um cálculo explica por que não começou', a
 base('no celular, a página inicial cabe em uma coluna', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('./')
-  await expect(page.getByRole('heading', { name: 'Exemplos da literatura' })).toBeAttached()
+  await expect(page.getByRole('heading', { name: 'Exemplos com dados públicos' })).toBeAttached()
   const outside = await page.evaluate(() => [...document.querySelectorAll('.start section, .start .cards li, .start button')].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && (b.left < 0 || b.right > innerWidth) }).map((e) => e.textContent?.slice(0, 40)))
   expect(outside).toEqual([])
 })

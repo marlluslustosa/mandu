@@ -33,7 +33,7 @@ export default {
     ]),
     { nome: ['A lista do revisor', 'The reviewer’s checklist'], tela: ['Relatório, Lista para revisores.', 'Report, Checklist for reviewers.'],
       falas: [
-        ['Abri o modelo simples da reputação e calculei. No fim do relatório está a Lista para revisores.', 'I opened the simple reputation model and calculated. At the end of the report is the Checklist for reviewers.', async (t) => { await t.corta(async () => { await t.exemplo(t.L('modelo simples', 'simple model')); await t.calcular() }); await t.seg(0.5); await lista(t) }],
+        ['Abri o modelo simples da reputação e calculei. No fim do relatório está a Lista para revisores.', 'I opened the simple reputation model and calculated. At the end of the report is the Checklist for reviewers.', async (t) => { await t.corta(async () => { await t.exemplo(t.L('empresas (simples)', 'model (simple)')); await t.calcular() }); await t.seg(0.5); await lista(t) }],
         ['Cada linha é uma coisa que um revisor costuma procurar. Estas já estão feitas.', 'Each row is something a reviewer usually looks for. These are already done.', (t) => t.aponta(...[0, 1, 2, 3].map((k) => linha(t, k).locator('th,td').nth(1)))],
         ['E o aviso diz o que falta: a significância dos caminhos, o tipo de mediação e o poder preditivo.', 'And the notice says what is missing: the significance of the paths, the type of mediation and the predictive power.', (t) => t.conselho(0)],
       ] },

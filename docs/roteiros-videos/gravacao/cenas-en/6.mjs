@@ -2,7 +2,7 @@ import { duas, lista } from '../cartoes.mjs'
 const ap = async (t, l, c, tab) => t.aponta(await t.cel(l, c, tab))
 const I = 'Indicators', C = 'Conclusion'
 export default {
-  prepara: (t) => t.exemplo('simple model'),
+  prepara: (t) => t.exemplo('model (simple)'),
   cenas: [
     async (t) => { await t.ate('The R² is the grade'); await t.aponta(t.num('R² 0.562')); await t.ate('The model saw'); await t.aponta(t.p.locator('dl.facts')); await t.ate('The R² of 0.562'); await t.aponta(t.num('R² 0.562')); await t.ate('PLSpredict is'); await t.limpa() },
     async (t) => {

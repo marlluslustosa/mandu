@@ -2,7 +2,7 @@ import { desenho as d, duas, lista } from '../cartoes.mjs'
 const ap = async (t, l, c, tab) => t.aponta(await t.cel(l, c, tab))
 const E = 'Interaction effect', S = 'Simple slopes'
 export default {
-  prepara: (t) => t.exemplo('simple model'),
+  prepara: (t) => t.exemplo('model (simple)'),
   cenas: [
     async (t) => { await t.cartao(`<h1 style="font-size:62px">Is a satisfied customer a loyal customer?</h1><p data-p="1" style="font-size:44px;font-weight:700" class="lar">It depends.</p><p data-p="2" style="font-size:32px">When the strength of a relationship depends on a third thing: <strong>moderation</strong></p>`); await t.ate('it depends.'); await t.revela(1); await t.ate('When the strength'); await t.revela(2) },
     async (t) => {

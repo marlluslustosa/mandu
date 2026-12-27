@@ -46,7 +46,7 @@ test('Pergunta solta: três opções, e o toque dá a resposta', async ({ app: p
 
 test('Números do projeto: os mesmos do relatório, antes e depois do bootstrapping', async ({ app: page }) => {
   test.setTimeout(120_000)
-  await example(page, 'Reputação corporativa: modelo simples')
+  await example(page, 'empresas (simples)')
   await page.getByRole('menuitem', { name: 'Ajuda' }).click()
   await page.getByRole('menuitem', { name: 'Pergunte ao Mandu' }).click()
   await ask(page, 'minhas AVEs estão boas?')

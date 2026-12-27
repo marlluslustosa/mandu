@@ -93,7 +93,7 @@ test('só com os dados: regressões sem modelo, recarga, correção e exportaç�
 test('mudar o desenho não afeta a regressão, e a recarga no meio do cálculo recomeça', async ({ app }) => {
   test.setTimeout(120_000)
   app.setDefaultTimeout(10_000)
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await regress(app, 'cusa', ['comp_1', 'comp_2', 'comp_3', 'like_1'], async () => {
     await app.getByText('Mais opções').click()
     await app.getByLabel('Subamostras de bootstrapping').fill('300')
@@ -122,7 +122,7 @@ test('mudar o desenho não afeta a regressão, e a recarga no meio do cálculo r
 
 test('mediação e moderação: a janela escreve o caminho e só pede a decisão quando ela existe', async ({ app }) => {
   app.setDefaultTimeout(10_000)
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await go(app, 'Dados')
   await ask(app, /Por que caminho, ou para quem/)
   const box = app.getByRole('dialog')
@@ -156,7 +156,7 @@ const open = async (page: Page, buffer: Buffer) => {
 test('salvar e abrir em outro computador mantém as análises só com os dados, e o documento sai de lá', async ({ app, browser, baseURL }) => {
   test.setTimeout(120_000)
   app.setDefaultTimeout(10_000)
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await regress(app, 'cusa', ['comp_1', 'like_1'])
   await go(app, 'Dados')
   await ask(app, /Por que caminho, ou para quem/)
@@ -206,7 +206,7 @@ test('projeto salvo na versão 1.3 abre inteiro', async ({ app }) => {
 
 test('CB-SEM e invariância saem do desenho que já existe', async ({ app }) => {
   test.setTimeout(90_000)
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   const ask = async (question: RegExp) => {
     await app.getByRole('menubar').getByRole('menuitem', { name: 'Calcular', exact: true }).click()
     await app.getByRole('menuitem', { name: /Mais análises/ }).click()
@@ -248,7 +248,7 @@ test('uma matriz de correlação entra pela importação comum e o aviso acompan
 test('preparar os dados: inverter, preencher, tirar casos e trazer de volta, com registro e desfazer', async ({ app, browser, baseURL }) => {
   test.setTimeout(90_000)
   app.setDefaultTimeout(10_000)
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await go(app, 'Dados')
   const box = app.getByRole('dialog')
   const prepare = async (task: RegExp) => {
@@ -346,7 +346,7 @@ test('estatística geral: a janela diz o teste, o zero não vira ausente e o rel
 })
 
 test('rede psicológica: do exemplo ao desenho, com as comunidades', async ({ app }) => {
-  await app.locator('.cards button', { hasText: 'Personalidade em 25 perguntas' }).click()
+  await app.locator('.cards li', { hasText: 'Rede de personalidade' }).click()
   await ask(app, /Quais perguntas puxam/)
   await app.getByRole('dialog').getByText('Mais opções').click()
   await app.getByLabel(/^Reamostragens/).fill('100')
@@ -404,7 +404,7 @@ test('rede psicológica: do exemplo ao desenho, com as comunidades', async ({ ap
 })
 
 test('descritivas: por grupo, com raincloud e histograma, e imagem salva', async ({ app }) => {
-  await app.locator('.cards button', { hasText: 'Personalidade em 25 perguntas' }).click()
+  await app.locator('.cards li', { hasText: 'Rede de personalidade' }).click()
   await ask(app, /Como as respostas se distribuem/)
   const box = app.getByRole('dialog').locator('fieldset').first()
   while (await box.locator('input:checked').count()) await box.locator('input:checked').first().uncheck()

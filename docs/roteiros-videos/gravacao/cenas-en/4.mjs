@@ -1,7 +1,7 @@
 import { desenho as d, lista, tabela } from '../cartoes.mjs'
 const ap = async (t, l, c, tab) => t.aponta(await t.cel(l, c, tab))
 export default {
-  prepara: async (t) => { await t.exemplo('simple model'); await t.calcular() },
+  prepara: async (t) => { await t.exemplo('model (simple)'); await t.calcular() },
   cenas: [
     async (t) => { await t.aponta(t.p.locator('nav.sections')); await t.ate('The ruler is'); const g = (n) => t.p.locator('nav.sections > div').filter({ has: t.p.locator('h2', { hasText: n }) }); await t.aponta(g('Quality criteria')); await t.ate('Only after'); await t.aponta(g('Final results')); await t.ate('Books call'); await t.limpa() },
     async (t) => { await t.aponta(t.tabela('Criteria check').locator('table')); await t.ate('There are three signs', 1, 1.6); await t.clica(t.secao('Reliability')); await t.seg(0.3); await t.aponta(t.linha('COMP')); await t.ate('Below each'); await t.aponta(t.p.locator('section.criteria').first()); await t.ate('When other authors'); await t.aponta(t.p.locator('section.criteria.is-other')) },
@@ -13,7 +13,7 @@ export default {
     },
     async (t) => { await t.aponta(t.col('AVE')); await t.ate('For COMP'); await ap(t, 'COMP', 'AVE'); await t.ate('And why does CUSA'); await t.aponta(t.linha('CUSA')) },
     async (t) => { await t.clica(t.secao('Discriminant validity')); await t.ate('The HTMT compares'); await t.aponta(t.tabela('HTMT').locator('table')); await t.ate('The limit is'); await t.aponta(t.p.locator('section.criteria').first()); await t.ate('Here the highest'); await ap(t, 'LIKE', 'COMP', 'HTMT'); await t.ate('The screen also'); await t.aponta(t.tabela('Fornell').locator('h3')); await t.ate('What is recommended'); await t.aponta(t.tabela('HTMT').locator('h3')) },
-    async (t) => { await t.ate('But your study'); await t.outroExemplo('ECSI'); await t.calcular(); await t.ate('and several red'); await t.aponta(t.tabela('Criteria check').locator('table')); await t.ate('Start with the'); await t.clica(t.secao('Outer loadings')); await t.ate('CUSL2, one'); await ap(t, 'CUSL2', 'Loading'); await t.ate('The other two'); await t.aponta(t.linha('CUSL1'), t.linha('CUSL3')); await t.ate('But CUSL2'); await t.aponta(t.linha('CUSL2')) },
+    async (t) => { await t.ate('But your study'); await t.outroExemplo('Mobile phone'); await t.calcular(); await t.ate('and several red'); await t.aponta(t.tabela('Criteria check').locator('table')); await t.ate('Start with the'); await t.clica(t.secao('Outer loadings')); await t.ate('CUSL2, one'); await ap(t, 'CUSL2', 'Loading'); await t.ate('The other two'); await t.aponta(t.linha('CUSL1'), t.linha('CUSL3')); await t.ate('But CUSL2'); await t.aponta(t.linha('CUSL2')) },
     async (t) => {
       await t.clica(t.aba('Model')); await t.clica(t.elipse('Loyalty')); await t.ate('and remove', 1, 0.6); await t.clica(t.botao('Remove CUSL2')); await t.ate('I calculate again', 1, 0.2); await t.calcular(); await t.clica(t.secao('Reliability')); await t.ate('The alpha of'); await ap(t, 'Loyalty', 'alpha'); await t.ate('The AVE went'); await ap(t, 'Loyalty', 'AVE')
       await t.ate('And the R² hardly'); await t.cartao(tabela('Loyalty, before and after', ['', 'With CUSL2', 'Without CUSL2'], [['Cronbach’s alpha', '<span class="ruim">0.472</span>', '<span class="bom">0.703</span>'], ['ρC', '0.722', '0.867'], ['AVE', '0.517', '0.766'], ['HTMT with Satisfaction', '<span class="ruim">0.957</span>', '<span class="lar">0.855</span>'], ['R²', '0.457', '0.454']])); await t.revela(5)
@@ -23,7 +23,7 @@ export default {
       await t.ate('And quality and satisfaction', 1, 1); await t.clica(t.secao('Discriminant validity')); await ap(t, 'Satisfaction', 'Quality', 'HTMT'); await t.ate('Remove one question'); await t.limpa()
     },
     async (t) => {
-      await t.outroExemplo('extended model'); await t.aponta(t.elipse('QUAL')); await t.ate('In formative ones'); await t.aponta(...['QUAL', 'PERF', 'CSOR', 'ATTR'].map(t.elipse)); await t.ate('Here there are three', 1, 0.8)
+      await t.outroExemplo('model (full)'); await t.aponta(t.elipse('QUAL')); await t.ate('In formative ones'); await t.aponta(...['QUAL', 'PERF', 'CSOR', 'ATTR'].map(t.elipse)); await t.ate('Here there are three', 1, 0.8)
       await t.cartao(lista('Three tests for formative constructs', ['Does the sum of the ingredients represent the whole concept?', 'Is any ingredient repeated?', 'Does each ingredient contribute?'])); for (const [i, s] of ['First:', 'Second:', 'Third:'].entries()) { await t.ate(s); await t.revela(i + 1) }
     },
     async (t) => {

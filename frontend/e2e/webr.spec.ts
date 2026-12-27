@@ -12,8 +12,8 @@ async function check(app: Page) {
 
 /** Os quatro exemplos calculados em R, dentro do navegador, contra o núcleo rápido. */
 test('núcleo e seminr coincidem nos quatro exemplos', async ({ app }) => {
-  for (const title of ['modelo simples', 'modelo estendido', 'Influenciadores', 'ECSI']) {
-    if (title !== 'modelo simples') {
+  for (const title of ['empresas (simples)', 'empresas (completo)', 'Influenciadores', 'telefonia móvel']) {
+    if (title !== 'empresas (simples)') {
       await app.getByRole('menuitem', { name: 'Arquivo' }).click()
       await app.getByRole('menuitem', { name: 'Abrir exemplo…' }).click()
     }
@@ -29,7 +29,7 @@ test('núcleo e seminr coincidem nos quatro exemplos', async ({ app }) => {
 })
 
 test('console R: dados, modelo, erro e modelo trazido do código', async ({ app }) => {
-  await example(app, 'ECSI')
+  await example(app, 'telefonia móvel')
   await app.getByRole('menuitem', { name: 'R', exact: true }).click()
   await app.getByRole('menuitem', { name: /Console R/ }).click()
   await app.getByLabel('Código R').fill('nrow(dados)\nround(modelo$rSquared["Rsq", "Loyalty"], 3)\nstop("fim")')
@@ -65,7 +65,7 @@ test('console R com a tela vazia: o código inicial trata o −99 como ausente',
 })
 
 test('bootstrap pelo R do navegador dá os mesmos números do núcleo', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   const run = async () => {
     await app.getByRole('navigation', { name: 'Telas do projeto' }).getByRole('button', { name: 'Modelo' }).click()
     await app.getByRole('button', { name: 'Escolher cálculo' }).click()
@@ -84,14 +84,14 @@ test('bootstrap pelo R do navegador dá os mesmos números do núcleo', async ({
 })
 
 test('ordem superior: núcleo e seminr coincidem, com as dimensões', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await app.locator('.tree-item', { hasText: 'Ordem superior' }).click()
   await expect(app.locator('.react-flow__node', { hasText: 'REPU' })).toBeVisible()
   await check(app)
 })
 
 test('PLS consistente: núcleo e seminr coincidem', async ({ app }) => {
-  await example(app, 'modelo simples')
+  await example(app, 'empresas (simples)')
   await app.getByRole('button', { name: 'Escolher cálculo' }).click()
   await app.getByRole('menuitem', { name: /Opções do algoritmo/ }).click()
   await app.getByLabel('Tipo de estimação').selectOption('plsc')

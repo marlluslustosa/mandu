@@ -13,7 +13,7 @@ export const help: Record<string, HelpTopic> = {
     title: { pt: 'Por onde começar', en: 'Where to start' },
     intro: { pt: 'A análise tem quatro passos: dados, modelo, cálculo e interpretação. O rodapé mostra em qual deles você está e o que fazer.', en: 'The analysis has four steps: data, model, calculation and interpretation. The footer shows which one you are in and what to do.' },
     steps: [
-      { pt: 'Para conhecer a ferramenta, abra o exemplo do livro: o modelo já vem desenhado.', en: 'To get to know the tool, open the example from the book: the model is already drawn.' },
+      { pt: 'Para conhecer a ferramenta, abra o exemplo de reputação de empresas: o modelo já vem desenhado.', en: 'To get to know the tool, open the corporate reputation example: the model is already drawn.' },
       { pt: 'Para ver uma análise funcionando, desça até “Um exemplo pronto para cada análise” e escolha uma pergunta. Os dados abrem com tudo preenchido: aperte Iniciar.', en: 'To see an analysis working, scroll down to “A ready example for each analysis” and choose a question. The data open with everything filled in: press Start.' },
       { pt: 'Se não souber onde clicar, escolha Fazer análise guiada. Diga o que quer saber, e a ferramenta mostra cada clique, com um exemplo ou com os seus dados, até o relatório.', en: 'If you do not know where to click, choose Take a guided analysis. Say what you want to know, and the tool shows every click, with an example or with your data, up to the report.' },
       { pt: 'Para aprender desenhando, faça o tutorial guiado. Ele acompanha cada clique.', en: 'To learn by drawing, take the guided tutorial. It follows every click.' },

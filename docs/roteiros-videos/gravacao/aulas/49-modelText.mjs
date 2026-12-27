@@ -40,7 +40,7 @@ export default {
     ]),
     { nome: ['Ler o que já está desenhado', 'Read what is already drawn'], tela: ['Editar, Modelo em texto.', 'Edit, Model as text.'],
       falas: [
-        ['Abro o modelo simples da reputação. Em Editar, Modelo em texto.', 'I open the simple reputation model. In Edit, Model as text.', async (t) => { await t.corta(() => t.exemplo(t.L('modelo simples', 'simple model'))); await t.seg(0.8); await abreTexto(t) }],
+        ['Abro o modelo simples da reputação. Em Editar, Modelo em texto.', 'I open the simple reputation model. In Edit, Model as text.', async (t) => { await t.corta(() => t.exemplo(t.L('empresas (simples)', 'model (simple)'))); await t.seg(0.8); await abreTexto(t) }],
         ['A receita do desenho já está escrita. Em cima, a mensuração: competência é medida por três perguntas.', 'The recipe of the drawing is already written. At the top, the measurement: competence is measured by three questions.', (t) => t.aponta(area(t))],
         ['Embaixo, os caminhos: satisfação é explicada por competência e simpatia.', 'Below, the paths: satisfaction is explained by competence and likeability.'],
         ['E aqui a conferência: 4 constructos e 5 caminhos.', 'And here the check: 4 constructs and 5 paths.', (t) => t.aponta(aviso(t))],

@@ -2,6 +2,7 @@ import { emptyAudit } from '../audit/log.ts'
 import type { Text } from '../i18n.ts'
 import { defaultSettings, uid, type Column, type Construct, type Model, type Side } from '../model/types.ts'
 import type { Project } from '../state/project.ts'
+import { references } from '../report/references.ts'
 import { answers, samples } from './samples.ts'
 
 const seq = (prefix: string, n: number) => Array.from({ length: n }, (_, i) => `${prefix}${i + 1}`)
@@ -20,6 +21,8 @@ export interface Example {
   title: Text
   about: Text
   source: Text
+  /** Livro aberto, ou a página dos dados públicos. Vazio nos dados simulados. */
+  link: string
   file: string
   dataName: string
   missingCodes: number[]
@@ -83,7 +86,7 @@ const moderated: ModelSpec = {
 }
 
 const corporate = {
-  source: { pt: 'Hair et al., A Primer on PLS-SEM. n = 344, 41 colunas.', en: 'Hair et al., A Primer on PLS-SEM. n = 344, 41 columns.' },
+  source: { pt: '344 respostas · livro aberto de Hair et al. (2021)', en: '344 answers · open access book by Hair et al. (2021)' }, link: references.hair2021.link!,
   file: 'corp_rep_data.json', dataName: 'Corporate reputation', missingCodes: [-99], models: [simple, extended, higher, moderated],
 }
 
@@ -114,28 +117,28 @@ const uncomplaining: ModelSpec = {
 export const examples: Example[] = [
   {
     ...corporate, id: 'corp', active: 0,
-    title: { pt: 'Reputação corporativa: modelo simples', en: 'Corporate reputation: simple model' },
+    title: { pt: 'Modelo de reputação de empresas (simples)', en: 'Corporate reputation model (simple)' },
     about: {
-      pt: 'O exemplo principal do livro, capítulos 2 a 4. Competência (COMP) e simpatia (LIKE) explicam satisfação (CUSA) e lealdade (CUSL).',
-      en: 'The main example in the book, chapters 2 to 4. Competence (COMP) and likeability (LIKE) explain satisfaction (CUSA) and loyalty (CUSL).',
+      pt: 'Tenta explicar como a competência da empresa e a simpatia por ela afetam a satisfação e a lealdade do cliente.',
+      en: 'Tries to explain how a company’s competence and likeability affect customer satisfaction and loyalty.',
     },
   },
   {
     ...corporate, id: 'corp-extended', active: 1,
-    title: { pt: 'Reputação corporativa: modelo estendido', en: 'Corporate reputation: extended model' },
+    title: { pt: 'Modelo de reputação de empresas (completo)', en: 'Corporate reputation model (full)' },
     about: {
-      pt: 'Do capítulo 5 em diante. Acrescenta quatro constructos formativos que explicam a reputação: QUAL, PERF, CSOR e ATTR.',
-      en: 'From chapter 5 on. Adds four formative constructs that explain reputation: QUAL, PERF, CSOR and ATTR.',
+      pt: 'Acrescenta o que forma a reputação: qualidade, desempenho, responsabilidade social e atratividade, e segue até a lealdade.',
+      en: 'Adds what forms the reputation: quality, performance, social responsibility and attractiveness, and goes on to loyalty.',
     },
   },
   {
     id: 'influencer',
-    title: { pt: 'Influenciadores digitais', en: 'Social media influencers' },
+    title: { pt: 'Modelo de influenciadores digitais', en: 'Social media influencers model' },
     about: {
-      pt: 'Autoconexão com o influenciador (SIC) até a disposição a pagar (WTP). Mostra constructo formativo, item único e moderação.',
-      en: 'From self-influencer connection (SIC) to willingness to pay (WTP). Shows a formative construct, a single item and moderation.',
+      pt: 'Tenta explicar como a conexão com um influenciador afeta a vontade de comprar o que ele divulga e quanto a pessoa pagaria.',
+      en: 'Tries to explain how the connection with an influencer affects the wish to buy what they promote and how much the person would pay.',
     },
-    source: { pt: 'Exemplo do pacote seminr. n = 222, 28 colunas.', en: 'Example from the seminr package. n = 222, 28 columns.' },
+    source: { pt: '222 respostas · pacote seminr', en: '222 answers · seminr package' }, link: 'https://cran.r-project.org/package=seminr',
     file: 'influencer_data.json', dataName: 'Influencer', missingCodes: [],
     models: [
       {
@@ -155,23 +158,23 @@ export const examples: Example[] = [
   },
   {
     id: 'ecsi',
-    title: { pt: 'Satisfação em telefonia móvel (ECSI)', en: 'Mobile phone satisfaction (ECSI)' },
+    title: { pt: 'Modelo de satisfação em telefonia móvel', en: 'Mobile phone satisfaction model' },
     about: {
-      pt: 'Índice europeu de satisfação do consumidor: da imagem da operadora até a lealdade do cliente. É o exemplo da versão anterior desta ferramenta, agora completo.',
-      en: 'European customer satisfaction index: from the operator’s image to customer loyalty. It was the example in the previous version of this tool, now complete.',
+      pt: 'Tenta explicar o que deixa o cliente satisfeito com a operadora e como a satisfação afeta a lealdade dele.',
+      en: 'Tries to explain what makes customers satisfied with their operator and how satisfaction affects their loyalty.',
     },
-    source: { pt: 'Tenenhaus et al. (2005). n = 250, 24 colunas.', en: 'Tenenhaus et al. (2005). n = 250, 24 columns.' },
+    source: { pt: '250 respostas · Tenenhaus et al. (2005), pacote seminr', en: '250 answers · Tenenhaus et al. (2005), seminr package' }, link: 'https://cran.r-project.org/package=seminr',
     file: 'mobi.json', dataName: 'Mobi', missingCodes: [],
     models: [ecsi, uncomplaining],
   },
   {
     id: 'bfi', onData: true,
-    title: { pt: 'Personalidade em 25 perguntas (rede)', en: 'Personality in 25 questions (network)' },
+    title: { pt: 'Rede de personalidade', en: 'Personality network' },
     about: {
-      pt: 'Cinco traços de personalidade, com cinco perguntas cada. Feito para a rede psicológica: em Dados, clique em Outras análises.',
-      en: 'Five personality traits, with five questions each. Made for the psychological network: in Data, click Other analyses.',
+      pt: 'Mostra como 25 perguntas sobre cinco traços de personalidade se ligam entre si, sem dizer qual causa qual.',
+      en: 'Shows how 25 questions about five personality traits connect to each other, without saying which causes which.',
     },
-    source: { pt: 'Exemplo bfi do pacote psych, do projeto SAPA. n = 2.800, 28 colunas.', en: 'The bfi example from the psych package, from the SAPA project. n = 2,800, 28 columns.' },
+    source: { pt: '2.800 respostas · projeto SAPA, pacote psych', en: '2,800 answers · SAPA project, psych package' }, link: 'https://cran.r-project.org/package=psych',
     file: 'bfi.json', dataName: 'bfi', missingCodes: [],
     models: [
       {
@@ -221,7 +224,7 @@ export async function openExample(e: Example, lang: 'pt' | 'en', withModels = tr
   }
   const data = columns.map(read)
   return {
-    format: 'plsweb', version: 1, id: uid('p'), name: withModels ? e.title[lang].split(':')[0] : 'Tutorial', updatedAt: Date.now(),
+    format: 'plsweb', version: 1, id: uid('p'), name: withModels ? e.title[lang].split(/:| \(/)[0] : 'Tutorial', updatedAt: Date.now(),
     dataset: { revision: uid('d'), name: e.labels ? e.title[lang] : e.dataName, rows: data[0].values.length, missingCodes: e.missingCodes, columns: data },
     models, activeModel: (models[withModels ? model : 0] ?? models[0]).id, settings: defaultSettings, results: {}, audit: emptyAudit(),
     ...(withModels ? { example: e.id } : {}),

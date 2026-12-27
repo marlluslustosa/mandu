@@ -22,8 +22,9 @@ export function Start() {
           <div className="hero-actions">
             <button className="hero-main" data-tour="import" onClick={() => set({ dialog: { id: 'import' } })}>{t('Usar meus dados', 'Use my data')}</button>
             <button className="hero-main hero-guide" onClick={() => set({ dialog: { id: 'guide' } })}>{t('Fazer análise guiada', 'Take a guided analysis')}</button>
-            <button className="hero-link" onClick={() => void startExample(examples[0])}>{t('Abrir o exemplo do livro', 'Open the example from the book')}</button>
+            <button className="hero-link" onClick={() => void startExample(examples[0])}>{t('Ver um exemplo pronto', 'See a ready example')}</button>
           </div>
+          <p className="hero-source">{t('Exemplo: reputação de empresas, com 344 respostas. Do livro aberto de Hair et al. (2021).', 'Example: corporate reputation, with 344 answers. From the open access book by Hair et al. (2021).')} <a href={examples[0].link} target="_blank" rel="noreferrer">{t('Ler o livro grátis', 'Read the book for free')}</a></p>
         </div>
       </section>
       <div className="start-columns">
@@ -35,7 +36,8 @@ export function Start() {
           <p className="aside">{t('Usa SmartPLS?', 'Do you use SmartPLS?')} <button className="link" onClick={() => set({ dialog: { id: 'smartpls' } })}>{t('Veja onde fica cada comando', 'See where each command is')}</button></p>
         </section>
         <section>
-          <h2>{t('Exemplos da literatura', 'Examples from the literature')}</h2>
+          <h2>{t('Exemplos com dados públicos', 'Examples with public data')}</h2>
+          <p>{t('Modelos e dados publicados em livros, artigos e pacotes do R. A fonte está em cada exemplo.', 'Models and data published in books, articles and R packages. The source is in each example.')}</p>
           <ExampleList />
         </section>
       </div>

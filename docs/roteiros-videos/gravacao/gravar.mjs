@@ -134,10 +134,10 @@ const t = {
   col: (c, tab) => t.tabela(tab).locator('thead th').filter({ hasText: c }).first(),
   async cel(l, c, tab) { const i = await t.col(c, tab).evaluate((e) => e.cellIndex); return t.linha(l, tab).locator('th,td').nth(i) },
   async menu(m, item) { await t.clica(p.getByRole('menuitem', { name: m, exact: true })); await t.seg(0.35); if (item) await t.clica(p.getByRole('menuitem', { name: item })) },
-  async exemplo(titulo) { const c = p.locator('.cards button', { hasText: titulo }).last(); await t.clica(c); await t.pronto() },
+  async exemplo(titulo) { const c = p.locator('.cards li', { hasText: titulo }).last(); await t.clica(c); await t.pronto() },
   pronto: async (s = 'R²') => { await p.locator('.react-flow__node', { hasText: s }).first().waitFor(); await dorme(400) },
   async inicio() { await t.menu(PT('Arquivo', 'File'), PT('Início', 'Home')); await p.locator('.hero').waitFor() },
-  async outroExemplo(titulo) { await t.menu(PT('Arquivo', 'File'), /Abrir exemplo|Open example/); await t.seg(0.6); await t.clica(t.dialogo().locator('.cards button', { hasText: titulo })); await t.pronto() },
+  async outroExemplo(titulo) { await t.menu(PT('Arquivo', 'File'), /Abrir exemplo|Open example/); await t.seg(0.6); await t.clica(t.dialogo().locator('.cards li', { hasText: titulo })); await t.pronto() },
   async calcular() { await t.clica(p.locator('.calculate').getByRole('button', { name: PT('Calcular', 'Calculate'), exact: true })); await p.locator('nav.sections').waitFor() },
   async bootstrap({ sub, semente, teste, espera = true } = {}) {
     await t.menu(PT('Calcular', 'Calculate'), /Bootstrapping/); await t.seg(0.5)
