@@ -259,7 +259,7 @@ Os vídeos ficam no R2 e a ferramenta no Pages, como no Radar Científico. Os en
 
 3. No painel, ligue os dois domínios. O próprio Cloudflare cria os registros de DNS; feitos à mão, eles dão erro.
    - Vídeos: R2 > `mandu` > Settings > Custom Domains > Add > `videos-mandu.marllus.com` > Continue > Connect Domain.
-   - Ferramenta: Workers & Pages > `mandu` > Custom domains > Set up a custom domain > `mandu.marllus.com` > Continue > Activate domain. O endereço antigo, `webplssem.marllus.com`, fica no projeto `webplssem`, que recebe a mesma versão.
+   - Ferramenta: Workers & Pages > `mandu` > Custom domains > Set up a custom domain > `mandu.marllus.com` > Continue > Activate domain.
 
 4. Confira se está tudo no ar:
 

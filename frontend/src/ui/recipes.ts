@@ -40,4 +40,4 @@ export function goTo(key: Key): void {
 }
 
 /** Abre o exemplo com a análise preenchida: falta só apertar Iniciar. */
-export const startRecipe = (key: Key, recipe: Recipe) => startExample(exampleOf(recipe.example)!, () => goTo(key), recipe.model)
+export const startRecipe = (key: Key, recipe: Recipe) => startExample(exampleOf(recipe.example)!, () => { useUi.getState().set({ plan: false }); goTo(key) }, recipe.model)

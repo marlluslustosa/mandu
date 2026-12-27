@@ -153,7 +153,7 @@ export function guideSteps(g: Guide, s: Scene, t: T, form?: GuideForm): GuideSte
     add({ id: 'pick', target: 'card', on: id, done: under, title: t(`Escolha “${d.question}”`, `Choose “${d.question}”`), text: t(`Abra o tema em destaque e clique na pergunta. O nome técnico é ${d.name}.`, `Open the highlighted topic and click the question. The technical name is ${d.name}.`) })
     for (const r of guidedRoles(g, t)) {
       const f = form?.fields.find((x) => x.key === r.key)
-      add({ id: `field:${r.key}`, target: 'field', on: r.key, manual: true, title: f?.title ?? r.label, text: f?.text ?? r.hint, blocked: !f?.ok, ...(f ? { field: f } : {}) })
+      add({ id: `field:${r.key}`, target: 'field', on: r.key, manual: true, ...(s.busy ? { done: true } : {}), title: f?.title ?? r.label, text: f?.text ?? r.hint, blocked: !f?.ok, ...(f ? { field: f } : {}) })
     }
   } else {
     const strip = g.redo
@@ -223,7 +223,7 @@ export function guideSteps(g: Guide, s: Scene, t: T, form?: GuideForm): GuideSte
       if (id === 'sample') add({ id: 'size', target: 'size', manual: true, done: ran, title: t('Leia o tamanho da amostra', 'Read the sample size'), text: t('Mude o menor efeito que importa para você e veja o número de respondentes. Quanto menor o efeito, mais gente é preciso.', 'Change the smallest effect that matters to you and see the number of respondents. The smaller the effect, the more people are needed.') })
       else if (ASKS[id as AnalysisId]) {
         const f = form?.fields[0]
-        add({ id: 'field:choice', target: 'field', on: 'choice', manual: true, title: f?.title ?? t('Faça a escolha', 'Make the choice'), text: f?.text ?? '', blocked: !f?.ok, ...(f ? { field: f } : {}) })
+        add({ id: 'field:choice', target: 'field', on: 'choice', manual: true, ...(s.busy ? { done: true } : {}), title: f?.title ?? t('Faça a escolha', 'Make the choice'), text: f?.text ?? '', blocked: !f?.ok, ...(f ? { field: f } : {}) })
       }
     }
   }

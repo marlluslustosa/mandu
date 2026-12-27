@@ -164,7 +164,7 @@ test('moderação desenhada do moderador até a seta', async ({ app }) => {
   await expect(edge).toHaveCount(1)
   await expect(edge).toContainText('0,047')
   await app.getByRole('button', { name: 'Relatório' }).click()
-  await app.getByRole('button', { name: 'Moderação' }).click()
+  await app.getByRole('button', { name: 'Moderação', exact: true }).click()
   await expect(app.getByRole('row', { name: /PQ × PIC → PI/ })).toContainText('0,047')
   await expect(app.locator('.chart svg[role=img]')).toBeVisible()
 })

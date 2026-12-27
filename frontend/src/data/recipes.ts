@@ -33,6 +33,7 @@ export const recipes: Record<Key, Recipe[]> = {
     m('ecsi', 'O que leva à satisfação com a operadora de celular?', 'What leads to satisfaction with the mobile operator?'),
     m('school', 'QI e família explicam as notas depois de descontar as anteriores?', 'Do IQ and family explain the scores beyond the earlier ones?'),
     m('russett', 'Desigualdade e industrialização explicam a instabilidade política?', 'Do inequality and industrialization explain political instability?'),
+    m('singers', 'Lidar bem com as emoções aumenta o bem-estar de cantores?', 'Does handling emotions well raise singers’ well-being?'),
   ],
   'model:formative': [
     m('corp-extended', 'O que forma a boa reputação de uma empresa?', 'What makes up a company’s good reputation?', 1),
@@ -50,6 +51,7 @@ export const recipes: Record<Key, Recipe[]> = {
     m('corp', 'Quais caminhos até a lealdade são significativos?', 'Which paths to loyalty are significant?'),
     m('influencer', 'O que influencia a intenção de compra não é acaso?', 'Is what influences purchase intention more than chance?'),
     m('russett', 'Com só 47 países, os efeitos sobre a instabilidade são significativos?', 'With only 47 countries, are the effects on instability significant?'),
+    m('singers', 'A ansiedade de palco e a garra ficam no meio do caminho até o bem-estar?', 'Do stage anxiety and grit stand on the way to well-being?'),
   ],
   'model:predict': [
     m('corp', 'O modelo prevê a lealdade de clientes que ele não viu?', 'Does the model predict the loyalty of customers it has not seen?'),
@@ -145,14 +147,17 @@ export const recipes: Record<Key, Recipe[]> = {
   'data:reliability': [
     r('bfi', 'Posso somar as cinco perguntas de neuroticismo?', 'Can I add the five neuroticism questions together?', { items: seq('N', 5) }),
     r('ecsi', 'Posso somar as sete perguntas de qualidade?', 'Can I add the seven quality questions together?', { items: seq('PERQ', 7) }),
+    r('reward', 'Posso somar as quatro perguntas sobre emoção com a música?', 'Can I add the four questions about emotion with music?', { items: ['q3', 'q9', 'q14', 'q21'] }),
   ],
   'data:factor': [
     r('bfi', 'As 25 perguntas formam mesmo cinco traços?', 'Do the 25 questions really form five traits?', { items: traits }),
     r('abilities', 'Quantas habilidades há por trás dos nove testes?', 'How many abilities are behind the nine tests?', { items: seq('x', 9) }),
+    r('reward', 'O prazer com a música tem mesmo seis partes?', 'Does pleasure from music really have six parts?', { items: seq('q', 24) }),
   ],
   'data:compare': [
     r('penguins', 'As três espécies têm o mesmo peso?', 'Do the three species have the same weight?', { outcomes: ['mass'], group: ['species'], second: [], covariates: [] }),
     r('protest', 'Protestar muda a simpatia pela advogada?', 'Does protesting change the liking of the lawyer?', { outcomes: ['liking'], group: ['protest'], second: [], covariates: [] }),
+    r('musicians', 'Quem sofre mais com a ansiedade de palco: orquestra, estudante, autônomo ou amador?', 'Who suffers most from stage anxiety: orchestra, student, freelance or amateur?', { outcomes: ['anxiety'], group: ['work'], second: [], covariates: [] }),
   ],
   'data:crosstab': [
     r('titanic', 'A classe da passagem mudou a chance de sobreviver?', 'Did the ticket class change the chance of surviving?', { row: ['class'], column: ['survived'] }),
@@ -173,6 +178,7 @@ export const recipes: Record<Key, Recipe[]> = {
   'data:relate': [
     r('sat', 'As notas das provas andam juntas?', 'Do the test scores move together?', { columns: ['act', 'verbal', 'quant', 'educ', 'age'], controls: [] }),
     r('democracy', 'Países mais industrializados são mais democráticos?', 'Are more industrialized countries more democratic?', { columns: ['x1', 'x2', 'x3', 'y1', 'y2', 'y3', 'y4'], controls: [] }),
+    r('taste', 'O gosto musical anda junto com a posição política?', 'Does music taste move together with political position?', { columns: ['conservative', 'country', 'religious', 'reggae', 'jazz', 'funk', 'soul'], controls: [] }),
   ],
   'data:regression': [
     r('sat', 'O que explica a nota geral?', 'What explains the overall score?', { outcome: ['act'], predictors: ['verbal', 'quant'], controls: ['age', 'educ'] }),
@@ -183,6 +189,7 @@ export const recipes: Record<Key, Recipe[]> = {
   'data:process': [
     r('protest', 'Protestar agrada por parecer a reação adequada? E para quem?', 'Is protesting liked because it seems appropriate? And for whom?', { predictor: ['prot2'], outcome: ['liking'], mediators: ['respappr'], moderator: ['sexism'], controls: [] }),
     r('jobs', 'O curso reduz a depressão por dar confiança para buscar emprego?', 'Does the course reduce depression by giving confidence to look for a job?', { predictor: ['treat'], outcome: ['depress2'], mediators: ['job_seek'], moderator: [], controls: ['depress1', 'econ_hard', 'age', 'sex'] }),
+    r('musicians', 'A autoestima baixa pesa na depressão por meio da ansiedade de palco?', 'Does low self-esteem weigh on depression through stage anxiety?', { predictor: ['esteem'], outcome: ['depress'], mediators: ['anxiety'], moderator: [], controls: ['age', 'sex'] }),
   ],
   'data:multilevel': [
     r('school', 'A escola pesa na nota de linguagem?', 'Does the school weigh on the language score?', { outcome: ['lpo'], group: ['sch'], predictors: ['iqv', 'ses'], slopes: [] }),
@@ -205,11 +212,13 @@ export const recipes: Record<Key, Recipe[]> = {
     r('bfi', 'Como as 25 perguntas de personalidade se ligam?', 'How do the 25 personality questions connect?', { items: traits }),
     r('beliefs', 'Como 18 opiniões políticas se ligam?', 'How do 18 political opinions connect?', { items: seq('p', 18) }),
     r('candidates', 'Que qualidades puxam a imagem de um candidato?', 'Which qualities pull a candidate’s image?', { items: ['moral', 'cares', 'know', 'lead', 'dishon', 'intel'].flatMap((k) => [`${k}G`, `${k}B`]) }),
+    r('stage', 'O que se liga à ansiedade de palco?', 'What connects to stage anxiety?', { items: ['private', 'public', 'social', 'observe', 'describe', 'act', 'nojudge', 'noreact', 'depression', 'control', 'contexts', 'thoughts', 'negative'] }),
   ],
   'data:networks': [
     r('bfi', 'A rede de ansiedade e humor é a mesma em homens e mulheres?', 'Is the network of anxiety and mood the same in men and women?', { items: [...seq('N', 5), ...seq('E', 5)], group: ['gender'] }),
     r('abilities', 'Os testes se ligam do mesmo jeito nas duas escolas?', 'Do the tests connect in the same way in the two schools?', { items: seq('x', 9), group: ['school'] }),
     r('beliefs', 'As opiniões são mais ligadas na esquerda do que no centro?', 'Are opinions more connected on the left than in the center?', { items: seq('p', 18), group: ['lc'] }),
+    r('reward', 'O prazer com a música se organiza do mesmo jeito em quem estudou música?', 'Is pleasure from music organized the same way in those with music training?', { items: seq('q', 24), group: ['training'] }),
   ],
   'data:repeated': [
     r('anorexia', 'O peso mudou mais em algum dos tratamentos?', 'Did weight change more in any of the treatments?', { measures: ['before', 'after'], group: ['therapy'] }),
@@ -267,6 +276,26 @@ const phone = [...seq('CUEX', 3), ...seq('PERQ', 7), ...seq('CUSA', 3)]
 const follower = [...seq('sic_', 7), ...seq('pl_', 4), ...seq('pi_', 5)]
 /** Outros olhares sobre os mesmos dados. Não aparecem na página inicial, e sim com o exemplo aberto, entre as análises prontas. */
 export const also: Partial<Record<Key, Recipe[]>> = {
+  'model:pls': [
+    m('beliefs', 'Que grupo de opiniões mais separa a esquerda da direita?', 'Which group of opinions best separates left from right?'),
+    m('candidates', 'A preferência por um partido muda a imagem dos candidatos?', 'Does party preference change the image of the candidates?'),
+    m('ukvote', 'A economia e a Europa mudam a nota dos líderes?', 'Do the economy and Europe change the leaders’ ratings?'),
+    m('democracy', 'A industrialização explica a democracia dos países?', 'Does industrialization explain countries’ democracy?'),
+    m('stage', 'O que mais pesa na ansiedade de palco?', 'What weighs most on stage anxiety?'),
+    m('reward', 'O que leva alguém a se perder dentro da música?', 'What leads someone to get lost in music?'),
+    m('musicians', 'Quanto a autoestima e a ansiedade de palco explicam da depressão?', 'How much of depression do self-esteem and stage anxiety explain?'),
+    m('taste', 'O gosto musical ajuda a explicar o conservadorismo?', 'Does music taste help explain conservatism?'),
+  ],
+  'model:bootstrap': [
+    m('beliefs', 'Estes efeitos podem ser acaso?', 'Could these effects be chance?'),
+    m('candidates', 'Estes efeitos podem ser acaso?', 'Could these effects be chance?'),
+    m('ukvote', 'Estes efeitos podem ser acaso?', 'Could these effects be chance?'),
+    m('democracy', 'Estes efeitos podem ser acaso?', 'Could these effects be chance?'),
+    m('stage', 'Estes efeitos podem ser acaso?', 'Could these effects be chance?'),
+    m('reward', 'Estes efeitos podem ser acaso?', 'Could these effects be chance?'),
+    m('musicians', 'Estes efeitos podem ser acaso?', 'Could these effects be chance?'),
+    m('taste', 'Estes efeitos podem ser acaso?', 'Could these effects be chance?'),
+  ],
   'data:inspect': [
     r('ecsi', 'Há respostas estranhas na pesquisa da operadora?', 'Are there odd answers in the phone survey?', { columns: phone }),
     r('influencer', 'Há respostas estranhas na pesquisa sobre influenciadores?', 'Are there odd answers in the influencer survey?', { columns: follower }),

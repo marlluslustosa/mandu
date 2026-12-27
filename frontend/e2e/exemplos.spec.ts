@@ -70,3 +70,40 @@ test('tipos de pessoas: respostas 0 e 1 são categorias, e os tipos aparecem', a
   await dialog.getByRole('button', { name: 'Iniciar' }).click()
   await expect(app.locator('.report-body')).toContainText(/Separa as pessoas em [2-6] tipos/, { timeout: 60_000 })
 })
+
+test('roteiro do exemplo: abre com o modelo e leva até o relatório', async ({ app }) => {
+  test.setTimeout(120_000)
+  await app.locator('.examples li', { hasText: 'Voto no Reino Unido' }).first().click()
+  await expect(app.locator('.canvas')).toContainText('R²')
+  const plan = app.getByRole('complementary', { name: 'Roteiro do exemplo' })
+  const guide = app.getByRole('complementary', { name: 'Análise guiada' })
+  await expect(plan.getByRole('listitem')).toHaveCount(3)
+  // Lê os passos do guia até ele terminar.
+  const read = async () => {
+    for (let i = 0; i < 12 && !(await guide.getByRole('heading', { name: 'Pronto!' }).count()); i++) {
+      await guide.getByRole('button', { name: /Continuar|Agora não/ }).click()
+      await app.waitForTimeout(150)
+    }
+    await guide.getByRole('button', { name: 'Voltar ao roteiro' }).click()
+  }
+  await plan.getByRole('button', { name: 'Começar o roteiro' }).click()
+  await app.locator('[data-tour="calculate"] > button').first().click()
+  await expect(app.getByRole('heading', { name: 'Resumo' })).toBeVisible()
+  await read()
+  for (const name of ['Bootstrapping', 'Regressão']) {
+    await expect(plan.locator('[aria-current]')).toContainText(name)
+    await plan.getByRole('button', { name: 'Fazer a próxima' }).click()
+    await app.locator('.modal [data-tour="start"]').click()
+    await expect(guide.getByRole('heading', { name: 'Comece pela conclusão' })).toBeVisible({ timeout: 60_000 })
+    await read()
+  }
+  await plan.getByRole('button', { name: 'Gerar o relatório' }).click()
+  await expect(app.getByRole('dialog')).toContainText('Relatório de análise')
+  await app.keyboard.press('Escape')
+  // Quem não quer o guia fecha a faixa, e ela volta pelo menu Ajuda.
+  await plan.getByRole('button', { name: 'Fechar o roteiro' }).click()
+  await expect(plan).toHaveCount(0)
+  await app.getByRole('menuitem', { name: 'Ajuda' }).click()
+  await app.getByRole('menuitem', { name: 'Roteiro deste exemplo' }).click()
+  await expect(plan).toBeVisible()
+})

@@ -39,11 +39,7 @@ videos() {
 site() {
   (cd "$site" && npm run build && rm -f mandu.zip && cd dist && zip -qr ../mandu.zip .)
   cf pages project list | grep -qw "$projeto" || cf pages project create "$projeto" --production-branch main
-  # O endereço antigo continua ligado ao projeto antigo: os dois recebem a mesma versão.
-  local p
-  for p in "$projeto" webplssem; do
-    cf pages deploy "$site/dist" --project-name "$p" --branch main --commit-dirty=true --commit-message "Mandu"
-  done
+  cf pages deploy "$site/dist" --project-name "$projeto" --branch main --commit-dirty=true --commit-message "Mandu"
 }
 
 conferir() {

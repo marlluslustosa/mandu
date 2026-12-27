@@ -8,6 +8,7 @@ import { useUi } from '../state/ui.ts'
 import { openProjectFile } from '../ui/files.ts'
 import { startExample } from '../ui/recipes.ts'
 import { LiveModel } from './LiveModel.tsx'
+import { music } from '../data/music.ts'
 
 export function Start() {
   const { t } = useT()
@@ -37,10 +38,12 @@ export function Start() {
         </section>
         <section>
           <h2>{t('Exemplos com dados públicos', 'Examples with public data')}</h2>
-          <p>{t('Modelos e dados publicados em livros, artigos e pacotes do R. A fonte está em cada exemplo.', 'Models and data published in books, articles and R packages. The source is in each example.')}</p>
+          <p>{t('Dados publicados em livros, artigos e pacotes do R, prontos para analisar. A fonte está em cada exemplo.', 'Data published in books, articles and R packages, ready to analyze. The source is in each example.')}</p>
           <ExampleList />
           <h3 className="gallery-title">{t('Ciência política', 'Political science')}</h3>
           <ExampleList of={political} />
+          <h3 className="gallery-title">{t('Música', 'Music')}</h3>
+          <ExampleList of={music} />
         </section>
       </div>
       <section className="start-gallery">

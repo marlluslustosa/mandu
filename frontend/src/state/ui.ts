@@ -53,6 +53,8 @@ export const screenSchema = z.object({
   nodeLabel: z.enum(['r2', 'r2adj', 'ave', 'rhoC', 'alpha', 'none']),
   itemLabel: z.enum(['auto', 'loading', 'weight', 'none']),
   tutorial: z.number().nullable(),
+  /** Roteiro do exemplo à vista. */
+  plan: z.boolean().default(true),
 })
 export type Screen = z.infer<typeof screenSchema>
 export type EdgeLabel = Screen['edgeLabel']
@@ -87,7 +89,7 @@ interface UiState extends Screen {
 
 export const firstScreen: Screen = {
   view: 'model', calculate: false, section: 'summary', dataTab: 'stats', side: 'properties',
-  edgeLabel: 'coef', nodeLabel: 'r2', itemLabel: 'auto', tutorial: null,
+  edgeLabel: 'coef', nodeLabel: 'r2', itemLabel: 'auto', tutorial: null, plan: true,
 }
 
 let toastId = 0

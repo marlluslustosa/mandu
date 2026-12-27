@@ -9,6 +9,7 @@ import { LeftPanel } from './editor/LeftPanel.tsx'
 import { RightPanel } from './editor/RightPanel.tsx'
 import { Toolbar } from './editor/Toolbar.tsx'
 import { GuideCard } from './guide/Guide.tsx'
+import { PlanCard } from './guide/Plan.tsx'
 import { Tutorial } from './help/Tutorial.tsx'
 import { translator, useLangStore, useT } from './i18n.ts'
 import { runEstimate } from './state/analysis.ts'
@@ -117,6 +118,7 @@ export function App() {
                 <div className="workspace"><LeftPanel /><Canvas /><RightPanel /></div>
               </ReactFlowProvider>
             )}
+            <PlanCard />
             <JobBar />
             <Footer />
           </>

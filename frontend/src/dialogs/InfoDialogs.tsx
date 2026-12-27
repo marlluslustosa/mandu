@@ -1,6 +1,7 @@
 import { FolderOpen, Play, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { examples, type Example } from '../data/examples.ts'
+import { music } from '../data/music.ts'
 import { politics } from '../data/politics.ts'
 import { samples } from '../data/samples.ts'
 import { help, shortcuts, smartpls } from '../help/content.ts'
@@ -20,7 +21,7 @@ import { startExample } from '../ui/recipes.ts'
 import { Gallery } from './Gallery.tsx'
 
 /** Exemplos publicados com o próprio modelo; os demais entram pela pergunta que respondem. */
-const published = examples.filter((e) => !samples.includes(e) && !politics.includes(e))
+const published = examples.filter((e) => !samples.includes(e) && !politics.includes(e) && !music.includes(e))
 /** O de Bollen também é dos dados clássicos, e aparece nos dois lugares. */
 export const political = [...politics, ...samples.filter((e) => e.id === 'democracy')]
 
@@ -32,7 +33,7 @@ export function ExampleList({ of = published }: { of?: Example[] }) {
         <li key={e.id}>
           <b>{x(e.title)}</b>
           <span>{x(e.about)}</span>
-          <small>{x(e.source)}{e.link ? <> · <a href={e.link} target="_blank" rel="noreferrer">{t('Ver a fonte', 'See the source')}</a></> : null}</small>
+          <small>{x(e.source)}{e.drawn ? t(' · modelo desenhado para ensinar', ' · model drawn for teaching') : ''}{e.link ? <> · <a href={e.link} target="_blank" rel="noreferrer">{t('Ver a fonte', 'See the source')}</a></> : null}</small>
           <button className="card-action" aria-label={t(`Abrir: ${x(e.title)}`, `Open: ${x(e.title)}`)} onClick={() => void startExample(e)}>{t('Abrir', 'Open')}</button>
         </li>
       ))}
@@ -43,10 +44,12 @@ export function ExampleList({ of = published }: { of?: Example[] }) {
 export function Examples() {
   const { t } = useT()
   return (
-    <Modal wide title={t('Exemplos', 'Examples')} lead={t('Modelos e dados publicados em livros, artigos e pacotes do R. O projeto atual continua salvo em Meus projetos.', 'Models and data published in books, articles and R packages. The current project stays saved in My projects.')}>
+    <Modal wide title={t('Exemplos', 'Examples')} lead={t('Dados publicados em livros, artigos e pacotes do R, prontos para analisar. O projeto atual continua salvo em Meus projetos.', 'Data published in books, articles and R packages, ready to analyze. The current project stays saved in My projects.')}>
       <ExampleList />
       <h3 className="gallery-title">{t('Ciência política', 'Political science')}</h3>
       <ExampleList of={political} />
+      <h3 className="gallery-title">{t('Música', 'Music')}</h3>
+      <ExampleList of={music} />
       <h3 className="gallery-title">{t('Um exemplo pronto para cada análise', 'A ready example for each analysis')}</h3>
       <Gallery />
     </Modal>

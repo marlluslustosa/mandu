@@ -466,6 +466,15 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 .tutorial h2 { font-size: 16px; font-weight: 600; }
 .tutorial footer { justify-content: flex-end; margin-top: 10px; }
 .tutorial .done { color: var(--ok); }
+.plan { flex: none; display: flex; align-items: center; gap: 12px; padding: 8px 12px 10px 18px; background: #fdf5e8; border-top: 3px solid #d98a1f; }
+.plan > div { flex: 1; min-width: 0; }
+.plan h2 { font-size: 15px; font-weight: 600; }
+.plan p { font-size: 13.5px; }
+.plan ol { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; list-style: none; }
+.plan li button { display: flex; align-items: center; gap: 5px; padding: 3px 9px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 12.5px; background: var(--paper); }
+.plan li button:hover { background: var(--ground); }
+.plan li svg { width: 13px; height: 13px; color: var(--ok); }
+.plan li .is-now { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 /* Análise guiada: cartão na página e faixa dentro das janelas; o alvo recebe o contorno. */
 .coach p { margin-top: 2px; }
 .modal .coach { flex: none; margin: 12px 22px 0; padding: 8px 10px 10px 14px; border-left: 4px solid #d98a1f; border-radius: 6px; background: #fdf5e8; }
@@ -543,6 +552,10 @@ body:has(.modal) .toasts { right: auto; left: 16px; }
   .start-columns { grid-template-columns: 1fr; gap: 28px; }
   .toolbar, .guide { flex-wrap: wrap; }
   .guide > p { flex-basis: 100%; order: -1; }
+  .plan { flex-wrap: wrap; }
+  .plan > div { flex-basis: calc(100% - 50px); }
+  .plan > .icon { order: -1; align-self: flex-start; margin-left: auto; }
+  .plan p { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero-main, .hero-link { transition: background 0.3s, background-size 0.3s; }

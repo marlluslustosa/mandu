@@ -3,6 +3,7 @@ import type { Text } from '../i18n.ts'
 import { defaultSettings, uid, type Column, type Construct, type Model, type Side } from '../model/types.ts'
 import type { Project } from '../state/project.ts'
 import { references } from '../report/references.ts'
+import { music } from './music.ts'
 import { politics } from './politics.ts'
 import { answers, samples } from './samples.ts'
 
@@ -32,6 +33,10 @@ export interface Example {
   active?: number
   /** Abre nos dados: o exemplo é para as análises sem modelo. */
   onData?: boolean
+  /** Os dados são do estudo citado; o modelo foi desenhado aqui, para ensinar. */
+  drawn?: boolean
+  /** Muita resposta em branco: entram só os casos completos, em vez da média no lugar do que falta. */
+  complete?: boolean
   /** Nomes de colunas e constructos na tela, quando o arquivo traz só identificadores. */
   labels?: Record<string, Text>
 }
@@ -192,6 +197,7 @@ export const examples: Example[] = [
     ],
   },
   ...politics,
+  ...music,
   ...samples,
 ]
 
@@ -228,7 +234,7 @@ export async function openExample(e: Example, lang: 'pt' | 'en', withModels = tr
   return {
     format: 'plsweb', version: 1, id: uid('p'), name: withModels ? e.title[lang].split(/:| \(/)[0] : 'Tutorial', updatedAt: Date.now(),
     dataset: { revision: uid('d'), name: e.labels ? e.title[lang] : e.dataName, rows: data[0].values.length, missingCodes: e.missingCodes, columns: data },
-    models, activeModel: (models[withModels ? model : 0] ?? models[0]).id, settings: defaultSettings, results: {}, audit: emptyAudit(),
+    models, activeModel: (models[withModels ? model : 0] ?? models[0]).id, settings: e.complete ? { ...defaultSettings, missing: 'casewise' } : defaultSettings, results: {}, audit: emptyAudit(),
     ...(withModels ? { example: e.id } : {}),
   }
 }

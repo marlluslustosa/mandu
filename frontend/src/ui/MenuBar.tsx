@@ -7,6 +7,7 @@ import { engineLabel as engineName } from '../report/names.ts'
 import { openedByR } from '../engines/local.ts'
 import type { EngineId } from '../engines/types.ts'
 import { startTutorial } from '../help/startTutorial.ts'
+import { planOf } from '../guide/plan.ts'
 import { TOOL } from '../document/tool.ts'
 import { useT, useLangStore } from '../i18n.ts'
 import { exportProject } from '../report/export.tsx'
@@ -116,6 +117,7 @@ export function MenuBar() {
           <Item onSelect={() => set({ chat: true })}>{t('Pergunte ao Mandu', 'Ask Mandu')}</Item>
           <Item onSelect={() => set({ dialog: { id: 'videos' } })}>{t('Vídeos', 'Videos')}</Item>
           <Item onSelect={() => set({ dialog: { id: 'guide' } })}>{t('Fazer análise guiada…', 'Take a guided analysis…')}</Item>
+          {planOf(project).length ? <Item onSelect={() => set({ guide: null, plan: true })}>{t('Roteiro deste exemplo', 'Roadmap of this example')}</Item> : null}
           <Item onSelect={() => void startTutorial()}>{t('Tutorial guiado', 'Guided tutorial')}</Item>
           <Item onSelect={() => set({ dialog: { id: 'smartpls' } })}>{t('Vindo do SmartPLS?', 'Coming from SmartPLS?')}</Item>
           <Item onSelect={() => set({ dialog: { id: 'shortcuts' } })}>{t('Atalhos do teclado', 'Keyboard shortcuts')}</Item>

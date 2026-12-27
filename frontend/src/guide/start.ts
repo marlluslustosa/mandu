@@ -44,7 +44,7 @@ export async function guideExample(key: Key, recipe: Recipe): Promise<void> {
     const project = await openExample(exampleOf(recipe.example)!, lang, true, recipe.model)
     const { model, redo } = undo(key, project.models.find((m) => m.id === project.activeModel)!)
     openProject({ ...project, models: project.models.map((m) => (m.id === model.id ? model : m)) }, 'example')
-    useUi.getState().set({ view: key.startsWith('data:') ? 'data' : 'model', guide: { key, recipe, seen: [], before: [], ...(redo ? { redo } : {}) } })
+    useUi.getState().set({ plan: false, view: key.startsWith('data:') ? 'data' : 'model', guide: { key, recipe, seen: [], before: [], ...(redo ? { redo } : {}) } })
   } catch {
     const t = translator(lang)
     useUi.getState().toast(t('Não foi possível abrir o exemplo.', 'The example could not be opened.'), 'error')

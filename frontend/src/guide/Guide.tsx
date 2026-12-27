@@ -9,6 +9,7 @@ import { useModel, useProject } from '../state/project.ts'
 import { useUi, type DialogId } from '../state/ui.ts'
 import { useIssues } from '../ui/CalculateButton.tsx'
 import { storedOf } from './keep.ts'
+import { planOf } from './plan.ts'
 import { guideMine, resultsOf } from './start.ts'
 import { guideSteps, targets, type GuideForm, type GuideStep } from './steps.ts'
 
@@ -85,6 +86,7 @@ function Panel({ form, inside }: { form?: GuideForm; inside?: boolean }) {
     </header>
   )
   const box = (children: React.ReactNode) => <aside className={inside ? 'coach' : 'tutorial coach'} aria-label={t('Análise guiada', 'Guided analysis')} aria-live="polite">{children}</aside>
+  const planned = !g.recipe && !!planOf(project).length
   const another = <button className="button" onClick={() => set({ dialog: { id: 'guide' } })}>{t('Escolher outra pergunta', 'Choose another question')}</button>
   if (strange) return box(<>
     {header(t('Análise guiada', 'Guided analysis'))}
@@ -99,9 +101,9 @@ function Panel({ form, inside }: { form?: GuideForm; inside?: boolean }) {
       ? t('Você fez a análise do começo ao fim. Para a sua pesquisa, os passos são os mesmos.', 'You did the analysis from beginning to end. For your research, the steps are the same.')
       : t('Você fez a análise do começo ao fim. O projeto fica salvo neste navegador, em Meus projetos.', 'You did the analysis from beginning to end. The project stays saved in this browser, in My projects.')}</p>
     <footer>
-      {another}
+      {planned ? <button className="button primary" onClick={() => set({ guide: null, plan: true })}>{t('Voltar ao roteiro', 'Back to the roadmap')}</button> : another}
       {g.recipe ? <button className="button" onClick={() => guideMine(g.key, true)}>{t('Fazer com os meus dados', 'Do it with my data')}</button> : null}
-      <button className="button primary" onClick={() => set({ guide: null })}>{t('Concluir', 'Finish')}</button>
+      {planned ? null : <button className="button primary" onClick={() => set({ guide: null })}>{t('Concluir', 'Finish')}</button>}
     </footer>
   </>)
   const back = steps[at - 1]?.manual && g.seen.includes(steps[at - 1].id) ? steps[at - 1].id : null
