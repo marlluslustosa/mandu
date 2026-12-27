@@ -1,7 +1,7 @@
 import { FolderOpen } from 'lucide-react'
 import { examples } from '../data/examples.ts'
 import { Gallery } from '../dialogs/Gallery.tsx'
-import { ExampleList, ProjectList } from '../dialogs/InfoDialogs.tsx'
+import { ExampleList, political, ProjectList } from '../dialogs/InfoDialogs.tsx'
 import { CreditLine } from '../help/Credits.tsx'
 import { useT } from '../i18n.ts'
 import { useUi } from '../state/ui.ts'
@@ -39,6 +39,8 @@ export function Start() {
           <h2>{t('Exemplos com dados públicos', 'Examples with public data')}</h2>
           <p>{t('Modelos e dados publicados em livros, artigos e pacotes do R. A fonte está em cada exemplo.', 'Models and data published in books, articles and R packages. The source is in each example.')}</p>
           <ExampleList />
+          <h3 className="gallery-title">{t('Ciência política', 'Political science')}</h3>
+          <ExampleList of={political} />
         </section>
       </div>
       <section className="start-gallery">

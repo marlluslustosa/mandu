@@ -9,7 +9,9 @@ export const answers = words({
   no: ['não', 'no'], yes: ['sim', 'yes'], female: ['feminino', 'female'], male: ['masculino', 'male'], high: ['alta', 'high'], low: ['baixa', 'low'],
   none: ['nenhum', 'none'], individual: ['individual', 'individual'], collective: ['coletivo', 'collective'],
   white: ['branca', 'white'], black: ['negra', 'black'], other: ['outra', 'other'], '1st': ['1ª classe', '1st class'], '2nd': ['2ª classe', '2nd class'], '3rd': ['3ª classe', '3rd class'],
-  control: ['sem terapia', 'control'], cbt: ['terapia cognitivo-comportamental', 'therapy, cognitive-behavioral'], ft: ['terapia familiar', 'therapy, family'], cold: ['fria', 'cold'], warm: ['quente', 'warm'],
+  control: ['sem terapia', 'control'], cbt: ['terapia cognitivo-comportamental', 'therapy, cognitive-behavioral'], ft: ['terapia familiar', 'therapy, family'], left: ['esquerda', 'left'], center: ['centro', 'center'], right: ['direita', 'right'], conservative: ['conservador', 'Conservative'], labour: ['trabalhista', 'Labour'], libdem: ['liberal-democrata', 'Liberal Democrat'], bush: ['Bush', 'Bush'], gore: ['Gore', 'Gore'],
+  ...Object.fromEntries('Australia:Austrália Austria:Áustria Belgium:Bélgica Bolivia:Bolívia Brazil:Brasil Canada:Canadá Colombia:Colômbia Denmark:Dinamarca Dominican_Republic:República_Dominicana Ecuador:Equador Egypt:Egito Finland:Finlândia France:França Greece:Grécia India:Índia Iraq:Iraque Ireland:Irlanda Italy:Itália Japan:Japão Libya:Líbia Luxembourg:Luxemburgo Netherlands:Países_Baixos New_Zealand:Nova_Zelândia Nicaragua:Nicarágua Norway:Noruega Panama:Panamá Philippines:Filipinas Poland:Polônia South_Vietnam:Vietnã_do_Sul Spain:Espanha Sweden:Suécia Switzerland:Suíça United_Kingdom:Reino_Unido United_States:Estados_Unidos Uruguay:Uruguai West_Germany:Alemanha_Ocidental Yugoslavia:Iugoslávia'.split(' ').map((c): [string, [string, string]] => { const [en, pt] = c.replaceAll('_', ' ').split(':'); return [en, [pt, en]] })),
+  cold: ['fria', 'cold'], warm: ['quente', 'warm'],
 })
 
 const scenes: [string, string, string][] = [['S1', 'Ônibus', 'Bus'], ['S2', 'Trem', 'Train'], ['S3', 'Mercado', 'Grocery'], ['S4', 'Telefone', 'Phone']]
@@ -17,7 +19,7 @@ const acts: [string, string, string, string, string][] = [['Curse', 'quer xingar
 const verbal = Object.fromEntries((['Want', 'Do'] as const).flatMap((mode, m) => scenes.flatMap(([s, pt, en]) => acts.map((a): [string, [string, string]] => [`${s}${mode}${a[0]}`, [`${pt}: ${a[1 + 2 * m]}`, `${en}: ${a[2 + 2 * m]}`]]))))
 const months = (k: string, pt: string, en: string) => Object.fromEntries([1, 2, 3, 4].map((i): [string, [string, string]] => [`${k}${i}`, [`${pt} (mês ${i})`, `${en} (month ${i})`]]))
 
-const sample = (id: string, title: [string, string], about: [string, string], source: [string, string], link: string, labels: Record<string, [string, string]>, more: Partial<Example> = {}): Example => ({
+export const sample = (id: string, title: [string, string], about: [string, string], source: [string, string], link: string, labels: Record<string, [string, string]>, more: Partial<Example> = {}): Example => ({
   id, title: { pt: title[0], en: title[1] }, about: { pt: about[0], en: about[1] }, source: { pt: source[0], en: source[1] }, link,
   file: `${id}.json`, dataName: title[0], missingCodes: [], models: [], onData: true, labels: words(labels), ...more,
 })

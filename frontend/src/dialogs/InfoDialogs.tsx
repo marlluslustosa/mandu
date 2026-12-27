@@ -1,6 +1,7 @@
 import { FolderOpen, Play, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { examples, type Example } from '../data/examples.ts'
+import { politics } from '../data/politics.ts'
 import { samples } from '../data/samples.ts'
 import { help, shortcuts, smartpls } from '../help/content.ts'
 import { TOOL } from '../document/tool.ts'
@@ -19,7 +20,9 @@ import { startExample } from '../ui/recipes.ts'
 import { Gallery } from './Gallery.tsx'
 
 /** Exemplos publicados com o próprio modelo; os demais entram pela pergunta que respondem. */
-const published = examples.filter((e) => !samples.includes(e))
+const published = examples.filter((e) => !samples.includes(e) && !politics.includes(e))
+/** O de Bollen também é dos dados clássicos, e aparece nos dois lugares. */
+export const political = [...politics, ...samples.filter((e) => e.id === 'democracy')]
 
 export function ExampleList({ of = published }: { of?: Example[] }) {
   const { t, x } = useT()
@@ -42,6 +45,8 @@ export function Examples() {
   return (
     <Modal wide title={t('Exemplos', 'Examples')} lead={t('Modelos e dados publicados em livros, artigos e pacotes do R. O projeto atual continua salvo em Meus projetos.', 'Models and data published in books, articles and R packages. The current project stays saved in My projects.')}>
       <ExampleList />
+      <h3 className="gallery-title">{t('Ciência política', 'Political science')}</h3>
+      <ExampleList of={political} />
       <h3 className="gallery-title">{t('Um exemplo pronto para cada análise', 'A ready example for each analysis')}</h3>
       <Gallery />
     </Modal>

@@ -3,6 +3,7 @@ import type { Text } from '../i18n.ts'
 import { defaultSettings, uid, type Column, type Construct, type Model, type Side } from '../model/types.ts'
 import type { Project } from '../state/project.ts'
 import { references } from '../report/references.ts'
+import { politics } from './politics.ts'
 import { answers, samples } from './samples.ts'
 
 const seq = (prefix: string, n: number) => Array.from({ length: n }, (_, i) => `${prefix}${i + 1}`)
@@ -190,6 +191,7 @@ export const examples: Example[] = [
       },
     ],
   },
+  ...politics,
   ...samples,
 ]
 

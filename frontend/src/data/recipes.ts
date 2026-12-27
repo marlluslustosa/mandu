@@ -32,6 +32,7 @@ export const recipes: Record<Key, Recipe[]> = {
     m('corp', 'Competência e simpatia da empresa explicam a lealdade do cliente?', 'Do a company’s competence and likeability explain customer loyalty?'),
     m('ecsi', 'O que leva à satisfação com a operadora de celular?', 'What leads to satisfaction with the mobile operator?'),
     m('school', 'QI e família explicam as notas depois de descontar as anteriores?', 'Do IQ and family explain the scores beyond the earlier ones?'),
+    m('russett', 'Desigualdade e industrialização explicam a instabilidade política?', 'Do inequality and industrialization explain political instability?'),
   ],
   'model:formative': [
     m('corp-extended', 'O que forma a boa reputação de uma empresa?', 'What makes up a company’s good reputation?', 1),
@@ -48,6 +49,7 @@ export const recipes: Record<Key, Recipe[]> = {
   'model:bootstrap': [
     m('corp', 'Quais caminhos até a lealdade são significativos?', 'Which paths to loyalty are significant?'),
     m('influencer', 'O que influencia a intenção de compra não é acaso?', 'Is what influences purchase intention more than chance?'),
+    m('russett', 'Com só 47 países, os efeitos sobre a instabilidade são significativos?', 'With only 47 countries, are the effects on instability significant?'),
   ],
   'model:predict': [
     m('corp', 'O modelo prevê a lealdade de clientes que ele não viu?', 'Does the model predict the loyalty of customers it has not seen?'),
@@ -175,6 +177,8 @@ export const recipes: Record<Key, Recipe[]> = {
   'data:regression': [
     r('sat', 'O que explica a nota geral?', 'What explains the overall score?', { outcome: ['act'], predictors: ['verbal', 'quant'], controls: ['age', 'educ'] }),
     r('titanic', 'O que explica quem sobreviveu ao Titanic?', 'What explains who survived the Titanic?', { outcome: ['survived'], predictors: ['sex', 'age', 'class'], controls: [] }),
+    r('candidates', 'Que qualidades de Gore e de Bush explicam o voto?', 'Which qualities of Gore and Bush explain the vote?', { outcome: ['vote'], predictors: ['leadG', 'caresG', 'dishonG', 'leadB', 'caresB', 'dishonB'], controls: ['party'] }),
+    r('ukvote', 'Os líderes, a economia e a Europa explicam o voto em três partidos?', 'Do leaders, the economy and Europe explain the vote for three parties?', { outcome: ['vote'], predictors: ['blair', 'hague', 'kennedy', 'economy', 'europe'], controls: ['age', 'sex'] }),
   ],
   'data:process': [
     r('protest', 'Protestar agrada por parecer a reação adequada? E para quem?', 'Is protesting liked because it seems appropriate? And for whom?', { predictor: ['prot2'], outcome: ['liking'], mediators: ['respappr'], moderator: ['sexism'], controls: [] }),
@@ -199,10 +203,13 @@ export const recipes: Record<Key, Recipe[]> = {
   'data:network': [
     r('depression', 'Que sintomas de depressão puxam os outros?', 'Which depression symptoms pull the others?', { items: ['depr', 'effort', 'sleep', 'happy', 'lonely', 'unfr', 'enjoy', 'appet', 'sad', 'dislike', 'getgo'] }),
     r('bfi', 'Como as 25 perguntas de personalidade se ligam?', 'How do the 25 personality questions connect?', { items: traits }),
+    r('beliefs', 'Como 18 opiniões políticas se ligam?', 'How do 18 political opinions connect?', { items: seq('p', 18) }),
+    r('candidates', 'Que qualidades puxam a imagem de um candidato?', 'Which qualities pull a candidate’s image?', { items: ['moral', 'cares', 'know', 'lead', 'dishon', 'intel'].flatMap((k) => [`${k}G`, `${k}B`]) }),
   ],
   'data:networks': [
     r('bfi', 'A rede de ansiedade e humor é a mesma em homens e mulheres?', 'Is the network of anxiety and mood the same in men and women?', { items: [...seq('N', 5), ...seq('E', 5)], group: ['gender'] }),
     r('abilities', 'Os testes se ligam do mesmo jeito nas duas escolas?', 'Do the tests connect in the same way in the two schools?', { items: seq('x', 9), group: ['school'] }),
+    r('beliefs', 'As opiniões são mais ligadas na esquerda do que no centro?', 'Are opinions more connected on the left than in the center?', { items: seq('p', 18), group: ['lc'] }),
   ],
   'data:repeated': [
     r('anorexia', 'O peso mudou mais em algum dos tratamentos?', 'Did weight change more in any of the treatments?', { measures: ['before', 'after'], group: ['therapy'] }),
