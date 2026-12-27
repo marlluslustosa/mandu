@@ -39,7 +39,11 @@ videos() {
 site() {
   (cd "$site" && npm run build && rm -f mandu.zip && cd dist && zip -qr ../mandu.zip .)
   cf pages project list | grep -qw "$projeto" || cf pages project create "$projeto" --production-branch main
-  cf pages deploy "$site/dist" --project-name "$projeto" --branch main --commit-dirty=true --commit-message "Mandu"
+  # O endereço antigo continua ligado ao projeto antigo: os dois recebem a mesma versão.
+  local p
+  for p in "$projeto" webplssem; do
+    cf pages deploy "$site/dist" --project-name "$p" --branch main --commit-dirty=true --commit-message "Mandu"
+  done
 }
 
 conferir() {
@@ -50,6 +54,7 @@ conferir() {
   done
   r="$(curl -s -o /dev/null -w '%{http_code}' "$endereco/" || true)"
   [ "$r" = 200 ] || { echo "falhou: $endereco ($r)"; falhas=1; }
+  curl -s "$endereco/videos.json" | cmp -s - "$site/public/videos.json" || { echo "falhou: $endereco não mostra a versão deste computador"; falhas=1; }
   r="$(curl -s -o /dev/null -w '%{http_code}' "$endereco/arquivo-que-nao-existe" || true)"
   [ "$r" = 404 ] || { echo "falhou: arquivo que falta deveria responder 404 ($r)"; falhas=1; }
   [ "$falhas" = 0 ] && echo "tudo no ar"
