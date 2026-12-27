@@ -241,7 +241,7 @@ Valem para quem quiser gravar à mão.
 
 ## Publicar no Cloudflare
 
-Os vídeos ficam no R2 e a ferramenta no Pages, como no Radar Científico. Os endereços são `videos-mandu.marllus.com` e `webplssem.marllus.com`; os dos vídeos já estão em `frontend/public/videos.json`.
+Os vídeos ficam no R2 e a ferramenta no Pages, como no Radar Científico. Os endereços são `videos-mandu.marllus.com` e `mandu.marllus.com`; os dos vídeos já estão em `frontend/public/videos.json`.
 
 1. Neste computador, entre na conta do Cloudflare. O navegador abre e pede a sua autorização:
 

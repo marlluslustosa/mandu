@@ -9,7 +9,7 @@
 set -euo pipefail
 balde=mandu
 projeto=mandu
-endereco=https://webplssem.marllus.com
+endereco=https://mandu.marllus.com
 roteiros="$(cd "$(dirname "$0")/.." && pwd)"
 site="$(cd "$roteiros/../../frontend" && pwd)"
 export WRANGLER_SEND_METRICS=false

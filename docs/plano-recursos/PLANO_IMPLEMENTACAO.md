@@ -13,7 +13,7 @@ Cole isto:
 O objetivo é cobrir os recursos encontrados nos concorrentes, sem perder o que a ferramenta já tem: tudo roda no navegador e os dados não saem do computador.
 
 - Repositório: `/home/marllus/Documentos/pls-sem-web`, ramo `feat/v1`, igual ao `main` do GitHub no commit `04dda86`.
-- Site: <https://webplssem.marllus.com> (Cloudflare Pages, com os vídeos no R2).
+- Site: <https://mandu.marllus.com> (Cloudflare Pages, com os vídeos no R2).
 - Nada deste plano foi implementado. Existem só os documentos.
 - As pastas `docs/plano-recursos/`, `docs/comparativo-softwares/` e `docs/propostas-inicio/` não estão no git.
 
