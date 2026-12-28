@@ -475,6 +475,12 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 .plan li button:hover { background: var(--ground); }
 .plan li svg { width: 13px; height: 13px; color: var(--ok); }
 .plan li .is-now { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.published { margin-top: 6px; font-size: 13px; }
+.published summary { width: fit-content; cursor: pointer; }
+.published .table-scroll { width: fit-content; max-width: 100%; max-height: 210px; margin-top: 6px; }
+.published th, .published td { padding: 2px 14px 2px 0; text-align: left; font-weight: 400; }
+.published thead th { position: sticky; top: 0; background: #fdf5e8; font-weight: 600; }
+.published td { font-variant-numeric: tabular-nums; }
 /* Análise guiada: cartão na página e faixa dentro das janelas; o alvo recebe o contorno. */
 .coach p { margin-top: 2px; }
 .modal .coach { flex: none; margin: 12px 22px 0; padding: 8px 10px 10px 14px; border-left: 4px solid #d98a1f; border-radius: 6px; background: #fdf5e8; }

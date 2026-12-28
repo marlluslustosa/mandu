@@ -107,3 +107,22 @@ test('roteiro do exemplo: abre com o modelo e leva até o relatório', async ({ 
   await app.getByRole('menuitem', { name: 'Roteiro deste exemplo' }).click()
   await expect(plan).toBeVisible()
 })
+
+test('avaliação institucional: cada exemplo abre calculado, e os coeficientes batem com o artigo', async ({ app }) => {
+  test.setTimeout(180_000)
+  const matches: Record<string, number> = { 'Qualidade do ensino e permanência': 6, 'Satisfação e lealdade na universidade': 5, 'Prontidão da universidade para a IA': 13, 'Literacia em IA e aceitação da tecnologia': 9, 'O que mantém os professores na instituição': 7 }
+  for (const [i, [title, n]] of Object.entries(matches).entries()) {
+    if (i) {
+      await app.getByRole('menuitem', { name: 'Arquivo' }).click()
+      await app.getByRole('menuitem', { name: 'Abrir exemplo…' }).click()
+    }
+    const card = app.locator('.examples li', { hasText: title }).first()
+    await expect(card.getByRole('link', { name: 'Ver a fonte' }), title).toHaveAttribute('href', /^https:/)
+    await card.getByRole('button').click()
+    await expect(app.locator('.examples')).toHaveCount(0, { timeout: 20_000 })
+    await expect(app.locator('.canvas'), title).toContainText('R²')
+    const plan = app.getByRole('complementary', { name: 'Roteiro do exemplo' })
+    await expect(plan, title).toContainText('Começar o roteiro')
+    await expect(plan.locator('summary'), title).toHaveText(`Comparar com o artigo: ${n} de ${n} coeficientes iguais`)
+  }
+})

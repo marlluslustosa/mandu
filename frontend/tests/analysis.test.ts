@@ -360,5 +360,5 @@ describe('relatório de análise por regras', () => {
       if (process.env.VER === ex.id) print(d)
       expect(whole(d)).toContain(lang === 'pt' ? 'Avaliação do modelo' : 'Assessment of the model')
     }
-  }, 60000)
+  }, 120000)
 })

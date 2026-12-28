@@ -3,6 +3,7 @@ import type { Text } from '../i18n.ts'
 import { defaultSettings, uid, type Column, type Construct, type Model, type Side } from '../model/types.ts'
 import type { Project } from '../state/project.ts'
 import { references } from '../report/references.ts'
+import { institutional } from './institutional.ts'
 import { music } from './music.ts'
 import { politics } from './politics.ts'
 import { answers, samples } from './samples.ts'
@@ -25,6 +26,10 @@ export interface Example {
   source: Text
   /** Livro aberto, ou a página dos dados públicos. Vazio nos dados simulados. */
   link: string
+  /** Página dos dados, quando não é a mesma da fonte. */
+  data?: string
+  /** Coeficientes que a fonte publicou, para comparar com os daqui. Um termo de moderação é `preditor×moderador`. */
+  published?: { table: Text; digits?: number; paths: [from: string, to: string, value: number][] }
   file: string
   dataName: string
   missingCodes: number[]
@@ -196,6 +201,7 @@ export const examples: Example[] = [
       },
     ],
   },
+  ...institutional,
   ...politics,
   ...music,
   ...samples,

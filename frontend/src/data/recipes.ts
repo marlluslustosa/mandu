@@ -34,6 +34,8 @@ export const recipes: Record<Key, Recipe[]> = {
     m('school', 'QI e família explicam as notas depois de descontar as anteriores?', 'Do IQ and family explain the scores beyond the earlier ones?'),
     m('russett', 'Desigualdade e industrialização explicam a instabilidade política?', 'Do inequality and industrialization explain political instability?'),
     m('singers', 'Lidar bem com as emoções aumenta o bem-estar de cantores?', 'Does handling emotions well raise singers’ well-being?'),
+    m('campus', 'O que leva à satisfação do estudante, e dela à lealdade?', 'What leads to student satisfaction, and from it to loyalty?'),
+    m('aiready', 'O que leva os servidores a querer usar IA?', 'What leads staff to want to use AI?'),
   ],
   'model:formative': [
     m('corp-extended', 'O que forma a boa reputação de uma empresa?', 'What makes up a company’s good reputation?', 1),
@@ -42,10 +44,12 @@ export const recipes: Record<Key, Recipe[]> = {
   'model:moderation': [
     m('influencer', 'O envolvimento com o produto muda o efeito da qualidade percebida?', 'Does product involvement change the effect of perceived quality?'),
     m('corp', 'O custo de trocar de empresa muda o efeito da satisfação na lealdade?', 'Does the cost of switching change the effect of satisfaction on loyalty?', 3),
+    m('staff', 'O engajamento muda o efeito da formação na permanência do professor?', 'Does engagement change the effect of training on teacher retention?'),
   ],
   'model:higher': [
     m('corp', 'A reputação, vista como um conceito só, explica a lealdade?', 'Does reputation, seen as a single concept, explain loyalty?', 2),
     m('democracy', 'A industrialização explica a democracia dos dois anos juntos?', 'Does industrialization explain democracy in both years together?', 1),
+    m('ailiteracy', 'A literacia em IA, vista como um conceito só, aumenta a aceitação?', 'Does AI literacy, seen as a single concept, raise acceptance?'),
   ],
   'model:bootstrap': [
     m('corp', 'Quais caminhos até a lealdade são significativos?', 'Which paths to loyalty are significant?'),
@@ -56,6 +60,7 @@ export const recipes: Record<Key, Recipe[]> = {
   'model:predict': [
     m('corp', 'O modelo prevê a lealdade de clientes que ele não viu?', 'Does the model predict the loyalty of customers it has not seen?'),
     m('ecsi', 'O modelo prevê a satisfação de clientes que ele não viu?', 'Does the model predict the satisfaction of customers it has not seen?'),
+    m('retention', 'O modelo prevê a permanência de estudantes que ele não viu?', 'Does the model predict the retention of students it has not seen?'),
   ],
   'model:ipma': [
     m('corp', 'Onde a empresa deve melhorar primeiro para ganhar lealdade?', 'Where should the company improve first to gain loyalty?'),
@@ -285,6 +290,9 @@ export const also: Partial<Record<Key, Recipe[]>> = {
     m('reward', 'O que leva alguém a se perder dentro da música?', 'What leads someone to get lost in music?'),
     m('musicians', 'Quanto a autoestima e a ansiedade de palco explicam da depressão?', 'How much of depression do self-esteem and stage anxiety explain?'),
     m('taste', 'O gosto musical ajuda a explicar o conservadorismo?', 'Does music taste help explain conservatism?'),
+    m('retention', 'O ensino de qualidade faz o estudante querer ficar?', 'Does quality teaching make students want to stay?'),
+    m('ailiteracy', 'Quem entende mais de IA a aceita mais?', 'Do those who understand AI better accept it more?'),
+    m('staff', 'O que segura e o que afasta os professores?', 'What keeps teachers and what pushes them away?'),
   ],
   'model:bootstrap': [
     m('beliefs', 'Estes efeitos podem ser acaso?', 'Could these effects be chance?'),
@@ -295,6 +303,11 @@ export const also: Partial<Record<Key, Recipe[]>> = {
     m('reward', 'Estes efeitos podem ser acaso?', 'Could these effects be chance?'),
     m('musicians', 'Estes efeitos podem ser acaso?', 'Could these effects be chance?'),
     m('taste', 'Estes efeitos podem ser acaso?', 'Could these effects be chance?'),
+    m('retention', 'Estes efeitos podem ser acaso?', 'Could these effects be chance?'),
+    m('campus', 'Estes efeitos podem ser acaso?', 'Could these effects be chance?'),
+    m('aiready', 'Estes efeitos podem ser acaso?', 'Could these effects be chance?'),
+    m('ailiteracy', 'Estes efeitos podem ser acaso?', 'Could these effects be chance?'),
+    m('staff', 'Estes efeitos podem ser acaso?', 'Could these effects be chance?'),
   ],
   'data:inspect': [
     r('ecsi', 'Há respostas estranhas na pesquisa da operadora?', 'Are there odd answers in the phone survey?', { columns: phone }),

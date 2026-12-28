@@ -9,6 +9,12 @@ import { storedOf } from './keep.ts'
 
 /** Ordem escolhida à mão; nos outros exemplos, vale a regra de `planFor`. */
 const chosen: Record<string, Key[]> = {
+  // Avaliação institucional: só o que o próprio artigo fez.
+  retention: ['model:pls', 'model:bootstrap', 'model:predict'],
+  campus: ['model:pls', 'model:bootstrap'],
+  aiready: ['model:pls', 'model:bootstrap'],
+  ailiteracy: ['model:pls', 'model:bootstrap'],
+  staff: ['model:pls', 'model:bootstrap'],
   russett: ['model:pls', 'model:bootstrap', 'model:predict'],
   beliefs: ['model:pls', 'model:bootstrap', 'data:network', 'data:networks'],
   candidates: ['model:pls', 'model:bootstrap', 'data:network', 'data:regression'],

@@ -8,6 +8,7 @@ import { useUi } from '../state/ui.ts'
 import { openProjectFile } from '../ui/files.ts'
 import { startExample } from '../ui/recipes.ts'
 import { LiveModel } from './LiveModel.tsx'
+import { institutional } from '../data/institutional.ts'
 import { music } from '../data/music.ts'
 
 export function Start() {
@@ -40,6 +41,8 @@ export function Start() {
           <h2>{t('Exemplos com dados públicos', 'Examples with public data')}</h2>
           <p>{t('Dados publicados em livros, artigos e pacotes do R, prontos para analisar. A fonte está em cada exemplo.', 'Data published in books, articles and R packages, ready to analyze. The source is in each example.')}</p>
           <ExampleList />
+          <h3 className="gallery-title">{t('Avaliação institucional', 'Institutional evaluation')}</h3>
+          <ExampleList of={institutional} />
           <h3 className="gallery-title">{t('Ciência política', 'Political science')}</h3>
           <ExampleList of={political} />
           <h3 className="gallery-title">{t('Música', 'Music')}</h3>

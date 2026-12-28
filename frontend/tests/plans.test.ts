@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest'
 import './recipes.ts'
 import { estimate } from '../src/core/estimate.ts'
 import { exampleOf, prefill, recipeFor } from '../src/data/prefill.ts'
+import { institutional } from '../src/data/institutional.ts'
 import { music } from '../src/data/music.ts'
 import { politics } from '../src/data/politics.ts'
 import { examples, openExample } from '../src/data/examples.ts'
 import { planFor } from '../src/guide/plan.ts'
+import { comparePublished } from '../src/guide/Published.tsx'
 import { toEngine } from '../src/model/toEngine.ts'
 
 /** Coeficientes do seminr 2.3 (modo A, esquema de caminhos), só com os casos completos. */
@@ -29,8 +31,8 @@ const seminr: Record<string, Record<string, number>> = {
 }
 
 describe('exemplos com roteiro', () => {
-  it('todo exemplo de ciência política e de música abre com modelo e tem roteiro', () => {
-    for (const e of [...politics, ...music]) {
+  it('todo exemplo de avaliação institucional, ciência política e música abre com modelo e tem roteiro', () => {
+    for (const e of [...institutional, ...politics, ...music]) {
       expect(e.models.length, e.id).toBeGreaterThan(0)
       expect(e.onData, e.id).toBe(false)
       expect(planFor(e).slice(0, 2), e.id).toEqual(['model:pls', 'model:bootstrap'])
@@ -57,6 +59,30 @@ describe('exemplos com roteiro', () => {
     for (const [path, want] of Object.entries(seminr[id])) {
       const [a, b] = path.split('>')
       expect(Math.abs((r.paths[at(a)][at(b)] ?? 9) - want), `${path}: ${r.paths[at(a)][at(b)]}`).toBeLessThan(0.0015)
+    }
+  })
+  it('avaliação institucional só tem estudos replicados', () => {
+    for (const e of institutional) { expect(e.published?.paths.length, e.id).toBeGreaterThan(0); expect(e.drawn, e.id).toBeUndefined() }
+  })
+  it.each(institutional.map((e) => e.id))('%s: os nomes não se repetem em nenhum idioma', async (id) => {
+    const e = exampleOf(id)!
+    for (const lang of ['pt', 'en'] as const) {
+      const p = await openExample(e, lang)
+      for (const list of [p.dataset!.columns.map((c) => c.name), p.models[0].constructs.map((c) => c.name)]) expect(new Set(list).size).toBe(list.length)
+      // Toda coluna do arquivo tem rótulo, e todo rótulo é usado.
+      const raw = Object.keys(e.labels!)
+      const used = new Set([...p.dataset!.columns, ...p.models[0].constructs].map((c) => c.name))
+      expect(raw.filter((k) => !used.has(e.labels![k][lang]))).toEqual([])
+    }
+  })
+  it.each(institutional.filter((e) => e.published).map((e) => e.id))('%s: os coeficientes são os do artigo', async (id) => {
+    const e = exampleOf(id)!
+    for (const lang of ['pt', 'en'] as const) {
+      const p = await openExample(e, lang)
+      const input = toEngine(p.models[0], p.dataset!, p.settings)
+      const list = comparePublished(e, { input, estimate: estimate(input.spec, input.data) }, lang)
+      expect(list.length).toBe(e.published!.paths.length)
+      expect(list.filter((c) => !c.same)).toEqual([])
     }
   })
 })

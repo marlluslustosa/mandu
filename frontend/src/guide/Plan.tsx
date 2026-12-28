@@ -5,6 +5,7 @@ import { useT } from '../i18n.ts'
 import { useAnalysis } from '../state/analysis.ts'
 import { useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
+import { Published } from './Published.tsx'
 import { doneIn, follow, planOf } from './plan.ts'
 
 /** O roteiro do exemplo aberto: que análises fazer, em que ordem, até o relatório. */
@@ -35,6 +36,7 @@ export function PlanCard() {
             <li key={k}><button className={i === at ? 'is-now' : ''} aria-current={i === at ? 'step' : undefined} title={describe(k, t).question} onClick={() => follow(k)}>{done[i] ? <Check aria-label={t('feita', 'done')} /> : `${i + 1}.`} {describe(k, t).name}</button></li>
           ))}
         </ol>
+        {e?.published ? <Published example={e} /> : null}
       </div>
       {next
         ? <button className="button primary" onClick={() => follow(next)}>{at ? t('Fazer a próxima', 'Do the next one') : t('Começar o roteiro', 'Start the roadmap')}</button>
