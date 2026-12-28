@@ -53,32 +53,32 @@ local({
     }
 
     # A vers\u00e3o publicada tem uma marca pr\u00f3pria; s\u00f3 baixa de novo quando ela muda.
-    marca <- tryCatch(suppressWarnings(readLines(paste0(site, "plsweb-versao.txt"), n = 1L, warn = FALSE)), error = function(e) NULL)
-    instalada <- system.file("versao", package = "plsweb")
+    marca <- tryCatch(suppressWarnings(readLines(paste0(site, "mandu-versao.txt"), n = 1L, warn = FALSE)), error = function(e) NULL)
+    instalada <- system.file("versao", package = "mandu")
     atual <- nzchar(instalada) && (is.null(marca) || identical(readLines(instalada, n = 1L, warn = FALSE), marca))
     if (!atual) {
       diz("Baixando a ferramenta.", "Downloading the tool.")
       pasta <- tempfile(); dir.create(pasta); on.exit(unlink(pasta, recursive = TRUE), add = TRUE)
-      pacote <- file.path(pasta, "plsweb.tar.gz")
-      baixou <- tryCatch(utils::download.file(paste0(site, "plsweb.tar.gz"), pacote, mode = "wb", quiet = TRUE), error = function(e) 1L)
+      pacote <- file.path(pasta, "mandu.tar.gz")
+      baixou <- tryCatch(utils::download.file(paste0(site, "mandu.tar.gz"), pacote, mode = "wb", quiet = TRUE), error = function(e) 1L)
       if (!identical(as.integer(baixou), 0L)) falha("N\u00e3o foi poss\u00edvel baixar a ferramenta. Confira a internet e tente de novo.", "The tool could not be downloaded. Check the connection and try again.")
-      if ("plsweb" %in% loadedNamespaces()) { plsweb::fechar(); unloadNamespace("plsweb") }
+      if ("mandu" %in% loadedNamespaces()) { mandu::fechar(); unloadNamespace("mandu") }
       # S\u00f3 c\u00f3digo R: dispensa o Rtools.
       utils::install.packages(pacote, lib = .libPaths()[1], repos = NULL, type = "source", quiet = TRUE)
-      if (!requireNamespace("plsweb", quietly = TRUE)) falha("A instala\u00e7\u00e3o da ferramenta falhou.", "The tool could not be installed.")
+      if (!requireNamespace("mandu", quietly = TRUE)) falha("A instala\u00e7\u00e3o da ferramenta falhou.", "The tool could not be installed.")
     }
-    options(plsweb.ingles = ingles)
+    options(mandu.ingles = ingles)
   }
 
   if (interactive()) {
     preparar()
-    plsweb::abrir()
+    mandu::abrir()
   } else {
     # Aberto pelo arquivo .cmd: o c\u00f3digo de sa\u00edda diz a ele o que mostrar.
     tryCatch(preparar(), error = function(e) {
       message(if (ingles) "Error: " else "Erro: ", conditionMessage(e))
       quit(save = "no", status = 3L)
     })
-    plsweb::abrir()
+    mandu::abrir()
   }
 })
