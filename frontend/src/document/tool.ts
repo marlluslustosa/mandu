@@ -6,5 +6,5 @@ export const TOOL = {
   year: 2026,
   author: 'LUSTOSA, Marllus',
   call: 'Lustosa',
-  url: 'https://github.com/marlluslustosa/pls-sem-web',
+  url: 'https://github.com/marlluslustosa/mandu',
 }

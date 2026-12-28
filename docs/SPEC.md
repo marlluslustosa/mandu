@@ -230,7 +230,7 @@ Permitir que usuários construam e avaliem modelos PLS-SEM de forma visual e int
 ### 8.3 Estrutura de arquivos
 
 ```
-pls-sem-web/
+mandu/
 ├── frontend/
 │   ├── src/
 │   │   ├── main.jsx          # Seletor de modo (AppSelector component)

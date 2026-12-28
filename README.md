@@ -106,7 +106,7 @@ Para o Cloudflare, `docs/roteiros-videos/publicar/publicar.sh` envia a ferrament
 
 ## Autor
 
-Desenvolvido por Marllus Lustosa: [marllus.com/sobre](https://marllus.com/sobre). Código-fonte: [github.com/marlluslustosa/pls-sem-web](https://github.com/marlluslustosa/pls-sem-web).
+Desenvolvido por Marllus Lustosa: [marllus.com/sobre](https://marllus.com/sobre). Código-fonte: [github.com/marlluslustosa/mandu](https://github.com/marlluslustosa/mandu).
 
 ## Licença
 
