@@ -1,23 +1,20 @@
-import { Languages, MessageCircleQuestionMark, Play } from 'lucide-react'
-import { Menubar } from 'radix-ui'
-import type { ReactNode } from 'react'
-import { useStore } from 'zustand'
-import { copySelection, organize, pasteSelection, removeSelection } from '../editor/actions.ts'
-import { engineLabel as engineName } from '../report/names.ts'
+import { ChevronRight, Languages, MessageCircleQuestionMark, Palette, Play } from 'lucide-react'
+import { DropdownMenu, Menubar } from 'radix-ui'
+import { Fragment, type ReactNode } from 'react'
+import type { Key } from '../data/recipes.ts'
+import { TOOL } from '../document/tool.ts'
 import { openedByR } from '../engines/local.ts'
 import type { EngineId } from '../engines/types.ts'
-import { startTutorial } from '../help/startTutorial.ts'
-import { planOf } from '../guide/plan.ts'
-import { TOOL } from '../document/tool.ts'
-import { useT, useLangStore } from '../i18n.ts'
-import { exportProject } from '../report/export.tsx'
-import { runEstimate, useAnalysis } from '../state/analysis.ts'
-import { redo, undo, useModel, useProject } from '../state/project.ts'
-import { useUi, type View } from '../state/ui.ts'
-import { useIssues } from './CalculateButton.tsx'
-import { install, installed } from './install.ts'
-import { openProjectFile } from './files.ts'
+import { useLangStore, useT, type Lang } from '../i18n.ts'
+import { engineLabel as engineName } from '../report/names.ts'
+import { useAnalysis } from '../state/analysis.ts'
+import { useProject } from '../state/project.ts'
+import { useUi } from '../state/ui.ts'
+import { analysisLabel, openAnalysis, useCommands, type Command, type CommandId } from './commands.ts'
+import { describeLook, lookIds, looksNotice, useLook, type Look } from './look.ts'
+import { menusOf, type Entry } from './menus.ts'
 import { Transfer } from './Transfer.tsx'
+import { ViewTabs } from './ViewTabs.tsx'
 
 function Item({ children, keys, onSelect, disabled }: { children: ReactNode; keys?: string; onSelect: () => void; disabled?: boolean }) {
   return (
@@ -26,123 +23,109 @@ function Item({ children, keys, onSelect, disabled }: { children: ReactNode; key
     </Menubar.Item>
   )
 }
-const Line = () => <Menubar.Separator className="menu-line" />
 
-function Menu({ label, children }: { label: string; children: ReactNode }) {
+function Choice({ of }: { of: 'engine' | 'look' | 'language' }) {
+  const { t, lang } = useT()
+  const setLang = useLangStore((s) => s.setLang)
+  const { look, setLook } = useLook()
+  const engine = useAnalysis((s) => s.engine)
+  const set = useUi((s) => s.set)
+  const [label, value, options, pick]: [string, string, [string, string][], (v: string) => void] =
+    of === 'look' ? [t('Aparência', 'Appearance'), look, lookIds.map((l) => [l, describeLook(l, t).name]), (v) => setLook(v as Look)]
+    : of === 'language' ? [t('Idioma', 'Language'), lang, [['pt', 'Português'], ['en', 'English']], (v) => setLang(v as Lang)]
+    : [
+        t('Motor de cálculo', 'Calculation engine'), engine,
+        (['core', 'webr', 'local'] as const).filter((e) => e !== 'webr' || !openedByR).map((e) => [e, `${engineName(e, t)}${e === 'local' ? '…' : ''}`]),
+        (v) => (v === 'local' ? set({ dialog: { id: 'local' } }) : useAnalysis.getState().setEngine(v as EngineId)),
+      ]
   return (
-    <Menubar.Menu>
-      <Menubar.Trigger className="menubar-trigger">{label}</Menubar.Trigger>
-      <Menubar.Portal><Menubar.Content className="menu" align="start" sideOffset={2}>{children}</Menubar.Content></Menubar.Portal>
-    </Menubar.Menu>
+    <>
+      <Menubar.Label className="menu-label">{label}</Menubar.Label>
+      <Menubar.RadioGroup value={value} onValueChange={pick}>
+        {options.map(([id, name]) => <Menubar.RadioItem key={id} value={id} className="menu-item radio">{name}</Menubar.RadioItem>)}
+      </Menubar.RadioGroup>
+    </>
+  )
+}
+
+function Entries({ of, commands }: { of: Entry[]; commands: Record<CommandId, Command> }) {
+  const { t } = useT()
+  const data = useProject((s) => !!s.project?.dataset)
+  return of.map((e, i) => {
+    if (e === '-') return <Menubar.Separator key={i} className="menu-line" />
+    if (typeof e === 'object') {
+      if ('choice' in e) return <Choice key={i} of={e.choice} />
+      if ('open' in e) return <Item key={i} onSelect={() => openAnalysis(e.open)} disabled={!data}>{e.label}</Item>
+      return (
+        <Menubar.Sub key={i}>
+          <Menubar.SubTrigger className="menu-item">{e.label}<ChevronRight className="caret" /></Menubar.SubTrigger>
+          <Menubar.Portal><Menubar.SubContent className="menu" sideOffset={2}><Entries of={e.entries} commands={commands} /></Menubar.SubContent></Menubar.Portal>
+        </Menubar.Sub>
+      )
+    }
+    if (e.includes(':')) {
+      const key = e as Key
+      return <Item key={i} onSelect={() => openAnalysis(key)} disabled={key.startsWith('data:') ? !data : commands.more.disabled}>{analysisLabel(key, t)}</Item>
+    }
+    const c = commands[e as CommandId]
+    return c.hidden ? <Fragment key={i} /> : <Item key={i} onSelect={c.run} keys={c.keys} disabled={c.disabled}>{c.label}</Item>
+  })
+}
+
+/** Troca a aparência a qualquer momento, inclusive na tela inicial. */
+function LookPicker() {
+  const { t } = useT()
+  const { look, setLook } = useLook()
+  return (
+    <DropdownMenu.Root modal={false}>
+      <DropdownMenu.Trigger className="tool looks" aria-label={t('Aparência', 'Appearance')} title={t('Aparência', 'Appearance')}><Palette /></DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content className="menu" align="end" sideOffset={4}>
+          <DropdownMenu.Label className="menu-label">{t('Aparência: muda as cores e o lugar dos menus', 'Appearance: changes the colors and the place of the menus')}</DropdownMenu.Label>
+          <DropdownMenu.RadioGroup value={look} onValueChange={(v) => setLook(v as Look)}>
+            {lookIds.map((l) => {
+              const { name, about } = describeLook(l, t)
+              return <DropdownMenu.RadioItem key={l} value={l} className="menu-item radio"><span>{name}<br /><small>{about}</small></span></DropdownMenu.RadioItem>
+            })}
+          </DropdownMenu.RadioGroup>
+          <DropdownMenu.Label className="menu-label">{looksNotice(t)}</DropdownMenu.Label>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
   )
 }
 
 export function MenuBar() {
   const { t, lang } = useT()
   const setLang = useLangStore((s) => s.setLang)
-  const ui = useUi()
-  const { set } = ui
-  const project = useProject((s) => s.project)
-  const close = useProject((s) => s.close)
-  const model = useModel()
+  const chat = useUi((s) => s.chat)
+  const set = useUi((s) => s.set)
+  const has = useProject((s) => !!s.project)
   const engine = useAnalysis((s) => s.engine)
-  const blocked = useIssues().some((i) => i.level === 'error')
-  const past = useStore(useProject.temporal, (s) => s.pastStates.length)
-  const future = useStore(useProject.temporal, (s) => s.futureStates.length)
-  const has = !!project
-  const picked = ui.selection.length > 0
-  const views: [View, string][] = [['data', t('Dados', 'Data')], ['model', t('Modelo', 'Model')], ['report', t('Relatório', 'Report')]]
-  const estimate = async () => { if (await runEstimate()) set({ view: 'report', section: 'summary' }) }
-
+  const look = useLook((s) => s.look)
+  const commands = useCommands()
   return (
     <header className={`topbar ${has ? '' : 'is-home'}`}>
       <div className="topbar-start">
-        {has ? null : <b className="brand">{TOOL.name}</b>}
-      <Menubar.Root className="menubar" aria-label={t('Menu principal', 'Main menu')}>
-        {has ? (
-          <Menu label={t('Arquivo', 'File')}>
-            <Item onSelect={() => { close(); set({ dialog: null, selection: [], tutorial: null, guide: null }) }}>{t('Início', 'Home')}</Item>
-            <Item onSelect={() => set({ dialog: { id: 'projects' } })}>{t('Meus projetos…', 'My projects…')}</Item>
-            <Item onSelect={() => set({ dialog: { id: 'examples' } })}>{t('Abrir exemplo…', 'Open example…')}</Item>
-            <Line />
-            <Item onSelect={() => set({ dialog: { id: 'import' } })}>{project.dataset ? t('Substituir dados…', 'Replace data…') : t('Importar dados…', 'Import data…')}</Item>
-            <Item onSelect={() => set({ dialog: { id: 'prepare' } })} disabled={!project.dataset}>{t('Preparar os dados…', 'Prepare the data…')}</Item>
-            <Line />
-            <Item onSelect={() => openProjectFile(t)}>{t('Abrir arquivo .mandu…', 'Open .mandu file…')}</Item>
-            <Item onSelect={() => exportProject()} keys="Ctrl S">{t('Salvar arquivo .mandu', 'Save .mandu file')}</Item>
-          </Menu>
-        ) : null}
-        {has ? (
-          <>
-            <Menu label={t('Editar', 'Edit')}>
-              <Item onSelect={undo} disabled={!past} keys="Ctrl Z">{t('Desfazer', 'Undo')}</Item>
-              <Item onSelect={redo} disabled={!future} keys="Ctrl Y">{t('Refazer', 'Redo')}</Item>
-              <Line />
-              <Item onSelect={() => copySelection(t)} disabled={!picked} keys="Ctrl C">{t('Copiar constructos', 'Copy constructs')}</Item>
-              <Item onSelect={() => pasteSelection(t)} disabled={!ui.clipboard} keys="Ctrl V">{t('Colar', 'Paste')}</Item>
-              <Item onSelect={() => set({ selection: model?.constructs.map((c) => c.id) ?? [], view: 'model' })} keys="Ctrl A">{t('Selecionar todos os constructos', 'Select all constructs')}</Item>
-              <Item onSelect={removeSelection} disabled={!picked} keys="Del">{t('Excluir', 'Delete')}</Item>
-              <Line />
-              <Item onSelect={() => set({ dialog: { id: 'fromData' } })} disabled={!project.dataset}>{t('Montar a partir dos dados…', 'Build from the data…')}</Item>
-              <Item onSelect={() => set({ dialog: { id: 'model-text' } })}>{t('Modelo em texto…', 'Model as text…')}</Item>
-              <Item onSelect={() => set({ dialog: { id: 'versions' } })} disabled={!model?.constructs.length}>{t('Comparar versões…', 'Compare versions…')}</Item>
-              <Item onSelect={() => void organize()} disabled={!model?.constructs.length}>{t('Organizar automaticamente', 'Arrange automatically')}</Item>
-            </Menu>
-            <Menu label={t('Calcular', 'Calculate')}>
-              <Item onSelect={() => void estimate()} disabled={blocked}>{t('Algoritmo PLS-SEM', 'PLS-SEM algorithm')}</Item>
-              <Item onSelect={() => set({ dialog: { id: 'bootstrap' } })} disabled={blocked}>Bootstrapping…</Item>
-              <Item onSelect={() => set({ dialog: { id: 'predict' } })} disabled={blocked}>PLSpredict…</Item>
-              <Item onSelect={() => set({ dialog: { id: 'more' } })} disabled={blocked}>{t('Mais análises…', 'More analyses…')}</Item>
-              <Item onSelect={() => set({ dialog: { id: 'data-more' } })} disabled={!project.dataset}>{t('Outras análises, só com os dados…', 'Other analyses, data only…')}</Item>
-              <Line />
-              <Item onSelect={() => set({ dialog: { id: 'sample' } })}>{t('Tamanho da amostra…', 'Sample size…')}</Item>
-              <Item onSelect={() => set({ dialog: { id: 'settings' } })}>{t('Opções do algoritmo…', 'Algorithm options…')}</Item>
-            </Menu>
-            <Menu label="R">
-              <Item onSelect={() => set({ dialog: { id: 'rcode' } })} disabled={blocked && !project.dataRuns?.length}>{t('Ver código R', 'View R code')}</Item>
-              <Item onSelect={() => set({ dialog: { id: 'console' } })}>{t('Console R e trazer modelo do R…', 'R console and import model from R…')}</Item>
-              <Item onSelect={() => set({ dialog: { id: 'verify' } })} disabled={blocked}>{t('Conferir com o seminr…', 'Check against seminr…')}</Item>
-              <Line />
-              <Menubar.Label className="menu-label">{t('Motor de cálculo', 'Calculation engine')}</Menubar.Label>
-              <Menubar.RadioGroup value={engine} onValueChange={(v) => (v === 'local' ? set({ dialog: { id: 'local' } }) : useAnalysis.getState().setEngine(v as EngineId))}>
-                {(['core', 'webr', 'local'] as const).filter((e) => e !== 'webr' || !openedByR).map((e) => (
-                  <Menubar.RadioItem key={e} value={e} className="menu-item radio">{engineName(e, t)}{e === 'local' ? '…' : ''}</Menubar.RadioItem>
-                ))}
-              </Menubar.RadioGroup>
-            </Menu>
-          </>
-        ) : null}
-        <Menu label={t('Ajuda', 'Help')}>
-          <Item onSelect={() => set({ dialog: { id: 'help', screen: has ? ui.view : 'start' } })} keys="F1">{t('Como usar esta tela', 'How to use this screen')}</Item>
-          <Item onSelect={() => set({ chat: true })}>{t('Pergunte ao Mandu', 'Ask Mandu')}</Item>
-          <Item onSelect={() => set({ dialog: { id: 'videos' } })}>{t('Vídeos', 'Videos')}</Item>
-          <Item onSelect={() => set({ dialog: { id: 'guide' } })}>{t('Fazer análise guiada…', 'Take a guided analysis…')}</Item>
-          {project?.replica ? <Item onSelect={() => set({ guide: null, plan: true, dialog: { id: 'replica' } })}>{t('Roteiro da replicação', 'Replication roadmap')}</Item> : null}
-          {planOf(project).length ? <Item onSelect={() => set({ guide: null, plan: true })}>{t('Roteiro deste exemplo', 'Roadmap of this example')}</Item> : null}
-          <Item onSelect={() => void startTutorial()}>{t('Tutorial guiado', 'Guided tutorial')}</Item>
-          <Item onSelect={() => set({ dialog: { id: 'smartpls' } })}>{t('Vindo do SmartPLS?', 'Coming from SmartPLS?')}</Item>
-          <Item onSelect={() => set({ dialog: { id: 'shortcuts' } })}>{t('Atalhos do teclado', 'Keyboard shortcuts')}</Item>
-          <Line />
-          {openedByR || installed() ? null : <Item onSelect={() => void install().then((ok) => { if (!ok) ui.toast(t('No menu do navegador, escolha “Instalar” ou “Adicionar à tela de início”. Mesmo sem instalar, a ferramenta já abre sem internet neste navegador.', 'In the browser menu, choose “Install” or “Add to Home Screen”. Even without installing, the tool already opens offline in this browser.'), 'info') })}>{t('Instalar como aplicativo…', 'Install as an app…')}</Item>}
-          <Item onSelect={() => set({ dialog: { id: 'mandu' } })}>{t('Quem foi Mandu Ladino', 'Who was Mandu Ladino')}</Item>
-          <Item onSelect={() => set({ dialog: { id: 'about' } })}>{t('Sobre', 'About')}</Item>
-        </Menu>
-      </Menubar.Root>
+        {has && look === 'mandu' ? null : <b className="brand">{TOOL.name}</b>}
+        <Menubar.Root className="menubar" aria-label={t('Menu principal', 'Main menu')}>
+          {menusOf(look, t, has).map((m) => (
+            <Menubar.Menu key={m.label}>
+              <Menubar.Trigger className="menubar-trigger">{m.label}</Menubar.Trigger>
+              <Menubar.Portal><Menubar.Content className="menu" align="start" sideOffset={2}><Entries of={m.entries} commands={commands} /></Menubar.Content></Menubar.Portal>
+            </Menubar.Menu>
+          ))}
+        </Menubar.Root>
       </div>
 
-      {has ? (
-        <nav className="views" aria-label={t('Telas do projeto', 'Project screens')} data-tour="views">
-          {views.map(([v, label]) => (
-            <button key={v} data-tour={`tab-${v}`} aria-current={ui.view === v ? 'page' : undefined} onClick={() => set({ view: v })}>{label}</button>
-          ))}
-        </nav>
-      ) : <span />}
+      {has && look === 'mandu' ? <ViewTabs /> : <span />}
 
       <div className="topbar-end">
         {has && engine !== 'core' ? <button className="engine" onClick={() => useAnalysis.getState().setEngine('core')} title={t('Voltar ao núcleo rápido', 'Back to the fast core')}>{engineName(engine, t)}</button> : null}
-        <Transfer />
-        <button className="tool ask" aria-label={t('Perguntar', 'Ask')} aria-pressed={ui.chat} onClick={() => set({ chat: !ui.chat })}><MessageCircleQuestionMark /><span>{t('Perguntar', 'Ask')}</span></button>
+        {has && look !== 'mandu' ? null : <Transfer />}
+        <button className="tool ask" aria-label={t('Perguntar', 'Ask')} aria-pressed={chat} onClick={() => set({ chat: !chat })}><MessageCircleQuestionMark /><span>{t('Perguntar', 'Ask')}</span></button>
         <button className="tool videos" onClick={() => set({ dialog: { id: 'videos' } })}><Play /><span>{t('Vídeos', 'Videos')}</span></button>
+        <LookPicker />
         <button className="tool" onClick={() => setLang(lang === 'pt' ? 'en' : 'pt')} aria-label={t('Mudar para inglês', 'Switch to Portuguese')}><Languages /><span>{lang === 'pt' ? 'EN' : 'PT'}</span></button>
       </div>
     </header>

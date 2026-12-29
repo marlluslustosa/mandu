@@ -5,6 +5,7 @@ import { ExampleList, political, ProjectList } from '../dialogs/InfoDialogs.tsx'
 import { CreditLine } from '../help/Credits.tsx'
 import { useT } from '../i18n.ts'
 import { useUi } from '../state/ui.ts'
+import { describeLook, lookIds, looksNotice, useLook } from '../ui/look.ts'
 import { openProjectFile } from '../ui/files.ts'
 import { startExample } from '../ui/recipes.ts'
 import { LiveModel } from './LiveModel.tsx'
@@ -14,6 +15,7 @@ import { music } from '../data/music.ts'
 export function Start() {
   const { t } = useT()
   const set = useUi((s) => s.set)
+  const { look, setLook } = useLook()
   return (
     <main className="start">
       <section className="hero">
@@ -35,7 +37,18 @@ export function Start() {
           <ProjectList limit={5} />
           <button className="button" onClick={() => openProjectFile(t)}><FolderOpen />{t('Importar projeto (.mandu)', 'Import project (.mandu)')}</button>
           <p><button className="link" onClick={() => set({ dialog: { id: 'projects' } })}>{t('Todos os projetos', 'All projects')}</button></p>
-          <p className="aside">{t('Usa SmartPLS?', 'Do you use SmartPLS?')} <button className="link" onClick={() => set({ dialog: { id: 'smartpls' } })}>{t('Veja onde fica cada comando', 'See where each command is')}</button></p>
+          <fieldset className="look-cards">
+            <legend>{t('Aparência da ferramenta', 'Appearance of the tool')}</legend>
+            <p>{t('Escolha a que mais lembra o que você já usa. As funções e os resultados são os mesmos.', 'Choose the one closest to what you already use. The functions and the results are the same.')}</p>
+            {lookIds.map((l) => (
+              <label key={l} className={look === l ? 'is-active' : ''}>
+                <input type="radio" name="look" checked={look === l} onChange={() => setLook(l)} />
+                <span><b>{describeLook(l, t).name}</b><small>{describeLook(l, t).about}</small></span>
+              </label>
+            ))}
+            <p className="hint">{looksNotice(t)}</p>
+          </fieldset>
+          {look !== 'sheet' ? <p className="aside">{t('Usa SmartPLS?', 'Do you use SmartPLS?')} <button className="link" onClick={() => set({ dialog: { id: 'smartpls' } })}>{t('Veja onde fica cada comando', 'See where each command is')}</button></p> : null}
         </section>
         <section>
           <h2>{t('Exemplos com dados públicos', 'Examples with public data')}</h2>

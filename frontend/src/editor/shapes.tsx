@@ -71,7 +71,7 @@ export function ConstructShape({
         return (
           <g key={c.items[i]}>
             <Arrow seg={seg} color={line} width={1.1} />
-            <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={2} fill={paper} stroke={line} />
+            <rect className="shape-item" x={b.x} y={b.y} width={b.w} height={b.h} rx={2} fill={paper} stroke={line} />
             <text x={b.x + b.w / 2} y={b.y + 15} textAnchor="middle" fontFamily={mono} fontSize={11.5} fill={ink}>
               {brief(c.items[i], 19)}
             </text>
@@ -80,6 +80,7 @@ export function ConstructShape({
         )
       })}
       <ellipse
+        className={invalid ? undefined : `shape-${c.mode === 'B' ? 'formative' : 'reflective'}`}
         cx={c.x} cy={c.y} rx={rx} ry={ry} fill={invalid ? paper : tone.fill} stroke={invalid ? problem : tone.stroke}
         strokeWidth={1.6} strokeDasharray={invalid ? '5 4' : undefined}
       />

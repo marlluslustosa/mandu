@@ -19,7 +19,10 @@ import { useUi, type Tool } from './state/ui.ts'
 import { exportProject } from './report/export.tsx'
 import { Guarded } from './ui/Crash.tsx'
 import { Footer, JobBar, Toasts } from './ui/Footer.tsx'
+import { useLook } from './ui/look.ts'
 import { MenuBar } from './ui/MenuBar.tsx'
+import { QuickBar } from './ui/QuickBar.tsx'
+import { ViewTabs } from './ui/ViewTabs.tsx'
 import { DataView } from './views/DataView.tsx'
 import { ReportView } from './views/ReportView.tsx'
 import { Start } from './views/Start.tsx'
@@ -102,6 +105,7 @@ export function App() {
   const open = useProject((s) => !!s.project)
   const view = useUi((s) => s.view)
   const chat = useUi((s) => s.chat)
+  const look = useLook((s) => s.look)
   const { t } = useT()
   useEffect(() => {
     window.addEventListener('keydown', onKey)
@@ -113,12 +117,16 @@ export function App() {
         <MenuBar />
         {!open ? <Start /> : (
           <>
+            {look === 'sheet' || (look === 'diagram' && view !== 'model') ? <QuickBar /> : null}
+            {look === 'diagram' && view !== 'model' ? <ViewTabs /> : null}
             {view === 'data' ? <DataView /> : view === 'report' ? <ReportView /> : (
               <ReactFlowProvider>
                 <Toolbar />
+                {look === 'diagram' ? <ViewTabs /> : null}
                 <div className="workspace"><LeftPanel /><Canvas /><RightPanel /></div>
               </ReactFlowProvider>
             )}
+            {look === 'sheet' ? <ViewTabs /> : null}
             <PlanCard />
             <ReplicaCard />
             <JobBar />

@@ -5,6 +5,7 @@ import '@fontsource-variable/bricolage-grotesque/wght.css'
 import '@fontsource/ibm-plex-mono/400.css'
 import '@fontsource/ibm-plex-mono/600.css'
 import './styles.css'
+import './looks.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App.tsx'
@@ -15,9 +16,11 @@ import { startPlace } from './state/screen.ts'
 import { restoreLast, startAutosave } from './state/storage.ts'
 import { keepOffline } from './ui/install.ts'
 import { useUi } from './state/ui.ts'
+import { paintLook } from './ui/look.ts'
 import { Crashed, Guarded, wentWrong } from './ui/Crash.tsx'
 
 labelPage()
+paintLook()
 keepOffline()
 
 const words = () => translator(useLangStore.getState().lang)

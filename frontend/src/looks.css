@@ -1,0 +1,88 @@
+/* Aparências. Só cores, cantos e lugares: nenhuma muda o que a ferramenta faz. */
+.look-cards { margin: 18px 0; display: flex; flex-direction: column; gap: 6px; }
+.look-cards legend { font-weight: 600; font-size: 15px; }
+.look-cards > p { color: var(--muted); font-size: 13px; }
+.look-cards label { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.look-cards label:hover, .look-cards .is-active { border-color: var(--accent); background: var(--accent-soft); }
+.look-cards input { margin-top: 4px; }
+.look-cards small { display: block; color: var(--muted); }
+.menu-item.radio { align-items: baseline; }
+.search input[type='search'] { border: 0; }
+.menu-item.radio::before { flex: none; }
+.menu-label { max-width: 340px; }
+
+/* SPSS-like: moldura cinza, cantos retos, grade e telas em abas embaixo. */
+[data-look='sheet'] {
+  --ink: #161616; --muted: #525252; --deep: #17375e;
+  --line: #c6c6c6; --line-strong: #8d8d8d; --ground: #f0f0f0;
+  --accent: #1f5fa8; --accent-dark: #17477f; --accent-soft: #d9e8f8;
+  --display: 'Segoe UI', Tahoma, Arial, sans-serif;
+  --mono: 'Segoe UI', Tahoma, Arial, sans-serif;
+  font: 13px/1.45 'Segoe UI', Tahoma, Arial, sans-serif;
+}
+[data-look='sheet'] :is(.button, .tool, .menu, .menu-item, .menubar-trigger, .modal, .popover, .notice, .toast, .tip, .steps button, .sections li button, input, select, textarea, .search, .dropzone, .cards button, .look-cards label) { border-radius: 2px; }
+[data-look='sheet'] .topbar { height: 32px; background: #fff; }
+[data-look='sheet'] .topbar-end .tool { padding: 3px 8px; }
+[data-look='sheet'] .menubar-trigger { padding: 4px 9px; }
+[data-look='sheet'] :is(.toolbar, .guide, .panel > .tree, .sections) { background: var(--ground); }
+[data-look='sheet'] .quick { gap: 2px; padding: 3px 8px; }
+[data-look='sheet'] .quick .tool svg { width: 19px; height: 19px; color: #1f5fa8; }
+[data-look='sheet'] .quick .tool:hover:not(:disabled) { outline: 1px solid #9dbfe4; }
+[data-look='sheet'] .quick .button { border-color: transparent; background: none; font-weight: 400; margin-right: 2px; }
+[data-look='sheet'] .button:not(.primary) { background: #f7f7f7; }
+[data-look='sheet'] .views { flex: none; align-self: auto; background: var(--ground); border-top: 1px solid var(--line-strong); padding: 0 8px; gap: 2px; }
+[data-look='sheet'] .views button { margin: 0 0 3px; padding: 4px 16px; border: 1px solid var(--line-strong); border-top: 0; border-radius: 0 0 4px 4px; background: #e2e2e2; color: var(--ink); font-weight: 400; }
+[data-look='sheet'] .views button:hover { background: #fff; }
+[data-look='sheet'] .views button[aria-current] { background: #ffe9a8; border-color: #b08a1e; font-weight: 600; }
+/* As duas abas dos dados já estão embaixo. */
+[data-look='sheet'] .page > .tabs { display: none; }
+[data-look='sheet'] .page { gap: 6px; padding: 8px 10px; }
+[data-look='sheet'] .page-head { gap: 6px; }
+[data-look='sheet'] .page-head h1 { font-size: 15px; }
+[data-look='sheet'] .page .table-scroll { border: 1px solid var(--line-strong); }
+[data-look='sheet'] .page .data { font-size: 12.5px; border-collapse: separate; border-spacing: 0; }
+[data-look='sheet'] .page .data :is(th, td) { border-right: 1px solid #d0d0d0; border-bottom: 1px solid #d0d0d0; }
+[data-look='sheet'] .page .data thead th { background: #e6ebf1; border-bottom-color: #a5adb7; font-weight: 600; }
+[data-look='sheet'] .page .data tbody th { background: #eef1f5; font-weight: 400; }
+/* Tabelas de resultado: cabeçalho azul, nomes das linhas em cinza e traço forte em cima e embaixo. */
+[data-look='sheet'] .report-body .data { border-top: 2px solid #161616; border-bottom: 2px solid #161616; }
+[data-look='sheet'] .report-body .data thead th { color: #264a60; border-bottom: 1px solid #161616; }
+[data-look='sheet'] .report-body .data tbody th { color: #264a60; background: #e8e8e8; }
+[data-look='sheet'] .modal > header { padding: 6px 8px 6px 14px; background: var(--ground); border-bottom: 1px solid var(--line); }
+[data-look='sheet'] .modal > header h2 { font-size: 14px; }
+[data-look='sheet'] .modal > .modal-lead { padding-top: 10px; }
+[data-look='sheet'] .modal > footer { background: var(--ground); }
+[data-look='sheet'] .canvas .shape-reflective { fill: #e3edf8; stroke: #1f5fa8; }
+[data-look='sheet'] .overlay { background: rgb(0 0 0 / 0.18); }
+
+/* SmartPLS-like: branco e azul, botões grandes com o nome embaixo, modelo em azul e amarelo. */
+[data-look='diagram'] {
+  --ink: #1d2733; --muted: #55606e; --deep: #0b3a5b;
+  --line: #d3dae2; --line-strong: #94a1b0; --ground: #f2f5f8;
+  --accent: #0f6ca8; --accent-dark: #0b517e; --accent-soft: #dfeefa;
+  --display: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  font: 13.5px/1.45 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+}
+[data-look='diagram'] .topbar { height: 34px; background: var(--ground); }
+[data-look='diagram'] .toolbar { padding: 5px 10px; gap: 2px; background: linear-gradient(#fff, #f2f5f8); }
+[data-look='diagram'] .toolbar :is(.tool, .button.small) { flex-direction: column; justify-content: center; gap: 3px; min-width: 60px; min-height: 50px; padding: 5px 8px; border: 0; border-radius: 4px; background: none; font-size: 12px; font-weight: 400; }
+[data-look='diagram'] .toolbar :is(.tool, .button.small) > svg:not(.caret) { width: 23px; height: 23px; color: var(--accent); }
+[data-look='diagram'] .toolbar :is(.tool, .button.small) > .caret { display: none; }
+[data-look='diagram'] .toolbar .button.small:hover { background: var(--accent-soft); }
+[data-look='diagram'] .toolbar .tool.icon { min-width: 40px; }
+[data-look='diagram'] .toolbar .tool[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent-dark); box-shadow: inset 0 0 0 1px var(--accent); }
+[data-look='diagram'] .calculate .button { min-height: 50px; }
+[data-look='diagram'] .calculate > .button:first-child { flex-direction: column; gap: 3px; min-width: 76px; padding: 5px 12px; font-size: 12.5px; }
+[data-look='diagram'] .calculate > .button:first-child svg { width: 22px; height: 22px; }
+[data-look='diagram'] .views { flex: none; align-self: auto; gap: 2px; padding: 5px 8px 0; background: #e4eaf0; border-bottom: 1px solid var(--line-strong); }
+[data-look='diagram'] .views button { margin-bottom: -1px; padding: 5px 18px; border: 1px solid transparent; border-radius: 4px 4px 0 0; }
+[data-look='diagram'] .views button[aria-current] { background: var(--paper); border-color: var(--line-strong) var(--line-strong) var(--paper); color: var(--ink); }
+/* Só na tela: a figura exportada segue com as cores de publicação. O formativo continua laranja, para não se confundir. */
+[data-look='diagram'] .canvas .shape-reflective { fill: #a9d8f5; stroke: #0f6ca8; }
+[data-look='diagram'] .canvas .shape-item { fill: #fff6a3; stroke: #b9a637; }
+
+@media (max-width: 760px) {
+  [data-look] .topbar { height: auto; }
+  [data-look='sheet'] .views, [data-look='diagram'] .views { overflow-x: auto; }
+  [data-look='sheet'] .views button, [data-look='diagram'] .views button { white-space: nowrap; padding: 6px 12px; }
+}

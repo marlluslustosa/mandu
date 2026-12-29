@@ -10,11 +10,15 @@ import type { AlignKind } from '../model/layout.ts'
 import { redo, undo, useModel, useProject } from '../state/project.ts'
 import { useUi, type Tool } from '../state/ui.ts'
 import { CalculateButton } from '../ui/CalculateButton.tsx'
+import { useLook } from '../ui/look.ts'
+import { QuickButtons } from '../ui/QuickBar.tsx'
+import { Transfer } from '../ui/Transfer.tsx'
 import { Tip } from '../ui/Tip.tsx'
 import { alignSelection, organize } from './actions.ts'
 
 export function Toolbar() {
   const { t } = useT()
+  const diagram = useLook((s) => s.look) === 'diagram'
   const { tool, set, selection } = useUi()
   const model = useModel()!
   const past = useStore(useProject.temporal, (s) => s.pastStates.length)
@@ -38,6 +42,7 @@ export function Toolbar() {
   ]
   return (
     <div className="toolbar" role="toolbar" aria-label={t('Ferramentas de desenho', 'Drawing tools')}>
+      {diagram ? <QuickButtons look="diagram" /> : null}
       <div className="tool-group" data-tour="tools">
         {tools.map(([id, icon, label, key]) => (
           <Tip key={id} text={`${label} (${key})`}>
@@ -73,6 +78,7 @@ export function Toolbar() {
           <button className="tool" onClick={() => void organize()} disabled={!model.constructs.length}><Network /><span>{t('Organizar', 'Arrange')}</span></button>
         </Tip>
       </div>
+      {diagram ? <Transfer /> : null}
       <span className="spacer" />
       <CalculateButton />
     </div>

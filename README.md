@@ -4,6 +4,8 @@ Até a versão 3.0, a ferramenta se chamava PLS-SEM Web. O nome homenageia Mandu
 
 Análise de dados no navegador, com a modelagem de equações estruturais por mínimos quadrados parciais (PLS-SEM) no centro: desenhe o modelo ou use só os dados, calcule e leia o relatório com o critério e a fonte de cada valor.
 
+A aparência pode ser a original, SPSS-like (menus Dados, Transformar e Analisar) ou SmartPLS-like (botões grandes, modelo em azul e amarelo). As funções e os resultados são os mesmos. SPSS e SmartPLS são marcas de seus titulares, sem vínculo com o Mandu.
+
 - **Sem instalação e sem cadastro.** Os dados ficam no computador de quem usa.
 - **Gestos conhecidos.** Quem usa SmartPLS encontra os mesmos comandos; o menu Ajuda traz a correspondência.
 - **Funciona sem internet** depois da primeira visita, e pode ser instalado como aplicativo.

@@ -581,7 +581,7 @@ export const plsCards = {
     ler: ['Comece pela medida: cargas, confiabilidade, AVE e HTMT. Se está boa, passe às relações: VIF, coeficientes com valor-p, R² e f². Os sinais: verde atende ao critério, amarelo pede atenção e vermelho não atende. Vermelho não é erro da ferramenta: é um valor fora do limite, e a própria página diz o que fazer.', 'Start with measurement: loadings, reliability, AVE and HTMT. If it is fine, go to the relationships: VIF, coefficients with p values, R² and f². The marks: green meets the criterion, yellow calls for attention and red does not meet it. Red is not a tool error: it is a value outside the limit, and the page itself says what to do.'],
     melhorar: ['Corrija de dentro para fora: primeiro os indicadores (cargas), depois confiabilidade e AVE, depois HTMT e VIF. Mude uma coisa por vez e recalcule. Só então olhe as hipóteses.', 'Fix it from the inside out: first the indicators (loadings), then reliability and AVE, then HTMT and VIF. Change one thing at a time and recalculate. Only then look at the hypotheses.'],
     relatar: ['Exportar, Relatório de análise… escreve o texto dos resultados com os seus números, em Word, PDF ou ODT.', 'Export, Analysis report… writes the results text with your numbers, in Word, PDF or ODT.'],
-    fazer: ['Clique em Relatório, no alto da tela. Ele aparece quando o modelo está completo e calculado.', 'Click Report, at the top of the screen. It appears when the model is complete and calculated.'],
+    fazer: ['Clique em Relatório. Ele aparece quando o modelo está completo e calculado.', 'Click Report. It appears when the model is complete and calculated.'],
     go: { view: 'report' }, section: 'summary', near: ['pls', 'exportar', 'guiada'],
   }),
 } satisfies Record<string, Card>

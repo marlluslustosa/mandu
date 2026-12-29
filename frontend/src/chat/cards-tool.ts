@@ -107,6 +107,10 @@ export const toolCards = {
     name: ['Mudar o idioma', 'Change the language'], go: { act: 'language' }, words: [['idioma', 'lingua', 'ingles', 'portugues', 'mudar para ingles', 'em ingles', 'em portugues', 'traduzir'], ['language', 'english', 'portuguese', 'switch to english', 'in english', 'in portuguese', 'translate']],
     only: ['Clique em EN ou PT, no alto, à direita. A tela, o relatório e os documentos exportados mudam junto.', 'Click EN or PT, at the top right. The screen, the report and the exported documents change together.'], near: ['exportar'],
   }),
+  aparencia: card({
+    name: ['Mudar a aparência', 'Change the appearance'], words: [['aparencia', 'cara da ferramenta', 'mudar as cores', 'mudar os menus', 'tema', 'skin'], ['appearance', 'look of the tool', 'change the colors', 'change the menus', 'theme', 'skin']],
+    only: ['Clique na paleta, no alto, à direita. São três: Mandu, a original; SPSS-like, com os menus Dados, Transformar e Analisar; e SmartPLS-like, com botões grandes, círculos azuis e indicadores amarelos. Só mudam as cores e o lugar dos menus: as funções e os números são os mesmos.', 'Click the palette, at the top right. There are three: Mandu, the original; SPSS-like, with the Data, Transform and Analyze menus; and SmartPLS-like, with large buttons, blue circles and yellow indicators. Only the colors and the place of the menus change: the functions and the numbers are the same.'], near: ['idioma'],
+  }),
   atalhos: card({
     name: ['Atalhos do teclado', 'Keyboard shortcuts'], go: { dialog: { id: 'shortcuts' } }, words: [['atalho', 'atalhos', 'teclado', 'teclas'], ['shortcut', 'shortcuts', 'keyboard', 'hotkeys', 'keys']],
     only: ['Os mais usados: C conecta, N cria constructo, V seleciona, F2 renomeia, Delete exclui, Ctrl+Z desfaz, Ctrl+Enter calcula e Ctrl+S salva o arquivo. A lista inteira está em Ajuda, Atalhos do teclado.', 'The most used: C connects, N creates a construct, V selects, F2 renames, Delete removes, Ctrl+Z undoes, Ctrl+Enter calculates and Ctrl+S saves the file. The whole list is in Help, Keyboard shortcuts.'], near: ['conectar', 'desenhar'],
