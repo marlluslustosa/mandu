@@ -4,6 +4,7 @@ import { useT, type Text } from '../i18n.ts'
 import { useResults, type Results } from '../state/analysis.ts'
 import { useModel } from '../state/project.ts'
 import { useUi, type View } from '../state/ui.ts'
+import { useLook } from '../ui/look.ts'
 import type { Model } from '../model/types.ts'
 
 interface State {
@@ -73,6 +74,7 @@ const steps: Step[] = [
 export function Tutorial() {
   const { t, x } = useT()
   const { tutorial, set, view, dialog } = useUi()
+  const look = useLook((s) => s.look)
   const model = useModel()
   const results = useResults()
   const [box, setBox] = useState<DOMRect | null>(null)
@@ -95,7 +97,7 @@ export function Tutorial() {
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', measure)
     }
-  }, [target, dialog, view])
+  }, [target, dialog, view, look])
 
   if (tutorial === null || !step) return null
   const last = tutorial === steps.length - 1

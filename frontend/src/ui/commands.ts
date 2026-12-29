@@ -1,12 +1,11 @@
 import { useStore } from 'zustand'
 import type { AnalysisId } from '../analyses/index.ts'
 import type { Key } from '../data/recipes.ts'
-import { describe } from '../dialogs/topics.ts'
 import { copySelection, organize, pasteSelection, removeSelection } from '../editor/actions.ts'
 import { openedByR } from '../engines/local.ts'
 import { planOf } from '../guide/plan.ts'
 import { startTutorial } from '../help/startTutorial.ts'
-import { useT, type T } from '../i18n.ts'
+import { useT } from '../i18n.ts'
 import { exportFigure, exportProject } from '../report/export.tsx'
 import { runEstimate, useResults } from '../state/analysis.ts'
 import { redo, undo, useModel, useProject } from '../state/project.ts'
@@ -15,12 +14,14 @@ import type { DataAnalysisId } from '../stats/compute.ts'
 import { useIssues } from './CalculateButton.tsx'
 import { openProjectFile } from './files.ts'
 import { install, installed } from './install.ts'
+import { commandLabels } from './menus.ts'
 
 export interface Command { label: string; run(): void; keys?: string; disabled?: boolean; /** Não se aplica agora: nem aparece. */ hidden?: boolean }
 
 /** Tudo o que os menus fazem, uma vez só. Cada aparência escolhe em que menu cada comando fica. */
 export function useCommands() {
   const { t } = useT()
+  const name = commandLabels(t)
   const ui = useUi()
   const { set } = ui
   const project = useProject((s) => s.project)
@@ -56,13 +57,13 @@ export function useCommands() {
     versions: { label: t('Comparar versões…', 'Compare versions…'), run: () => set({ dialog: { id: 'versions' } }), disabled: !drawn },
     organize: { label: t('Organizar automaticamente', 'Arrange automatically'), run: () => void organize(), disabled: !drawn },
 
-    pls: { label: t('Algoritmo PLS-SEM', 'PLS-SEM algorithm'), run: () => void estimate(), disabled: blocked },
-    bootstrap: { label: 'Bootstrapping…', run: () => set({ dialog: { id: 'bootstrap' } }), disabled: blocked },
-    predict: { label: 'PLSpredict…', run: () => set({ dialog: { id: 'predict' } }), disabled: blocked },
+    pls: { label: name.pls, run: () => void estimate(), disabled: blocked },
+    bootstrap: { label: name.bootstrap, run: () => set({ dialog: { id: 'bootstrap' } }), disabled: blocked },
+    predict: { label: name.predict, run: () => set({ dialog: { id: 'predict' } }), disabled: blocked },
     ipma: { label: t('Mapa de importância e desempenho (IPMA)', 'Importance-performance map (IPMA)'), run: () => set({ view: 'report', section: 'ipma' }), disabled: !done },
     more: { label: t('Mais análises…', 'More analyses…'), run: () => set({ dialog: { id: 'more' } }), disabled: blocked },
-    dataMore: { label: t('Outras análises, só com os dados…', 'Other analyses, data only…'), run: () => set({ dialog: { id: 'data-more' } }), disabled: !data },
-    sample: { label: t('Tamanho da amostra…', 'Sample size…'), run: () => set({ dialog: { id: 'sample' } }) },
+    dataMore: { label: name.dataMore, run: () => set({ dialog: { id: 'data-more' } }), disabled: !data },
+    sample: { label: name.sample, run: () => set({ dialog: { id: 'sample' } }) },
     settings: { label: t('Opções do algoritmo…', 'Algorithm options…'), run: () => set({ dialog: { id: 'settings' } }) },
 
     rcode: { label: t('Ver código R', 'View R code'), run: () => set({ dialog: { id: 'rcode' } }), disabled: blocked && !project?.dataRuns?.length },
@@ -105,20 +106,6 @@ export function useCommands() {
   } satisfies Record<string, Command>
 }
 export type CommandId = keyof ReturnType<typeof useCommands>
-
-/** Nomes que quem usa o menu Analisar procura; as outras análises ficam com o nome da ferramenta. */
-const known = (t: T): Partial<Record<Key, string>> => ({
-  'data:compare': t('Teste t e ANOVA', 't-test and ANOVA'),
-  'data:repeated': t('Amostras emparelhadas e medidas repetidas', 'Paired samples and repeated measures'),
-  'data:items': t('Teoria de resposta ao item', 'Item response theory'),
-  'data:survival': t('Análise de sobrevivência', 'Survival analysis'),
-  'data:types': t('Classes e perfis latentes', 'Latent classes and profiles'),
-  'data:multilevel': t('Modelos multinível', 'Multilevel models'),
-  'model:invariance': t('Permutação e invariância (MICOM)', 'Permutation and invariance (MICOM)'),
-  'model:groups': t('Análise multigrupo (MGA)', 'Multigroup analysis (MGA)'),
-  'model:cbsem': 'CB-SEM',
-})
-export const analysisLabel = (key: Key, t: T) => `${known(t)[key] ?? describe(key, t).name}…`
 
 export function openAnalysis(key: Key): void {
   const [kind, id] = key.split(':')

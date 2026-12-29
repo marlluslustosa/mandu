@@ -10,15 +10,15 @@ import { engineLabel as engineName } from '../report/names.ts'
 import { useAnalysis } from '../state/analysis.ts'
 import { useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
-import { analysisLabel, openAnalysis, useCommands, type Command, type CommandId } from './commands.ts'
+import { openAnalysis, useCommands, type Command, type CommandId } from './commands.ts'
 import { describeLook, lookIds, looksNotice, useLook, type Look } from './look.ts'
-import { menusOf, type Entry } from './menus.ts'
+import { analysisLabel, menusOf, type Entry } from './menus.ts'
 import { Transfer } from './Transfer.tsx'
 import { ViewTabs } from './ViewTabs.tsx'
 
-function Item({ children, keys, onSelect, disabled }: { children: ReactNode; keys?: string; onSelect: () => void; disabled?: boolean }) {
+function Item({ children, at, keys, onSelect, disabled }: { children: ReactNode; at: string; keys?: string; onSelect: () => void; disabled?: boolean }) {
   return (
-    <Menubar.Item className="menu-item" onSelect={onSelect} disabled={disabled}>
+    <Menubar.Item data-menu={at} className="menu-item" onSelect={onSelect} disabled={disabled}>
       {children}{keys ? <kbd>{keys}</kbd> : null}
     </Menubar.Item>
   )
@@ -48,27 +48,28 @@ function Choice({ of }: { of: 'engine' | 'look' | 'language' }) {
   )
 }
 
-function Entries({ of, commands }: { of: Entry[]; commands: Record<CommandId, Command> }) {
+function Entries({ of, at: up, commands }: { of: Entry[]; /** Onde este menu fica, para a análise guiada apontar. */ at: string; commands: Record<CommandId, Command> }) {
   const { t } = useT()
   const data = useProject((s) => !!s.project?.dataset)
   return of.map((e, i) => {
+    const at = `${up}.${i}`
     if (e === '-') return <Menubar.Separator key={i} className="menu-line" />
     if (typeof e === 'object') {
       if ('choice' in e) return <Choice key={i} of={e.choice} />
-      if ('open' in e) return <Item key={i} onSelect={() => openAnalysis(e.open)} disabled={!data}>{e.label}</Item>
+      if ('open' in e) return <Item key={i} at={at} onSelect={() => openAnalysis(e.open)} disabled={!data}>{e.label}</Item>
       return (
         <Menubar.Sub key={i}>
-          <Menubar.SubTrigger className="menu-item">{e.label}<ChevronRight className="caret" /></Menubar.SubTrigger>
-          <Menubar.Portal><Menubar.SubContent className="menu" sideOffset={2}><Entries of={e.entries} commands={commands} /></Menubar.SubContent></Menubar.Portal>
+          <Menubar.SubTrigger data-menu={at} className="menu-item">{e.label}<ChevronRight className="caret" /></Menubar.SubTrigger>
+          <Menubar.Portal><Menubar.SubContent className="menu" sideOffset={2}><Entries of={e.entries} at={at} commands={commands} /></Menubar.SubContent></Menubar.Portal>
         </Menubar.Sub>
       )
     }
     if (e.includes(':')) {
       const key = e as Key
-      return <Item key={i} onSelect={() => openAnalysis(key)} disabled={key.startsWith('data:') ? !data : commands.more.disabled}>{analysisLabel(key, t)}</Item>
+      return <Item key={i} at={at} onSelect={() => openAnalysis(key)} disabled={key.startsWith('data:') ? !data : commands.more.disabled}>{analysisLabel(key, t)}</Item>
     }
     const c = commands[e as CommandId]
-    return c.hidden ? <Fragment key={i} /> : <Item key={i} onSelect={c.run} keys={c.keys} disabled={c.disabled}>{c.label}</Item>
+    return c.hidden ? <Fragment key={i} /> : <Item key={i} at={at} onSelect={c.run} keys={c.keys} disabled={c.disabled}>{c.label}</Item>
   })
 }
 
@@ -109,10 +110,10 @@ export function MenuBar() {
       <div className="topbar-start">
         {has && look === 'mandu' ? null : <b className="brand">{TOOL.name}</b>}
         <Menubar.Root className="menubar" aria-label={t('Menu principal', 'Main menu')}>
-          {menusOf(look, t, has).map((m) => (
+          {menusOf(look, t, has).map((m, i) => (
             <Menubar.Menu key={m.label}>
-              <Menubar.Trigger className="menubar-trigger">{m.label}</Menubar.Trigger>
-              <Menubar.Portal><Menubar.Content className="menu" align="start" sideOffset={2}><Entries of={m.entries} commands={commands} /></Menubar.Content></Menubar.Portal>
+              <Menubar.Trigger data-menu={`${i}`} className="menubar-trigger">{m.label}</Menubar.Trigger>
+              <Menubar.Portal><Menubar.Content className="menu" align="start" sideOffset={2}><Entries of={m.entries} at={`${i}`} commands={commands} /></Menubar.Content></Menubar.Portal>
             </Menubar.Menu>
           ))}
         </Menubar.Root>

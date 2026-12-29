@@ -34,6 +34,8 @@
 [data-look='sheet'] .views button { margin: 0 0 3px; padding: 4px 16px; border: 1px solid var(--line-strong); border-top: 0; border-radius: 0 0 4px 4px; background: #e2e2e2; color: var(--ink); font-weight: 400; }
 [data-look='sheet'] .views button:hover { background: #fff; }
 [data-look='sheet'] .views button[aria-current] { background: #ffe9a8; border-color: #b08a1e; font-weight: 600; }
+/* As telas do projeto ficam embaixo: o cartão do guia não pode cobri-las. */
+[data-look='sheet'] .tutorial { bottom: 88px; }
 /* As duas abas dos dados já estão embaixo. */
 [data-look='sheet'] .page > .tabs { display: none; }
 [data-look='sheet'] .page { gap: 6px; padding: 8px 10px; }

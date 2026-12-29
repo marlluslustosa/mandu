@@ -31,6 +31,20 @@ describe('análise guiada', () => {
       expect(steps.filter((s) => s.stuck).length).toBe(key.startsWith('model:') && !/pls|formative|moderation|higher|ipma/.test(key) ? 1 : 0)
     }
   })
+  it.each(['sheet', 'diagram'] as const)('na aparência %s, cada análise aponta um caminho que existe nos menus dela', (look) => {
+    for (const key of keys) for (const lang of ['pt', 'en'] as const) for (const recipe of [undefined, ...recipes[key]]) {
+      const steps = guideSteps(guide(key, recipe), { ...scene, look }, translator(lang))
+      const paths = steps.filter((s) => s.target === 'menu')
+      // No diagrama, o PLS-SEM e o que se faz no desenho terminam no botão Calcular, que está à vista.
+      expect(paths, key).toHaveLength(look === 'diagram' && /pls|formative|moderation|higher|ipma/.test(key) ? 0 : 1)
+      for (const { path, text } of paths) {
+        expect(path!.at).toHaveLength(path!.names.length)
+        for (const n of path!.names) expect(text, key).toContain(n.replace(/…$/, ''))
+      }
+      expect(steps.map((s) => s.target)).not.toContain('more')
+      expect(steps.map((s) => s.target)).not.toContain('other')
+    }
+  })
   it('no exemplo, o guia pede tudo o que a receita preenche: a conta é a mesma', () => {
     for (const key of keys) for (const recipe of recipes[key]) {
       const ids = guideSteps(guide(key, recipe), scene, pt).map((s) => s.id)

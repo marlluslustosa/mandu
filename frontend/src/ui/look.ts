@@ -19,6 +19,9 @@ export const describeLook = (look: Look, t: T): { name: string; about: string } 
   diagram: { name: 'SmartPLS-like', about: t('Botões grandes em cima, círculos azuis e indicadores amarelos', 'Large buttons at the top, blue circles and yellow indicators') },
 })[look]
 
+/** Na planilha, a tela de dados começa pelos valores. */
+export const firstTab = (look: Look) => (look === 'sheet' ? 'rows' as const : 'stats' as const)
+
 const KEY = 'plsweb.look'
 const isLook = (v: unknown): v is Look => lookIds.includes(v as Look)
 const saved = localStore.get(KEY)
@@ -30,10 +33,10 @@ const paint = (look: Look) => {
 export const useLook = create<{ look: Look; setLook(l: Look): void }>((set) => ({
   look: isLook(saved) ? saved : 'mandu',
   setLook: (look) => {
+    const before = useLook.getState().look
     localStore.set(KEY, look)
     paint(look)
-    // Na planilha, a tela de dados começa pelos valores.
-    if (look === 'sheet') useUi.getState().set({ dataTab: 'rows' })
+    if ((look === 'sheet') !== (before === 'sheet')) useUi.getState().set({ dataTab: firstTab(look) })
     set({ look })
   },
 }))

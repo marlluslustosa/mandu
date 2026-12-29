@@ -8,6 +8,7 @@ import { useAnalysis, useResults } from '../state/analysis.ts'
 import { useModel, useProject } from '../state/project.ts'
 import { useUi, type DialogId } from '../state/ui.ts'
 import { useIssues } from '../ui/CalculateButton.tsx'
+import { useLook } from '../ui/look.ts'
 import { storedOf } from './keep.ts'
 import { planOf } from './plan.ts'
 import { guideMine, resultsOf } from './start.ts'
@@ -20,12 +21,14 @@ const WITH: DialogId['id'][] = ['import', 'data-more', 'data-analysis', 'more', 
 const seen = (e: Element) => ('checkVisibility' in e ? e.checkVisibility() : (e as Element).getClientRects().length > 0 && !(e as Element).closest('details:not([open]) > :not(summary)'))
 const locate = (s: GuideStep) => {
   if (!s.target) return null
-  for (const q of targets[s.target]) for (const e of document.querySelectorAll(q.replaceAll('{}', s.on ?? ''))) if (seen(e)) return e
+  // Num menu, vale o item; se ainda não abriu, o submenu e, antes dele, o nome na barra.
+  const on = s.path ? [...s.path.at].reverse() : [s.on ?? '']
+  for (const q of targets[s.target]) for (const o of on) for (const e of document.querySelectorAll(q.replaceAll('{}', o))) if (seen(e)) return e
   return null
 }
 /** Marca na tela o lugar de que o passo fala. O alvo pode surgir depois, como um item de menu, e por isso é procurado de novo. */
 function useHighlight(step: GuideStep | undefined) {
-  const id = step && `${step.id}${step.target}${step.on}`
+  const id = step && `${step.id}${step.target}${step.on}${step.path?.at.at(-1)}`
   const now = useRef(step)
   useEffect(() => { now.current = step })
   useEffect(() => {
@@ -47,7 +50,8 @@ function useHighlight(step: GuideStep | undefined) {
 
 function Panel({ form, inside }: { form?: GuideForm; inside?: boolean }) {
   const { t } = useT()
-  const { set, view, section, dialog, selection } = useUi()
+  const { set, view, dataTab, section, dialog, selection } = useUi()
+  const look = useLook((s) => s.look)
   const g = useUi((s) => s.guide)!
   const project = useProject((s) => s.project)
   const model = useModel() ?? null
@@ -57,7 +61,7 @@ function Panel({ form, inside }: { form?: GuideForm; inside?: boolean }) {
   const fits = useFits()
   const id = idOf(g.key)
   const data = g.key.startsWith('data:')
-  const steps = guideSteps(g, { revision: project?.dataset?.revision, model, view, section, dialog, selection, busy, error, results: resultsOf(g.key, project, results), fits: data || fits(id) }, t, form)
+  const steps = guideSteps(g, { revision: project?.dataset?.revision, model, look, view, rows: dataTab === 'rows', section, dialog, selection, busy, error, results: resultsOf(g.key, project, results), fits: data || fits(id) }, t, form)
   const at = steps.findIndex((s) => !s.done)
   const step: GuideStep | undefined = steps[at]
   // A pessoa abriu a janela de outra análise: o guia pode seguir com ela.

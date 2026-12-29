@@ -6,6 +6,8 @@ import type { Model } from '../model/types.ts'
 import { dataDefinition } from '../stats/index.ts'
 import type { DataAnalysisId } from '../stats/compute.ts'
 import type { DialogId, View } from '../state/ui.ts'
+import type { Look } from '../ui/look.ts'
+import { pathTo, sayPath, type MenuPath, type Named } from '../ui/menus.ts'
 
 /** Uma análise guiada em andamento. */
 export interface Guide {
@@ -26,6 +28,10 @@ export interface Scene {
   revision?: string
   model: Model | null
   view: View
+  /** Aparência em uso: cada uma tem os menus em um lugar. */
+  look?: Look
+  /** A tela de dados mostra os casos, e não a lista de variáveis. */
+  rows?: boolean
   section: string
   dialog: DialogId | null
   selection: string[]
@@ -81,6 +87,7 @@ export const targets = {
   export: ['[data-tour="analysis-report"]', '[data-tour="export"]'],
   write: ['.modal > footer'],
   size: ['.modal .sample-size'],
+  menu: ['[data-menu="{}"]'],
 } as const
 export type Target = keyof typeof targets
 
@@ -91,6 +98,8 @@ export interface GuideStep {
   target?: Target
   /** Que item do alvo: uma análise, um campo ou uma parte do relatório. */
   on?: string
+  /** Caminho no menu, quando o alvo é um item dele. */
+  path?: MenuPath
   done: boolean
   /** A própria pessoa diz que terminou de ler ou de escolher. */
   manual?: boolean
@@ -133,6 +142,12 @@ export function guideSteps(g: Guide, s: Scene, t: T, form?: GuideForm): GuideSte
   const at = s.dialog
   const right = !!at && (data ? at.id === 'data-analysis' && at.analysis === id : at.id === id || (at.id === 'analysis' && at.analysis === id))
   const under = right || s.busy || ran
+  const look = s.look ?? 'mandu'
+  // Na aparência original, os passos vão pelos botões; nas outras, pelos menus que elas imitam.
+  const inMenu = (item: Named) => (look === 'mandu' ? null : pathTo(look, t, item))
+  const way = (p: MenuPath) => sayPath(p, t)
+  /** O nome que está no menu, para a pessoa reconhecer o item. */
+  const called = (p: MenuPath) => { const name = p.names.at(-1)!.replace(/…$/, ''); return t(`Abra ${name}`, `Open ${name}`) }
   const out: GuideStep[] = []
   const add = (x: Omit<GuideStep, 'done'> & { done?: boolean }) => out.push({ ...x, done: x.done ?? (read(x.id) || ran) })
 
@@ -144,14 +159,24 @@ export function guideSteps(g: Guide, s: Scene, t: T, form?: GuideForm): GuideSte
   })
   if (data || !g.recipe) add({
     id: 'look', target: 'data', manual: true, done: read('look') || under || (data ? at?.id === 'data-more' : !!s.model?.constructs.length), title: t('Conheça os dados', 'Get to know the data'),
-    text: g.recipe
+    text: s.rows && s.view === 'data' ? (g.recipe
+      ? t('Cada coluna desta tabela é uma pergunta ou medida, e cada linha é um caso. Veja os nomes no alto: são eles que você vai escolher daqui a pouco.', 'Each column of this table is a question or measure, and each row is a case. Look at the names at the top: you will choose among them shortly.')
+      : look === 'sheet'
+        ? t('Confira se as colunas chegaram certas. Na aba Exibição de variáveis, embaixo, veja se o mínimo e o máximo respeitam a escala da pergunta.', 'Check that the columns arrived right. In the Variable view tab, at the bottom, see whether the minimum and maximum match the scale of the question.')
+        : t('Confira se as colunas chegaram certas. Na aba Estatísticas, veja se o mínimo e o máximo respeitam a escala da pergunta.', 'Check that the columns arrived right. In the Statistics tab, see whether the minimum and maximum match the scale of the question.'))
+      : g.recipe
       ? t('Cada linha desta tabela é uma coluna dos dados. Veja os nomes: são eles que você vai escolher daqui a pouco.', 'Each row of this table is a column of the data. Look at the names: you will choose among them shortly.')
       : t('Confira se as colunas chegaram certas e se o mínimo e o máximo respeitam a escala da pergunta.', 'Check that the columns arrived right and that the minimum and maximum match the scale of the question.'),
   })
 
   if (data) {
-    add({ id: 'open', target: 'other', done: at?.id === 'data-more' || under, title: t('Abra Outras análises', 'Open Other analyses'), text: t('Fica no alto da aba Dados. É ali que estão todas as análises que só precisam das colunas.', 'It is at the top of the Data tab. All the analyses that only need the columns are there.') })
-    add({ id: 'pick', target: 'card', on: id, done: under, title: t(`Escolha “${d.question}”`, `Choose “${d.question}”`), text: t(`Abra o tema em destaque e clique na pergunta. O nome técnico é ${d.name}.`, `Open the highlighted topic and click the question. The technical name is ${d.name}.`) })
+    const own = inMenu(g.key)
+    const list = own ? null : inMenu('dataMore')
+    if (own) add({ id: 'open', target: 'menu', path: own, done: at?.id === 'data-more' || under, title: called(own), text: t(`${way(own)}. Responde à pergunta “${d.question}”`, `${way(own)}. It answers the question “${d.question}”`) })
+    else if (list) add({ id: 'open', target: 'menu', path: list, done: at?.id === 'data-more' || under, title: t('Abra Outras análises', 'Open Other analyses'), text: t(`${way(list)}. É ali que estão todas as análises que só precisam das colunas.`, `${way(list)}. All the analyses that only need the columns are there.`) })
+    else add({ id: 'open', target: 'other', done: at?.id === 'data-more' || under, title: t('Abra Outras análises', 'Open Other analyses'), text: t('Fica no alto da aba Dados. É ali que estão todas as análises que só precisam das colunas.', 'It is at the top of the Data tab. All the analyses that only need the columns are there.') })
+    // Quem abriu a lista pelo botão escolhe nela.
+    if (!own || at?.id === 'data-more') add({ id: 'pick', target: 'card', on: id, done: under, title: t(`Escolha “${d.question}”`, `Choose “${d.question}”`), text: t(`Abra o tema em destaque e clique na pergunta. O nome técnico é ${d.name}.`, `Open the highlighted topic and click the question. The technical name is ${d.name}.`) })
     for (const r of guidedRoles(g, t)) {
       const f = form?.fields.find((x) => x.key === r.key)
       add({ id: `field:${r.key}`, target: 'field', on: r.key, manual: true, ...(s.busy ? { done: true } : {}), title: f?.title ?? r.label, text: f?.text ?? r.hint, blocked: !f?.ok, ...(f ? { field: f } : {}) })
@@ -212,15 +237,20 @@ export function guideSteps(g: Guide, s: Scene, t: T, form?: GuideForm): GuideSte
     }
     if (!g.recipe) add({ id: 'complete', target: 'properties', done: (!!s.model?.paths.length && !s.error) || under, title: t('Complete o modelo', 'Complete the model'), text: s.error ? t(`Falta resolver: ${s.error}`, `To fix: ${s.error}`) : t('Confira se cada conceito tem perguntas e se todos estão ligados.', 'Check that every concept has questions and that all are linked.') })
     if (view) {
-      add({ id: 'calculate', target: 'calculate', done: ran, title: t('Calcule', 'Calculate'), text: t('Os números já aparecem no desenho. Clique em Calcular para abrir o relatório, com os critérios e o que fazer.', 'The numbers are already on the drawing. Click Calculate to open the report, with the criteria and what to do.') })
+      // No diagrama, o botão Calcular está à vista, como na original.
+      const menu = look === 'sheet' ? inMenu('pls') : null
+      if (menu) add({ id: 'calculate', target: 'menu', path: menu, done: ran, title: t('Calcule', 'Calculate'), text: t(`Os números já aparecem no desenho. ${way(menu)}, para abrir o relatório, com os critérios e o que fazer.`, `The numbers are already on the drawing. ${way(menu)}, to open the report, with the criteria and what to do.`) })
+      else add({ id: 'calculate', target: 'calculate', done: ran, title: t('Calcule', 'Calculate'), text: t('Os números já aparecem no desenho. Clique em Calcular para abrir o relatório, com os critérios e o que fazer.', 'The numbers are already on the drawing. Click Calculate to open the report, with the criteria and what to do.') })
     } else {
       if (!s.fits && !under) add({ id: 'lacks', target: 'drawing', stuck: true, done: false, title: t('Falta algo para esta análise', 'Something is missing for this analysis'), text: lacks(id, t) })
       const menu = id === 'bootstrap' || id === 'predict' ? id : 'more'
-      add({
+      const own = inMenu(id === 'bootstrap' || id === 'predict' || id === 'sample' ? id : g.key)
+      if (own) add({ id: 'menu', target: 'menu', path: own, done: at?.id === 'more' || under, title: called(own), text: t(`${way(own)}. Responde à pergunta “${d.question}”`, `${way(own)}. It answers the question “${d.question}”`) })
+      else add({
         id: 'menu', target: menu, done: at?.id === 'more' || under, title: menu === 'more' ? t('Abra Mais análises', 'Open More analyses') : t(`Abra ${d.name}`, `Open ${d.name}`),
         text: menu === 'more' ? t('Clique na setinha ao lado de Calcular e escolha Mais análises.', 'Click the small arrow next to Calculate and choose More analyses.') : t(`Clique na setinha ao lado de Calcular e escolha ${d.name}.`, `Click the small arrow next to Calculate and choose ${d.name}.`),
       })
-      if (menu === 'more') add({ id: 'pick', target: 'card', on: id, done: under, title: t(`Escolha “${d.question}”`, `Choose “${d.question}”`), text: t(`O nome técnico é ${d.name}.`, `The technical name is ${d.name}.`) })
+      if (own ? at?.id === 'more' : menu === 'more') add({ id: 'pick', target: 'card', on: id, done: under, title: t(`Escolha “${d.question}”`, `Choose “${d.question}”`), text: t(`O nome técnico é ${d.name}.`, `The technical name is ${d.name}.`) })
       if (id === 'sample') add({ id: 'size', target: 'size', manual: true, done: ran, title: t('Leia o tamanho da amostra', 'Read the sample size'), text: t('Mude o menor efeito que importa para você e veja o número de respondentes. Quanto menor o efeito, mais gente é preciso.', 'Change the smallest effect that matters to you and see the number of respondents. The smaller the effect, the more people are needed.') })
       else if (ASKS[id as AnalysisId]) {
         const f = form?.fields[0]

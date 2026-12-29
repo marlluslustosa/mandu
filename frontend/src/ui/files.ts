@@ -5,6 +5,7 @@ import { uid } from '../model/types.ts'
 import { loadProject, parseProjectFile } from '../state/storage.ts'
 import { useProject, type Project } from '../state/project.ts'
 import { firstScreen, useUi } from '../state/ui.ts'
+import { firstTab, useLook } from './look.ts'
 
 export const safeName = (s: string) => s.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'mandu'
 
@@ -55,5 +56,5 @@ export function openProjectFile(t: T): void {
 export function openProject({ screen, ...project }: Project, how: How): void {
   useProject.getState().open(project)
   recordOpen(how)
-  useUi.setState({ ...firstScreen, ...screen, tutorial: null, guide: null, dialog: null, selection: [], tool: 'select', connectFrom: null })
+  useUi.setState({ ...firstScreen, dataTab: firstTab(useLook.getState().look), ...screen, tutorial: null, guide: null, dialog: null, selection: [], tool: 'select', connectFrom: null })
 }

@@ -1,4 +1,5 @@
 import type { Key } from '../data/recipes.ts'
+import { describe } from '../dialogs/topics.ts'
 import type { T } from '../i18n.ts'
 import type { CommandId } from './commands.ts'
 import type { Look } from './look.ts'
@@ -96,3 +97,54 @@ const diagram = (t: T): Menu[] => [
 /** Sem projeto aberto só cabe a ajuda: os outros menus não teriam sobre o que agir. */
 export const menusOf = (look: Look, t: T, open: boolean): Menu[] =>
   [...(open ? { mandu, sheet, diagram }[look](t) : []), helpMenu(t, look)]
+
+/** Comandos que a análise guiada também cita pelo nome. */
+export const commandLabels = (t: T) => ({
+  pls: t('Algoritmo PLS-SEM', 'PLS-SEM algorithm'),
+  bootstrap: 'Bootstrapping…',
+  predict: 'PLSpredict…',
+  sample: t('Tamanho da amostra…', 'Sample size…'),
+  dataMore: t('Outras análises, só com os dados…', 'Other analyses, data only…'),
+})
+export type Named = Key | keyof ReturnType<typeof commandLabels>
+
+/** Nomes que quem usa o menu Analisar procura; as outras análises ficam com o nome da ferramenta. */
+const known = (t: T): Partial<Record<Key, string>> => ({
+  'data:compare': t('Teste t e ANOVA', 't-test and ANOVA'),
+  'data:repeated': t('Amostras emparelhadas e medidas repetidas', 'Paired samples and repeated measures'),
+  'data:items': t('Teoria de resposta ao item', 'Item response theory'),
+  'data:survival': t('Análise de sobrevivência', 'Survival analysis'),
+  'data:types': t('Classes e perfis latentes', 'Latent classes and profiles'),
+  'data:multilevel': t('Modelos multinível', 'Multilevel models'),
+  'model:invariance': t('Permutação e invariância (MICOM)', 'Permutation and invariance (MICOM)'),
+  'model:groups': t('Análise multigrupo (MGA)', 'Multigroup analysis (MGA)'),
+  'model:cbsem': 'CB-SEM',
+})
+export const analysisLabel = (key: Key, t: T) => `${known(t)[key] ?? describe(key, t).name}…`
+
+/** O caminho em uma frase, sem o ponto. */
+export function sayPath(p: MenuPath, t: T): string {
+  const [first, ...rest] = p.names
+  const last = rest.pop()!.replace(/…$/, '')
+  const middle = rest.map((n) => t(`, depois em ${n}`, `, then ${n}`)).join('')
+  return t(`No alto, clique em ${first}${middle} e escolha ${last}`, `At the top, click ${first}${middle} and choose ${last}`)
+}
+
+/** O caminho até um item: `at` marca cada menu na tela (`data-menu`), do primeiro ao item, e `names` é o que se lê neles. */
+export interface MenuPath { at: string[]; names: string[] }
+export function pathTo(look: Look, t: T, item: Named): MenuPath | null {
+  const walk = (es: Entry[], up: MenuPath): MenuPath | null => {
+    for (const [i, e] of es.entries()) {
+      const at = [...up.at, `${up.at.at(-1)}.${i}`]
+      if (e === item) return { at, names: [...up.names, item.includes(':') ? analysisLabel(item as Key, t) : commandLabels(t)[item as keyof ReturnType<typeof commandLabels>]] }
+      const found = typeof e === 'object' && 'entries' in e ? walk(e.entries, { at, names: [...up.names, e.label] }) : null
+      if (found) return found
+    }
+    return null
+  }
+  for (const [i, m] of menusOf(look, t, true).entries()) {
+    const found = walk(m.entries, { at: [`${i}`], names: [m.label] })
+    if (found) return found
+  }
+  return null
+}
