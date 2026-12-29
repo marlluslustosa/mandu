@@ -99,6 +99,10 @@
     "pt": { "title": "Comparar versões do modelo", "url": "https://videos-mandu.marllus.com/pt/versions.mp4", "duration": "4:15" },
     "en": { "title": "Compare versions of the model", "url": "https://videos-mandu.marllus.com/en/versions.mp4", "duration": "3:39" }
   },
+  "tidy": {
+    "pt": { "title": "Arrumar os dados", "url": "", "duration": "" },
+    "en": { "title": "Tidy the data", "url": "", "duration": "" }
+  },
   "prepare": {
     "pt": { "title": "Preparar os dados", "url": "https://videos-mandu.marllus.com/pt/prepare.mp4", "duration": "5:32" },
     "en": { "title": "Prepare the data", "url": "https://videos-mandu.marllus.com/en/prepare.mp4", "duration": "4:45" }
