@@ -13,6 +13,7 @@ import { PublishFigure } from './PublishFigure.tsx'
 import { Versions } from './Versions.tsx'
 import { ReplicaDialog, ReplicaFile } from '../replica/Replica.tsx'
 import { Prepare } from './Prepare.tsx'
+import { Tidy } from './Tidy.tsx'
 import { LocalR, RCode, RConsole, Verify } from './RDialogs.tsx'
 import { SampleSize } from './SampleSize.tsx'
 import { BootstrapDialog, PredictDialog, SettingsDialog } from './Runs.tsx'
@@ -26,6 +27,7 @@ export function Dialogs() {
   if (!d) return null
   switch (d.id) {
     case 'import': return <Import />
+    case 'tidy': return <Tidy />
     case 'prepare': return <Prepare task={d.task} />
     case 'model-text': return <ModelText />
     case 'figure': return <PublishFigure />

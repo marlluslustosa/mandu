@@ -32,7 +32,7 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Abra a aba Modelo para desenhar.', en: 'Open the Model tab to draw.' },
     ],
     tips: [
-      { pt: 'As contas precisam de números. Se as respostas vierem em palavras, como as do Google Forms, a importação reconhece a escala, mostra a troca e deixa você desmarcar.', en: 'The calculations need numbers. If the answers come in words, like those from Google Forms, the import recognizes the scale, shows the replacement and lets you uncheck it.' },
+      { pt: 'As contas precisam de números. Se as respostas vierem em palavras, como as do Google Forms, a importação reconhece a escala e mostra o que não combina com ela, para você decidir. Também dá para colar direto do Excel, com Ctrl+V.', en: 'The calculations need numbers. If the answers come in words, like those from Google Forms, the import recognizes the scale and shows what does not match it, for you to decide. You can also paste directly from Excel, with Ctrl+V.' },
       { pt: 'Assimetria ou curtose em excesso além de ±2 indica distribuição distante da normal. O PLS-SEM tolera, mas vale relatar.', en: 'Skewness or excess kurtosis beyond ±2 indicates a distribution far from normal. PLS-SEM tolerates it, but it is worth reporting.' },
       { pt: 'Para trocar o arquivo sem perder o desenho, use Substituir dados. Os nomes das colunas precisam ser os mesmos.', en: 'To change the file without losing the drawing, use Replace data. Column names must be the same.' },
     ],
@@ -221,6 +221,21 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Abra Editar, Comparar versões, ou o botão no fim da lista do Relatório.', en: 'Open Edit, Compare versions, or the button at the end of the Report list.' },
       { pt: 'Escolha as duas versões. A janela mostra o que mudou no desenho e nos números.', en: 'Choose the two versions. The window shows what changed in the drawing and in the numbers.' },
       { pt: 'Quer voltar atrás? Clique em Abrir esta versão: ela vira um novo modelo, e o atual fica na lista.', en: 'Want to go back? Click Open this version: it becomes a new model, and the current one stays in the list.' },
+    ],
+  },
+  tidy: {
+    title: { pt: 'Arrumar os dados', en: 'Tidy the data' },
+    intro: { pt: 'A ferramenta lê cada coluna, diz o que entendeu e pergunta só o que ficou em dúvida.', en: 'The tool reads each column, says what it understood and asks only about what is in doubt.' },
+    steps: [
+      { pt: 'A tela aparece sozinha ao importar. Depois, está em Dados, Arrumar os dados.', en: 'The screen appears by itself on import. Later, it is in Data, Tidy the data.' },
+      { pt: 'Comece pelo que está em “Precisa de você”: erros de digitação, respostas fora da escala e linhas repetidas.', en: 'Start with what is in “Needs you”: typing errors, answers outside the scale and repeated rows.' },
+      { pt: 'Na escala, arraste uma resposta para outro número, ou clique nela e escolha. Dois pontos juntos no mesmo número viram um só.', en: 'On the scale, drag an answer to another number, or click it and choose. Two points on the same number become one.' },
+      { pt: 'Para passar de 5 para 4 pontos, clique em Tirar este ponto no 3. A tela mostra antes quantas respostas ficam em branco.', en: 'To go from 5 to 4 points, click Remove this point on 3. The screen first shows how many answers become blank.' },
+      { pt: 'Abra “Preparo feito” para ver as trocas. Elas também vão para o relatório e para o código R.', en: 'Open “Preparation done” to see the changes. They also go into the report and the R code.' },
+    ],
+    tips: [
+      { pt: 'Ordinal tem ordem (concordo, discordo) e vira número. Categoria não tem (curso, cidade) e serve para comparar grupos.', en: 'Ordinal has an order (agree, disagree) and becomes a number. Category has none (course, city) and is for comparing groups.' },
+      { pt: 'Quem marcou o meio da escala deu uma opinião. O mais indicado é manter o ponto.', en: 'Those who checked the middle of the scale gave an opinion. The best choice is to keep the point.' },
     ],
   },
   prepare: {

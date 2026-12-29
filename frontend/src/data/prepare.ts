@@ -2,6 +2,7 @@ import { emMoments, predictMissing } from '../core/em.ts'
 import { formatNumber, type Lang, type T } from '../i18n.ts'
 import { dataOrigin, uid, type Column, type Dataset, type Prepared } from '../model/types.ts'
 import { valuesOf } from '../stats/columns.ts'
+import { inspect, tidy, type Finding } from './tidy.ts'
 
 /** O que o usuário pediu para fazer com as colunas. */
 export type Recipe =
@@ -50,6 +51,33 @@ function split(d: Dataset, out: Set<number>): Dataset {
   const cases = [...out].sort((a, b) => a - b)
   const part = (inside: boolean) => d.columns.map((c) => ({ ...c, values: c.values.filter((_, r) => out.has(r) !== inside) }) as Column)
   return { ...d, rows: d.rows - cases.length, columns: part(true), excluded: { cases, columns: part(false) } }
+}
+
+/** O que há para arrumar em uma base já aberta, com os casos de fora também. */
+export const inspectData = (d: Dataset): { columns: Column[]; findings: Finding[] } => {
+  const { d: full, out } = whole(d)
+  const apart = new Set((d.prepared ?? []).flatMap((p) => (p.kind === 'split' ? (p.from ?? []) : [])))
+  const findings = inspect(full.columns, d.missingCodes).flatMap((f): Finding[] => {
+    // O que já está na base só sai se a pessoa pedir.
+    if (f.kind === 'out') return [{ ...f, keep: f.columns }]
+    if (f.kind === 'many' && apart.has(f.columns[0])) return [{ ...f, on: false }]
+    if (f.kind !== 'repeated') return [f]
+    const rows = f.rows.filter((i) => !out.has(i))
+    return rows.length ? [{ ...f, rows }] : []
+  })
+  return { columns: full.columns, findings }
+}
+/** Arruma uma base já aberta. As trocas valem também para os casos que estão fora do cálculo. */
+export function tidyData(d: Dataset, findings: Finding[]): Dataset {
+  const { d: full, out } = whole(d)
+  const { columns, prepared, away } = tidy(full.columns, findings)
+  if (!prepared.length) return d
+  return { ...split({ ...full, columns }, new Set([...out, ...away])), revision: `${dataOrigin(d)}~${uid('')}`, prepared: [...(d.prepared ?? []), ...prepared] }
+}
+/** A base que acabou de chegar, com as linhas repetidas fora do cálculo. */
+export const tidyNew = (d: Dataset, findings: Finding[]): Dataset => {
+  const { columns, prepared, away } = tidy(d.columns, findings)
+  return { ...split({ ...d, columns }, new Set(away)), ...(prepared.length ? { prepared } : {}) }
 }
 
 /** Menor e maior resposta destas perguntas. Um valor previsto no preenchimento, como 0,91, não faz parte da escala. */
@@ -193,6 +221,7 @@ export function preparedText(p: Prepared, t: T): string {
   const made = p.made.join(', ')
   const n = formatNumber(p.count, lang, 0)
   const how = p.how ?? ''
+  const shown = how.replace(/ → (?=;|$)/g, t(' → em branco', ' → blank'))
   switch (p.kind) {
     case 'reverse': return t(`Escala invertida: ${from} (${p.made.length === 1 ? 'nova coluna' : 'novas colunas'} ${made}; escala de ${how.replace(';', ' a ')})`, `Reversed scale: ${from} (${p.made.length === 1 ? 'new column' : 'new columns'} ${made}; scale from ${how.replace(';', ' to ')})`)
     case 'combine': return how === 'sum' ? t(`${made}: soma de ${from}`, `${made}: sum of ${from}`) : t(`${made}: média de ${from}, com até metade das respostas em branco`, `${made}: mean of ${from}, with up to half of the answers blank`)
@@ -203,8 +232,21 @@ export function preparedText(p: Prepared, t: T): string {
     case 'drop': return t(`${n} ${p.count === 1 ? 'caso deixado' : 'casos deixados'} de fora, pelo número da linha: ${how}`, `${n} ${p.count === 1 ? 'case' : 'cases'} left out, by row number: ${how}`)
     case 'restore': return t(`${n} ${p.count === 1 ? 'caso' : 'casos'} de volta ao cálculo`, `${n} ${p.count === 1 ? 'case' : 'cases'} back in the calculation`)
     case 'labels': return t(`Texto da pergunta escrito em ${n} ${p.count === 1 ? 'coluna' : 'colunas'}`, `Question text written in ${n} ${p.count === 1 ? 'column' : 'columns'}`)
-    case 'numbers': return t(`Respostas em palavras trocadas por números em ${from} (${how.replace(/ → (?=;|$)/g, ' → em branco')})`, `Answers in words changed to numbers in ${from} (${how.replace(/ → (?=;|$)/g, ' → blank')})`)
+    case 'numbers': return t(`Respostas em palavras trocadas por números em ${from} (${shown})`, `Answers in words changed to numbers in ${from} (${shown})`)
     case 'scores': return t(`Escores dos constructos guardados nas colunas ${made}`, `Construct scores stored in the columns ${made}`)
+    case 'rescale': return t(`Escala refeita em ${from} (${shown})`, `Scale redone in ${from} (${shown})`)
+    case 'units': return t(`Texto em volta dos números retirado em ${from}${how ? ` (${shown})` : ''}`, `Text around the numbers removed in ${from}${how ? ` (${shown})` : ''}`)
+    case 'thousands': return t(`Ponto lido como separador de milhar em ${from}`, `Dot read as the thousands separator in ${from}`)
+    case 'fix': return t(`Grafias da mesma resposta reunidas em ${from} (${shown})`, `Spellings of the same answer merged in ${from} (${shown})`)
+    case 'split': return t(`${from}, com várias respostas na mesma célula, separada em 0 e 1: ${made}`, `${from}, with several answers in the same cell, split into 0 and 1: ${made}`)
+    case 'left': return t(`${p.count === 1 ? 'Coluna deixada' : 'Colunas deixadas'} de fora: ${from}`, `${p.count === 1 ? 'Column' : 'Columns'} left out: ${from}`)
+    case 'frame': return t(`Linhas do arquivo que não são respostas, deixadas de fora: ${how}`, `Rows of the file that are not answers, left out: ${how}`)
     default: return p.kind
   }
+}
+
+/** O preparo como comentário no script do R: o arquivo de dados já vai arrumado. */
+export function preparedNote(d: Dataset | null | undefined, t: T): string {
+  if (!d?.prepared?.length) return ''
+  return [`# ${t('Preparo feito no Mandu. O arquivo de dados já está assim:', 'Preparation done in Mandu. The data file is already like this:')}`, ...d.prepared.map((p) => `# - ${preparedText(p, t).replace(/\s+/g, ' ')}`), '', ''].join('\n')
 }

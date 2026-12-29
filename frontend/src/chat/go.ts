@@ -15,7 +15,7 @@ const anywhere: DialogId['id'][] = ['import', 'examples', 'guide', 'videos', 'he
 
 /** Diz se o botão leva a algum lugar agora; se não, ele não aparece. */
 export function canGo(go: Go, open: boolean, data: boolean): boolean {
-  if ('dialog' in go) return open ? go.dialog.id !== 'prepare' || data : anywhere.includes(go.dialog.id)
+  if ('dialog' in go) return open ? (go.dialog.id !== 'prepare' && go.dialog.id !== 'tidy') || data : anywhere.includes(go.dialog.id)
   if ('act' in go) return open || go.act === 'language' || go.act === 'tutorial' || go.act === 'studio'
   if ('run' in go) return open && (data || !go.run.startsWith('data:'))
   return open

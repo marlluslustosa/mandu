@@ -14,7 +14,7 @@ const helpMenu = (t: T, look: Look): Menu => ({
 })
 
 const mandu = (t: T): Menu[] => [
-  { label: t('Arquivo', 'File'), entries: ['home', 'projects', 'examples', '-', 'import', 'prepare', '-', 'open', 'save'] },
+  { label: t('Arquivo', 'File'), entries: ['home', 'projects', 'examples', '-', 'import', 'tidy', 'prepare', '-', 'open', 'save'] },
   { label: t('Editar', 'Edit'), entries: ['undo', 'redo', '-', 'copy', 'paste', 'selectAll', 'remove', '-', 'fromData', 'modelText', 'versions', 'organize'] },
   { label: t('Calcular', 'Calculate'), entries: ['pls', 'bootstrap', 'predict', 'more', 'dataMore', '-', 'sample', 'settings'] },
   { label: 'R', entries: ['studio', 'rcode', 'console', 'verify', '-', { choice: 'engine' }] },
@@ -30,7 +30,7 @@ const sheet = (t: T): Menu[] => [
   { label: t('Arquivo', 'File'), entries: ['home', 'projects', 'examples', '-', 'import', 'open', '-', 'save'] },
   { label: t('Editar', 'Edit'), entries: ['undo', 'redo', '-', 'copy', 'paste', 'selectAll', 'remove'] },
   { label: t('Exibir', 'View'), entries: ['viewRows', 'viewColumns', 'viewModel', 'viewReport', '-', { choice: 'look' }, '-', { choice: 'language' }] },
-  { label: t('Dados', 'Data'), entries: ['labels', 'cases', '-', 'prepare'] },
+  { label: t('Dados', 'Data'), entries: ['tidy', '-', 'labels', 'cases', '-', 'prepare'] },
   { label: t('Transformar', 'Transform'), entries: ['combine', 'values', 'reverse', '-', 'fill', 'scores'] },
   {
     label: t('Analisar', 'Analyze'),
@@ -76,7 +76,7 @@ const sheet = (t: T): Menu[] => [
 ]
 
 const diagram = (t: T): Menu[] => [
-  { label: t('Arquivo', 'File'), entries: ['home', 'projects', 'examples', '-', 'import', 'prepare', '-', 'open', 'save', '-', 'figure', 'svg', 'png'] },
+  { label: t('Arquivo', 'File'), entries: ['home', 'projects', 'examples', '-', 'import', 'tidy', 'prepare', '-', 'open', 'save', '-', 'figure', 'svg', 'png'] },
   { label: t('Editar', 'Edit'), entries: ['undo', 'redo', '-', 'copy', 'paste', 'selectAll', 'remove', '-', 'fromData', 'modelText', 'organize', 'versions'] },
   { label: t('Exibir', 'View'), entries: ['viewRows', 'viewColumns', 'viewModel', 'viewReport'] },
   { label: t('Aparência', 'Appearance'), entries: [{ choice: 'look' }] },

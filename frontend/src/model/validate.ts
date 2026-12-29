@@ -62,7 +62,7 @@ export function validate(model: Model, dataset: Dataset | null, t: T, settings?:
         continue
       }
       if (col.kind === 'text') {
-        add('error', t(`O indicador ${i} contém texto e não pode ser usado.`, `Indicator ${i} contains text and cannot be used.`), c.id)
+        add('error', t(`O indicador ${i} contém texto e não pode ser usado. Troque as palavras por números em Arrumar os dados.`, `Indicator ${i} contains text and cannot be used. Change the words to numbers in Tidy the data.`), c.id)
         continue
       }
       const valid = col.values.filter((v): v is number => !isMissing(v, dataset.missingCodes))

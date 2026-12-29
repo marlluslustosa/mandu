@@ -9,6 +9,7 @@ export type View = Screen['view']
 export type Tool = 'select' | 'construct' | 'connect' | 'note'
 export type DialogId =
   | { id: 'import' }
+  | { id: 'tidy' }
   | { id: 'prepare'; task?: 'reverse' | 'combine' | 'values' | 'fill' | 'cases' | 'labels' | 'scores' }
   | { id: 'model-text' }
   | { id: 'figure' }

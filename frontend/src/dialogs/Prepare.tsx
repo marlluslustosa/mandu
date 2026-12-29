@@ -52,6 +52,7 @@ export function Prepare({ task }: { task?: Task }) {
     return (
       <Modal wide title={t('Preparar os dados', 'Prepare the data')} lead={t('O arquivo original não muda, e Ctrl+Z desfaz.', 'The original file does not change, and Ctrl+Z undoes.')}>
         <ul className="cards">
+          <li><button onClick={() => set({ dialog: { id: 'tidy' } })}><b>{t('As respostas estão em palavras ou desencontradas?', 'Are the answers in words or inconsistent?')}</b><span>{t('Reconhece as escalas, mostra o que não combina e troca palavras por números. Também tira ou junta pontos da escala.', 'Recognizes the scales, shows what does not match and changes words to numbers. It also removes or merges points of the scale.')}</span><span className="card-action">{t('Arrumar os dados', 'Tidy the data')}</span></button></li>
           {tasks(t).filter((x) => x.id !== 'scores' || has).map((x) => (
             <li key={x.id}><button onClick={() => set({ dialog: { id: 'prepare', task: x.id } })}><b>{x.question}</b><span>{x.lead}</span><span className="card-action">{x.name}</span></button></li>
           ))}

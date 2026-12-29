@@ -7,18 +7,28 @@ export interface WordScale {
   levels: [answer: string, value: number | null][]
   /** O número já veio escrito na resposta, como em “1 - Discordo totalmente”. */
   given?: true
+  /** Respostas que não combinam com a escala: quem decide é a pessoa. Não estão em `levels`. */
+  doubts?: Doubt[]
+}
+export interface Doubt {
+  answer: string
+  count: number
+  /** Resposta da escala que parece ser a mesma, com erro de digitação. */
+  like?: string
+  /** Respostas vizinhas, quando a dúvida é entre elas. */
+  near?: string[]
 }
 
 /** Mais respostas diferentes do que isto é texto livre; menos, só duas opções, que servem melhor como grupos. */
 const [LEAST, MOST] = [3, 11]
 /** “Satisfeito(a)” e “satisfeito/a” valem “satisfeito”. */
-const plain = (s: string) =>
+export const plain = (s: string) =>
   s.replace(/\((?:a|o)s?\)|(\p{L}{3})\/(?:a|o)s?(?!\p{L})/giu, '$1').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 const only = (s: string) => new RegExp(`^(?:${s})$`)
 const word = (s: string) => new RegExp(`(?:^| )(?:${s})(?= |$)`)
 
-const BLANK = only('(?:eu )?nao sei(?: (?:responder|opinar|dizer|informar|avaliar))?|nao se aplica|nao aplicavel|n a|(?:prefiro|prefere) nao (?:responder|dizer|opinar|informar|declarar)|sem resposta|nao respondeu|nao respondido|(?:i )?(?:don t|do not) know|not applicable|does not apply|prefer not to (?:say|answer|respond)|no answer')
-const MIDDLE = only('(?:nem|nao) .+ nem .+|neither(?: .+ n?or .+)?|(?:neutr[oa]|neutral|indiferente)(?: .+)?|tanto faz|indecis[oa]|undecided|(?:sem|nao tenho) opiniao(?: formada)?|no opinion|medi[oa]|median[oa]|moderad[oa]|intermediari[oa]|medium|moderate|average|igual|nao mudou|ficou igual|(?:about )?(?:the )?same|no change|unchanged')
+export const BLANK = only('(?:eu )?nao sei(?: (?:responder|opinar|dizer|informar|avaliar))?|nao se aplica|nao aplicavel|n a|(?:prefiro|prefere) nao (?:responder|dizer|opinar|informar|declarar)|sem resposta|nao respondeu|nao respondido|(?:i )?(?:don t|do not) know|not applicable|does not apply|prefer not to (?:say|answer|respond)|no answer')
+const MIDDLE = only('(?:nem|nao) .+ nem .+|nem (?:concordo|discordo)|neither(?: .+ n?or .+)?|(?:neutr[oa]|neutral|indiferente)(?: .+)?|tanto faz|indecis[oa]|undecided|(?:sem|nao tenho) opiniao(?: formada)?|no opinion|medi[oa]|median[oa]|moderad[oa]|intermediari[oa]|medium|moderate|average|igual|nao mudou|ficou igual|(?:about )?(?:the )?same|no change|unchanged')
 
 /** Palavras de quantidade, com o lugar de cada uma. As três primeiras faixas ficam abaixo do meio: “nada satisfeito”. */
 const [NONE, LITTLE, FEW, PLAIN] = [-1.5, -1, -0.5, 2]
@@ -148,7 +158,7 @@ function places(r: Read[]): number[] {
   return [...ranks].sort((a, b) => a - b)
 }
 
-interface Seen { name: string; read: Read; counts: Map<number, number>; total: number }
+interface Seen { name: string; read: Read; counts: Map<number, number>; total: number; doubts: Doubt[] }
 
 /** Na mesma base, uma escala de 5 e outra de 7 respostas usam as mesmas palavras; cada uma tem os seus números. */
 function apart(list: Seen[]): Seen[][] {
@@ -161,10 +171,99 @@ function apart(list: Seen[]): Seen[][] {
     const others = list.filter((x) => !own.includes(x))
     const share = others.reduce((s, x) => s + lacking.reduce((n, v) => n + (x.counts.get(v) ?? 0), 0), 0) / others.reduce((s, x) => s + x.total, 0)
     // Três perguntas sem uma só resposta que as outras têm de sobra: não foi acaso, a opção não existia.
-    if (lacking.length && own.length >= 3 && own.reduce((s, x) => s + x.total, 0) * Math.log1p(-share) < Math.log(1e-6)) alone.push(own)
+    // Duas bastam quando a escala delas já está completa dos dois lados.
+    const own2 = [...ranksOf(own.map((x) => x.read))]
+    const enough = own.length >= 3 || (own2.length > 3 && own.every((x) => x.read.mirrored) && own2.every((v) => own2.includes(-v)))
+    if (lacking.length && enough && own.reduce((s, x) => s + x.total, 0) * Math.log1p(-share) < Math.log(1e-6)) alone.push(own)
     else together.push(...own)
   }
   return [...(together.length ? [together] : []), ...alone]
+}
+
+/** Quantas letras trocar, pôr, tirar ou inverter com a vizinha para uma palavra virar a outra. */
+export function distance(a: string, b: string): number {
+  let last: number[] = []
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i]
+    for (let j = 1; j <= b.length; j++) {
+      const swap = i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1] ? last[j - 2] + 1 : Infinity
+      next.push(Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1), swap))
+    }
+    last = row
+    row = next
+  }
+  return row[b.length]
+}
+/** A parecida com esta por erro de digitação; nada quando duas servem igualmente. */
+export function typoOf(answer: string, others: string[]): string | undefined {
+  const a = plain(answer)
+  if (a.length < 4) return undefined
+  const by = others.map((o) => ({ o, d: distance(a, plain(o)) })).filter((x) => x.d > 0 && x.d <= (a.length > 7 ? 2 : 1)).sort((x, y) => x.d - y.d)
+  // “Turma 1” e “Turma 2” não são erro de digitação.
+  if (!by.length || a.replace(/\D/g, '') !== plain(by[0].o).replace(/\D/g, '')) return undefined
+  return by.length > 1 && by[1].d === by[0].d && plain(by[1].o) !== plain(by[0].o) ? undefined : by[0].o
+}
+
+const FILLER = /(?:^| )(?:eu|estou|sou|fico|sinto|me|e|i|am|sim|yes|com|isso|it|is)(?= |$)/g
+/** Todas as palavras da resposta são de escala. O que sobra pode ser erro de digitação. */
+function whole(answer: string, family = ''): boolean {
+  const text = plain(answer)
+  if (BLANK.test(text) || MIDDLE.test(text) || LADDERS.some((l) => l.some((s) => s.test(text)))) return true
+  let rest = text
+  for (const { is } of AMOUNTS) if (is.test(rest)) { rest = rest.replace(is, ' ').trim(); break }
+  for (const { up, down } of PAIRS) if (down.test(rest) || up.test(rest)) { rest = rest.replace(down, ' ').replace(up, ' '); break }
+  rest = rest.replace(FILLER, ' ').replace(/ +/g, ' ').trim()
+  return !rest || (family.startsWith('só ') && rest === family.slice(3))
+}
+
+/** Lê uma coluna separando as poucas respostas que não combinam com as outras. */
+function readMost(times: Map<string, number>): { read: Read; doubts: Doubt[] } | null {
+  const all = [...times.keys()]
+  const total = [...times.values()].reduce((a, b) => a + b, 0)
+  const rare = (a: string) => { const n = times.get(a)!; return n <= total * 0.05 || (n <= 2 && total >= 20) }
+  const full = read(all)
+  const odd = (a: string) => rare(a) && (numbered(a)?.rest === '' ? full?.family !== 'número' : !whole(a, full?.family))
+  let strange = all.filter(odd)
+  if (full) {
+    const fine = all.filter((a) => !strange.includes(a))
+    strange = strange.filter((a) => typoOf(a, fine))
+    if (!strange.length) return { read: full, doubts: [] }
+  }
+  if (!strange.length || strange.reduce((n, a) => n + times.get(a)!, 0) > total * 0.15) return full && { read: full, doubts: [] }
+  const rest = all.filter((a) => !strange.includes(a))
+  const core = read(rest)
+  if (!core || rest.length > MOST) return full && { read: full, doubts: [] }
+  return { read: core, doubts: strange.map((answer) => { const like = typoOf(answer, rest); return { answer, count: times.get(answer)!, ...(like ? { like } : {}) } }) }
+}
+
+/** Uma resposta que quase ninguém deu e não tem par do outro lado, em uma escala completa sem ela, como “concordo” entre “parcialmente” e “totalmente”. */
+function suspend(list: Seen[]): Seen[] {
+  if (!list.every((x) => x.read.mirrored)) return list
+  const counts = new Map<number, number>()
+  for (const x of list) for (const [rank, n] of x.counts) counts.set(rank, (counts.get(rank) ?? 0) + n)
+  const total = [...counts.values()].reduce((a, b) => a + b, 0)
+  const lone = [...counts].filter(([rank, n]) => rank && !counts.has(-rank) && total >= 20 && (n <= total * 0.02 || n <= 2)).map(([rank]) => rank)
+  const rest = [...counts.keys()].filter((v) => !lone.includes(v)).sort((a, b) => a - b)
+  if (!lone.length || rest.length < 4 || !rest.every((v) => rest.includes(-v))) return list
+  const at = (rank: number) => list.flatMap((x) => [...x.read.ranks]).find(([, v]) => v === rank)?.[0]
+  return list.map((x) => {
+    const out = [...x.read.ranks].filter(([, v]) => v !== null && lone.includes(v))
+    if (!out.length) return x
+    const ranks = new Map([...x.read.ranks].filter(([, v]) => v === null || !lone.includes(v)))
+    const kept = new Map([...x.counts].filter(([v]) => !lone.includes(v)))
+    return {
+      ...x, read: { ...x.read, ranks }, counts: kept, total: [...kept.values()].reduce((a, b) => a + b, 0),
+      doubts: [...x.doubts, ...out.map(([answer, v]) => ({ answer, count: x.counts.get(v!)!, near: [rest.findLast((r) => r < v!), rest.find((r) => r > v!)].flatMap((r) => (r === undefined ? [] : (at(r) ?? []))) }))],
+    }
+  })
+}
+
+/** Quantas vezes cada resposta aparece; nulo quando são respostas diferentes demais. */
+export function tally(values: (string | number | null)[], most = Infinity): Map<string, number> | null {
+  const times = new Map<string, number>()
+  for (const v of values) if (v !== null) { const k = String(v); times.set(k, (times.get(k) ?? 0) + 1); if (times.size > most) return null }
+  return times
 }
 
 /** Escalas respondidas em palavras, como as do Google Forms. */
@@ -172,21 +271,23 @@ export function wordScales(columns: Column[]): WordScale[] {
   const groups = new Map<string, Seen[]>()
   for (const c of columns) {
     if (c.kind !== 'text') continue
-    const times = new Map<string, number>()
-    for (const v of c.values) if (v !== null) { times.set(v, (times.get(v) ?? 0) + 1); if (times.size > MOST) break }
-    if (times.size < 2 || times.size > MOST) continue
-    const r = read([...times.keys()])
-    if (!r) continue
+    const times = tally(c.values, MOST + 14)
+    if (!times || times.size < 2) continue
+    const most = readMost(times)
+    if (!most || most.read.ranks.size > MOST) continue
+    const { read: r, doubts } = most
     const counts = new Map<number, number>()
     for (const [answer, rank] of r.ranks) if (rank !== null) counts.set(rank, (counts.get(rank) ?? 0) + times.get(answer)!)
-    groups.set(r.family, [...(groups.get(r.family) ?? []), { name: c.name, read: r, counts, total: [...counts.values()].reduce((a, b) => a + b, 0) }])
+    groups.set(r.family, [...(groups.get(r.family) ?? []), { name: c.name, read: r, counts, total: [...counts.values()].reduce((a, b) => a + b, 0), doubts }])
   }
-  return [...groups].flatMap(([family, all]) => (family === 'número' ? [all] : apart(all)).flatMap((list): WordScale[] => {
+  return [...groups].flatMap(([family, all]) => (family === 'número' ? [all] : apart(suspend(all))).flatMap((list): WordScale[] => {
     if (ranksOf(list.map((x) => x.read)).size < LEAST) return []
     const given = family === 'número'
     const at = given ? [] : places(list.map((x) => x.read))
     const levels = new Map(list.flatMap((x) => [...x.read.ranks].map(([answer, rank]) => [answer, rank === null || given ? rank : at.indexOf(rank) + 1] as const)))
-    return [{ columns: list.map((x) => x.name), levels: [...levels].sort(([, a], [, b]) => (a ?? Infinity) - (b ?? Infinity)), ...(given ? { given } : {}) }]
+    const doubts = new Map<string, Doubt>()
+    for (const d of list.flatMap((x) => x.doubts)) if (!levels.has(d.answer)) doubts.set(d.answer, { ...d, count: d.count + (doubts.get(d.answer)?.count ?? 0) })
+    return [{ columns: list.map((x) => x.name), levels: [...levels].sort(([, a], [, b]) => (a ?? Infinity) - (b ?? Infinity)), ...(given ? { given } : {}), ...(doubts.size ? { doubts: [...doubts.values()] } : {}) }]
   }))
 }
 

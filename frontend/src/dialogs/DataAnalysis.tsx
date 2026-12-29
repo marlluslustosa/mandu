@@ -1,3 +1,4 @@
+import { Lightbulb } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { prefill, readyFor } from '../data/prefill.ts'
 import { useT, type T } from '../i18n.ts'
@@ -5,6 +6,7 @@ import type { Dataset } from '../model/types.ts'
 import { useModel, useProject } from '../state/project.ts'
 import { runData } from '../state/dataRuns.ts'
 import { useUi } from '../state/ui.ts'
+import { advise } from '../stats/advice.ts'
 import { levelsOf } from '../stats/columns.ts'
 import type { DataAnalysisId } from '../stats/compute.ts'
 import { dataDefinition, fits, runSection, type Choice, type Role } from '../stats/index.ts'
@@ -144,6 +146,14 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
         {d.roles.filter((r) => !r.more).map(field)}
         {d.choices?.filter((c) => c.when?.(o)).map(choice)}
         {plan ? <p className="notice" aria-live="polite">{plan.text}</p> : null}
+        {advise(id, d.roles, o, dataset, t).map((a) => (
+          <p key={a.id} className="advice-type" aria-live="polite"><Lightbulb />
+            <span>{a.text}{' '}
+              {a.act === 'tidy' ? <button className="link" onClick={() => set({ dialog: { id: 'tidy' } })}>{t('Arrumar os dados', 'Tidy the data')}</button>
+                : a.act === 'spearman' ? <button className="link" onClick={() => setO({ ...o, method: 'spearman' })}>{t('Usar Spearman', 'Use Spearman')}</button> : null}
+            </span>
+          </p>
+        ))}
         {d.fields.length || d.choices?.some((c) => !c.when) || codes.length || d.roles.some((r) => r.more) ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>
           {d.choices?.filter((c) => !c.when).map(choice)}
           {d.roles.filter((r) => r.more).map(field)}

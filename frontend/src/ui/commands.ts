@@ -41,6 +41,7 @@ export function useCommands() {
     projects: { label: t('Meus projetos…', 'My projects…'), run: () => set({ dialog: { id: 'projects' } }) },
     examples: { label: t('Abrir exemplo…', 'Open example…'), run: () => set({ dialog: { id: 'examples' } }) },
     import: { label: data ? t('Substituir dados…', 'Replace data…') : t('Importar dados…', 'Import data…'), run: () => set({ dialog: { id: 'import' } }) },
+    tidy: { label: t('Arrumar os dados…', 'Tidy the data…'), run: () => set({ dialog: { id: 'tidy' } }), disabled: !data || !!project.dataset?.matrix },
     prepare: { label: t('Preparar os dados…', 'Prepare the data…'), run: () => set({ dialog: { id: 'prepare' } }), disabled: !data },
     open: { label: t('Abrir arquivo .mandu…', 'Open .mandu file…'), run: () => openProjectFile(t) },
     save: { label: t('Salvar arquivo .mandu', 'Save .mandu file'), run: () => exportProject(), keys: 'Ctrl S' },

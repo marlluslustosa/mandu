@@ -14,7 +14,7 @@ export function Modal({
   lead?: ReactNode
   children: ReactNode
   footer?: ReactNode
-  wide?: boolean
+  wide?: boolean | 'full'
   onClose?: () => void
   /** O que a janela pede, para a análise guiada acompanhar. */
   form?: GuideForm
@@ -29,7 +29,7 @@ export function Modal({
     <Dialog.Root open onOpenChange={(open) => !open && close()}>
       <Dialog.Portal>
         <Dialog.Overlay className="overlay" />
-        <Dialog.Content className={`modal ${wide ? 'wide' : ''}`} {...(lead ? {} : { 'aria-describedby': undefined })}>
+        <Dialog.Content className={`modal ${wide ? 'wide' : ''} ${wide === 'full' ? 'full' : ''}`} {...(lead ? {} : { 'aria-describedby': undefined })}>
           <header>
             <Dialog.Title>{title}</Dialog.Title>
             <Dialog.Close className="tool icon" aria-label={t('Fechar', 'Close')}><X /></Dialog.Close>

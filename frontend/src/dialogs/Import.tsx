@@ -1,19 +1,21 @@
-import { Upload } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { ClipboardPaste, Upload } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { recordOpen } from '../audit/record.ts'
 import { dataSheet, guessMissingCodes, parseCodes, readFile, toTable, type Sheet, type Table } from '../data/import.ts'
 import { casesFrom, readMatrix } from '../data/matrix.ts'
-import { toNumbers, wordScales, wordsReplaced } from '../data/scales.ts'
+import { tidyNew } from '../data/prepare.ts'
+import { asks, inspect, tidy } from '../data/tidy.ts'
 import { formatNumber, useT } from '../i18n.ts'
-import { uid } from '../model/types.ts'
-import { brief, LONG_NAME } from '../report/brief.ts'
+import { uid, type Column, type Dataset } from '../model/types.ts'
 import { newProject, useProject } from '../state/project.ts'
+import { brief } from '../report/brief.ts'
 import { useUi } from '../state/ui.ts'
 import { Modal } from '../ui/Modal.tsx'
 import { Name } from '../ui/Name.tsx'
+import { TidyEditor, useTidying } from './TidyEditor.tsx'
 
 export function Import() {
-  const { t, lang } = useT()
+  const { t } = useT()
   const { project, open, setDataset } = useProject()
   const { set, toast } = useUi()
   const input = useRef<HTMLInputElement>(null)
@@ -21,8 +23,9 @@ export function Import() {
   const [sheets, setSheets] = useState<Sheet[]>([])
   const [table, setTable] = useState<Table | null>(null)
   const [codes, setCodes] = useState('')
-  /** Escalas em palavras que a pessoa preferiu deixar como vieram. */
-  const [asWords, setAsWords] = useState<number[]>([])
+  const work = useTidying(() => [])
+  /** Muda a cada tabela lida, para a tela de arrumar recomeçar. */
+  const [turn, setTurn] = useState(0)
   const [cases, setCases] = useState('')
   const [kind, setKind] = useState<'correlation' | 'covariance'>('correlation')
   const [sheet, setSheet] = useState(0)
@@ -31,10 +34,13 @@ export function Import() {
   const [over, setOver] = useState(false)
 
   const accept = (tb: Table, known: number[] = []) => {
+    const matrix = readMatrix(tb)
+    const absent = [...new Set([...known, ...guessMissingCodes(tb.columns)])]
     setTable(tb)
-    setAsWords([])
-    setCases(String(readMatrix(tb)?.n ?? ''))
-    setCodes([...new Set([...known, ...guessMissingCodes(tb.columns)])].join(' '))
+    work.reset(matrix ? [] : inspect(tb.columns, absent, tb.thousands))
+    setTurn(turn + 1)
+    setCases(String(matrix?.n ?? ''))
+    setCodes(absent.join(' '))
   }
   const pick = (all: Sheet[], i: number) => {
     setSheet(i)
@@ -82,9 +88,38 @@ export function Import() {
   const matrix = useMemo(() => (table ? readMatrix(table, kind) : null), [table, kind])
   const size = Number(cases)
   const enough = !matrix || (!matrix.impossible && Number.isInteger(size) && size > matrix.names.length && size <= 20000)
-  const scales = useMemo(() => (table && !matrix ? wordScales(table.columns) : []), [table, matrix])
-  const columns = useMemo(() => toNumbers(table?.columns ?? [], scales.filter((_, i) => !asWords.includes(i))), [table, scales, asWords])
-  const numeric = columns.filter((c) => c.kind === 'number').length
+  // Um número que a pessoa declarou como ausente deixa de ser dúvida.
+  const findings = useMemo(() => (matrix ? [] : work.findings.map((f) => (f.kind === 'scale' && f.numeric ? { ...f, open: f.open.filter((d) => !missing.includes(Number(d.answer))) } : f))), [work.findings, missing, matrix])
+  const columns = useMemo(() => tidy(table?.columns ?? [], findings).columns, [table, findings])
+  const waiting = findings.filter(asks).length
+  const own = new Set(table?.columns.map((c) => c.name))
+  const numeric = columns.filter((c) => c.kind === 'number' && own.has(c.name)).length
+
+  const aside = [
+    ...(table?.frame?.above ?? []).filter(Boolean).map((x) => brief(x, 60)),
+    ...(table?.frame?.labels ? [t('texto das perguntas, que virou o rótulo das colunas', 'text of the questions, which became the label of the columns')] : []),
+    ...(table?.frame?.below ?? []).map((x) => brief(x, 60)),
+  ]
+  const paste = (text: string) => {
+    if (/[\t\n]/.test(text.trim())) void load(new File([text], `${t('Dados colados', 'Pasted data')}.csv`))
+    else setError(t('Não há uma tabela copiada. No Excel, selecione as células com o nome das colunas, copie e volte aqui.', 'There is no copied table. In Excel, select the cells with the column names, copy and come back here.'))
+  }
+  // Colar em qualquer lugar da janela, menos dentro de um campo.
+  const latest = useRef({ paste, load })
+  useEffect(() => { latest.current = { paste, load } })
+  useEffect(() => {
+    const on = (e: ClipboardEvent) => {
+      if (e.target instanceof HTMLElement && e.target.closest('input:not([type=checkbox], [type=radio], [type=file]), textarea')) return
+      const text = e.clipboardData?.getData('text/plain') ?? ''
+      const file = e.clipboardData?.files[0]
+      if (!text && !file) return
+      e.preventDefault()
+      if (text) latest.current.paste(text)
+      else void latest.current.load(file)
+    }
+    document.addEventListener('paste', on)
+    return () => document.removeEventListener('paste', on)
+  }, [])
 
   const confirm = () => {
     if (!table) return
@@ -92,17 +127,20 @@ export function Import() {
       open(newProject(name || t('Meu projeto', 'My project'), t('Modelo 1', 'Model 1')))
       recordOpen('new')
     }
-    setDataset(matrix ? { revision: uid('d'), name, rows: size, columns: casesFrom(matrix, size), missingCodes: [], matrix: true } : { revision: uid('d'), name, rows: table.rows, columns, missingCodes: missing, ...(asWords.length < scales.length ? { prepared: scales.filter((_, i) => !asWords.includes(i)).map((s) => wordsReplaced(table.columns, s)) } : {}) })
+    const base: Dataset = matrix ? { revision: uid('d'), name, rows: size, columns: casesFrom(matrix, size), missingCodes: [], matrix: true } : tidyNew({ revision: uid('d'), name, rows: table.rows, columns: table.columns, missingCodes: missing }, findings)
+    if (!matrix && table.frame) base.prepared = [{ id: uid('p'), kind: 'frame', made: [], count: aside.length, from: [], how: aside.join('; ') }, ...(base.prepared ?? [])]
+    setDataset(base)
     set({ dialog: null, view: 'data' })
-    toast(matrix ? t(`Matriz de ${matrix.names.length} variáveis importada.`, `Matrix of ${matrix.names.length} variables imported.`) : t(`${table.rows} casos e ${table.columns.length} colunas importados.`, `${table.rows} cases and ${table.columns.length} columns imported.`), 'ok')
+    toast(matrix ? t(`Matriz de ${matrix.names.length} variáveis importada.`, `Matrix of ${matrix.names.length} variables imported.`) : t(`${base.rows} casos e ${base.columns.length} colunas importados.`, `${base.rows} cases and ${base.columns.length} columns imported.`), 'ok')
   }
   const sep: Record<string, string> = { ';': t('ponto e vírgula', 'semicolon'), ',': t('vírgula', 'comma'), '\t': t('tabulação', 'tab'), '|': '|' }
   return (
     <Modal
-      wide title={t('Importar dados', 'Import data')}
+      wide={table && !matrix ? 'full' : true} title={t('Importar dados', 'Import data')}
       lead={t('Arquivo do Excel, LibreOffice, SPSS, Stata ou CSV, com um caso por linha e um indicador por coluna. Os dados ficam no seu computador.', 'Excel, LibreOffice, SPSS, Stata or CSV file, with one case per row and one indicator per column. The data stay on your computer.')}
       footer={
         <>
+          {waiting ? <p className="hint footer-note">{t(`${waiting === 1 ? 'Falta 1 decisão' : `Faltam ${waiting} decisões`}. Dá para importar assim: palavras em dúvida ficam em branco, e números ficam como estão.`, `${waiting === 1 ? '1 decision is' : `${waiting} decisions are`} missing. You can import like this: words in doubt become blank, and numbers stay as they are.`)}</p> : null}
           <button className="button" onClick={() => set({ dialog: null })}>{t('Cancelar', 'Cancel')}</button>
           <button className="button primary" disabled={!table || !enough} onClick={confirm}>{t('Importar', 'Import')}</button>
         </>
@@ -110,13 +148,18 @@ export function Import() {
     >
       <input ref={input} type="file" hidden accept=".csv,.txt,.tsv,.xlsx,.xlsm,.xls,.ods,.sav,.zsav,.dta" onChange={(e) => { void load(e.target.files?.[0]); e.target.value = '' }} data-testid="data-file" />
       <button
-        className={`dropzone ${over ? 'is-over' : ''}`} onClick={() => input.current?.click()} disabled={busy}
+        className={`dropzone ${table ? 'has-file' : ''} ${over ? 'is-over' : ''}`} onClick={() => input.current?.click()} disabled={busy}
         onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); void load(e.dataTransfer.files[0]) }}
       >
         <Upload />
         {busy ? t('Lendo…', 'Reading…') : table ? <><b>{name}</b> {t('Escolher outro arquivo', 'Choose another file')}</> : t('Escolha um arquivo ou solte-o aqui', 'Choose a file or drop it here')}
       </button>
+      {table ? null : <p className="hint paste-line"><button className="link" onClick={() => {
+        const how = t('Copie as células no Excel, volte aqui e aperte Ctrl+V.', 'Copy the cells in Excel, come back here and press Ctrl+V.')
+        if (navigator.clipboard?.readText) navigator.clipboard.readText().then(paste, () => toast(how))
+        else toast(how)
+      }}><ClipboardPaste />{t('Colar direto do Excel', 'Paste directly from Excel')}</button> {t('Copie as células com o nome das colunas e aperte Ctrl+V aqui.', 'Copy the cells with the column names and press Ctrl+V here.')}</p>}
       {error ? <p className="notice error" role="alert">{error}</p> : null}
       {sheets.length > 1 ? (
         <label className="field">{t('Aba da planilha', 'Sheet')}
@@ -132,19 +175,9 @@ export function Import() {
           </p>}
           {table.generatedHeader ? <p className="notice warning">{t('A primeira linha tem só números, então as colunas foram chamadas de V1, V2… Se havia cabeçalho, confira o arquivo.', 'The first row contains only numbers, so columns were named V1, V2… If there was a header, check the file.')}</p> : null}
           {table.renamed.length ? <p className="notice warning">{t(`Colunas repetidas renomeadas: ${table.renamed.join(', ')}.`, `Repeated columns renamed: ${table.renamed.join(', ')}.`)}</p> : null}
+          {table.frame && !matrix ? <p className="notice">{t('Estas linhas não são respostas e ficaram de fora:', 'These rows are not answers and were left out:')} {aside.map((x) => `“${x}”`).join(', ')}. <button className="link" onClick={() => accept(toTable(table.source!.raw, table.source!.meta, true))}>{t('Usar todas as linhas', 'Use all rows')}</button></p> : null}
           {replaced.length ? <p className="notice warning">{t(`Estes indicadores do modelo não estão no arquivo novo: ${replaced.join(', ')}.`, `These model indicators are not in the new file: ${replaced.join(', ')}.`)}</p> : null}
-          {scales.map((s, i) => (
-            <div key={s.columns[0]} className="notice">
-              <label className="check">
-                <input type="checkbox" checked={!asWords.includes(i)} onChange={(e) => setAsWords(e.target.checked ? asWords.filter((x) => x !== i) : [...asWords, i])} />
-                {s.columns.length === 1 ? t(`Trocar as palavras por números na coluna ${brief(s.columns[0], LONG_NAME)}`, `Change the words to numbers in the column ${brief(s.columns[0], LONG_NAME)}`) : t(`Trocar as palavras por números em ${s.columns.length} colunas`, `Change the words to numbers in ${s.columns.length} columns`)}
-              </label>
-              <span className="hint">{s.given
-                ? t(`As contas precisam de números. Em respostas como “${s.levels.find(([a]) => a.length > 2)![0]}”, fica só o número.`, `Calculations need numbers. In answers such as “${s.levels.find(([a]) => a.length > 2)![0]}”, only the number stays.`)
-                : `${t('As contas precisam de números:', 'Calculations need numbers:')} ${s.levels.flatMap(([a, v]) => (v === null ? [] : [`${a} = ${v}`])).join(', ')}.`}
-                {s.levels.some(([, v]) => v === null) ? ` ${t('Fica em branco:', 'Left blank:')} ${s.levels.flatMap(([a, v]) => (v === null ? [a] : [])).join(', ')}.` : null}</span>
-            </div>
-          ))}
+          {findings.length ? <TidyEditor key={turn} work={{ ...work, findings }} columns={table.columns} ready={<Preview columns={columns} rows={table.rows} missing={missing} />} /> : null}
           {!matrix && !numeric ? <p className="notice warning">{t('Nenhuma coluna tem números. Dá para comparar categorias em Outras análises, mas o modelo precisa de respostas em números.', 'No column has numbers. You can compare categories in Other analyses, but the model needs numeric answers.')}</p> : null}
           {matrix ? (
             <>
@@ -172,27 +205,35 @@ export function Import() {
             <input value={codes} onChange={(e) => setCodes(e.target.value)} placeholder="-99" />
             <span className="hint">{t('Números que significam “sem resposta”, separados por espaço. Células vazias já contam como ausentes.', 'Numbers that mean “no answer”, separated by spaces. Empty cells already count as missing.')}</span>
           </label>}
-          <div className="table-scroll short">
-            <table className="data compact">
-              <thead><tr>{columns.map((c) => <th key={c.name}><Name text={c.name} /></th>)}</tr></thead>
-              <tbody>
-                {Array.from({ length: Math.min(6, table.rows) }, (_, r) => (
-                  <tr key={r}>
-                    {columns.map((c) => {
-                      const v = c.values[r]
-                      return (
-                        <td key={c.name} className={!matrix && (v === null || (typeof v === 'number' && missing.includes(v))) ? 'is-missing' : ''}>
-                          {v === null ? '' : typeof v === 'number' ? formatNumber(v, lang, Number.isInteger(v) ? 0 : 2) : v}
-                        </td>
-                      )
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {findings.length ? null : <Preview columns={columns} rows={table.rows} missing={matrix ? null : missing} />}
         </>
       ) : null}
     </Modal>
+  )
+}
+
+/** As primeiras linhas, como vão ficar. Sem `missing`, a tabela é uma matriz, com vazios esperados. */
+export function Preview({ columns, rows, missing }: { columns: Column[]; rows: number; missing: number[] | null }) {
+  const { lang } = useT()
+  return (
+    <div className="table-scroll short">
+      <table className="data compact">
+        <thead><tr>{columns.map((c) => <th key={c.name}><Name text={c.name} /></th>)}</tr></thead>
+        <tbody>
+          {Array.from({ length: Math.min(6, rows) }, (_, r) => (
+            <tr key={r}>
+              {columns.map((c) => {
+                const v = c.values[r]
+                return (
+                  <td key={c.name} className={missing && (v === null || (typeof v === 'number' && missing.includes(v))) ? 'is-missing' : ''}>
+                    {v === null ? '' : typeof v === 'number' ? formatNumber(v, lang, Number.isInteger(v) ? 0 : 2) : v}
+                  </td>
+                )
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }

@@ -17,6 +17,7 @@ import { allName, dataScript } from '../stats/index.ts'
 import { useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { download } from '../ui/files.ts'
+import { preparedNote } from '../data/prepare.ts'
 import { Modal } from '../ui/Modal.tsx'
 
 export function RCode() {
@@ -27,7 +28,10 @@ export function RCode() {
   const dataset = useProject((s) => s.project!.dataset)
   const runs = useProject((s) => s.project!.dataRuns)
   const free = useMemo(() => (dataset && runs ? dataScript(runs, dataset, t) : ''), [dataset, runs, t])
-  const code = useMemo(() => [input ? rScript(input, { modelName: model.name, bootstrap, prediction, analyses }, t) : '', free].filter(Boolean).join('\n'), [input, model.name, bootstrap, prediction, analyses, free, t])
+  const code = useMemo(() => {
+    const script = [input ? rScript(input, { modelName: model.name, bootstrap, prediction, analyses }, t) : '', free].filter(Boolean).join('\n')
+    return script && preparedNote(dataset, t) + script
+  }, [dataset, input, model.name, bootstrap, prediction, analyses, free, t])
   return (
     <Modal
       wide title={t('Código R', 'R code')}

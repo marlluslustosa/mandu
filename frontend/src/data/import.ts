@@ -11,6 +11,21 @@ export interface Table {
   decimalComma: boolean
   generatedHeader: boolean
   renamed: string[]
+  /** O que foi deixado de lado em volta da tabela; cada parte pode voltar. */
+  frame?: Frame
+  /** Colunas com “1.200”, que pode ser mil e duzentos ou um vírgula dois. */
+  thousands?: string[]
+  /** As linhas como vieram, para ler de novo com outra moldura. */
+  source?: { raw: Cell[][]; meta: { encoding: string; delimiter: string } }
+}
+/** Linhas do arquivo que não são respostas. */
+export interface Frame {
+  /** Título ou aviso acima do nome das colunas. */
+  above?: string[]
+  /** Linha com o texto das perguntas, logo abaixo do nome das colunas. */
+  labels?: true
+  /** Linhas de total ou média no fim. */
+  below?: string[]
 }
 
 const EMPTY = new Set(['', 'na', 'n/a', '#n/a', 'nan', 'null', '.', '-', '#null!'])
@@ -45,35 +60,79 @@ export const isoDay = (ms: number): string | null => (ms >= -62135596800000 && m
 
 type Cell = string | number | boolean | Date | null | undefined
 
-export function toTable(raw: Cell[][], meta: { encoding: string; delimiter: string }): Table {
+const SUMMARY = /^(?:totais|total(?: geral)?|m[ée]dias?|somas?|desvio[ -]?padr[ãa]o|mean|average|sum|grand total|totals)\s*:?$/i
+/** Acha o título em cima, o texto das perguntas abaixo do cabeçalho e os totais no fim. */
+function frameOf(rows: string[][], width: number): { head: number; frame: Frame; labels?: string[]; body: string[][] } {
+  const frame: Frame = {}
+  const filled = (r: string[]) => r.filter((v) => v !== '').length
+  let head = 0
+  if (width > 2) {
+    const sparse = (r: string[]) => filled(r) <= Math.max(1, width * 0.4)
+    const at = rows.findIndex((r) => !sparse(r))
+    // Só há título se, depois dele, vier uma linha inteira de nomes diferentes.
+    if (at > 0 && at <= 15 && at < rows.length - 1 && filled(rows[at]) >= width * 0.8 && new Set(rows[at].filter(Boolean)).size === filled(rows[at]) && rows[at].every((v) => parseNumber(v) === null)) {
+      frame.above = rows.slice(0, at).map((r) => r.filter(Boolean).join(' '))
+      head = at
+    }
+  }
+  let body = rows.slice(head + 1)
+  let labels: string[] | undefined
+  const imports = body.findIndex((r) => r.some((v) => /^\{"ImportId"/.test(v)))
+  if (imports >= 0 && imports <= 1) {
+    if (imports) labels = body[0]
+    body = body.slice(imports + 1)
+  } else if (body.length > 3 && width > 2) {
+    // Tudo é número, menos a primeira linha: ela explica as colunas.
+    const columns = Array.from({ length: width }, (_, j) => j).filter((j) => body.some((r) => (r[j] ?? '') !== ''))
+    const told = columns.filter((j) => body[0][j] && !EMPTY.has(body[0][j].toLowerCase()) && parseNumber(body[0][j]) === null && body.slice(1).every((r) => EMPTY.has((r[j] ?? '').toLowerCase()) || parseNumber(r[j]) !== null) && body.slice(1).some((r) => parseNumber(r[j] ?? '') !== null))
+    if (told.length > 2 && told.length >= columns.length * 0.8 && told.some((j) => body[0][j].length > 12)) { labels = body[0]; body = body.slice(1) }
+  }
+  if (labels || imports === 0) frame.labels = true
+  let end = body.length
+  const lead = (r: string[]) => r.find((v) => v !== '') ?? ''
+  // Em uma matriz de correlações, as linhas de média e desvio-padrão fazem parte dela.
+  const matrix = body.filter((r) => r[0] && rows[head].includes(r[0])).length > 1
+  while (!matrix && end > 3 && SUMMARY.test(lead(body[end - 1])) && body[end - 1].filter(Boolean).slice(1).every((v) => parseNumber(v) !== null)) end--
+  if (end < body.length) { frame.below = body.slice(end).map((r) => r.filter(Boolean).join(' ')); body = body.slice(0, end) }
+  return { head, frame, ...(labels ? { labels } : {}), body }
+}
+
+/** `whole` lê todas as linhas, sem deixar nada de lado. */
+export function toTable(raw: Cell[][], meta: { encoding: string; delimiter: string }, whole = false): Table {
   const text = (v: Cell) => (v === null || v === undefined ? '' : v instanceof Date ? (isoDay(v.getTime()) ?? '') : String(v).trim())
-  const rows = raw.filter((r) => r.some((v) => text(v) !== ''))
+  const rows = raw.map((r) => Array.from(r, text)).filter((r) => r.some((v) => v !== ''))
   if (!rows.length) throw new Error('empty')
   const width = rows.reduce((w, r) => Math.max(w, r.length), 0)
-  const first = Array.from({ length: width }, (_, j) => text(rows[0][j]))
+  const cut = whole ? { head: 0, frame: {} as Frame, labels: undefined, body: rows.slice(1) } : frameOf(rows, width)
+  const first = Array.from({ length: width }, (_, j) => rows[cut.head][j] ?? '')
   // Uma primeira linha toda numérica é dado, não cabeçalho.
   const generatedHeader = first.every((v) => v === '' || parseNumber(v) !== null)
-  const body = generatedHeader ? rows : rows.slice(1)
+  const body = generatedHeader ? rows : cut.body
+  const frame = generatedHeader ? {} : cut.frame
   if (!body.length) throw new Error('empty')
   const renamed: string[] = []
   const used = new Set<string>()
-  const keep = Array.from({ length: width }, (_, j) => j).filter((j) => (!generatedHeader && first[j] !== '') || body.some((r) => text(r[j]) !== ''))
+  const keep = Array.from({ length: width }, (_, j) => j).filter((j) => (!generatedHeader && first[j] !== '') || body.some((r) => (r[j] ?? '') !== ''))
   let decimalComma = false
+  const thousands: string[] = []
   const columns = keep.map((j): Column => {
     const base = generatedHeader || !first[j] ? `V${j + 1}` : first[j]
     let name = base
     for (let k = 2; used.has(name); k++) name = `${base}_${k}`
     if (name !== base) renamed.push(name)
     used.add(name)
-    const cells = body.map((r) => text(r[j]))
+    const cells = body.map((r) => r[j] ?? '')
+    const label = generatedHeader ? undefined : cut.labels?.[j]
+    const told = label && label !== name ? { label } : {}
     const filled = cells.filter((v) => !EMPTY.has(v.toLowerCase()))
     if (filled.length && filled.every((v) => parseNumber(v) !== null)) {
       if (filled.some((v) => /^[-−–]?\d*,\d+$/.test(v))) decimalComma = true
-      return { name, kind: 'number', values: cells.map((v) => (EMPTY.has(v.toLowerCase()) ? null : parseNumber(v))) }
+      if (filled.some((v) => /^[-−–]?[1-9]\d{0,2}[.,]\d{3}$/.test(v)) && filled.every((v) => /^[-−–]?(?:[1-9]\d{0,2}[.,]\d{3}|\d{1,3})$/.test(v))) thousands.push(name)
+      return { name, kind: 'number', values: cells.map((v) => (EMPTY.has(v.toLowerCase()) ? null : parseNumber(v))), ...told }
     }
-    return { name, kind: 'text', values: cells.map((v) => v || null) }
+    return { name, kind: 'text', values: cells.map((v) => v || null), ...told }
   })
-  return { columns, rows: body.length, ...meta, decimalComma, generatedHeader, renamed }
+  return { columns, rows: body.length, ...meta, decimalComma, generatedHeader, renamed, source: { raw, meta }, ...(Object.keys(frame).length ? { frame } : {}), ...(thousands.length ? { thousands } : {}) }
 }
 
 /** Uma coluna de texto em que só restaram números passa a ser numérica. */

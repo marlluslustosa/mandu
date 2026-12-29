@@ -6,6 +6,7 @@ import { translator, useLangStore } from '../i18n.ts'
 import { toEngine } from '../model/toEngine.ts'
 import { validate } from '../model/validate.ts'
 import { currentResults, type Results } from '../state/analysis.ts'
+import { preparedNote } from '../data/prepare.ts'
 import { allData } from '../stats/columns.ts'
 import { allName, dataReport, dataScript } from '../stats/index.ts'
 import { TOOL } from '../document/tool.ts'
@@ -236,7 +237,7 @@ export async function exportReplication(): Promise<void> {
   const o = rObjects(t)
   const { input } = results
   const free = project.dataset && project.dataRuns?.length ? dataScript(project.dataRuns, project.dataset, t) : ''
-  const code = [input ? rScript(input, { modelName: model.name, bootstrap: results.bootstrap, prediction: results.prediction, analyses: results.analyses }, t) : '', free].filter(Boolean).join('\n')
+  const code = preparedNote(project.dataset, t) + [input ? rScript(input, { modelName: model.name, bootstrap: results.bootstrap, prediction: results.prediction, analyses: results.analyses }, t) : '', free].filter(Boolean).join('\n')
   const file = `${name} - ${t('replicação', 'replication')}.zip`
   record({ kind: 'file', what: 'replication', name: file })
   const [tables, script, page, session] = [t('resultados.json', 'results.json'), o.scriptFile, t('relatorio.html', 'report.html'), t('versoes-do-r.txt', 'r-versions.txt')]

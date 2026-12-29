@@ -1,4 +1,4 @@
-import { ChartScatter, FileUp, Waypoints, Wrench } from 'lucide-react'
+import { ChartScatter, FileUp, Sparkles, Waypoints, Wrench } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { shown } from '../audit/phrases.ts'
 import { record } from '../audit/record.ts'
@@ -159,6 +159,7 @@ export function DataView() {
           <input value={text} placeholder="-99" onChange={(e) => setCodes(e.target.value)} onBlur={saveCodes} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
         </label>
         <button className="button" data-tour="import" onClick={() => set({ dialog: { id: 'import' } })}><FileUp />{t('Substituir dados', 'Replace data')}</button>
+        {dataset.matrix ? null : <button className="button" onClick={() => set({ dialog: { id: 'tidy' } })}><Sparkles />{t('Arrumar os dados', 'Tidy the data')}</button>}
         <button className="button" onClick={() => set({ dialog: { id: 'prepare' } })}><Wrench />{t('Preparar os dados', 'Prepare the data')}</button>
         <button className="button" data-tour="data-more" onClick={() => set({ dialog: { id: 'data-more' } })}><ChartScatter />{t('Outras análises', 'Other analyses')}</button>
         <button className="button primary" data-tour="to-model" onClick={() => set({ view: 'model' })}><Waypoints />{t('Ir para o modelo', 'Go to the model')}</button>
