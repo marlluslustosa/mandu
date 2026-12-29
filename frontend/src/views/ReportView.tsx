@@ -11,6 +11,7 @@ import { reportFacts } from '../report/facts.ts'
 import { cellText, copyTable, statusIcon, statusText, isTextColumn } from '../report/render.ts'
 import { references } from '../report/references.ts'
 import { BarChart } from '../report/BarChart.tsx'
+import { TreeChart } from '../report/TreeChart.tsx'
 import { DistributionChart } from '../report/DistributionChart.tsx'
 import { GraphChart } from '../report/GraphChart.tsx'
 import { ScatterChart } from '../report/ScatterChart.tsx'
@@ -92,7 +93,7 @@ function SaveSegments({ from, run }: { from: NonNullable<Section['segment']>; ru
   }
   return (
     <p className="next-step">
-      <span>{from === 'careless' ? t('Quer deixar essas pessoas de fora, ou comparar com e sem elas?', 'Want to leave these people out, or compare with and without them?') : from === 'types' ? t('Quer saber de que tipo é cada pessoa?', 'Want to know which type each person is?') : t('Quer saber em que segmento está cada caso?', 'Want to know which segment each case is in?')}</span>
+      <span>{from === 'careless' ? t('Quer deixar essas pessoas de fora, ou comparar com e sem elas?', 'Want to leave these people out, or compare with and without them?') : from === 'types' ? t('Quer saber de que tipo é cada pessoa?', 'Want to know which type each person is?') : from === 'clusters' ? t('Quer saber em que grupo ficou cada caso, para comparar os grupos em outra análise?', 'Want to know which group each case is in, to compare the groups in another analysis?') : t('Quer saber em que segmento está cada caso?', 'Want to know which segment each case is in?')}</span>
       <button className="button" onClick={save}><TableProperties />{t('Guardar como coluna dos dados', 'Save as a data column')}</button>
     </p>
   )
@@ -162,6 +163,7 @@ function SectionView({ s }: { s: Section }) {
       {s.text ? <WriteUp parts={s.text} /> : null}
       {s.plots?.map((p) => <SlopeChart key={`${p.title}${p.moderator}`} plot={p} />)}
       {s.graphs?.map((p) => <GraphChart key={p.title} plot={p} run={s.run} />)}
+      {s.trees?.map((p) => <TreeChart key={p.title} plot={p} />)}
       {s.stacks?.map((p) => <StackChart key={p.title} plot={p} />)}
       {s.shapes?.length ? <ShapeChart list={s.shapes} /> : null}
       {s.tables.map((tb, i) =>

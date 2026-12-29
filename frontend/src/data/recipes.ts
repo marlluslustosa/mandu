@@ -178,6 +178,26 @@ export const recipes: Record<Key, Recipe[]> = {
     r('titanic', 'A classe da passagem mudou a chance de sobreviver?', 'Did the ticket class change the chance of surviving?', { row: ['class'], column: ['survived'] }),
     r('release', 'Quem recebeu ajuda voltou menos à prisão?', 'Did those who received aid return to prison less?', { row: ['fin'], column: ['arrest'] }),
   ],
+  'data:change': [
+    r('approval', 'A aprovação do governo caiu entre as duas pesquisas?', 'Did approval of the government fall between the two surveys?', { before: ['first'], after: ['second'] }),
+    r('verbal', 'Quem sente vontade de xingar xinga mesmo?', 'Do those who want to curse actually curse?', { before: ['S1WantCurse'], after: ['S1DoCurse'] }),
+  ],
+  'data:loglinear': [
+    r('seniors', 'O uso de álcool, cigarro e maconha se liga dois a dois?', 'Is the use of alcohol, cigarettes and marijuana linked in pairs?', { items: ['alcohol', 'cigarette', 'marijuana'] }),
+    r('titanic', 'O sexo pesou do mesmo jeito em todas as classes?', 'Did sex weigh the same in every class?', { items: ['class', 'sex', 'survived'] }),
+  ],
+  'data:clusters': [
+    r('crime', 'Que estados americanos se parecem nos crimes?', 'Which American states are alike in crime?', { items: ['murder', 'assault', 'urban', 'rape'] }, { options: { method: 'ward' } }),
+    r('penguins', 'As medidas do corpo formam três grupos de pinguins?', 'Do body measurements form three groups of penguins?', { items: ['bill_len', 'bill_dep', 'flipper', 'mass'] }, { options: { groups: '3' } }),
+  ],
+  'data:rules': [
+    r('titanic', 'Que perguntas separam quem sobreviveu ao Titanic?', 'Which questions separate those who survived the Titanic?', { outcome: ['survived'], predictors: ['sex', 'age', 'class'] }, { options: { size: 'best' } }),
+    r('spine', 'Que crianças continuam com a coluna curvada depois da cirurgia?', 'Which children still have a curved spine after surgery?', { outcome: ['kyphosis'], predictors: ['age', 'number', 'start'] }, { options: { size: 'best' } }),
+  ],
+  'data:neural': [
+    r('diabetes', 'A rede prevê o diabetes melhor do que a regressão?', 'Does the network predict diabetes better than regression?', { outcome: ['diabetes'], predictors: ['npreg', 'glu', 'bp', 'skin', 'bmi', 'ped', 'age'] }),
+    r('penguins', 'A rede reconhece a espécie pelas medidas do corpo?', 'Does the network recognize the species by body measurements?', { outcome: ['species'], predictors: ['bill_len', 'bill_dep', 'flipper', 'mass'] }),
+  ],
   'data:discriminant': [
     r('penguins', 'Que medidas separam as três espécies?', 'Which measures separate the three species?', { group: ['species'], predictors: ['bill_len', 'bill_dep', 'flipper', 'mass'] }),
     r('abilities', 'Que testes separam os alunos das duas escolas?', 'Which tests separate the pupils of the two schools?', { group: ['school'], predictors: seq('x', 9) }),

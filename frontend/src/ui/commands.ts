@@ -67,6 +67,7 @@ export function useCommands() {
 
     rcode: { label: t('Ver código R', 'View R code'), run: () => set({ dialog: { id: 'rcode' } }), disabled: blocked && !project?.dataRuns?.length },
     console: { label: t('Console R e trazer modelo do R…', 'R console and import model from R…'), run: () => set({ dialog: { id: 'console' } }) },
+    studio: { label: t('Tela RStudio-like…', 'RStudio-like screen…'), run: () => set({ studio: true, dialog: null }) },
     verify: { label: t('Conferir com o seminr…', 'Check against seminr…'), run: () => set({ dialog: { id: 'verify' } }), disabled: blocked },
 
     figure: { label: t('Figura para revista…', 'Figure for a journal…'), run: () => set({ dialog: { id: 'figure' } }), disabled: !drawn },

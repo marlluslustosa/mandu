@@ -11,7 +11,14 @@ import { compareScript, compareSections, repeatedScript, repeatedSection } from 
 import type { DataAnalysisId, DataOptionsOf, DataResultOf } from './compute.ts'
 import { canonicalScript, canonicalSection, discriminantScript, discriminantSection } from './discriminant.report.ts'
 import { factorScript, factorSection, reliabilityScript, reliabilitySection } from './factor.report.ts'
-import type { Choice, Definition } from './index.ts'
+import { changeScript, changeSection } from './change.report.ts'
+import { clustersScript, clustersSection } from './clusters.report.ts'
+import { MAX_TREE } from './clusters.ts'
+import { loglinearScript, loglinearSection } from './loglinear.report.ts'
+import { neuralScript, neuralSection } from './neural.report.ts'
+import { rulesScript, rulesSection } from './rules.report.ts'
+import { MAX_LEVELS } from './regression.ts'
+import type { Choice, Definition, Role } from './index.ts'
 import { growthScript, growthSection, panelScript, panelSection, stabilityScript, stabilitySection, stem } from './longitudinal.report.ts'
 import { timesOf } from './longitudinal.ts'
 import { multilevelScript, multilevelSection } from './multilevel.report.ts'
@@ -35,6 +42,8 @@ const isText = (d: Dataset, name: string) => d.columns.find((x) => x.name === na
 /** Primeiro bloco de perguntas do modelo, pelo começo do nome. */
 const block = (items: string[]) => { const stem = items[0]?.replace(/[_.\- ]?\d+$/, ''); return items.filter((i) => i.replace(/[_.\- ]?\d+$/, '') === stem) }
 
+/** Combinações de respostas que a tabela do modelo log-linear aceita. */
+const MAX_CELLS = 2000
 /** Análises estatísticas gerais, cada uma pela pergunta que responde. */
 export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataResultOf<K>> } {
   const seed = { key: 'seed', label: t('Semente aleatória', 'Random seed'), min: 1, max: 2e9, hint: t('A mesma semente repete exatamente o mesmo resultado.', 'The same seed reproduces exactly the same result.') }
@@ -73,6 +82,24 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
   }
   const count = (v: string[] | undefined, one: string, many: string) => ((v ?? []).length === 1 ? v![0] : `${(v ?? []).length} ${(v ?? []).length === 1 ? one : many}`)
   const columns = t('colunas', 'columns')
+  // O resultado e as pistas, iguais na árvore de decisão e na rede neural.
+  const predicting: Role[] = [
+    { key: 'outcome', label: t('Resultado que você quer prever', 'Outcome you want to predict'), hint: t('Categorias ou um número.', 'Categories or a number.'), kind: 'any', min: 1, max: 1 },
+    { key: 'predictors', label: t('O que pode ajudar a prever', 'What may help to predict'), hint: t('Só o que se sabe antes do resultado.', 'Only what is known before the outcome.'), kind: 'any', min: 1, max: 40 },
+  ]
+  const predictable = (o: DataOptions, d: Dataset) => {
+    const [y, xs] = [o.roles.outcome?.[0], o.roles.predictors ?? []]
+    if (!y || !xs.length) return null
+    const word = (n: string) => isText(d, n) || !!o.categorical?.includes(n)
+    const many = xs.filter((x) => word(x) && levels(d, x).length > MAX_LEVELS)
+    if (many.length) return { text: t(`${many.join(', ')} tem categorias demais. São aceitas até ${MAX_LEVELS}.`, `${many.join(', ')} has too many categories. Up to ${MAX_LEVELS} are accepted.`), blocked: true }
+    const k = levels(d, y).length
+    const kinds = word(y) || k === 2
+    if (kinds && k > MAX_LEVELS) return { text: t(`${y} tem ${k} categorias. São aceitas até ${MAX_LEVELS}.`, `${y} has ${k} categories. Up to ${MAX_LEVELS} are accepted.`), blocked: true }
+    const n = whole(d, [y, ...xs])
+    if (n < 20) return { text: t(`Só ${n} casos têm todas as respostas. São precisos pelo menos 20.`, `Only ${n} cases have all the answers. At least 20 are needed.`), blocked: true }
+    return { text: `${kinds ? t(`Vai prever uma de ${k} categorias, com ${n} casos.`, `It will predict one of ${k} categories, with ${n} cases.`) : t(`Vai prever um número, com ${n} casos.`, `It will predict a number, with ${n} cases.`)}${n < 100 ? t(' São poucos: o resultado pode mudar bastante com outra amostra.', ' That is few: the result may change a lot with another sample.') : ''}` }
+  }
   return {
     reliability: {
       theme: 'prepare', name: t('Confiabilidade de uma escala', 'Reliability of a scale'),
@@ -348,6 +375,105 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
       defaults: { roles: {}, seed: 123 }, fields: [seed],
       title: (o) => t(`Tabela cruzada: ${o.roles.row?.[0] ?? ''} e ${o.roles.column?.[0] ?? ''}`, `Cross-tabulation: ${o.roles.row?.[0] ?? ''} and ${o.roles.column?.[0] ?? ''}`),
       sections: (r) => [crosstabSection(r, t)], script: (r, _o, all) => crosstabScript(r, t, all),
+    },
+    change: {
+      theme: 'groups', name: t('Mudança de resposta (McNemar)', 'Change of answer (McNemar)'),
+      question: t('As mesmas pessoas trocaram de resposta?', 'Did the same people change their answer?'),
+      lead: t('Compara duas respostas de categoria da mesma pessoa, como sim ou não antes e depois de um curso.', 'Compares two categorical answers from the same person, such as yes or no before and after a course.'),
+      roles: [
+        { key: 'before', label: t('Primeira resposta', 'First answer'), hint: t('Uma pessoa por linha.', 'One person per row.'), kind: 'category', min: 1, max: 1 },
+        { key: 'after', label: t('Segunda resposta', 'Second answer'), hint: t('Com as mesmas opções da primeira.', 'With the same options as the first.'), kind: 'category', min: 1, max: 1 },
+      ],
+      defaults: { roles: {} }, fields: [],
+      plan(o, d) {
+        const [a, b] = [o.roles.before?.[0], o.roles.after?.[0]]
+        if (!a || !b) return null
+        const [x, y] = [levels(d, a), levels(d, b)]
+        const both = x.filter((l) => y.includes(l)).length
+        if (!both || both < Math.min(x.length, y.length) - 1) return { text: t(`As respostas de ${a} (${x.join(', ')}) e de ${b} (${y.join(', ')}) não são as mesmas. Para colunas diferentes, use a Tabela cruzada.`, `The answers of ${a} (${x.join(', ')}) and ${b} (${y.join(', ')}) are not the same. For different columns, use the Cross-tabulation.`), blocked: true }
+        const k = new Set([...x, ...y]).size
+        return { text: k === 2 ? t('Duas respostas: será usado o teste de McNemar.', 'Two answers: the McNemar test will be used.') : t(`${k} respostas: será usado o teste de Bowker, a extensão do McNemar.`, `${k} answers: the Bowker test will be used, the extension of McNemar.`) }
+      },
+      title: (o) => t(`Mudança de resposta: ${o.roles.before?.[0] ?? ''} → ${o.roles.after?.[0] ?? ''}`, `Change of answer: ${o.roles.before?.[0] ?? ''} → ${o.roles.after?.[0] ?? ''}`),
+      sections: (r) => [changeSection(r, t)], script: (r, _o, all) => changeScript(r, t, all),
+    },
+    loglinear: {
+      theme: 'relations', name: t('Modelo log-linear', 'Log-linear model'),
+      question: t('Como três ou mais categorias se ligam?', 'How are three or more categories linked?'),
+      lead: t('Olha várias colunas de categorias ao mesmo tempo e mostra quais ligações continuam quando se descontam as outras.', 'Looks at several columns of categories at the same time and shows which links remain when the others are discounted.'),
+      roles: [{ key: 'items', label: t('Colunas de categorias', 'Columns of categories'), hint: t('De duas a cinco, com poucas respostas cada.', 'From two to five, with few answers each.'), kind: 'category', min: 2, max: 5 }],
+      defaults: { roles: {}, model: 'search' }, fields: [],
+      choices: [{ key: 'model', label: t('Que ligações testar', 'Which links to test'), options: [{ value: 'search', label: t('Deixar os dados dizerem (tira o que não faz falta)', 'Let the data say (removes what is not needed)') }, { value: 'pairs', label: t('Todas as ligações em pares', 'All links in pairs') }, { value: 'none', label: t('Nenhuma: as colunas são independentes', 'None: the columns are independent') }] }],
+      plan(o, d) {
+        const names = o.roles.items ?? []
+        if (names.length < 2) return null
+        const cells = names.reduce((a, n) => a * levels(d, n).length, 1)
+        const n = whole(d, names)
+        if (cells > MAX_CELLS) return { text: t(`São ${cells} combinações de respostas, e são aceitas até ${MAX_CELLS}. Use menos colunas ou junte respostas.`, `There are ${cells} combinations of answers, and up to ${MAX_CELLS} are accepted. Use fewer columns or merge answers.`), blocked: true }
+        if (n < 10) return { text: t(`Só ${n} casos têm todas as respostas. São precisos pelo menos 10.`, `Only ${n} cases have all the answers. At least 10 are needed.`), blocked: true }
+        return { text: `${t(`${cells} combinações para ${n} casos.`, `${cells} combinations for ${n} cases.`)}${n < 5 * cells ? t(' É pouco: o ideal são cinco casos ou mais por combinação.', ' That is few: ideally, five cases or more per combination.') : ''}` }
+      },
+      title: (o) => t(`Ligações entre categorias: ${count(o.roles.items, columns, columns)}`, `Links between categories: ${count(o.roles.items, columns, columns)}`),
+      sections: (r) => [loglinearSection(r, t)], script: (r, _o, all) => loglinearScript(r, t, all),
+    },
+    clusters: {
+      theme: 'groups', name: t('Agrupamentos (k-médias e hierárquico)', 'Clusters (k-means and hierarchical)'),
+      question: t('Que casos se parecem entre si?', 'Which cases are alike?'),
+      lead: t('Junta em grupos os casos com números parecidos. Serve para pessoas, empresas, cidades ou países.', 'Puts cases with similar numbers together in groups. It works for people, companies, cities or countries.'),
+      roles: [{ key: 'items', label: t('Colunas que definem a semelhança', 'Columns that define the similarity'), hint: t('Só números. Deixe de fora códigos e colunas que dizem quase a mesma coisa.', 'Numbers only. Leave out codes and columns that say almost the same thing.'), kind: 'number', min: 1, max: 40 }],
+      defaults: { roles: {}, method: 'kmeans', groups: 'auto', scale: 'standard', starts: 25, seed: 123 },
+      fields: [{ key: 'starts', label: t('Partidas para cada número de grupos', 'Starts for each number of groups'), min: 1, max: 500, step: 5, hint: t('Só nas k-médias. Cada partida começa de casos diferentes; fica a melhor.', 'Only in k-means. Each start begins from different cases; the best one is kept.') }, seed],
+      choices: [
+        { key: 'method', label: t('Método', 'Method'), when: () => true, options: [{ value: 'kmeans', label: t('K-médias', 'K-means') }, { value: 'ward', label: t('Hierárquico de Ward, com dendrograma', 'Ward’s hierarchical, with dendrogram') }, { value: 'average', label: t('Hierárquico pela média das distâncias', 'Average-linkage hierarchical') }, { value: 'complete', label: t('Hierárquico pela maior distância', 'Complete-linkage hierarchical') }] },
+        { key: 'groups', label: t('Quantos grupos', 'How many groups'), when: () => true, options: [{ value: 'auto', label: t('Deixar os dados dizerem (maior silhueta)', 'Let the data say (highest silhouette)') }, ...['2', '3', '4', '5', '6', '7', '8'].map((value) => ({ value, label: value }))] },
+        { key: 'scale', label: t('Peso das colunas', 'Weight of the columns'), options: [{ value: 'standard', label: t('Igual para todas (recomendado)', 'Equal for all (recommended)') }, { value: 'raw', label: t('Como estão: a de números maiores pesa mais', 'As they are: the one with larger numbers weighs more') }] },
+      ],
+      plan(o, d) {
+        const names = o.roles.items ?? []
+        if (!names.length) return null
+        const n = whole(d, names)
+        if (n < 10) return { text: t(`Só ${n} casos têm todos os números. São precisos pelo menos 10.`, `Only ${n} cases have all the numbers. At least 10 are needed.`), blocked: true }
+        if (o.method !== 'kmeans' && n > MAX_TREE) return { text: t(`O método hierárquico compara cada caso com todos os outros e aceita até ${MAX_TREE} casos; aqui são ${n}. Use as k-médias.`, `The hierarchical method compares each case with all the others and accepts up to ${MAX_TREE} cases; here there are ${n}. Use k-means.`), blocked: true }
+        return { text: t(`${n} casos serão comparados.`, `${n} cases will be compared.`) }
+      },
+      title: (o) => t(`Agrupamentos: ${count(o.roles.items, columns, columns)}`, `Clusters: ${count(o.roles.items, columns, columns)}`),
+      sections: (r) => [clustersSection(r, t)], script: (r, _o, all) => clustersScript(r, t, all),
+    },
+    rules: {
+      theme: 'relations', name: t('Árvore de decisão', 'Decision tree'),
+      question: t('Que perguntas separam um resultado do outro?', 'Which questions separate one outcome from another?'),
+      lead: t('Monta uma árvore de perguntas de sim ou não que leva a cada resultado, com regras fáceis de ler.', 'Builds a tree of yes or no questions that leads to each outcome, with rules that are easy to read.'),
+      roles: predicting, defaults: { roles: {}, least: 7, folds: 10, size: 'safe', seed: 123 }, categories: ['outcome', 'predictors'],
+      fields: [
+        { key: 'least', label: t('Menor número de casos em uma ponta', 'Smallest number of cases in an end'), min: 2, max: 500, step: 1, hint: t('Pontas maiores dão regras mais firmes.', 'Larger ends give firmer rules.') },
+        { key: 'folds', label: t('Partes da validação', 'Validation parts'), min: 2, max: 20, step: 1, hint: t('Cada parte fica de fora uma vez, para medir o erro em casos novos.', 'Each part is left out once, to measure the error in new cases.') }, seed,
+      ],
+      choices: [{ key: 'size', label: t('Tamanho da árvore', 'Size of the tree'), options: [{ value: 'safe', label: t('A menor que erra quase tão pouco quanto a melhor', 'The smallest that errs almost as little as the best') }, { value: 'best', label: t('A que menos erra em casos novos', 'The one that errs least in new cases') }] }],
+      plan: (o, d) => predictable(o, d),
+      title: (o) => t(`Árvore de decisão: ${o.roles.outcome?.[0] ?? ''}`, `Decision tree: ${o.roles.outcome?.[0] ?? ''}`),
+      sections: (r) => [rulesSection(r, t)], script: (r, _o, all) => rulesScript(r, t, all),
+    },
+    neural: {
+      theme: 'relations', name: t('Rede neural', 'Neural network'),
+      question: t('Dá para prever melhor do que com a regressão?', 'Can it be predicted better than with regression?'),
+      lead: t('Treina uma rede pequena para prever um resultado e a compara com a regressão em casos que nenhuma das duas viu.', 'Trains a small network to predict an outcome and compares it with regression in cases neither of them has seen.'),
+      roles: predicting, defaults: { roles: {}, hidden: 5, decay: '0.1', starts: 5, folds: 5, seed: 123 }, categories: ['outcome', 'predictors'],
+      fields: [
+        { key: 'hidden', label: t('Neurônios na camada escondida', 'Neurons in the hidden layer'), min: 1, max: 20, step: 1, hint: t('Mais neurônios aprendem formas mais complicadas, e também decoram mais.', 'More neurons learn more complicated shapes, and also memorize more.') },
+        { key: 'starts', label: t('Partidas por treino', 'Starts per training'), min: 1, max: 50, step: 1, hint: t('Cada partida começa de pesos sorteados; fica a melhor.', 'Each start begins from random weights; the best one is kept.') },
+        { key: 'folds', label: t('Partes da validação', 'Validation parts'), min: 2, max: 20, step: 1, hint: t('Cada parte fica de fora uma vez, para medir o erro em casos novos.', 'Each part is left out once, to measure the error in new cases.') }, seed,
+      ],
+      choices: [{ key: 'decay', label: t('Penalização dos pesos', 'Weight penalty'), hint: t('Mais penalização deixa a rede mais simples.', 'More penalty makes the network simpler.'), options: [{ value: '0.01', label: t('Fraca (0,01)', 'Weak (0.01)') }, { value: '0.1', label: t('Média (0,1)', 'Medium (0.1)') }, { value: '1', label: t('Forte (1)', 'Strong (1)') }, { value: '5', label: t('Muito forte (5)', 'Very strong (5)') }] }],
+      plan(o, d) {
+        const plan = predictable(o, d)
+        if (!plan || plan.blocked) return plan
+        // Medido no navegador: por volta de 4 milésimos de milissegundo por caso e por peso, em cada treino.
+        const [n, inputs] = [whole(d, [...o.roles.outcome, ...o.roles.predictors]), o.roles.predictors.length]
+        const seconds = (4e-6 * n * (Number(o.hidden) * (inputs + 2) + 1) * Number(o.starts) * (Number(o.folds) + 1))
+        return seconds > 120 ? { ...plan, text: `${plan.text} ${t('O cálculo é grande e pode levar alguns minutos. Com menos partidas, fica mais rápido.', 'The calculation is large and may take a few minutes. With fewer starts, it is faster.')}` } : plan
+      },
+      title: (o) => t(`Rede neural: ${o.roles.outcome?.[0] ?? ''}`, `Neural network: ${o.roles.outcome?.[0] ?? ''}`),
+      sections: (r) => [neuralSection(r, t)], script: (r, o, all) => neuralScript(r, o as never, t, all),
     },
     discriminant: {
       theme: 'groups', name: t('Análise discriminante', 'Discriminant analysis'),

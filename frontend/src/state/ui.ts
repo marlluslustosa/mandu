@@ -77,6 +77,8 @@ interface UiState extends Screen {
   /** Primeiro clique da ferramenta Conectar. */
   connectFrom: string | null
   dialog: DialogId | null
+  /** Tela RStudio-like aberta. */
+  studio: boolean
   /** Painel de perguntas aberto. */
   chat: boolean
   /** Análise guiada em andamento. */
@@ -101,6 +103,7 @@ export const useUi = create<UiState>((set) => ({
   selection: [],
   connectFrom: null,
   dialog: null,
+  studio: false,
   chat: false,
   guide: null,
   clipboard: null,

@@ -180,6 +180,33 @@ export const concepts = {
   dif: [
     'O funcionamento diferencial do item (DIF) foi examinado pelo procedimento de [swaminathan1990], em regressão logística: a resposta ao item é explicada pelo escore total e, em seguida, pelo grupo e pela interação entre os dois. O grupo com efeito constante ao longo do escore caracteriza DIF uniforme; a interação, DIF não uniforme.',
     'Differential item functioning (DIF) was examined by the procedure of [swaminathan1990], in logistic regression: the item response is explained by the total score and then by the group and by the interaction between the two. A group effect that is constant across the score characterizes uniform DIF; the interaction, nonuniform DIF.'],
+  mcnemar: [
+    'O teste de McNemar, proposto por [mcnemar1947], compara duas proporções obtidas dos mesmos participantes. Consideram-se apenas os que alteraram a resposta: na ausência de mudança, os dois sentidos seriam igualmente frequentes.',
+    'The McNemar test, proposed by [mcnemar1947], compares two proportions obtained from the same participants. Only those who changed their response are considered: in the absence of change, both directions would be equally frequent.'],
+  bowker: [
+    'O teste de simetria de [bowker1948] estende o teste de McNemar a respostas com três ou mais categorias. A hipótese nula é a de que, para cada par de categorias, as mudanças nos dois sentidos são igualmente frequentes.',
+    'The symmetry test of [bowker1948] extends the McNemar test to responses with three or more categories. The null hypothesis is that, for each pair of categories, changes in both directions are equally frequent.'],
+  loglinear: [
+    'O modelo log-linear hierárquico expressa o logaritmo da frequência esperada de cada combinação de categorias como soma de efeitos das variáveis e das suas associações {agresti2013}. A ausência de um termo de associação equivale à independência condicional entre as variáveis que ele reúne. O ajuste é avaliado pela razão de verossimilhança (G²), cujo valor-p elevado indica adequação.',
+    'The hierarchical log-linear model expresses the logarithm of the expected frequency of each combination of categories as the sum of effects of the variables and of their associations {agresti2013}. The absence of an association term is equivalent to conditional independence between the variables it brings together. Fit is assessed by the likelihood ratio (G²), for which a high p-value indicates adequacy.'],
+  kmeans: [
+    'O método das k-médias, denominado por [macqueen1967], divide os casos em um número fixado de grupos, de modo a minimizar a soma dos quadrados das distâncias de cada caso à média do seu grupo.',
+    'The k-means method, named by [macqueen1967], divides the cases into a fixed number of groups, so as to minimize the sum of squared distances from each case to the mean of its group.'],
+  ward: [
+    'O método hierárquico de [ward1963] parte de um grupo por caso e une, a cada etapa, os dois grupos cuja fusão produz o menor aumento da soma de quadrados interna.',
+    'The hierarchical method of [ward1963] starts from one group per case and joins, at each step, the two groups whose merger produces the smallest increase in the within-group sum of squares.'],
+  linkage: [
+    'O agrupamento hierárquico aglomerativo parte de um grupo por caso e une, a cada etapa, os dois grupos mais próximos {kaufman1990}.',
+    'Agglomerative hierarchical clustering starts from one group per case and joins, at each step, the two closest groups {kaufman1990}.'],
+  silhouette: [
+    'A separação entre os grupos foi avaliada pela silhueta, proposta por [rousseeuw1987], que compara a distância média de cada caso ao próprio grupo com a distância média ao grupo vizinho e varia de −1 a 1.',
+    'The separation between the groups was assessed by the silhouette, proposed by [rousseeuw1987], which compares the mean distance of each case to its own group with the mean distance to the neighboring group and ranges from −1 to 1.'],
+  cart: [
+    'A árvore de classificação e regressão, sistematizada por [breiman1984], divide sucessivamente os casos em dois subconjuntos, com escolha, a cada etapa, da variável e do ponto de corte que mais reduzem a heterogeneidade do resultado.',
+    'The classification and regression tree, systematized by [breiman1984], successively divides the cases into two subsets, choosing at each step the variable and the cut-off point that most reduce the heterogeneity of the outcome.'],
+  neural: [
+    'A rede neural de camada oculta única combina as variáveis de entrada em unidades intermediárias não lineares, das quais resulta a predição. O ajuste dos pesos por propagação retroativa do erro foi difundido por [rumelhart1986].',
+    'The single-hidden-layer neural network combines the input variables in nonlinear intermediate units, from which the prediction results. The adjustment of the weights by backpropagation of the error was popularized by [rumelhart1986].'],
   // ------------------------------------------------------------ grupos e pessoas
   classes: [
     'A análise de classes latentes, sistematizada por [lazarsfeld1968], pressupõe que as associações entre variáveis categóricas decorrem do pertencimento dos indivíduos a classes não observadas, de modo que, dentro de cada classe, as respostas são independentes (independência local).',

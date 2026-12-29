@@ -16,6 +16,7 @@ import { scatterSvg } from '../report/ScatterChart.tsx'
 import { shapeFigures } from '../report/ShapeChart.tsx'
 import { graphSvg } from '../report/GraphChart.tsx'
 import { barSvg } from '../report/BarChart.tsx'
+import { treeSvg } from '../report/TreeChart.tsx'
 import { rScript } from '../report/rcode.ts'
 import { parenthesis, references, sortRefs, withoutLoneLetters, type RefKey } from '../report/references.ts'
 import { cellText, isTextColumn } from '../report/render.ts'
@@ -178,6 +179,7 @@ export function writer({ project, lang, now }: Pick<DocumentInput, 'project' | '
     const tables = sec.tables.flatMap((tb) => reportTable(tb, sec.title))
     const plots = (sec.plots ?? []).map((k) => figure(t(`Efeito de ${k.x} em ${k.y} conforme ${k.moderator}`, `Effect of ${k.x} on ${k.y} by ${k.moderator}`), slopeSvg(k, lang)))
     plots.push(...(sec.graphs ?? []).map((k) => figure(k.title, graphSvg(k, lang))))
+    plots.push(...(sec.trees ?? []).map((k) => figure(k.title, treeSvg(k, lang))))
     if (sec.group === 'data') plots.push(...(sec.bars ?? []).map((k) => figure(k.title, barSvg(k, lang))))
     plots.push(...shapeFigures(sec, lang).map((k) => figure(k.title, k)))
     plots.push(...(sec.scatters ?? []).map((k) => figure(k.title, scatterSvg(k, lang))))
@@ -461,6 +463,7 @@ export function writer({ project, lang, now }: Pick<DocumentInput, 'project' | '
         return s.entries.flatMap((q): Block[] => q.kind !== 'console' ? [] : [
           p(plain(t(`Em ${date(q.at)}, às ${time(q.at)}, foi executado, em ${engineName(q.engine, t)}, o código:`, `On ${date(q.at)}, at ${time(q.at)}, this code was run in ${engineName(q.engine, t)}:`))),
           { kind: 'code', text: q.code },
+          ...(q.packages?.length ? [p(plain(t(`Pacotes usados: ${q.packages.map((x) => `${x.name} ${x.version}`).join(', ')}.`, `Packages used: ${q.packages.map((x) => `${x.name} ${x.version}`).join(', ')}.`)))] : []),
           p(plain(q.error ? t('O R respondeu com um erro:', 'R answered with an error:') : t('Resposta do R:', 'Answer from R:'))),
           { kind: 'code', text: q.output || t('(sem saída)', '(no output)') },
         ])
@@ -616,7 +619,7 @@ export function buildDocument({ project, cover, lang, now }: DocumentInput): Doc
   const toolRef: Rich = [
     { text: `${TOOL.author}. ` }, { text: TOOL.name, bold: true }, { text: `. ${t('Versão', 'Version')} ${TOOL.version}. [S. l.], ${TOOL.year}.${access(TOOL.url)}` },
   ]
-  const seminrUsed = entries.some((e) => e.kind === 'verify' || (e.kind === 'estimate' && e.engine !== 'core') || (e.kind === 'console' && !e.error)) || w.used.has('ray2026')
+  const seminrUsed = entries.some((e) => e.kind === 'verify' || (e.kind === 'estimate' && e.engine !== 'core') || (e.kind === 'console' && !e.error && (!e.packages || e.packages.some((x) => x.name === 'seminr')))) || w.used.has('ray2026')
   body.push(
     p(plain(t(`Se os resultados forem usados em um trabalho, cite a ferramenta. Na lista de referências, conforme a NBR 6023:`, `If the results are used in a paper, cite the tool. In the reference list, following the Brazilian standard NBR 6023:`))),
     { kind: 'ref', text: toolRef },

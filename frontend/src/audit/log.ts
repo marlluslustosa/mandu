@@ -35,7 +35,7 @@ export type Action =
   | { kind: 'data'; name: string; rows: number; columns: number; numeric: number; codes: number[]; replaced: string | null; matrix?: true }
   | { kind: 'codes'; before: number[]; after: number[] }
   /** Coluna criada a partir de uma análise. */
-  | { kind: 'column'; name: string; from: AnalysisId | 'types' | 'careless' }
+  | { kind: 'column'; name: string; from: AnalysisId | 'types' | 'clusters' | 'careless' }
   /** Preparo das colunas ou dos casos; `undone`: foi desfeito. */
   | { kind: 'prepare'; what: Prepared; rows: number; columns: number; undone?: true }
   | { kind: 'cell'; column: string; row: number; before: number | string | null; after: number | string | null }
@@ -67,7 +67,7 @@ export type Action =
   | { kind: 'section'; id: string; title: string; snap: string; boot: string | null; pred: string | null; /** Resultados das análises do catálogo, por identificador. */ extra?: Record<string, string> }
   | { kind: 'file'; what: FileKind; name: string }
   | { kind: 'copy'; what: 'table' | 'code'; title: string }
-  | { kind: 'console'; code: string; output: string; error: boolean; engine: 'webr' | 'local' }
+  | { kind: 'console'; code: string; output: string; error: boolean; engine: 'webr' | 'local'; /** Pacotes que o código usou, com a versão. */ packages?: { name: string; version: string }[] }
   | { kind: 'verify'; target: 'webr' | 'local'; version: string; same: boolean; max: number; values: number }
   | { kind: 'click'; label: string; place: string }
   | { kind: 'key'; label: string; place: string }

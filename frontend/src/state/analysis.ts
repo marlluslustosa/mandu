@@ -362,13 +362,13 @@ export const unweighted = (id: AnalysisId, { spec, data }: EngineInput): [Engine
   [{ ...spec, correlations: undefined, ...(spec.weighted && !WEIGHTED.has(id) ? { weighted: undefined } : {}) }, spec.weighted && !WEIGHTED.has(id) ? data.slice(0, spec.indicators.length) : data]
 
 /** Guarda o segmento de cada caso como uma coluna dos dados. Devolve o nome dela. */
-export function saveSegments(from: 'fimix' | 'pos' | 'tree' | 'types' | 'careless', run?: string): string | null {
+export function saveSegments(from: 'fimix' | 'pos' | 'tree' | 'types' | 'clusters' | 'careless', run?: string): string | null {
   const { project, setDataset } = useProject.getState()
-  const r = (from === 'types' || from === 'careless' ? project?.dataRuns?.find((x) => x.uid === run)?.value : currentResults().analyses?.[from]) as { runs: [number, number][] } | undefined
+  const r = (from === 'types' || from === 'clusters' || from === 'careless' ? project?.dataRuns?.find((x) => x.uid === run)?.value : currentResults().analyses?.[from]) as { runs: [number, number][] } | undefined
   const d = project?.dataset
   if (!r || !d) return null
   const t = translator(useLangStore.getState().lang)
-  const base = from === 'careless' ? t('Indícios de desatenção', 'Signs of carelessness') : from === 'types' ? t('Tipo de pessoa', 'Type of person') : `${t('Segmento', 'Segment')} ${from === 'tree' ? 'PATHMOX' : from.toUpperCase()}`
+  const base = from === 'careless' ? t('Indícios de desatenção', 'Signs of carelessness') : from === 'types' ? t('Tipo de pessoa', 'Type of person') : from === 'clusters' ? t('Grupo', 'Group') : `${t('Segmento', 'Segment')} ${from === 'tree' ? 'PATHMOX' : from.toUpperCase()}`
   const used = new Set(d.columns.map((c) => c.name))
   let name = base
   for (let i = 2; used.has(name); i++) name = `${base} ${i}`

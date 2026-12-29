@@ -30,6 +30,8 @@ import { Start } from './views/Start.tsx'
 // As respostas só são carregadas por quem abre o painel.
 const Chat = lazy(() => import('./chat/Chat.tsx').then((m) => ({ default: m.Chat })))
 
+const Studio = lazy(() => import('./studio/Studio.tsx').then((m) => ({ default: m.Studio })))
+
 const TOOL_KEYS: Record<string, Tool> = { v: 'select', n: 'construct', c: 'connect', t: 'note' }
 
 function onKey(e: KeyboardEvent) {
@@ -37,6 +39,7 @@ function onKey(e: KeyboardEvent) {
   if (!e.key) return
   const t = translator(useLangStore.getState().lang)
   const ui = useUi.getState()
+  if (ui.studio) return
   const { project } = useProject.getState()
   const key = e.key.toLowerCase()
   const mod = e.ctrlKey || e.metaKey
@@ -105,6 +108,7 @@ export function App() {
   const open = useProject((s) => !!s.project)
   const view = useUi((s) => s.view)
   const chat = useUi((s) => s.chat)
+  const studio = useUi((s) => s.studio)
   const look = useLook((s) => s.look)
   const { t } = useT()
   useEffect(() => {
@@ -134,6 +138,7 @@ export function App() {
           </>
         )}
         <Guarded dialog t={t}><Dialogs /></Guarded>
+        {studio ? <Guarded dialog t={t}><Suspense><Studio /></Suspense></Guarded> : null}
         {chat ? <Guarded dialog t={t}><Suspense><Chat /></Suspense></Guarded> : null}
         <Tutorial />
         <GuideCard />

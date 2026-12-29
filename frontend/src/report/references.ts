@@ -1122,6 +1122,58 @@ const list = {
     names: ['Lazarsfeld', 'Henry'], year: 1968,
     full: 'LAZARSFELD, Paul F.; HENRY, Neil W. **Latent structure analysis**. Boston: Houghton Mifflin, 1968.',
   },
+  mcnemar1947: {
+    names: ['McNemar'], year: 1947,
+    full: 'McNEMAR, Quinn. Note on the sampling error of the difference between correlated proportions or percentages. **Psychometrika**, v. 12, n. 2, p. 153-157, 1947. DOI: 10.1007/BF02295996.',
+    link: 'https://doi.org/10.1007/BF02295996',
+  },
+  bowker1948: {
+    names: ['Bowker'], year: 1948,
+    full: 'BOWKER, Albert H. A test for symmetry in contingency tables. **Journal of the American Statistical Association**, v. 43, n. 244, p. 572-574, 1948. DOI: 10.1080/01621459.1948.10483284.',
+    link: 'https://doi.org/10.1080/01621459.1948.10483284',
+  },
+  macqueen1967: {
+    names: ['MacQueen'], year: 1967,
+    full: 'MACQUEEN, James. Some methods for classification and analysis of multivariate observations. In: BERKELEY SYMPOSIUM ON MATHEMATICAL STATISTICS AND PROBABILITY, 5., 1965, Berkeley. **Proceedings** [...]. Berkeley: University of California Press, 1967. v. 1, p. 281-297.',
+  },
+  ward1963: {
+    names: ['Ward'], year: 1963,
+    full: 'WARD, Joe H. Hierarchical grouping to optimize an objective function. **Journal of the American Statistical Association**, v. 58, n. 301, p. 236-244, 1963. DOI: 10.1080/01621459.1963.10500845.',
+    link: 'https://doi.org/10.1080/01621459.1963.10500845',
+  },
+  rousseeuw1987: {
+    names: ['Rousseeuw'], year: 1987,
+    full: 'ROUSSEEUW, Peter J. Silhouettes: a graphical aid to the interpretation and validation of cluster analysis. **Journal of Computational and Applied Mathematics**, v. 20, p. 53-65, 1987. DOI: 10.1016/0377-0427(87)90125-7.',
+    link: 'https://doi.org/10.1016/0377-0427(87)90125-7',
+  },
+  kaufman1990: {
+    names: ['Kaufman', 'Rousseeuw'], year: 1990,
+    full: 'KAUFMAN, Leonard; ROUSSEEUW, Peter J. **Finding groups in data**: an introduction to cluster analysis. New York: Wiley, 1990. DOI: 10.1002/9780470316801.',
+    link: 'https://doi.org/10.1002/9780470316801',
+  },
+  breiman1984: {
+    names: ['Breiman', 'Friedman', 'Olshen', 'Stone'], year: 1984,
+    full: 'BREIMAN, Leo; FRIEDMAN, Jerome H.; OLSHEN, Richard A.; STONE, Charles J. **Classification and regression trees**. Belmont: Wadsworth, 1984.',
+  },
+  agresti2013: {
+    names: ['Agresti'], year: 2013,
+    full: 'AGRESTI, Alan. **Categorical data analysis**. 3. ed. Hoboken: Wiley, 2013.',
+  },
+  rumelhart1986: {
+    names: ['Rumelhart', 'Hinton', 'Williams'], year: 1986,
+    full: 'RUMELHART, David E.; HINTON, Geoffrey E.; WILLIAMS, Ronald J. Learning representations by back-propagating errors. **Nature**, v. 323, n. 6088, p. 533-536, 1986. DOI: 10.1038/323533a0.',
+    link: 'https://doi.org/10.1038/323533a0',
+  },
+  venables2002: {
+    names: ['Venables', 'Ripley'], year: 2002,
+    full: 'VENABLES, William N.; RIPLEY, Brian D. **Modern applied statistics with S**. 4. ed. New York: Springer, 2002. DOI: 10.1007/978-0-387-21706-2.',
+    link: 'https://doi.org/10.1007/978-0-387-21706-2',
+  },
+  breiman2001: {
+    names: ['Breiman'], year: 2001,
+    full: 'BREIMAN, Leo. Random forests. **Machine Learning**, v. 45, n. 1, p. 5-32, 2001. DOI: 10.1023/A:1010933404324.',
+    link: 'https://doi.org/10.1023/A:1010933404324',
+  },
 } satisfies Record<string, Reference>
 
 export type RefKey = keyof typeof list

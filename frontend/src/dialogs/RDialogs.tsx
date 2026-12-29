@@ -6,17 +6,17 @@ import { localInfo, openedByR, runLocalCode, setLocalCores, type LocalInfo } fro
 import { interruptConsole, onWebrPhase, runWebrCode, webrPhase, type Phase } from '../engines/webr.ts'
 import { useT, type T } from '../i18n.ts'
 import { rOneLiner, siteUrl, windowsLauncher } from '../launcher/windows.ts'
-import { fromR, rModelSchema } from '../model/fromR.ts'
+import { rModelSchema } from '../model/fromR.ts'
+import { bringModel } from '../model/bring.ts'
 import { engineLabel } from '../report/names.ts'
 import type { EngineInput } from '../model/toEngine.ts'
-import { uid } from '../model/types.ts'
 import { rData, rObjects, rScript, safeNames } from '../report/rcode.ts'
 import { comparable, engines, explain, useAnalysis, useResults } from '../state/analysis.ts'
 import { allData } from '../stats/columns.ts'
 import { allName, dataScript } from '../stats/index.ts'
-import { newProject, useModel, useProject } from '../state/project.ts'
+import { useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
-import { download, openProject } from '../ui/files.ts'
+import { download } from '../ui/files.ts'
 import { Modal } from '../ui/Modal.tsx'
 
 export function RCode() {
@@ -76,8 +76,6 @@ export function RConsole() {
   const input = useAnalysis((s) => s.input)
   const engine = useAnalysis((s) => s.engine)
   const dataset = useProject((s) => s.project!.dataset)
-  const addModel = useProject((s) => s.addModel)
-  const { set, toast } = useUi()
   const phase = usePhase()
   const kept = useProject((s) => s.project!.console)
   const setCode = useProject((s) => s.setConsole)
@@ -112,23 +110,7 @@ export function RConsole() {
     setBusy(false)
   }
   const found = out?.model ? rModelSchema.safeParse(out.model) : null
-  const bring = () => {
-    if (!found?.success) return
-    const { model, absent } = fromR(found.data, dataset, t('Modelo do R', 'Model from R'))
-    if (!absent.length) {
-      addModel(model)
-      set({ dialog: null, view: 'model', selection: [] })
-      toast(t('Modelo do R desenhado na tela.', 'Model from R drawn on the canvas.'), 'ok')
-      return
-    }
-    // O modelo usa outros dados: vira um projeto próprio, com os dados que vieram do R.
-    const { columns } = found.data
-    openProject({
-      ...newProject(t('Projeto do R', 'Project from R'), model.name), models: [model], activeModel: model.id,
-      dataset: { revision: uid('d'), name: 'R', rows: columns[0]?.values.length ?? 0, missingCodes: [], columns: columns.map((c) => ({ ...c, kind: 'number' as const })) },
-    }, 'r')
-    toast(t('O modelo usa outros dados e abriu como projeto novo. O anterior está em Meus projetos.', 'The model uses other data and opened as a new project. The previous one is in My projects.'), 'ok')
-  }
+  const bring = () => { if (found?.success) bringModel(found.data, t) }
   return (
     <Modal
       wide title={t('Console R', 'R console')}

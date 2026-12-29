@@ -131,6 +131,26 @@
     "pt": { "title": "Cruzar duas colunas de categorias", "url": "https://videos-mandu.marllus.com/pt/crosstab.mp4", "duration": "5:37" },
     "en": { "title": "Cross two columns of categories", "url": "https://videos-mandu.marllus.com/en/crosstab.mp4", "duration": "4:51" }
   },
+  "change": {
+    "pt": { "title": "Ver se as pessoas trocaram de resposta", "url": "", "duration": "" },
+    "en": { "title": "See whether people changed their answer", "url": "", "duration": "" }
+  },
+  "loglinear": {
+    "pt": { "title": "Ligar três ou mais categorias", "url": "", "duration": "" },
+    "en": { "title": "Link three or more categories", "url": "", "duration": "" }
+  },
+  "clusters": {
+    "pt": { "title": "Agrupar casos parecidos", "url": "", "duration": "" },
+    "en": { "title": "Group similar cases", "url": "", "duration": "" }
+  },
+  "rules": {
+    "pt": { "title": "Montar uma árvore de decisão", "url": "", "duration": "" },
+    "en": { "title": "Build a decision tree", "url": "", "duration": "" }
+  },
+  "neural": {
+    "pt": { "title": "Prever com uma rede neural", "url": "", "duration": "" },
+    "en": { "title": "Predict with a neural network", "url": "", "duration": "" }
+  },
   "discriminant": {
     "pt": { "title": "Descobrir o que separa os grupos", "url": "https://videos-mandu.marllus.com/pt/discriminant.mp4", "duration": "4:30" },
     "en": { "title": "Find out what separates the groups", "url": "https://videos-mandu.marllus.com/en/discriminant.mp4", "duration": "3:57" }

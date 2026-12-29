@@ -350,6 +350,11 @@ test.describe('em inglês', () => {
       for (const entry of entries) {
         await bar.click()
         await app.getByRole('menu').getByRole('menuitem', { name: entry.split('\n')[0] }).click()
+        if (entry.startsWith('RStudio-like')) {
+          for (const tab of ['Plots', 'Packages', 'Help', 'Files']) { await app.getByRole('tab', { name: tab, exact: true }).click(); await check() }
+          await app.getByRole('button', { name: 'Back to Mandu' }).click()
+          continue
+        }
         await check()
         await app.keyboard.press('Escape')
       }

@@ -27,7 +27,7 @@ describe('exemplos prontos para cada análise', () => {
       expect([pt.problems, en.problems]).toEqual([[], []])
       expect(JSON.stringify([pt.sections, en.sections])).not.toMatch(/undefined|NaN|\[object|"c\d+"/)
       // A ordem das categorias muda com o idioma, e com ela a categoria de comparação; o resto, não.
-      for (const r of [pt, en]) if (r.value && typeof r.value === 'object' && 'hidden' in r.value) (r.value.hidden as { benchmarks: unknown[] }).benchmarks = []
+      for (const r of [pt, en]) if (r.value && typeof r.value === 'object' && 'hidden' in r.value && typeof r.value.hidden === 'object') (r.value.hidden as { benchmarks: unknown[] }).benchmarks = []
       const [a, b] = [pt, en].map((r) => numbers(r.value).sort((x, y) => x - y))
       expect(a.length).toBe(b.length)
       a.forEach((v, i) => { if (Math.abs(v - b[i]) > 1e-6 * Math.max(1, Math.abs(v))) expect(v, `número ${i}`).toBe(b[i]) })

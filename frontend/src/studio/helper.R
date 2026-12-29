@@ -1,0 +1,75 @@
+# Funções de apoio da tela RStudio-like. Ficam em um ambiente à parte, para que
+# rm(list = ls()) e os nomes escolhidos pelo usuário não as atinjam.
+local({
+  apoio <- attach(NULL, name = "mandu:apoio", pos = 2L)
+  estado <- new.env()
+  assign(".st", estado, envir = apoio)
+  define <- function(nome, f) { environment(f) <- apoio; assign(nome, f, envir = apoio) }
+
+  estado$base <- c("base", "compiler", "datasets", "graphics", "grDevices", "grid", "methods", "parallel", "splines", "stats", "stats4", "tcltk", "tools", "translations", "utils", "webr")
+
+  # Linha inicial, linha final e texto de cada comando; a última linha traz o erro, se houver.
+  define(".st_partes", function(codigo) {
+    e <- tryCatch(parse(text = codigo, keep.source = TRUE, encoding = "UTF-8"), error = function(e) conditionMessage(e))
+    if (is.character(e)) return(c("erro", e))
+    refs <- attr(e, "srcref")
+    c("ok", unlist(lapply(refs, function(r) c(as.character(r[1]), as.character(r[3]), paste(as.character(r, useSource = TRUE), collapse = "\n")))))
+  })
+  # O comando que começa em uma linha: junta linhas até ficar completo.
+  define(".st_comando", function(linhas, de) {
+    for (ate in seq(de, length(linhas))) {
+      texto <- paste(linhas[de:ate], collapse = "\n")
+      e <- tryCatch(parse(text = texto, encoding = "UTF-8"), error = function(e) conditionMessage(e))
+      if (!is.character(e) && length(e)) return(c(texto, as.character(ate)))
+      if (is.character(e) && !grepl("unexpected end of input|INCOMPLETE_STRING", e)) break
+    }
+    c(linhas[de], as.character(de))
+  })
+  define(".st_descreve", function(x) {
+    if (is.data.frame(x) || is.matrix(x)) return(paste(nrow(x), ncol(x), sep = " x "))
+    if (is.function(x)) return(sub(" *\\{?$", "", paste(deparse(args(x), width.cutoff = 120)[1], "")))
+    if (is.atomic(x) && length(x) == 1) return(substr(format(x), 1, 80))
+    if (is.atomic(x)) return(substr(paste0(class(x)[1], " [", length(x), "] ", paste(utils::head(format(x), 6), collapse = " ")), 1, 90))
+    paste0(class(x)[1], if (is.list(x)) paste0(" [", length(x), "]") else "")
+  })
+  # Nome, tipo e resumo de cada objeto criado.
+  define(".st_ambiente", function() {
+    nomes <- ls(globalenv())
+    as.character(unlist(lapply(nomes, function(n) {
+      x <- get(n, globalenv())
+      tipo <- if (is.data.frame(x) || is.matrix(x)) "tabela" else if (is.function(x)) "funcao" else if (inherits(x, "seminr_model") && !is.null(x$rawdata)) "seminr" else "valor"
+      c(n, tipo, tryCatch(.st_descreve(x), error = function(e) class(x)[1]))
+    })))
+  })
+  # As primeiras linhas de uma tabela, por coluna: total, nomes das linhas, e então nome e valores de cada uma.
+  define(".st_tabela", function(x, linhas = 200L) {
+    x <- as.data.frame(x); v <- utils::head(x, linhas)
+    v <- v[seq_len(min(ncol(v), 100L))]
+    c(as.character(nrow(x)), as.character(ncol(x)), as.character(nrow(v)), row.names(v),
+      unlist(lapply(seq_along(v), function(i) { z <- format(v[[i]], digits = 6, trim = TRUE); z[is.na(v[[i]])] <- "NA"; c(names(v)[i], if (is.null(dim(z))) z else do.call(paste, as.data.frame(z))) })))
+  })
+  define(".st_ver", function(nome) { x <- get(nome, globalenv()); if (is.data.frame(x) || is.matrix(x)) .st_tabela(x) else c("texto", utils::capture.output(if (is.function(x)) print(x) else utils::str(x))) })
+  define(".st_arquivos", function() {
+    f <- list.files(".", recursive = TRUE); i <- file.info(f)
+    as.character(rbind(f, i$size, as.numeric(i$mtime))[, !i$isdir, drop = FALSE])
+  })
+  # installed.packages() abriria também os pacotes do próprio R, que só são baixados quando usados.
+  define(".st_pacotes", function() {
+    f <- unlist(lapply(.libPaths(), list.files, full.names = TRUE))
+    f <- f[!duplicated(basename(f)) & !(basename(f) %in% .st$base)]
+    as.character(unlist(lapply(f, function(p) tryCatch(c(basename(p), read.dcf(file.path(p, "DESCRIPTION"), "Version")[1]), error = function(e) NULL))))
+  })
+  define(".st_pedidos", function() { r <- c(if (is.null(.st$ver)) "" else .st$ver, if (is.null(.st$ajuda)) "" else .st$ajuda); .st$ver <- .st$ajuda <- NULL; r })
+
+  # No RStudio estas funções abrem janelas; aqui, avisam a tela.
+  define("View", function(x, title) { .st$ver <- .st_tabela(x); .st$ver <- paste(c(if (missing(title)) paste(deparse(substitute(x)), collapse = "") else title, .st$ver), collapse = "\r"); invisible(NULL) })
+  define("help", function(topic, ...) { .st$ajuda <- if (missing(topic)) "help" else as.character(substitute(topic))[1]; invisible(NULL) })
+  define("?", function(e1, e2) { .st$ajuda <- utils::tail(as.character(substitute(e1)), 1); invisible(NULL) })
+  define("install.packages", function(pkgs, ...) {
+    tem <- pkgs %in% c(.st$base, .st_pacotes()[c(TRUE, FALSE)])
+    if (any(tem)) message(paste(pkgs[tem], collapse = ", "), ": ", .st$pronto)
+    if (any(!tem)) stop(paste(pkgs[!tem], collapse = ", "), ": ", .st$falta, call. = FALSE)
+    invisible(NULL)
+  })
+  define("file.choose", function(...) stop(.st$escolha, call. = FALSE))
+})

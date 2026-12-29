@@ -15,7 +15,7 @@ export type Go =
   | { section: string }
   | { view: 'data' | 'model' | 'report' }
   | { run: Key }
-  | { act: 'calculate' | 'home' | 'tutorial' | 'language' | 'undo' | 'arrange' | 'save' }
+  | { act: 'calculate' | 'home' | 'tutorial' | 'language' | 'undo' | 'arrange' | 'save' | 'studio' }
 
 /**
  * Uma ficha: um assunto e as respostas escritas para cada intenção. Os números

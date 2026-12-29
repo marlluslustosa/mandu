@@ -35,6 +35,7 @@ export function Start() {
         <section>
           <h2>{t('Continuar um projeto', 'Continue a project')}</h2>
           <ProjectList limit={5} />
+          <p className="aside">{t('Já tem um código em R?', 'Do you already have R code?')} <button className="link" onClick={() => set({ studio: true })}>{t('Rode-o na tela RStudio-like', 'Run it on the RStudio-like screen')}</button></p>
           <button className="button" onClick={() => openProjectFile(t)}><FolderOpen />{t('Importar projeto (.mandu)', 'Import project (.mandu)')}</button>
           <p><button className="link" onClick={() => set({ dialog: { id: 'projects' } })}>{t('Todos os projetos', 'All projects')}</button></p>
           <fieldset className="look-cards">

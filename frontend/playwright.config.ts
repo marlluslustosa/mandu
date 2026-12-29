@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs'
 import { defineConfig, devices } from '@playwright/test'
 
-// Usa o Chromium do sistema quando houver; senão, o que o Playwright instala.
-const system = ['/usr/bin/chromium', '/usr/bin/google-chrome'].find((p) => existsSync(p))
+// CHROMIUM escolhe o navegador; sem ele, usa o do sistema quando houver; senão, o que o Playwright instala.
+const system = [process.env.CHROMIUM ?? '', '/usr/bin/chromium', '/usr/bin/google-chrome'].find((p) => existsSync(p))
 const port = 5181
 // MANDU_URL aponta os testes para um servidor já aberto, sem compilar antes.
 const external = process.env.MANDU_URL

@@ -106,6 +106,61 @@ export function dataIntro(id: DataAnalysisId, lang: Lang, c: Cite): Intro {
       R`The chi-square compares the observed cases with those expected by chance. In tables with two rows and two columns, Fisher's exact test holds; when many combinations have few cases, the p-value comes from simulation. The strength of the link is Cramér's V ${c(['cohen1988'])}.`,
       R`In the paper, it answers whether the answer depends on the group and in which combinations this shows.`,
     ]),
+    change: () => intro(lang, () => [
+      'Mudança de resposta',
+      R`Este passo verifica se as mesmas pessoas trocaram de resposta entre dois momentos.`,
+      R`O teste de McNemar olha só quem trocou e compara as trocas nos dois sentidos ${c(['mcnemar1947'])}. Com três ou mais respostas, vale a extensão de Bowker ${c(['bowker1948'])}.`,
+      R`No trabalho, responde se houve mudança em uma resposta de categoria medida duas vezes.`,
+    ], () => [
+      'Change of answer',
+      R`This step checks whether the same people changed their answer between two moments.`,
+      R`The McNemar test looks only at those who switched and compares the switches in both directions ${c(['mcnemar1947'])}. With three or more answers, the Bowker extension holds ${c(['bowker1948'])}.`,
+      R`In the paper, it answers whether there was a change in a categorical answer measured twice.`,
+    ]),
+    loglinear: () => intro(lang, () => [
+      'Modelo log-linear',
+      R`Este passo verifica como três ou mais colunas de categorias se ligam ao mesmo tempo.`,
+      R`O modelo explica o número de casos de cada combinação pelas ligações entre as colunas ${c(['agresti2013'])}. Um valor-p alto no ajuste indica que ele reproduz bem as contagens.`,
+      R`No trabalho, mostra quais ligações permanecem depois de descontar as outras variáveis.`,
+    ], () => [
+      'Log-linear model',
+      R`This step checks how three or more columns of categories are linked at the same time.`,
+      R`The model explains the number of cases in each combination by the links between the columns ${c(['agresti2013'])}. A high p-value in the fit indicates that it reproduces the counts well.`,
+      R`In the paper, it shows which links remain after discounting the other variables.`,
+    ]),
+    clusters: () => intro(lang, () => [
+      'Agrupamentos',
+      R`Este passo junta em grupos os casos com valores parecidos.`,
+      R`As k-médias aproximam cada caso do centro do grupo ${c(['macqueen1967'])}; os métodos hierárquicos juntam os casos aos poucos ${c(['ward1963'])}. A silhueta mede se os grupos ficam separados ${c(['rousseeuw1987'])}.`,
+      R`No trabalho, descreve perfis de casos. Os grupos são uma forma de resumir, e não uma prova de que existem tipos.`,
+    ], () => [
+      'Clusters',
+      R`This step puts cases with similar values together in groups.`,
+      R`K-means brings each case close to the centre of its group ${c(['macqueen1967'])}; hierarchical methods join the cases little by little ${c(['ward1963'])}. The silhouette measures whether the groups are separated ${c(['rousseeuw1987'])}.`,
+      R`In the paper, it describes profiles of cases. The groups are a way to summarize, not proof that types exist.`,
+    ]),
+    rules: () => intro(lang, () => [
+      'Árvore de decisão',
+      R`Este passo procura as perguntas que melhor separam os resultados.`,
+      R`A árvore divide os casos em dois, várias vezes, pela pergunta que mais separa ${c(['breiman1984'])}. O tamanho foi escolhido pelo erro em casos que ela não viu.`,
+      R`No trabalho, traz regras simples de previsão e mostra quais variáveis mais importam.`,
+    ], () => [
+      'Decision tree',
+      R`This step looks for the questions that best separate the outcomes.`,
+      R`The tree splits the cases in two, several times, by the question that separates most ${c(['breiman1984'])}. The size was chosen by the error in cases it has not seen.`,
+      R`In the paper, it brings simple prediction rules and shows which variables matter most.`,
+    ]),
+    neural: () => intro(lang, () => [
+      'Rede neural',
+      R`Este passo verifica se uma rede neural prevê o resultado melhor do que a regressão.`,
+      R`A rede combina as variáveis em uma camada intermediária, ajustada pela correção sucessiva dos erros ${c(['rumelhart1986'])}, com penalização dos pesos ${c(['venables2002'])}. As duas foram comparadas em casos fora do treino.`,
+      R`No trabalho, mostra se há relações que a regressão não captou. Não testa hipóteses.`,
+    ], () => [
+      'Neural network',
+      R`This step checks whether a neural network predicts the outcome better than regression.`,
+      R`The network combines the variables in an intermediate layer, adjusted by successive correction of the errors ${c(['rumelhart1986'])}, with a weight penalty ${c(['venables2002'])}. The two were compared in cases outside the training.`,
+      R`In the paper, it shows whether there are relationships that regression did not capture. It does not test hypotheses.`,
+    ]),
     discriminant: () => intro(lang, () => [
       'Análise discriminante',
       R`Este passo procura as variáveis que melhor distinguem grupos já conhecidos.`,

@@ -94,6 +94,10 @@ export interface GraphPlot {
   /** Peso da linha mais grossa, para comparar duas redes. */
   top?: number
 }
+/** Árvore de perguntas, de cima para baixo, ou árvore de junções, deitada. */
+export type TreePlot =
+  | { kind: 'rules'; title: string; nodes: { label: string; detail: string; /** Cor: a posição da categoria. */ tint: number; ask?: string; /** Quem responde sim e quem responde não. */ kids?: [number, number] }[] }
+  | { kind: 'joins'; title: string; /** Casos em cada ramo. */ leaves: number[]; /** Um número negativo aponta para a junção −1−i. */ merges: { a: number; b: number; height: number }[]; cut: number; unit: string }
 /** Uma barra por linha, com intervalo ou limite opcionais. */
 export interface BarPlot {
   title: string
@@ -134,7 +138,7 @@ export interface Section {
   /** Análise só com os dados que gerou esta parte. */
   run?: string
   /** Análise cujos segmentos podem virar uma coluna dos dados. */
-  segment?: 'fimix' | 'pos' | 'tree' | 'types' | 'careless'
+  segment?: 'fimix' | 'pos' | 'tree' | 'types' | 'clusters' | 'careless'
   id: string
   group: GroupId
   title: string
@@ -151,6 +155,7 @@ export interface Section {
   graphs?: GraphPlot[]
   scatters?: ScatterPlot[]
   bars?: BarPlot[]
+  trees?: TreePlot[]
   distributions?: Distribution[]
   shapes?: ShapePlot[]
   stacks?: StackPlot[]

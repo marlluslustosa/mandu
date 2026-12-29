@@ -42,6 +42,26 @@ export const guide: Record<DataAnalysisId | AnalysisId, Guide> = {
     ask: ['A análise da tabela de contingência avalia a associação entre duas variáveis categóricas.', 'The analysis of the contingency table evaluates the association between two categorical variables.'],
     limit: ['A associação entre variáveis categóricas não indica direção de influência nem exclui o efeito de terceiras variáveis.', 'The association between categorical variables does not indicate the direction of influence, nor does it rule out the effect of third variables.'],
   },
+  change: {
+    ask: ['O teste de McNemar avalia a hipótese nula de que a distribuição de uma resposta categórica é a mesma em duas medições dos mesmos participantes.', 'The McNemar test evaluates the null hypothesis that the distribution of a categorical response is the same in two measurements of the same participants.'],
+    limit: ['Sem grupo de comparação, a mudança observada não pode ser atribuída a uma intervenção, pois outros fatores podem ter atuado no período.', 'Without a comparison group, the observed change cannot be attributed to an intervention, as other factors may have operated in the period.'],
+  },
+  loglinear: {
+    ask: ['O modelo log-linear descreve a estrutura de associação entre três ou mais variáveis categóricas, sem distinguir variável dependente e independentes.', 'The log-linear model describes the association structure among three or more categorical variables, without distinguishing dependent and independent variables.'],
+    limit: ['A seleção do modelo pelos próprios dados é exploratória, e os testes perdem precisão quando há frequências esperadas baixas.', 'Data-driven model selection is exploratory, and the tests lose precision when expected frequencies are low.'],
+  },
+  clusters: {
+    ask: ['A análise de agrupamentos reúne casos com valores semelhantes em um conjunto de variáveis numéricas.', 'Cluster analysis brings together cases with similar values on a set of numerical variables.'],
+    limit: ['O procedimento produz grupos mesmo quando não há estrutura nos dados. A solução depende das variáveis e do método escolhidos e requer replicação em outra amostra.', 'The procedure produces groups even when there is no structure in the data. The solution depends on the chosen variables and method and requires replication in another sample.'],
+  },
+  rules: {
+    ask: ['A árvore de decisão particiona os casos por divisões binárias sucessivas das variáveis explicativas, a fim de predizer o resultado.', 'The decision tree partitions the cases through successive binary splits of the explanatory variables, in order to predict the outcome.'],
+    limit: ['A estrutura da árvore é sensível a pequenas alterações da amostra, e as divisões expressam associações, não efeitos causais.', 'The structure of the tree is sensitive to small changes in the sample, and the splits express associations, not causal effects.'],
+  },
+  neural: {
+    ask: ['A rede neural de camada única estima uma função não linear das variáveis explicativas, com a finalidade de predizer o resultado.', 'The single-layer neural network estimates a nonlinear function of the explanatory variables, for the purpose of predicting the outcome.'],
+    limit: ['Os pesos da rede não têm interpretação substantiva direta, e a capacidade preditiva se refere a casos semelhantes aos desta amostra.', 'The network weights have no direct substantive interpretation, and the predictive ability refers to cases similar to those in this sample.'],
+  },
   discriminant: {
     ask: ['A análise discriminante linear identifica as combinações de variáveis que melhor diferenciam grupos definidos previamente e avalia a acurácia da classificação que elas permitem.', 'Linear discriminant analysis identifies the combinations of variables that best differentiate previously defined groups and evaluates the accuracy of the classification they allow.'],
     limit: ['A análise pressupõe matrizes de covariâncias iguais entre os grupos, e a acurácia obtida se refere a casos semelhantes aos desta amostra.', 'The analysis assumes equal covariance matrices across groups, and the accuracy obtained refers to cases similar to those in this sample.'],

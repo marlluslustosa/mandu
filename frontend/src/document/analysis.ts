@@ -129,7 +129,7 @@ export function buildAnalysis({ cover, lang, now, ...given }: AnalysisInput): Do
       const main = pick(['outcome', 'outcomes', 'value', 'time', 'effect', 'after', 'outcomeA', 'column', 'items']) ?? Object.values(roles).find((v) => v?.length) ?? []
       const other = pick(['group', 'treatment', 'row', 'predictors', 'predictorA']) ?? [...(roles.first ?? []), ...(roles.second ?? [])]
       // No painel, as duas variáveis têm o mesmo papel; nas demais, uma é examinada segundo a outra.
-      const text = run.id === 'panel' ? `${some(roles.x)}; ${some(roles.y)}` : other.length && other !== main ? t(`${some(main)} segundo ${some(other)}`, `${some(main)} by ${some(other)}`) : some(main)
+      const text = run.id === 'change' ? list([...roles.before, ...roles.after]) : run.id === 'panel' ? `${some(roles.x)}; ${some(roles.y)}` : other.length && other !== main ? t(`${some(main)} segundo ${some(other)}`, `${some(main)} by ${some(other)}`) : some(main)
       const again = (used.get(`${run.id}:${text}`) ?? 0) + 1
       used.set(`${run.id}:${text}`, again)
       return again > 1 ? `${text} (${again})` : text

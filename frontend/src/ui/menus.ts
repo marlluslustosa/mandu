@@ -16,7 +16,7 @@ const mandu = (t: T): Menu[] => [
   { label: t('Arquivo', 'File'), entries: ['home', 'projects', 'examples', '-', 'import', 'prepare', '-', 'open', 'save'] },
   { label: t('Editar', 'Edit'), entries: ['undo', 'redo', '-', 'copy', 'paste', 'selectAll', 'remove', '-', 'fromData', 'modelText', 'versions', 'organize'] },
   { label: t('Calcular', 'Calculate'), entries: ['pls', 'bootstrap', 'predict', 'more', 'dataMore', '-', 'sample', 'settings'] },
-  { label: 'R', entries: ['rcode', 'console', 'verify', '-', { choice: 'engine' }] },
+  { label: 'R', entries: ['studio', 'rcode', 'console', 'verify', '-', { choice: 'engine' }] },
 ]
 
 /** Na ordem em que quem calcula modelos de caminhos procura. A simulação fica com o tamanho da amostra. */
@@ -48,7 +48,9 @@ const sheet = (t: T): Menu[] => [
       { label: t('Modelos mistos', 'Mixed models'), entries: ['data:multilevel', 'data:growth', 'data:dyads'] },
       { label: t('Correlacionar', 'Correlate'), entries: ['data:relate', 'data:canonical'] },
       { label: t('Regressão', 'Regression'), entries: ['data:regression', 'data:process', 'data:surface'] },
-      { label: t('Classificar', 'Classify'), entries: ['data:types', 'data:discriminant', 'data:roc', 'data:causal'] },
+      { label: t('Log-linear', 'Loglinear'), entries: ['data:loglinear'] },
+      { label: t('Redes neurais', 'Neural networks'), entries: ['data:neural'] },
+      { label: t('Classificar', 'Classify'), entries: ['data:clusters', 'data:types', 'data:rules', 'data:discriminant', 'data:roc', 'data:causal'] },
       { label: t('Redução de dimensão', 'Dimension reduction'), entries: ['data:factor'] },
       { label: t('Escala', 'Scale'), entries: ['data:reliability', 'data:agreement', 'data:items', 'data:dif', 'data:careless'] },
       {
@@ -56,6 +58,7 @@ const sheet = (t: T): Menu[] => [
         entries: [
           { label: t('Amostras independentes: Mann-Whitney e Kruskal-Wallis…', 'Independent samples: Mann-Whitney and Kruskal-Wallis…'), open: 'data:compare' },
           { label: t('Amostras relacionadas: Wilcoxon e Friedman…', 'Related samples: Wilcoxon and Friedman…'), open: 'data:repeated' },
+          'data:change',
           { label: t('Qui-quadrado…', 'Chi-square…'), open: 'data:crosstab' },
         ],
       },
@@ -68,7 +71,7 @@ const sheet = (t: T): Menu[] => [
     ],
   },
   { label: t('Gráficos', 'Graphs'), entries: ['figure', 'svg', 'png'] },
-  { label: t('Utilitários', 'Utilities'), entries: ['rcode', 'console', 'verify', '-', { choice: 'engine' }] },
+  { label: t('Utilitários', 'Utilities'), entries: ['studio', 'rcode', 'console', 'verify', '-', { choice: 'engine' }] },
 ]
 
 const diagram = (t: T): Menu[] => [
@@ -86,7 +89,7 @@ const diagram = (t: T): Menu[] => [
       '-', 'data:regression', 'data:process', 'dataMore', '-', 'sample', 'model:simulation', 'settings',
     ],
   },
-  { label: 'R', entries: ['rcode', 'console', 'verify', '-', { choice: 'engine' }] },
+  { label: 'R', entries: ['studio', 'rcode', 'console', 'verify', '-', { choice: 'engine' }] },
   { label: t('Idioma', 'Language'), entries: [{ choice: 'language' }] },
 ]
 

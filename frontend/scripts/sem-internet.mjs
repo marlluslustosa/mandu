@@ -14,6 +14,22 @@ self.addEventListener('fetch', (e) => {
   const { request } = e
   const url = new URL(request.url)
   const base = new URL('./', self.registration.scope)
+  // Pacotes do R que a pessoa instalou: o nome do arquivo traz a versão, então a cópia guardada serve sempre.
+  if (request.method === 'GET' && url.hostname === 'repo.r-wasm.org') {
+    e.respondWith(caches.open(R).then(async (c) => {
+      const kept = await c.match(request, { ignoreVary: true })
+      if (kept && !/\\/PACKAGES/.test(url.pathname)) return kept
+      try {
+        const r = await fetch(request)
+        if (r.ok) c.put(request, r.clone()).catch(() => {})
+        return r
+      } catch (error) {
+        if (kept) return kept
+        throw error
+      }
+    }))
+    return
+  }
   if (request.method !== 'GET' || url.origin !== base.origin || !url.pathname.startsWith(base.pathname) || request.headers.has('range')) return
   const path = url.pathname.slice(base.pathname.length)
   if (request.mode === 'navigate') {

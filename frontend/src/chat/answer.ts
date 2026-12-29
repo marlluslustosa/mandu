@@ -161,7 +161,7 @@ export function openLabel(go: Go, lang: Lang): string {
   if ('run' in go) return t('Abrir esta análise', 'Open this analysis')
   if ('section' in go) return t('Ver no relatório', 'See in the report')
   if ('view' in go) return { data: t('Ir para Dados', 'Go to Data'), model: t('Ir para Modelo', 'Go to Model'), report: t('Ir para Relatório', 'Go to Report') }[go.view]
-  if ('act' in go) return { calculate: t('Calcular', 'Calculate'), home: t('Ir para o início', 'Go to the start'), tutorial: t('Abrir o tutorial', 'Open the tutorial'), language: t('Mudar para inglês', 'Switch to Portuguese'), undo: t('Desfazer', 'Undo'), arrange: t('Organizar', 'Arrange'), save: t('Salvar arquivo .mandu', 'Save .mandu file') }[go.act]
+  if ('act' in go) return { calculate: t('Calcular', 'Calculate'), home: t('Ir para o início', 'Go to the start'), tutorial: t('Abrir o tutorial', 'Open the tutorial'), language: t('Mudar para inglês', 'Switch to Portuguese'), undo: t('Desfazer', 'Undo'), arrange: t('Organizar', 'Arrange'), save: t('Salvar arquivo .mandu', 'Save .mandu file'), studio: t('Abrir a tela RStudio-like', 'Open the RStudio-like screen') }[go.act]
   return t('Abrir', 'Open')
 }
 

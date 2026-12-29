@@ -52,6 +52,7 @@ const savedResultSchema = z.object({
 })
 export type SavedResult = z.infer<typeof savedResultSchema>
 
+const studioSchema = z.object({ scripts: z.array(z.object({ name: z.string(), text: z.string() })), packages: z.array(z.object({ name: z.string(), version: z.string() })) })
 export const projectSchema = z.object({
   format: z.literal('plsweb'),
   version: z.literal(1),
@@ -75,6 +76,8 @@ export const projectSchema = z.object({
   cover: coverSchema.optional(),
   /** Código deixado no Console R. */
   console: z.string().optional(),
+  /** Scripts da tela RStudio-like e os pacotes que usam, para outra pessoa repetir. */
+  studio: studioSchema.optional(),
   /** De que exemplo o projeto veio: as janelas das análises já abrem preenchidas. */
   example: z.string().optional(),
   /** O projeto veio de um arquivo de replicação: os passos do autor e os números dele. */
@@ -116,6 +119,7 @@ interface Actions {
   setCover(c: Cover): void
   setReplicaStep(i: number, s: Partial<ReplicaStep>): void
   setConsole(code: string): void
+  setStudio(studio: Project['studio']): void
   log(entries: Entry[]): void
   keepSnapshot(id: string, value: unknown): void
 
@@ -241,6 +245,7 @@ export const useProject = create<ProjectState>()(
           }),
         setCover: (cover) => edit((p) => ({ ...p, cover })),
         setReplicaStep: (i, s) => edit((p) => (p.replica ? { ...p, replica: { ...p.replica, steps: p.replica.steps.map((x, k) => (k === i ? { ...x, ...s } : x)) } } : p)),
+        setStudio: (studio) => edit((p) => ({ ...p, studio })),
         setConsole: (console) => edit((p) => ({ ...p, console })),
         log: (entries) => edit((p) => ({ ...p, audit: { ...p.audit, entries: append(p.audit.entries, [...waiting.splice(0), ...entries]) } })),
         keepSnapshot: (id, value) => edit((p) => ({ ...p, audit: { ...p.audit, snapshots: { ...p.audit.snapshots, [id]: value } } })),

@@ -1,0 +1,76 @@
+import { example, expect, test } from './helpers.ts'
+
+const ready = 'R pronto'
+
+test('RStudio-like: exemplo, tabela, gráfico, arquivo gravado, console e erro explicado', async ({ app }) => {
+  await app.getByRole('button', { name: /RStudio-like/ }).click()
+  await expect(app.getByText(ready)).toBeVisible({ timeout: 90_000 })
+  await app.getByRole('button', { name: /Tabela, gráfico e regressão/ }).click()
+  await app.getByRole('button', { name: 'Executar tudo' }).click()
+  await expect(app.getByRole('tab', { name: 'pinguins', exact: true })).toBeVisible({ timeout: 60_000 })
+  await expect(app.getByRole('log')).toContainText('Multiple R-squared:  0.759')
+  await expect(app.getByRole('img', { name: 'Gráfico 1' })).toBeVisible()
+  await expect(app.getByText('1 de 1')).toBeVisible()
+  await app.getByRole('tab', { name: 'Arquivos' }).click()
+  await expect(app.getByRole('rowheader', { name: 'regressao.csv' })).toBeVisible()
+  const box = app.getByLabel('Digite um comando do R')
+  await box.fill('mediaa(1)')
+  await box.press('Enter')
+  await expect(app.getByRole('log')).toContainText('O R não conhece a função mediaa')
+  await box.press('ArrowUp')
+  await expect(box).toHaveValue('mediaa(1)')
+  // Só a linha do cursor, mesmo quando o comando ocupa várias.
+  await app.getByRole('tab', { name: /exemplo_pinguins/ }).click()
+  await app.getByRole('textbox', { name: /Script/ }).click()
+  await app.keyboard.press('Control+a')
+  await app.keyboard.type('x <- c(40,\n2)\nsum(x)')
+  await app.keyboard.press('Control+Home')
+  await app.keyboard.press('Control+Enter')
+  await expect(app.getByRole('region', { name: 'Ambiente' })).toContainText('numeric [2] 40 2')
+  await expect(app.getByText(ready)).toBeVisible()
+  await app.keyboard.press('Control+Enter')
+  await expect(app.getByRole('log')).toContainText('[1] 42')
+  // Tudo continua depois de recarregar.
+  await app.waitForTimeout(600)
+  await app.reload()
+  await app.getByRole('button', { name: /RStudio-like/ }).click()
+  await expect(app.getByRole('textbox', { name: /Script/ })).toContainText('sum(x)')
+})
+
+test('RStudio-like: arquivos da pessoa, endereço do computador e R reiniciado', async ({ app }) => {
+  await app.getByRole('button', { name: /RStudio-like/ }).click()
+  await expect(app.getByText(ready)).toBeVisible({ timeout: 90_000 })
+  await app.getByLabel('Arquivos para enviar').setInputFiles([
+    { name: 'dados.csv', mimeType: 'text/csv', buffer: Buffer.from('região;nota\nSão Paulo;7,5\nBahia;8,5', 'latin1') },
+    { name: 'meu.R', mimeType: 'text/plain', buffer: Buffer.from('setwd("C:/Users/Ana/Tese")\nd <- read.csv2("C:/Users/Ana/Tese/dados.csv", fileEncoding = "latin1")\nmean(d$nota)\n') },
+  ])
+  await app.getByRole('button', { name: 'Usar só o nome dos arquivos' }).click()
+  await app.getByRole('button', { name: 'Executar tudo' }).click()
+  await expect(app.getByRole('log')).toContainText('[1] 8')
+  await expect(app.getByText(ready)).toBeVisible()
+  await app.getByRole('button', { name: 'Ler no R' }).click()
+  await app.getByRole('button', { name: 'dados', exact: true }).click()
+  await expect(app.getByRole('cell', { name: 'São Paulo' })).toBeVisible()
+  await app.getByLabel('Digite um comando do R').fill('repeat {}')
+  await app.getByLabel('Digite um comando do R').press('Enter')
+  await app.getByRole('button', { name: 'Parar' }).click()
+  await expect(app.getByRole('log')).toContainText('O R foi reiniciado')
+  await expect(app.getByText(ready)).toBeVisible({ timeout: 60_000 })
+  await expect(app.getByText('dados.csv').first()).toBeVisible()
+})
+
+test('RStudio-like: dados do projeto e modelo do seminr levado para o desenho', async ({ app }) => {
+  await example(app, 'telefonia móvel')
+  await app.getByRole('menuitem', { name: 'R', exact: true }).click()
+  await app.getByRole('menuitem', { name: /RStudio-like/ }).click()
+  await expect(app.getByText(ready)).toBeVisible({ timeout: 90_000 })
+  await expect(app.getByRole('region', { name: 'Ambiente' })).toContainText('250 x')
+  await expect(app.getByRole('tab', { name: 'analises.R' })).toBeVisible()
+  await app.getByRole('button', { name: 'Exemplos e ajuda' }).click()
+  await app.getByRole('button', { name: /Modelo PLS-SEM/ }).click()
+  await app.getByRole('button', { name: 'Executar tudo' }).click()
+  await app.getByRole('button', { name: 'Baixar e executar' }).click()
+  await app.getByRole('button', { name: 'Levar para o desenho' }).click({ timeout: 90_000 })
+  await expect(app.locator('.canvas')).toContainText('CUSL')
+  await expect(app.locator('.canvas')).toContainText('R²')
+})

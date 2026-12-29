@@ -300,6 +300,51 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Leia as porcentagens de cada linha. O negrito mostra o que aparece mais do que o acaso faria.', en: 'Read the percentages of each row. Bold shows what appears more than chance would make it.' },
     ],
   },
+  change: {
+    title: { pt: 'Ver se as pessoas trocaram de resposta', en: 'See whether people changed their answer' },
+    intro: { pt: 'Para respostas de categoria medidas duas vezes nas mesmas pessoas, como sim ou não antes e depois.', en: 'For categorical answers measured twice in the same people, such as yes or no before and after.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “As mesmas pessoas trocaram de resposta?”.', en: 'In Data, click Other analyses and choose “Did the same people change their answer?”.' },
+      { pt: 'Escolha a primeira e a segunda resposta. As opções precisam ser as mesmas nas duas colunas.', en: 'Choose the first and the second answer. The options must be the same in both columns.' },
+      { pt: 'Veja quantos trocaram em cada sentido: a mudança existe quando um lado pesa bem mais que o outro.', en: 'See how many switched in each direction: there is a change when one side weighs much more than the other.' },
+    ],
+  },
+  loglinear: {
+    title: { pt: 'Ligar três ou mais categorias', en: 'Link three or more categories' },
+    intro: { pt: 'Para saber quais ligações entre colunas de categorias continuam quando se descontam as outras.', en: 'To find out which links between columns of categories remain when the others are discounted.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “Como três ou mais categorias se ligam?”.', en: 'In Data, click Other analyses and choose “How are three or more categories linked?”.' },
+      { pt: 'Marque de duas a cinco colunas, de preferência com poucas respostas cada.', en: 'Check from two to five columns, preferably with few answers each.' },
+      { pt: 'Veja as ligações que ficaram. No ajuste, um valor-p alto é bom: o modelo reproduz as contagens.', en: 'See the links that remained. In the fit, a high p-value is good: the model reproduces the counts.' },
+    ],
+  },
+  clusters: {
+    title: { pt: 'Agrupar casos parecidos', en: 'Group similar cases' },
+    intro: { pt: 'K-médias e agrupamento hierárquico formam grupos de casos com números parecidos.', en: 'K-means and hierarchical clustering form groups of cases with similar numbers.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “Que casos se parecem entre si?”.', en: 'In Data, click Other analyses and choose “Which cases are alike?”.' },
+      { pt: 'Marque os números que definem a semelhança e escolha o método. O hierárquico desenha o dendrograma.', en: 'Check the numbers that define the similarity and choose the method. The hierarchical one draws the dendrogram.' },
+      { pt: 'Olhe a silhueta: até 0,25, os grupos não são claros. No fim do relatório, dá para guardar o grupo de cada caso em uma coluna.', en: 'Look at the silhouette: up to 0.25, the groups are not clear. At the end of the report, you can save the group of each case in a column.' },
+    ],
+  },
+  rules: {
+    title: { pt: 'Montar uma árvore de decisão', en: 'Build a decision tree' },
+    intro: { pt: 'A árvore mostra, com perguntas de sim ou não, o que leva a cada resultado.', en: 'The tree shows, with yes or no questions, what leads to each outcome.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “Que perguntas separam um resultado do outro?”.', en: 'In Data, click Other analyses and choose “Which questions separate one outcome from another?”.' },
+      { pt: 'Escolha o resultado e marque o que pode ajudar a prevê-lo.', en: 'Choose the outcome and check what may help to predict it.' },
+      { pt: 'Leia a árvore de cima para baixo: à esquerda fica quem responde sim. Confira o acerto em casos que ela não viu.', en: 'Read the tree from top to bottom: those who answer yes are on the left. Check the hits in cases it has not seen.' },
+    ],
+  },
+  neural: {
+    title: { pt: 'Prever com uma rede neural', en: 'Predict with a neural network' },
+    intro: { pt: 'A rede aprende relações em curva e combinações. Ela serve para prever, e não para explicar.', en: 'The network learns curved relationships and combinations. It is for predicting, not for explaining.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “Dá para prever melhor do que com a regressão?”.', en: 'In Data, click Other analyses and choose “Can it be predicted better than with regression?”.' },
+      { pt: 'Escolha o resultado e marque as colunas. Em Mais opções ficam os neurônios e a penalização.', en: 'Choose the outcome and check the columns. Neurons and penalty are under More options.' },
+      { pt: 'Compare as duas linhas da primeira tabela. Se a rede não ganha da regressão, fique com a regressão.', en: 'Compare the two rows of the first table. If the network does not beat regression, stay with regression.' },
+    ],
+  },
   discriminant: {
     title: { pt: 'Descobrir o que separa os grupos', en: 'Find out what separates the groups' },
     intro: { pt: 'A análise discriminante mostra quais variáveis distinguem os grupos e quanto elas acertam.', en: 'Discriminant analysis shows which variables distinguish the groups and how often they are right.' },
@@ -667,6 +712,7 @@ export const help: Record<string, HelpTopic> = {
     intro: { pt: 'O R é opcional. Tudo funciona sem ele.', en: 'R is optional. Everything works without it.' },
     steps: [
       { pt: 'Menu R, Ver código R: gera o script do pacote seminr equivalente ao desenho.', en: 'R menu, View R code: generates the seminr script equivalent to the drawing.' },
+      { pt: 'Tela RStudio-like: envie a sua tabela e o seu script e rode como no R do computador, com pacotes, gráficos e arquivos para baixar.', en: 'RStudio-like screen: upload your table and your script and run them as in the R on your computer, with packages, plots and files to download.' },
       { pt: 'Console R: executa o seu código no navegador e traz para a tela um modelo criado nele.', en: 'R console: runs your code in the browser and brings a model created there to the canvas.' },
       { pt: 'Conferir com o seminr: recalcula em R e compara cada número.', en: 'Check against seminr: recalculates in R and compares each number.' },
       { pt: 'R local: usa o R instalado no seu computador. No Windows, abre com dois cliques em um arquivo; nos outros, com uma linha colada no R.', en: 'Local R: uses the R installed on your computer. On Windows it opens with a double click on a file; elsewhere, with one line pasted in R.' },
