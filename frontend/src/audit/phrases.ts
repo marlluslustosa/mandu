@@ -23,6 +23,7 @@ export const howText = (how: How, name: string, t: T): string =>
     tutorial: t(`Tutorial guiado iniciado, com o projeto ${quote(name)}`, `Guided tutorial started, with the project ${quote(name)}`),
     file: t(`Projeto ${quote(name)} importado de um arquivo .mandu`, `Project ${quote(name)} imported from a .mandu file`),
     copy: t(`Projeto importado de um arquivo .mandu como cópia, com o nome ${quote(name)}`, `Project imported from a .mandu file as a copy, named ${quote(name)}`),
+    replica: t(`Estudo ${quote(name)} aberto de um arquivo de replicação`, `Study ${quote(name)} opened from a replication file`),
     list: t(`Projeto ${quote(name)} reaberto a partir de Meus projetos`, `Project ${quote(name)} reopened from My projects`),
     r: t(`Projeto ${quote(name)} criado a partir de um modelo trazido do R`, `Project ${quote(name)} created from a model brought from R`),
     first: t(`Projeto ${quote(name)}, anterior ao registro de passos`, `Project ${quote(name)}, older than the step log`),
@@ -33,7 +34,7 @@ export const modeName = (m: 'A' | 'B', t: T): string => (m === 'A' ? t('reflexiv
 export const fileName = (k: FileKind, t: T): string =>
   ({
     xlsx: t('Relatório em Excel', 'Report in Excel'), html: t('Relatório em HTML', 'Report in HTML'), docx: t('Relatório em Word', 'Report in Word'),
-    tex: t('Relatório em LaTeX', 'Report in LaTeX'), csv: t('Tabelas em CSV', 'Tables in CSV'), json: t('Tabelas em JSON', 'Tables in JSON'), replication: t('Pacote de replicação', 'Replication package'), scores: t('Escores dos constructos em CSV', 'Construct scores in CSV'),
+    tex: t('Relatório em LaTeX', 'Report in LaTeX'), csv: t('Tabelas em CSV', 'Tables in CSV'), json: t('Tabelas em JSON', 'Tables in JSON'), replication: t('Pacote de replicação', 'Replication package'), replica: t('Arquivo de replicação', 'Replication file'), scores: t('Escores dos constructos em CSV', 'Construct scores in CSV'),
     svg: t('Figura do modelo em SVG', 'Model figure in SVG'), png: t('Figura do modelo em PNG', 'Model figure in PNG'), project: t('Projeto completo', 'Whole project'),
     chart: t('Imagem de um gráfico', 'Image of a chart'),
     rscript: t('Código R', 'R code'), rdata: t('Dados para o código R', 'Data for the R code'),

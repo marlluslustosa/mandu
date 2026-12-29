@@ -317,10 +317,10 @@ function origin() {
   const at = snapshot(currentResults())
   return {
     /** Guarda e registra o resultado; falso se o projeto já é outro. */
-    finish(kind: Exclude<JobName, 'estimate' | DataAnalysisId>, value: StoredResult | null): boolean {
+    finish(kind: Exclude<JobName, 'estimate' | DataAnalysisId>, value: StoredResult | null, options: object): boolean {
       if (!value || !input || !model || useProject.getState().project?.id !== project?.id) return false
       const own = kind === 'bootstrap' || kind === 'predict'
-      const entry = { [kind]: { key: input.key, value } }
+      const entry = { [kind]: { key: input.key, value, options: options as Record<string, unknown>, at: Date.now() } }
       useProject.getState().saveResult(model.id, own ? entry : { analyses: entry })
       const result = keepResult(own ? input.key : `${kind}${input.key}`, value)
       if (at) record(own ? { kind, snap: at.snap, result } : { kind: 'analysis', id: kind, snap: at.snap, result })
@@ -337,7 +337,7 @@ export async function runBootstrap(o: BootstrapOptions): Promise<boolean> {
     const jack = o.interval === 'bca' ? await jackknife(i.spec, i.data, signal) : undefined
     return buildSummary(e.id, i.spec, layout, original, rows, o, jack)
   })
-  return from.finish('bootstrap', value)
+  return from.finish('bootstrap', value, o)
 }
 
 export interface PredictOptions {
@@ -353,7 +353,7 @@ export async function runPredict(o: PredictOptions): Promise<boolean> {
     // O CVPAT é sempre do núcleo próprio: o seminr não o calcula.
     return r.cvpat ? r : { ...r, cvpat: (await coreEngine.predict(i.spec, i.data, o, () => undefined, signal)).cvpat }
   })
-  return from.finish('predict', value)
+  return from.finish('predict', value, o)
 }
 
 /** Análises que respeitam os pesos amostrais; as outras contam cada caso uma vez. */
@@ -362,18 +362,18 @@ export const unweighted = (id: AnalysisId, { spec, data }: EngineInput): [Engine
   [{ ...spec, correlations: undefined, ...(spec.weighted && !WEIGHTED.has(id) ? { weighted: undefined } : {}) }, spec.weighted && !WEIGHTED.has(id) ? data.slice(0, spec.indicators.length) : data]
 
 /** Guarda o segmento de cada caso como uma coluna dos dados. Devolve o nome dela. */
-export function saveSegments(from: 'fimix' | 'pos' | 'tree' | 'types', run?: string): string | null {
+export function saveSegments(from: 'fimix' | 'pos' | 'tree' | 'types' | 'careless', run?: string): string | null {
   const { project, setDataset } = useProject.getState()
-  const r = (from === 'types' ? project?.dataRuns?.find((x) => x.uid === run)?.value : currentResults().analyses?.[from]) as { runs: [number, number][] } | undefined
+  const r = (from === 'types' || from === 'careless' ? project?.dataRuns?.find((x) => x.uid === run)?.value : currentResults().analyses?.[from]) as { runs: [number, number][] } | undefined
   const d = project?.dataset
   if (!r || !d) return null
   const t = translator(useLangStore.getState().lang)
-  const base = from === 'types' ? t('Tipo de pessoa', 'Type of person') : `${t('Segmento', 'Segment')} ${from === 'tree' ? 'PATHMOX' : from.toUpperCase()}`
+  const base = from === 'careless' ? t('Indícios de desatenção', 'Signs of carelessness') : from === 'types' ? t('Tipo de pessoa', 'Type of person') : `${t('Segmento', 'Segment')} ${from === 'tree' ? 'PATHMOX' : from.toUpperCase()}`
   const used = new Set(d.columns.map((c) => c.name))
   let name = base
   for (let i = 2; used.has(name); i++) name = `${base} ${i}`
   // A revisão continua a mesma: as colunas do modelo não mudaram e os resultados valem.
-  setDataset({ ...d, columns: [...d.columns, { name, kind: 'number', values: r.runs.flatMap(([g, n]) => Array<number | null>(n).fill(g < 0 ? null : g + 1)) }] })
+  setDataset({ ...d, columns: [...d.columns, { name, kind: 'number', values: r.runs.flatMap(([g, n]) => Array<number | null>(n).fill(from === 'careless' ? g : g < 0 ? null : g + 1)) }] })
   record({ kind: 'column', name, from })
   return name
 }
@@ -385,5 +385,5 @@ export async function runAnalysis(id: AnalysisId, o: Record<string, unknown>): P
   const model = currentModel()
   const full = dataset && model ? completeOptions(id, o, dataset, model, models!, settings!) : o
   const value = await run({ kind: id, options: o }, (_e, i, signal, step) => analyze(id, ...unweighted(id, i), full, step, signal))
-  return from.finish(id, value as object | null)
+  return from.finish(id, value as object | null, o)
 }

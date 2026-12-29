@@ -14,6 +14,7 @@ import { currentModel, useProject } from '../state/project.ts'
 import { currentScreen, useUi } from '../state/ui.ts'
 import { download, safeName } from '../ui/files.ts'
 import { buildReport } from './build.ts'
+import { replicaSection } from '../replica/report.ts'
 import { reportFacts } from './facts.ts'
 import { figureSvg, sectionFigures, toPng } from './figure.tsx'
 import { rData, rObjects, rScript } from './rcode.ts'
@@ -31,6 +32,7 @@ function context() {
     ...(project.dataset && results.input && results.estimate
       ? buildReport({ model, facts: reportFacts(model, project.dataset, results.input), settings: project.settings, results, lang }).sections : []),
     ...dataReport(project.dataRuns ?? [], project.dataset, t).sections,
+    ...[replicaSection(project, t, lang)].filter((s) => s !== null),
   ]
   const ui = useUi.getState()
   const figure = () => figureSvg(model, diagramLabels(results, { edge: ui.edgeLabel, node: ui.nodeLabel, item: ui.itemLabel }, lang), results.input)

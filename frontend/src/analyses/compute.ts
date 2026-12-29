@@ -11,6 +11,7 @@ import { nested } from './nested.ts'
 import { pcm } from './pcm.ts'
 import { pos } from './pos.ts'
 import { cbsem } from './cbsem.ts'
+import { plausibility } from './plausibility.ts'
 import { invariance } from './invariance.ts'
 import { qca } from './qca.ts'
 import { redundancy } from './redundancy.ts'
@@ -30,12 +31,12 @@ export interface Compute<O, R> {
   finish(spec: EngineSpec, data: EngineData, o: O, rows: Float64Array): R
 }
 
-export const computes = { exactFit, redundancy, cta, copula, pcm, pos, tree, fimix, curves, models, nca, qca, cbsem, invariance, groups, nested, simulation } satisfies Record<string, Compute<never, unknown>>
+export const computes = { exactFit, redundancy, cta, copula, pcm, pos, tree, fimix, curves, models, nca, qca, cbsem, plausibility, invariance, groups, nested, simulation } satisfies Record<string, Compute<never, unknown>>
 export type AnalysisId = keyof typeof computes
 export type OptionsOf<K extends AnalysisId> = Parameters<(typeof computes)[K]['total']>[0]
 export type ResultOf<K extends AnalysisId> = ReturnType<(typeof computes)[K]['finish']>
 /** Parte do relatório que mostra cada análise. */
-export const sectionOf: Record<AnalysisId, string> = { exactFit: 'exact-fit', simulation: 'simulation', nested: 'nested', redundancy: 'redundancy', cta: 'cta', copula: 'copula', pcm: 'pcm', pos: 'pos', tree: 'tree', fimix: 'fimix', curves: 'curves', models: 'models', nca: 'nca', qca: 'qca', cbsem: 'cbsem', invariance: 'invariance', groups: 'groups' }
+export const sectionOf: Record<AnalysisId, string> = { exactFit: 'exact-fit', plausibility: 'plausibility', simulation: 'simulation', nested: 'nested', redundancy: 'redundancy', cta: 'cta', copula: 'copula', pcm: 'pcm', pos: 'pos', tree: 'tree', fimix: 'fimix', curves: 'curves', models: 'models', nca: 'nca', qca: 'qca', cbsem: 'cbsem', invariance: 'invariance', groups: 'groups' }
 export const analysisIds = Object.keys(computes) as AnalysisId[]
 
 /** Visão sem tipos específicos, para quem trata todas do mesmo jeito. */

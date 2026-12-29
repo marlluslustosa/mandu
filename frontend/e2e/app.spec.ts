@@ -432,12 +432,12 @@ test('comparar grupos: a janela já vem preenchida e o relatório responde às d
 test('NCA: parte do mapa de importância e volta a ele com a resposta', async ({ app }) => {
   await example(app, 'empresas (simples)')
   await app.getByRole('navigation', { name: 'Telas do projeto' }).getByRole('button', { name: 'Relatório' }).click()
-  await app.getByRole('button', { name: 'Importância e desempenho' }).click()
+  await app.getByRole('button', { name: 'Importância e desempenho', exact: true }).click()
   await expect(app.getByRole('row', { name: /LIKE.*prioridade/ })).toBeVisible()
   await app.getByRole('button', { name: 'Condições necessárias (NCA)' }).click()
   await app.getByRole('button', { name: 'Iniciar' }).click()
   await expect(app.getByRole('row', { name: /CUSA → CUSL 0,267 .*necessária, efeito médio/ })).toBeVisible({ timeout: 60_000 })
-  await app.getByRole('button', { name: 'Importância e desempenho' }).click()
+  await app.getByRole('button', { name: 'Importância e desempenho', exact: true }).click()
   await expect(app.getByRole('row', { name: /CUSA.*não: é necessário/ })).toBeVisible()
 })
 

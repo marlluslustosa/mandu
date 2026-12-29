@@ -101,6 +101,8 @@ export interface BarPlot {
   /** Linha vertical do critério. */
   limit?: number
   limitName?: string
+  /** Casas decimais; três quando ausente. */
+  digits?: number
 }
 /** Distribuição de um resultado nas subamostras. */
 export interface Distribution {
@@ -132,7 +134,7 @@ export interface Section {
   /** Análise só com os dados que gerou esta parte. */
   run?: string
   /** Análise cujos segmentos podem virar uma coluna dos dados. */
-  segment?: 'fimix' | 'pos' | 'tree' | 'types'
+  segment?: 'fimix' | 'pos' | 'tree' | 'types' | 'careless'
   id: string
   group: GroupId
   title: string

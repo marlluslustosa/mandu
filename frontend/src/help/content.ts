@@ -201,7 +201,17 @@ export const help: Record<string, HelpTopic> = {
     steps: [
       { pt: 'No Relatório, leia a Lista para revisores: ela mostra o que falta.', en: 'In the Report, read the Checklist for reviewers: it shows what is missing.' },
       { pt: 'Em Exportar, Figura para revista, escolha o tamanho e a resolução que a revista pede.', en: 'In Export, Figure for a journal, choose the size and resolution that the journal asks for.' },
-      { pt: 'Em Exportar, Pacote de replicação, baixe os dados, o código R e o relatório juntos. Confira se os dados podem ser publicados.', en: 'In Export, Replication package, download the data, the R code and the report together. Check whether the data may be published.' },
+      { pt: 'Em Exportar, Pacote de replicação, baixe os dados, o código R e o relatório juntos, para quem usa o R. Para quem não usa, há o Arquivo de replicação. Confira se os dados podem ser publicados.', en: 'In Export, Replication package, download the data, the R code and the report together, for those who use R. For those who do not, there is the Replication file. Check whether the data may be published.' },
+    ],
+  },
+  replica: {
+    title: { pt: 'Refazer o estudo de outra pessoa', en: 'Redo another person’s study' },
+    intro: { pt: 'Um arquivo leva os dados, o modelo e os passos. Quem o abre refaz tudo e vê se os números são iguais.', en: 'One file takes the data, the model and the steps. Whoever opens it redoes everything and sees whether the numbers match.' },
+    steps: [
+      { pt: 'Quem fez o estudo: em Exportar, Arquivo de replicação, escolha os passos e escreva, se quiser, o que observar em cada um. Confira se os dados podem ser publicados.', en: 'Whoever did the study: in Export, Replication file, choose the steps and write, if you want, what to look at in each one. Check whether the data may be published.' },
+      { pt: 'Quem vai refazer: em Importar, Projeto completo ou replicação, abra o arquivo. Ele vira um projeto novo e não mexe nos seus.', en: 'Whoever will redo it: in Import, Whole project or replication, open the file. It becomes a new project and does not touch yours.' },
+      { pt: 'Clique em Seguir passo a passo: cada janela abre com as opções do autor, e você aperta Iniciar. Ou clique em Executar tudo de uma vez.', en: 'Click Follow step by step: each window opens with the author’s options, and you press Start. Or click Run everything at once.' },
+      { pt: 'No fim, a conferência diz quantos números foram comparados e a maior diferença. Ela também sai no Relatório.', en: 'At the end, the check tells how many numbers were compared and the largest difference. It also goes in the Report.' },
     ],
   },
   versions: {
@@ -230,6 +240,17 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Em Dados, clique em Outras análises e escolha “Há algo estranho nos meus dados?”. As perguntas do seu modelo já vêm marcadas.', en: 'In Data, click Other analyses and choose “Is there anything odd in my data?”. The questions of your model are already checked.' },
       { pt: 'Leia O que fazer: ele resume as respostas em branco, quem marcou tudo igual e os casos distantes dos outros.', en: 'Read What to do: it sums up the blank answers, who gave the same answer to everything and the cases far from the others.' },
       { pt: 'Abra a aba Casos e confira as linhas apontadas. Só exclua um caso com motivo, e conte isso no trabalho.', en: 'Open the Cases tab and check the rows pointed out. Exclude a case only for a reason, and tell it in the paper.' },
+    ],
+  },
+  careless: {
+    title: { pt: 'Achar respostas sem atenção', en: 'Find careless responding' },
+    intro: { pt: 'Quem responde sem ler enfraquece as relações do seu modelo. Veja isso antes de calcular.', en: 'Those who answer without reading weaken the relationships in your model. Check it before calculating.' },
+    steps: [
+      { pt: 'Em Dados, clique em Outras análises e escolha “Alguém respondeu sem ler as perguntas?”.', en: 'In Data, click Other analyses and choose “Did anyone answer without reading the questions?”.' },
+      { pt: 'Marque todas as perguntas de escala. A janela mostra as escalas que reconheceu, pelo seu modelo ou pelo nome das colunas.', en: 'Check all the scale questions. The window shows the scales it recognized, from your model or from the column names.' },
+      { pt: 'Leia quantas pessoas têm sinal forte: dois indícios ao mesmo tempo, ou a mesma resposta em tudo.', en: 'Read how many people have a strong sign: two signs at the same time, or the same answer to everything.' },
+      { pt: 'Aperte Guardar como coluna dos dados. Em Preparar os dados, deixe de fora quem tem indícios, calcule de novo e compare os dois resultados.', en: 'Press Save as a data column. In Prepare the data, leave out who has signs, calculate again and compare the two results.' },
+      { pt: 'Para treinar, abra o exemplo Questionário com desatentos: nele se sabe quem respondeu qualquer coisa.', en: 'To practice, open the example Survey with careless people: in it, who answered anything at all is known.' },
     ],
   },
   reliability: {
@@ -529,6 +550,16 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Calcular, Mais análises, “E pelo CB-SEM, o método do AMOS?”. A pergunta só aparece quando todos os constructos são reflexivos.', en: 'Calculate, More analyses, “What about CB-SEM, the AMOS method?”. The question only appears when all constructs are reflective.' },
       { pt: 'Leia primeiro CFI, TLI, RMSEA e SRMR: eles dizem se o modelo reproduz os dados.', en: 'Read CFI, TLI, RMSEA and SRMR first: they tell whether the model reproduces the data.' },
       { pt: 'Depois compare os caminhos nos dois métodos. O mesmo sinal e a mesma conclusão dão mais segurança.', en: 'Then compare the paths in both methods. The same sign and the same conclusion give more confidence.' },
+    ],
+  },
+  plausibility: {
+    title: { pt: 'Ver se outro modelo explicaria melhor', en: 'See whether another model would explain better' },
+    intro: { pt: 'Um modelo pode ter bom ajuste e ainda assim perder para um quase igual. Esta análise mostra a disputa.', en: 'A model may fit well and still lose to an almost identical one. This analysis shows the contest.' },
+    steps: [
+      { pt: 'Calcular, Mais análises, “Outro modelo parecido explicaria melhor os dados?”. A pergunta só aparece quando todos os constructos são reflexivos e não há moderação.', en: 'Calculate, More analyses, “Would another similar model explain the data better?”. The question only appears when all constructs are reflective and there is no moderation.' },
+      { pt: 'Leia a posição do seu modelo e a probabilidade dele. As outras linhas dizem que ligação foi posta ou tirada.', en: 'Read the rank of your model and its probability. The other rows tell which link was added or removed.' },
+      { pt: 'Se outro modelo ganhou, pergunte se a teoria sustenta aquela ligação. Só mude o desenho com motivo, e teste a mudança em outra amostra.', en: 'If another model won, ask whether theory supports that link. Change the drawing only with a reason, and test the change in another sample.' },
+      { pt: 'Para treinar, abra o exemplo Treze testes de inteligência: ele repete o estudo do artigo que apresentou o método.', en: 'To practice, open the example Thirteen intelligence tests: it repeats the study in the article that presented the method.' },
     ],
   },
   invariance: {

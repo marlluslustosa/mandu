@@ -4,6 +4,7 @@ import { compare, repeated } from './compare.ts'
 import { canonical, discriminant } from './discriminant.ts'
 import { factor, reliability } from './factor.ts'
 import { inspect } from './inspect.ts'
+import { careless } from './careless.ts'
 import { process } from './process.ts'
 import { regression } from './regression.ts'
 import { agreement, crosstab, relate } from './relate.ts'
@@ -21,7 +22,7 @@ import type { DataCompute, DataOptions } from './types.ts'
 
 /** Análises que usam só os dados, sem modelo desenhado. Ficam à parte: quem percorre `computes` supõe um modelo. */
 export const dataComputes = {
-  describe: describeColumns, inspect, reliability, factor, items: itemsModel, dif, compare, crosstab, discriminant, types, causal, multilevel, network, networks, relate, regression, process, canonical, surface, dyads, repeated, did, growth, panel, stability, series, survival, agreement, roc, meta,
+  describe: describeColumns, inspect, careless, reliability, factor, items: itemsModel, dif, compare, crosstab, discriminant, types, causal, multilevel, network, networks, relate, regression, process, canonical, surface, dyads, repeated, did, growth, panel, stability, series, survival, agreement, roc, meta,
 } satisfies Record<string, DataCompute<never, unknown>>
 export type DataAnalysisId = keyof typeof dataComputes
 export type DataOptionsOf<K extends DataAnalysisId> = Omit<Parameters<(typeof dataComputes)[K]['total']>[0], 'variables'>
@@ -39,6 +40,8 @@ export interface DataRun {
   value: unknown
   /** Lugar que o usuário deu a cada círculo da rede. */
   layout?: Record<string, [number, number]>
+  /** Quando foi feita. */
+  at?: number
 }
 
 /** Para o Web Worker, que atende às análises do modelo e às dos dados. */

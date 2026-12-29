@@ -15,7 +15,7 @@ export interface Intro {
 export type Cite = (...refs: Call[]) => Rich
 
 export type SectionId =
-  | 'summary' | 'paths' | 'indirect' | 'totals' | 'loadings' | 'weights' | 'moderation' | 'r2' | 'f2' | 'reliability' | 'discriminant' | 'vif' | 'dimensions' | 'fit' | 'exact-fit' | 'groups' | 'ipma' | 'nca' | 'qca' | 'cbsem' | 'invariance' | 'models' | 'curves' | 'copula' | 'pcm' | 'tree' | 'fimix' | 'pos' | 'redundancy' | 'cta' | 'bias' | 'sample' | 'simulation' | 'nested'
+  | 'summary' | 'paths' | 'indirect' | 'totals' | 'loadings' | 'weights' | 'moderation' | 'r2' | 'f2' | 'reliability' | 'discriminant' | 'vif' | 'dimensions' | 'fit' | 'exact-fit' | 'groups' | 'ipma' | 'nca' | 'qca' | 'cbsem' | 'plausibility' | 'invariance' | 'models' | 'curves' | 'copula' | 'pcm' | 'tree' | 'fimix' | 'pos' | 'redundancy' | 'cta' | 'bias' | 'sample' | 'simulation' | 'nested'
   | 'boot-paths' | 'boot-indirect' | 'boot-totals' | 'boot-measurement' | 'boot-htmt' | 'boot-r2' | 'mediation' | 'predict-items' | 'config'
 
 type Pair = [title: string, solves: Rich, why: Rich, use: Rich]
@@ -39,6 +39,17 @@ export function dataIntro(id: DataAnalysisId, lang: Lang, c: Cite): Intro {
       R`This step looks, before the calculation, for blank answers, skewed distributions and odd cases.`,
       R`Columns with more than 5% of blank answers and with skewness or kurtosis beyond ±2 were flagged ${c(['hair2022'])}. Little's test tells whether the blank answers seem to be random ${c(['little1988'])}, the Mahalanobis distance points to rare combinations of answers ${c(['leys2018'])} and the Mardia test checks the normality of the set ${c(['mardia1970'])}.`,
       R`In the paper, it supports the treatment given to missing values and extreme cases, in the method section.`,
+    ]),
+    careless: () => intro(lang, () => [
+      'Respostas sem atenção',
+      R`Este passo procura quem respondeu sem ler as perguntas, antes que essas respostas contaminem o modelo.`,
+      R`A consistência pessoal divide cada escala em metades, várias vezes por sorteio, e vê se elas combinam na mesma pessoa ${c(['goldammer2024b'])}. Ela foi lida junto com a distância de Mahalanobis, porque um índice de consistência e um de distância se completam ${c(['goldammer2024a'])}. O corte de 0,30 é um ponto de partida ${c(['desimone2015'])}.`,
+      R`No trabalho, mostra como a qualidade das respostas foi verificada e quem ficou de fora, se alguém ficou.`,
+    ], () => [
+      'Careless responding',
+      R`This step looks for who answered without reading the questions, before those answers contaminate the model.`,
+      R`Personal reliability splits each scale into halves, several times at random, and sees whether they match in the same person ${c(['goldammer2024b'])}. It was read together with the Mahalanobis distance, because a consistency index and a distance index complete each other ${c(['goldammer2024a'])}. The cutoff of 0.30 is a starting point ${c(['desimone2015'])}.`,
+      R`In the paper, it shows how the quality of the answers was checked and who was left out, if anyone was.`,
     ]),
     reliability: () => intro(lang, () => [
       'Confiabilidade da escala',
@@ -388,14 +399,14 @@ export function topicIntro(topic: Exclude<Topic, 'section' | 'data-analysis'>, l
     ]),
     column: () => intro(lang, () => [
       'Coluna nova nos dados',
-      R`Este passo guardou nos dados o segmento de cada caso.`,
-      R`Com a coluna, os segmentos podem ser comparados ou descritos como qualquer outro grupo.`,
-      R`No trabalho, permite dizer quem está em cada segmento.`,
+      R`Este passo guardou nos dados o resultado da análise para cada caso.`,
+      R`Com a coluna, os casos podem ser comparados, descritos ou filtrados como qualquer outro grupo.`,
+      R`No trabalho, permite dizer quem está em cada grupo.`,
     ], () => [
       'New column in the data',
-      R`This step stored the segment of each case in the data.`,
-      R`With the column, the segments can be compared or described like any other group.`,
-      R`In the paper, it allows saying who is in each segment.`,
+      R`This step stored the result of the analysis for each case in the data.`,
+      R`With the column, the cases can be compared, described or filtered like any other group.`,
+      R`In the paper, it allows saying who is in each group.`,
     ]),
     prepare: () => intro(lang, () => [
       'Preparo dos dados',
@@ -875,6 +886,17 @@ export function sectionIntro(id: string, lang: Lang, c: Cite): Intro | null {
       R`This step calculates the same model with the covariance-based method and compares the results.`,
       R`CB-SEM treats the constructs as common factors and measures whether the model reproduces the covariances of the data. The estimation was by maximum likelihood, with robust standard errors and a chi-square corrected for nonnormal data ${c(['yuan2000'])}, as in the lavaan package ${c(['rosseel2012'])}. The fit was read with the usual references ${c(['hu1999'])}. When the model allows it, the paths are checked with two other calculations: in two steps ${c(['rosseel2024'])} and by instruments ${c(['bollen1996'])}. With three or more arrows to the same target, an adaptive penalty ${c(['zou2006', 'jacobucci2016'])} shows which ones hold. When there is moderation, it enters through products of items ${c(['marsh2004'])}.`,
       R`In the paper, it shows whether the conclusions depend on the chosen method.`,
+    ]),
+    plausibility: () => intro(lang, () => [
+      'Plausibilidade do modelo',
+      R`Este passo compara o modelo com os vizinhos dele, que têm uma ligação a mais ou a menos.`,
+      R`Um bom ajuste não prova que o modelo é o certo, porque outros podem ajustar tão bem quanto ele. A probabilidade de cada modelo vem do BIC ${c(['wu2020'])} e diz quanto os dados apoiam o modelo diante das alternativas próximas ${c(['pesigan2026'])}. A diferença de BIC foi lida pela escala de Raftery ${c(['raftery1995'])}.`,
+      R`No trabalho, responde a quem pergunta se outro modelo parecido não explicaria melhor os dados.`,
+    ], () => [
+      'Model plausibility',
+      R`This step compares the model with its neighbors, which have one link more or less.`,
+      R`A good fit does not prove that the model is the right one, because others may fit just as well. The probability of each model comes from the BIC ${c(['wu2020'])} and tells how much the data support the model against the close alternatives ${c(['pesigan2026'])}. The BIC difference was read with Raftery's scale ${c(['raftery1995'])}.`,
+      R`In the paper, it answers those who ask whether another similar model would not explain the data better.`,
     ]),
     invariance: () => intro(lang, () => [
       'Invariância da mensuração',

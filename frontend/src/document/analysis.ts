@@ -57,7 +57,7 @@ export function buildAnalysis({ cover, lang, now, ...given }: AnalysisInput): Do
   const closed = (v: string) => v.trim().replace(/\.$/, '')
   h1('dados', t('Dados e método', 'Data and method'))
   // Só o que foi calculado: sem teste de relação entre variáveis, não há associação a ressalvar.
-  const relating = pls || (project.dataRuns ?? []).some((run) => !['describe', 'inspect', 'reliability', 'factor', 'items', 'agreement'].includes(run.id))
+  const relating = pls || (project.dataRuns ?? []).some((run) => !['describe', 'inspect', 'careless', 'reliability', 'factor', 'items', 'agreement'].includes(run.id))
   say(
     study.goal ? t(`Objetivo da análise, conforme informado pelo responsável: ${closed(study.goal)}.`, `Aim of the analysis, as provided by the person in charge: ${closed(study.goal)}.`) : '',
     t('Este relatório apresenta os procedimentos estatísticos adotados, os resultados obtidos e as conclusões que eles permitem.', 'This report presents the statistical procedures adopted, the results obtained and the conclusions they allow.'),

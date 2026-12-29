@@ -51,7 +51,7 @@ export function Bars({ plot, lang }: { plot: BarPlot; lang: Lang }) {
             {dots ? (
               <g stroke={color} fill={color}><line x1={px(r.low ?? r.v)} x2={px(r.high ?? r.v)} y1={y} y2={y} strokeWidth="2" /><circle cx={px(r.v)} cy={y} r="4.5" /></g>
             ) : <rect x={Math.min(px(0), px(r.v))} y={y - 7} width={Math.abs(px(r.v) - px(0))} height={14} rx={2} fill={color} />}
-            <text x={end + 7} y={y + 4} fontSize="11.5" fill={muted}>{formatNumber(r.v, lang, 3)}</text>
+            <text x={end + 7} y={y + 4} fontSize="11.5" fill={muted}>{formatNumber(r.v, lang, plot.digits ?? 3)}</text>
           </g>
         )
       })}
@@ -65,7 +65,7 @@ export function BarChart({ plot }: { plot: BarPlot }) {
   const H = height(plot)
   return (
     <ChartFrame title={plot.title} size={[W, H]} picture={() => barSvg(plot, lang)}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${plot.title}. ${plot.rows.map((r) => `${r.name}: ${formatNumber(r.v, lang, 3)}`).join('; ')}`} fontFamily={sans}><Bars plot={plot} lang={lang} /></svg>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${plot.title}. ${plot.rows.map((r) => `${r.name}: ${formatNumber(r.v, lang, plot.digits ?? 3)}`).join('; ')}`} fontFamily={sans}><Bars plot={plot} lang={lang} /></svg>
     </ChartFrame>
   )
 }

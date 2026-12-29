@@ -1,9 +1,9 @@
 import type { AnalysisId, ResultOf } from '../../analyses/compute.ts'
 import type { DataAnalysisId, DataResultOf } from '../../stats/compute.ts'
 import { canonical, causal, did, discriminant, process, regression, roc, survival } from './effects.ts'
-import { agreement, compare, crosstab, describe, factor, inspect, relate, reliability, repeated } from './general.ts'
+import { agreement, careless, compare, crosstab, describe, factor, inspect, relate, reliability, repeated } from './general.ts'
 import { dif, dyads, growth, items, meta, multilevel, panel, series, stability, surface, types } from './latent.ts'
-import { cbsem, copula, cta, curves, exactFit, fimix, groups, invariance, models, nca, nested, pcm, pos, qca, redundancy, simulation, tree } from './model.ts'
+import { cbsem, copula, cta, curves, exactFit, fimix, groups, invariance, models, nca, nested, pcm, plausibility, pos, qca, redundancy, simulation, tree } from './model.ts'
 import { network, networks } from './network.ts'
 import type { Writer } from './writer.ts'
 
@@ -12,14 +12,15 @@ export { ipma } from './model.ts'
 
 /** Uma análise nova sem escritor não compila: nenhuma sai do relatório sem texto próprio. */
 export const writers: { [K in DataAnalysisId]: Writer<DataResultOf<K>> } & { [K in AnalysisId]: Writer<ResultOf<K>> } = {
-  describe, inspect, reliability, factor, items, dif, compare, crosstab, discriminant, types, causal, multilevel, network, networks, relate, regression, process, canonical, surface, dyads, repeated, did, growth, panel, stability, series, survival, agreement, roc, meta,
-  exactFit, simulation, nested, redundancy, cta, copula, pcm, pos, tree, fimix, curves, models, nca, qca, cbsem, invariance, groups,
+  describe, inspect, careless, reliability, factor, items, dif, compare, crosstab, discriminant, types, causal, multilevel, network, networks, relate, regression, process, canonical, surface, dyads, repeated, did, growth, panel, stability, series, survival, agreement, roc, meta,
+  exactFit, simulation, nested, redundancy, cta, copula, pcm, pos, tree, fimix, curves, models, nca, qca, cbsem, plausibility, invariance, groups,
 }
 
 /** Título acadêmico de cada análise no relatório. */
 export const titles: Record<DataAnalysisId | AnalysisId, [pt: string, en: string]> = {
   describe: ['Estatística descritiva', 'Descriptive statistics'],
   inspect: ['Exame preliminar dos dados', 'Preliminary data examination'],
+  careless: ['Respostas sem atenção', 'Careless responding'],
   reliability: ['Análise de confiabilidade', 'Reliability analysis'],
   factor: ['Análise fatorial exploratória', 'Exploratory factor analysis'],
   items: ['Teoria de resposta ao item', 'Item response theory'],
@@ -63,6 +64,7 @@ export const titles: Record<DataAnalysisId | AnalysisId, [pt: string, en: string
   nca: ['Análise de condição necessária', 'Necessary condition analysis'],
   qca: ['Análise qualitativa comparativa (fsQCA)', 'Qualitative comparative analysis (fsQCA)'],
   cbsem: ['Estimação por CB-SEM', 'CB-SEM estimation'],
+  plausibility: ['Plausibilidade do modelo', 'Model plausibility'],
   invariance: ['Invariância da mensuração entre grupos', 'Measurement invariance between groups'],
   groups: ['Análise multigrupo', 'Multigroup analysis'],
 }

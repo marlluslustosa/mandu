@@ -10,6 +10,7 @@ import { modelsSection } from './models.report.ts'
 import { ncaSection } from './nca.report.ts'
 import { pcmSection } from './pcm.report.ts'
 import { cbsemSection, invarianceSection } from './cbsem.report.ts'
+import { plausibilitySection } from './plausibility.report.ts'
 import { qcaSection } from './qca.report.ts'
 import { redundancySection } from './redundancy.report.ts'
 import { nestedSection } from './nested.report.ts'
@@ -120,6 +121,16 @@ export function describeAnalyses(t: T): { [K in AnalysisId]: Definition<OptionsO
         seedField(t),
       ],
       sections: (r, label) => [cbsemSection(r, t, label)],
+    },
+    plausibility: {
+      name: t('Plausibilidade do modelo', 'Model plausibility'),
+      question: t('Outro modelo parecido explicaria melhor os dados?', 'Would another similar model explain the data better?'),
+      lead: t('Põe o seu modelo para disputar com os vizinhos, que têm uma ligação a mais ou a menos, e dá a probabilidade de cada um.', 'Makes your model compete with its neighbors, which have one link more or less, and gives the probability of each one.'),
+      defaults: { scope: 'model', target: 80 },
+      fields: [
+        { key: 'target', label: t('Probabilidade desejada (%)', 'Desired probability (%)'), min: 50, max: 95, step: 5, hint: t('A conta diz que confiança prévia no modelo seria precisa para chegar a ela. Pesigan et al. (2026) usam 60; 80 é mais exigente.', 'The calculation tells what prior confidence in the model would be needed to reach it. Pesigan et al. (2026) use 60; 80 is more demanding.') },
+      ],
+      sections: (r, label) => [plausibilitySection(r, t, label)],
     },
     invariance: {
       name: t('Invariância da mensuração', 'Measurement invariance'),

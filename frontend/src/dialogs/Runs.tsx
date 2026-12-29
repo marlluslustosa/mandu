@@ -1,13 +1,15 @@
 import { Gauge } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { prefill } from '../data/prefill.ts'
 import type { Technique } from '../contract/engine.ts'
 import { coreCount } from '../engines/core.ts'
 import type { EngineId } from '../engines/types.ts'
 import { useT, type T } from '../i18n.ts'
-import { engines, runBootstrap, runPredict, useAnalysis } from '../state/analysis.ts'
+import { engines, runBootstrap, runPredict, useAnalysis, type PredictOptions } from '../state/analysis.ts'
 import { useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import type { Interval } from '../core/bootstrap.ts'
+import type { BootstrapOptions } from '../core/summary.ts'
 import { engineLabel as engineName } from '../report/names.ts'
 import { Modal } from '../ui/Modal.tsx'
 import { NumberInput } from '../ui/NumberInput.tsx'
@@ -78,11 +80,12 @@ export function BootstrapDialog() {
   const { t } = useT()
   const set = useUi((s) => s.set)
   const engine = useAnalysis((s) => s.engine)
-  const [samples, setSamples] = useState(engine === 'webr' ? 100 : 10000)
-  const [seed, setSeed] = useState(123)
-  const [alpha, setAlpha] = useState(0.05)
-  const [tails, setTails] = useState<1 | 2>(2)
-  const [interval, setInterval] = useState<Interval>('percentile')
+  const [author] = useState(() => prefill('model:bootstrap', useProject.getState().project) as Partial<BootstrapOptions>)
+  const [samples, setSamples] = useState(author.samples ?? (engine === 'webr' ? 100 : 10000))
+  const [seed, setSeed] = useState(author.seed ?? 123)
+  const [alpha, setAlpha] = useState(author.alpha ?? 0.05)
+  const [tails, setTails] = useState<1 | 2>(author.tails ?? 2)
+  const [interval, setInterval] = useState<Interval>(author.interval ?? 'percentile')
   const start = async () => {
     set({ dialog: null })
     if (await runBootstrap({ samples: int(String(samples), 20, 50000), seed: int(String(seed), 1, 2e9), alpha, tails, interval })) {
@@ -143,10 +146,11 @@ export function PredictDialog() {
   const set = useUi((s) => s.set)
   const engine = useAnalysis((s) => s.engine)
   const n = useProject((s) => s.project?.dataset?.rows ?? 0)
-  const [folds, setFolds] = useState(10)
-  const [reps, setReps] = useState(engine === 'core' ? 10 : 1)
-  const [seed, setSeed] = useState(123)
-  const [technique, setTechnique] = useState<Technique>('direct')
+  const [author] = useState(() => prefill('model:predict', useProject.getState().project) as Partial<PredictOptions>)
+  const [folds, setFolds] = useState(author.folds ?? 10)
+  const [reps, setReps] = useState(author.reps ?? (engine === 'core' ? 10 : 1))
+  const [seed, setSeed] = useState(author.seed ?? 123)
+  const [technique, setTechnique] = useState<Technique>(author.technique ?? 'direct')
   const start = async () => {
     set({ dialog: null })
     if (await runPredict({ folds: int(String(folds), 2, 20), reps: int(String(reps), 1, 50), seed: int(String(seed), 1, 2e9), technique })) {

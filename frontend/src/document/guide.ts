@@ -14,6 +14,10 @@ export const guide: Record<DataAnalysisId | AnalysisId, Guide> = {
     ask: ['O exame preliminar dos dados verifica a extensão e o padrão dos valores ausentes, a presença de observações atípicas, a ocorrência de respostas invariantes e a forma das distribuições.', 'The preliminary examination of the data verifies the extent and pattern of missing values, the presence of outliers, the occurrence of invariant responses and the shape of the distributions.'],
     limit: ['A identificação de um caso atípico não constitui, por si só, motivo para excluí-lo; a exclusão requer justificativa substantiva e deve ser relatada.', 'Flagging a case as an outlier is not in itself a reason to exclude it; exclusion requires substantive justification and must be reported.'],
   },
+  careless: {
+    ask: ['A análise de respostas sem atenção identifica participantes cujo padrão de resposta sugere que os itens não foram lidos, situação que introduz erro de medida e pode distorcer as relações estimadas.', 'The analysis of careless responding identifies participants whose response pattern suggests that the items were not read, a situation that introduces measurement error and may distort the estimated relationships.'],
+    limit: ['Os índices fornecem indícios, e não provas, de desatenção. A exclusão de participantes requer justificativa e deve ser acompanhada dos resultados obtidos com e sem eles.', 'The indices provide signs, not proof, of carelessness. The exclusion of participants requires justification and must be accompanied by the results obtained with and without them.'],
+  },
   reliability: {
     ask: ['A análise de confiabilidade estima a proporção da variância do escore total atribuída à variância verdadeira, com base na consistência interna dos itens.', 'Reliability analysis estimates the proportion of the variance of the total score attributable to true variance, based on the internal consistency of the items.'],
     limit: ['A consistência interna não é evidência de unidimensionalidade nem de validade da medida.', 'Internal consistency is not evidence of the unidimensionality or validity of the measure.'],
@@ -178,6 +182,10 @@ export const guide: Record<DataAnalysisId | AnalysisId, Guide> = {
   cbsem: {
     ask: ['O modelo foi reestimado por equações estruturais baseadas em covariância, para examinar a sensibilidade dos resultados ao método de estimação.', 'The model was re-estimated by covariance-based structural equation modeling, in order to examine the sensitivity of the results to the estimation method.'],
     limit: ['Os dois métodos partem de concepções distintas de constructo, e diferenças entre as estimativas são esperadas. A escolha do método deve decorrer do objetivo da pesquisa, e não dos resultados.', 'The two methods start from distinct conceptions of construct, and differences between the estimates are expected. The choice of method should follow from the aim of the research, not from the results.'],
+  },
+  plausibility: {
+    ask: ['A análise de plausibilidade estima a probabilidade posterior do modelo proposto em comparação com os modelos vizinhos, que diferem dele por um único parâmetro.', 'The plausibility analysis estimates the posterior probability of the proposed model in comparison with the neighboring models, which differ from it by a single parameter.'],
+    limit: ['A probabilidade é relativa ao conjunto de modelos comparados: não atesta que o modelo seja verdadeiro nem considera alternativas mais distantes. A modificação do modelo só se justifica com fundamento teórico e requer confirmação em outra amostra.', 'The probability is relative to the set of models compared: it does not attest that the model is true, nor does it consider more distant alternatives. Modifying the model is justified only on theoretical grounds and requires confirmation in another sample.'],
   },
   invariance: {
     ask: ['A análise verifica se os constructos são medidos de forma equivalente nos dois grupos, condição para comparar relações e médias entre eles.', 'The analysis verifies whether the constructs are measured equivalently in the two groups, a condition for comparing relationships and means between them.'],

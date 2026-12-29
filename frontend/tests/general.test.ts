@@ -41,6 +41,7 @@ const dataset: Dataset = {
   ],
 }
 const cases: [DataAnalysisId, Record<string, string[]>, object?][] = [
+  ['careless', { items: ['qual_1', 'qual_2', 'qual_3', 'csor_1', 'csor_2', 'csor_3', 'attr_1', 'attr_2', 'comp_1', 'comp_2'], check: [] }], ['careless', { items: ['qual_1', 'qual_2', 'qual_3', 'csor_1', 'csor_2', 'csor_3', 'attr_1', 'attr_2'], check: ['nota A'] }, { cut: 60 }], ['careless', { items: ['qual_1', 'qual_2', 'qual_3', 'csor_1', 'csor_2'], check: [] }],
   ['reliability', { items: ['qual_1', 'qual_2', 'qual_3'] }], ['reliability', { items: ['qual_1', 'qual_2'] }],
   ['factor', { items: ['qual_1', 'qual_2', 'qual_3', 'csor_1', 'csor_2', 'csor_3', 'attr_1', 'attr_2'] }, { factors: 2, samples: 20 }], ['factor', { items: ['qual_1', 'qual_2', 'qual_3'] }, { samples: 20 }],
   ['compare', { outcomes: ['cusa', 'like_1'], group: ['sexo'] }], ['compare', { outcomes: ['cusa'], group: ['cidade "A"'], second: [], covariates: [] }], ['compare', { outcomes: ['cusa'], group: ['cidade "A"'], second: ['sexo'], covariates: ['comp_1'] }],

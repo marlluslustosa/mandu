@@ -27,7 +27,7 @@ export async function runData(id: DataAnalysisId, options: DataOptions, replace?
   if (!value || useProject.getState().project?.id !== project.id) return null
   const now = useProject.getState()
   const at = replace && now.project!.dataRuns?.some((r) => r.uid === replace) ? replace : uid('d')
-  now.saveDataRun({ uid: at, id, key, options, value })
+  now.saveDataRun({ uid: at, id, key, options, value, at: Date.now() })
   const title = dataDefinition(id, translator(useLangStore.getState().lang)).title(options)
   record({ kind: 'data-analysis', id, title, result: keepResult(`${at}${key}`, { id, options, value }) })
   return at

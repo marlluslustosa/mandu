@@ -103,7 +103,7 @@ export interface GuideStep {
 
 const DRAWN: Partial<Record<ModelTask, string>> = { formative: 'weights', moderation: 'moderation', higher: 'dimensions' }
 /** Análises de modelo cuja janela pede uma escolha, além dos números. */
-const ASKS: Partial<Record<AnalysisId, true>> = { groups: true, invariance: true, nested: true, redundancy: true, qca: true }
+const ASKS: Partial<Record<AnalysisId, true>> = { groups: true, invariance: true, nested: true, redundancy: true, qca: true, plausibility: true }
 
 /** O que falta ao modelo ou aos dados quando a análise não aparece no catálogo. */
 const lacks = (id: string, t: T): string => ({
@@ -112,6 +112,7 @@ const lacks = (id: string, t: T): string => ({
   pcm: t('Esta análise precisa de um mediador: um constructo no meio do caminho entre outros dois, como A → B → C.', 'This analysis needs a mediator: a construct on the way between two others, such as A → B → C.'),
   qca: t('Esta análise precisa de um constructo que receba de duas a oito setas.', 'This analysis needs a construct that receives two to eight arrows.'),
   cbsem: t('Esta análise não serve a este modelo: ela precisa de constructos reflexivos, sem moderação nem ordem superior, e de itens suficientes em cada um.', 'This analysis does not suit this model: it needs reflective constructs, without moderation or higher order, and enough items in each one.'),
+  plausibility: t('Esta análise não serve a este modelo: ela precisa de dois constructos ou mais, todos reflexivos, sem moderação nem ordem superior.', 'This analysis does not suit this model: it needs two or more constructs, all reflective, without moderation or higher order.'),
   invariance: t('Esta análise não serve a este modelo: ela precisa de constructos reflexivos, sem moderação nem ordem superior, e de itens suficientes em cada um.', 'This analysis does not suit this model: it needs reflective constructs, without moderation or higher order, and enough items in each one.'),
 }[id] ?? t('Esta análise não serve ao modelo que está aberto.', 'This analysis does not suit the open model.'))
 

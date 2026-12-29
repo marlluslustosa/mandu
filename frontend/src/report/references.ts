@@ -701,6 +701,31 @@ const list = {
     full: 'SHIPLEY, Bill. Confirmatory path analysis in a generalized multilevel context. **Ecology**, v. 90, n. 2, p. 363-368, 2009. DOI: 10.1890/08-1034.1.',
     link: 'https://doi.org/10.1890/08-1034.1',
   },
+  goldammer2024a: {
+    names: ['Goldammer', 'Stöckli', 'Escher', 'Annen', 'Jonas', 'Antonakis'], year: 2024, letter: 'a',
+    full: 'GOLDAMMER, Philippe; STÖCKLI, Peter Lucas; ESCHER, Yannik Andrea; ANNEN, Hubert; JONAS, Klaus; ANTONAKIS, John. Careless responding detection revisited: accuracy of direct and indirect measures. **Behavior Research Methods**, v. 56, n. 8, p. 8422-8449, 2024a. DOI: 10.3758/s13428-024-02484-3.',
+    link: 'https://doi.org/10.3758/s13428-024-02484-3',
+  },
+  goldammer2024b: {
+    names: ['Goldammer', 'Stöckli', 'Annen', 'Schmitz-Wilhelmy'], year: 2024, letter: 'b',
+    full: 'GOLDAMMER, Philippe; STÖCKLI, Peter Lucas; ANNEN, Hubert; SCHMITZ-WILHELMY, Annika. A comparison of conventional and resampled personal reliability in detecting careless responding. **Behavior Research Methods**, v. 56, n. 8, p. 8831-8851, 2024b. DOI: 10.3758/s13428-024-02506-0.',
+    link: 'https://doi.org/10.3758/s13428-024-02506-0',
+  },
+  desimone2015: {
+    names: ['DeSimone', 'Harms', 'DeSimone'], year: 2015,
+    full: 'DESIMONE, Justin A.; HARMS, Peter D.; DESIMONE, Alice J. Best practice recommendations for data screening. **Journal of Organizational Behavior**, v. 36, n. 2, p. 171-181, 2015. DOI: 10.1002/job.1962.',
+    link: 'https://doi.org/10.1002/job.1962',
+  },
+  pesigan2026: {
+    names: ['Pesigan', 'Cheung', 'Wu', 'Chang', 'Leung'], year: 2026,
+    full: 'PESIGAN, Ivan Jacob Agaloos; CHEUNG, Shu Fai; WU, Huiping; CHANG, Florbela; LEUNG, Shing On. How plausible is my model? Assessing model plausibility of structural equation models using Bayesian posterior probabilities (BPP). **Behavior Research Methods**, v. 58, n. 3, art. 73, 2026. DOI: 10.3758/s13428-025-02921-x.',
+    link: 'https://doi.org/10.3758/s13428-025-02921-x',
+  },
+  wu2020: {
+    names: ['Wu', 'Cheung', 'Leung'], year: 2020,
+    full: 'WU, Huiping; CHEUNG, Shu Fai; LEUNG, Shing On. Simple use of BIC to assess model selection uncertainty: an illustration using mediation and moderation models. **Multivariate Behavioral Research**, v. 55, n. 1, p. 1-16, 2020. DOI: 10.1080/00273171.2019.1574546.',
+    link: 'https://doi.org/10.1080/00273171.2019.1574546',
+  },
   raftery1995: {
     names: ['Raftery'], year: 1995,
     full: 'RAFTERY, Adrian E. Bayesian model selection in social research. **Sociological Methodology**, v. 25, p. 111-163, 1995. DOI: 10.2307/271063.',
@@ -1147,10 +1172,12 @@ export const sortRefs = (keys: Iterable<RefKey>): RefKey[] =>
 export const refParts = (full: string): { text: string; strong: boolean }[] =>
   full.split('**').map((text, i) => ({ text, strong: i % 2 === 1 })).filter((p) => p.text)
 
+/** Como a obra é chamada no texto: com quatro autores ou mais, só o primeiro aparece, e a letra distingue as equipes. */
+export const called = (r: Reference): string => (r.names.length > 3 ? `${r.names[0]} et al.` : r.names.join('; '))
 /** Tira a letra do ano ("2015b") quando a outra obra do mesmo autor e ano não foi citada. */
 export function withoutLoneLetters<T>(value: T, used: Iterable<RefKey>): T {
   const all = [...new Set(used)].map((k) => references[k])
-  const lone = all.filter((r) => r.letter && !all.some((o) => o !== r && o.year === r.year && o.names.join() === r.names.join()))
+  const lone = all.filter((r) => r.letter && !all.some((o) => o !== r && o.year === r.year && called(o) === called(r)))
   const clean = (text: string) => lone.reduce((out, r) => out.replaceAll(`${r.year}${r.letter}`, String(r.year)), text)
   const walk = (v: unknown): unknown => typeof v === 'string' ? clean(v) : Array.isArray(v) ? v.map(walk)
     : v && Object.getPrototypeOf(v) === Object.prototype ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, ['text', 'items', 'note', 'rows', 'caption'].includes(k) ? walk(x) : x])) : v

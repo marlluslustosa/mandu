@@ -112,6 +112,18 @@ function MethodField({ options, change }: FormProps) {
   )
 }
 
+function ScopeField({ options, change }: FormProps) {
+  const { t } = useT()
+  return (
+    <label className="field">{t('O que comparar', 'What to compare')}
+      <select value={String(options.scope)} onChange={(e) => change({ ...options, scope: e.target.value })}>
+        <option value="model">{t('O desenho inteiro, com as setas (recomendado)', 'The whole drawing, with the arrows (recommended)')}</option>
+        <option value="measurement">{t('Só o que cada pergunta mede (análise fatorial confirmatória)', 'Only what each question measures (confirmatory factor analysis)')}</option>
+      </select>
+    </label>
+  )
+}
+
 function ClusterField({ options, change }: FormProps) {
   const { t } = useT()
   const list = useClusters()
@@ -183,6 +195,10 @@ export function AnalysisDialog({ id }: { id: AnalysisId }) {
     redundancy: { title: t('Escolha o conceito e a pergunta geral', 'Choose the concept and the overall question'), text: t('A pergunta geral resume o conceito e não faz parte dele no modelo.', 'The overall question summarizes the concept and is not part of it in the model.'), want: (a) => t(`O constructo é ${called(String(a.construct))}, e a pergunta geral é ${a.column}.`, `The construct is ${called(String(a.construct))}, and the overall question is ${a.column}.`) },
     qca: { title: t('Escolha o resultado', 'Choose the outcome'), text: t('É o conceito que você quer explicar por combinações dos outros.', 'It is the concept you want to explain by combinations of the others.'), want: (a) => t(`O resultado é ${called(String(a.outcome))}.`, `The outcome is ${called(String(a.outcome))}.`) },
   }
+  asks.plausibility = {
+    title: t('Diga o que comparar', 'Say what to compare'), text: t('Com o desenho inteiro, as setas também entram na disputa. Só com o que cada pergunta mede, a disputa é entre as medidas.', 'With the whole drawing, the arrows also compete. With only what each question measures, the contest is among the measures.'),
+    want: (a) => (a.scope === 'measurement' ? t(`Escolha só o que cada pergunta mede, com probabilidade desejada de ${String(a.target)}%, como no estudo.`, `Choose only what each question measures, with a desired probability of ${String(a.target)}%, as in the study.`) : t('Escolha o desenho inteiro.', 'Choose the whole drawing.')),
+  }
   const ask = asks[id === 'invariance' ? 'groups' : id]
   useEffect(refill, [])
   const form: GuideForm | undefined = guide ? {
@@ -231,6 +247,7 @@ export function AnalysisDialog({ id }: { id: AnalysisId }) {
             {id === 'qca' ? <OutcomeField options={options} change={setOptions} /> : null}
             {id === 'redundancy' ? <RedundancyFields options={options} change={setOptions} /> : null}
             {id === 'nested' ? <ClusterField options={options} change={setOptions} /> : null}
+            {id === 'plausibility' ? <ScopeField options={options} change={setOptions} /> : null}
           </div>
         ) : null}
         {id === 'pos' ? <MethodField options={options} change={setOptions} /> : null}

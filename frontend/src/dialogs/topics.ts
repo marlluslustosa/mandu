@@ -29,7 +29,7 @@ export const modelTopics = (t: T): { title: string; ids: (AnalysisId | 'sample')
   { title: t('Sobre as pessoas', 'About the people'), ids: ['groups', 'invariance', 'nested', 'tree', 'fimix', 'pos', 'sample', 'simulation'] },
   { title: t('Sobre os efeitos', 'About the effects'), ids: ['nca', 'curves', 'qca', 'copula', 'pcm'] },
   { title: t('Sobre os constructos', 'About the constructs'), ids: ['cta', 'redundancy'] },
-  { title: t('Sobre o modelo inteiro', 'About the whole model'), ids: ['cbsem', 'models', 'exactFit'] },
+  { title: t('Sobre o modelo inteiro', 'About the whole model'), ids: ['cbsem', 'plausibility', 'models', 'exactFit'] },
 ]
 const themes = (t: T): { id: Theme; title: string }[] => [
   { id: 'prepare', title: t('As perguntas e as respostas estão boas?', 'Are the questions and the answers good?') },

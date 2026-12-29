@@ -38,6 +38,8 @@ export type DialogId =
   | { id: 'about' }
   | { id: 'mandu' }
   | { id: 'steps' }
+  | { id: 'replica' }
+  | { id: 'replica-file' }
   | { id: 'analysis-report' }
 
 /** O que volta igual depois de recarregar a página ou de importar o projeto. */

@@ -475,6 +475,13 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 .plan li button:hover { background: var(--ground); }
 .plan li svg { width: 13px; height: 13px; color: var(--ok); }
 .plan li .is-now { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.replica-about { display: grid; gap: 4px; margin-bottom: 12px; }
+.replica-about div { display: flex; gap: 8px; }
+.replica-about dt { min-width: 92px; color: var(--muted); }
+.replica-message { margin-bottom: 12px; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--accent-soft); white-space: pre-line; }
+.replica-history { padding-left: 22px; }
+.replica-steps { display: grid; gap: 10px; padding-left: 22px; }
+.replica-steps li > input { display: block; width: 100%; margin-top: 4px; }
 .published { margin-top: 6px; font-size: 13px; }
 .published summary { width: fit-content; cursor: pointer; }
 .published .table-scroll { width: fit-content; max-width: 100%; max-height: 210px; margin-top: 6px; }

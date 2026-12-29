@@ -1,5 +1,6 @@
 import { toEngine } from '../model/toEngine.ts'
 import type { Project } from '../state/project.ts'
+import { pendingFor } from '../replica/study.ts'
 import { answers } from './samples.ts'
 import { examples, type Example } from './examples.ts'
 import { also, keys, recipes, type Key, type Recipe } from './recipes.ts'
@@ -27,6 +28,9 @@ export function modelFor(recipe: Recipe, project: Project): string | undefined {
 
 /** Opções da janela com os nomes que estão nos dados abertos. Vazio quando não há receita ou quando o usuário já mudou os dados. */
 export function prefill(key: Key, project: Project | null): Record<string, unknown> {
+  // Em um estudo que se refaz, valem as opções do autor.
+  const step = pendingFor(key, project)
+  if (step) return step.options
   const recipe = project && recipeFor(key, project)
   if (!recipe || !project.dataset) return {}
   const e = exampleOf(recipe.example)!

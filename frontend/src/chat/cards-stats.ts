@@ -509,10 +509,20 @@ export const statsCards = {
     limit: [['edwards1993'], ['shanock2010']], near: ['diades', 'moderacao'],
   }),
   exame: card({
-    name: ['Exame dos dados', 'Data check'], run: 'data:inspect', words: [['exame dos dados', 'algo estranho nos dados', 'conferir os dados', 'dados estao bons', 'limpar os dados', 'respostas sem atencao'], ['data check', 'anything odd', 'check my data', 'clean the data', 'data quality', 'careless answers']],
+    name: ['Exame dos dados', 'Data check'], run: 'data:inspect', words: [['exame dos dados', 'algo estranho nos dados', 'conferir os dados', 'dados estao bons', 'limpar os dados'], ['data check', 'anything odd', 'check my data', 'clean the data', 'data quality']],
     oque: ['Procura problemas antes do cálculo: respostas em branco, distribuições tortas e casos estranhos.', 'It looks for problems before the calculation: blank answers, skewed distributions and odd cases.'],
     corte: ['Pede atenção: mais de 5% de brancos em uma coluna, assimetria ou curtose além de ±2 e casos com valor-p abaixo de 0,001 na distância de Mahalanobis.', 'It calls for attention: more than 5% of blanks in a column, skewness or kurtosis beyond ±2 and cases with a p value below 0.001 in the Mahalanobis distance.'],
-    limit: [['hair2022'], ['leys2018']], near: ['ausentes', 'atipicos', 'normalidade'],
+    limit: [['hair2022'], ['leys2018']], near: ['ausentes', 'atipicos', 'normalidade', 'desatencao'],
+  }),
+  desatencao: card({
+    name: ['Respostas sem atenção', 'Careless responding'], run: 'data:careless', words: [['respostas sem atencao', 'resposta sem atencao', 'sem atencao', 'desatento', 'desatentos', 'desatencao', 'sem ler', 'descuidadas', 'responderam qualquer coisa', 'consistencia pessoal', 'careless', 'marcou tudo igual', 'marcaram tudo igual'], ['careless', 'careless responding', 'careless answers', 'inattentive', 'without reading', 'insufficient effort', 'personal reliability', 'straightlining', 'same answer to everything']],
+    oque: ['Procura quem respondeu sem ler. Quem lê responde de modo parecido às perguntas do mesmo assunto; quem não lê se contradiz.', 'It looks for who answered without reading. Those who read give similar answers to questions on the same subject; those who do not contradict themselves.'],
+    corte: ['Indícios: consistência pessoal abaixo de 0,30, distância de Mahalanobis com valor-p abaixo de 0,001 e a mesma resposta em tudo. Dois indícios juntos são sinal forte. Com menos de 15 escalas, a consistência sozinha erra bastante.', 'Signs: personal reliability below 0.30, Mahalanobis distance with a p value below 0.001 and the same answer to everything. Two signs together are a strong sign. With fewer than 15 scales, consistency alone is often wrong.'],
+    ler: ['Olhe primeiro quantas pessoas têm sinal forte e em que linhas estão. Um indício só pede cuidado, não exclusão.', 'First look at how many people have a strong sign and in which rows they are. A single sign calls for care, not exclusion.'],
+    melhorar: ['Guarde a coluna dos indícios nos dados, calcule o modelo com e sem essas pessoas e compare. Se a conclusão não muda, diga isso no trabalho.', 'Save the column of signs in the data, calculate the model with and without these people and compare. If the conclusion does not change, say so in the paper.'],
+    relatar: ['Diga os índices usados, os cortes, quantas pessoas foram apontadas e se os resultados mudam sem elas.', 'Give the indices used, the cutoffs, how many people were flagged and whether the results change without them.'],
+    quando: ['Use em todo questionário de escalas, antes de calcular, sobretudo em pesquisas pela internet.', 'Use it in every questionnaire with scales, before calculating, especially in internet surveys.'],
+    limit: [['goldammer2024a'], ['desimone2015']], by: ['goldammer2024b'], near: ['exame', 'atipicos'],
   }),
   qualteste: card({
     name: ['Que análise usar', 'Which analysis to use'], words: [['qual analise', 'que analise', 'qual teste', 'que teste', 'qual metodo', 'analise eu faco', 'analise usar', 'teste usar', 'teste estatistico', 'nao sei qual analise', 'escolher a analise', 'escolher o teste'], ['which analysis', 'what analysis', 'which test', 'what test', 'which method', 'choose a test', 'choose the test', 'statistical test', 'which statistical']],

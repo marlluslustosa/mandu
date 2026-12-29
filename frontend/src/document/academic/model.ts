@@ -12,6 +12,8 @@ import type { Models } from '../../analyses/models.ts'
 import { BEYOND, LEVELS, type Nca } from '../../analyses/nca.ts'
 import { isNecessary } from '../../analyses/nca.report.ts'
 import { changes, type Nested } from '../../analyses/nested.ts'
+import type { Change, Neighbor, Plausibility } from '../../analyses/plausibility.ts'
+import { strength } from '../../analyses/plausibility.report.ts'
 import type { Pcm } from '../../analyses/pcm.ts'
 import type { Pos } from '../../analyses/pos.ts'
 import type { Qca, Recipe } from '../../analyses/qca.ts'
@@ -297,6 +299,39 @@ export const qca: Writer<Qca> = (k, r, s) => {
   if (r.tied) say(t('Houve mais de uma solução mínima equivalente, e apresenta-se uma delas.', 'There was more than one equivalent minimal solution, and one of them is presented.'))
   tab(`${s.key}#need`, t(`Condições necessárias para a presença de ${out}`, `Necessary conditions for the presence of ${out}`), t('Condição', 'Condition'), [t('Presença: consistência', 'Presence: consistency'), t('Presença: cobertura', 'Presence: coverage'), t('Ausência: consistência', 'Absence: consistency'), t('Ausência: cobertura', 'Absence: coverage')], r.necessity.map((x): Line => [s.L(x.id), x.present[0], x.present[1], x.absent[0], x.absent[1]]))
   tab(`${s.key}#truth`, t('Tabela-verdade', 'Truth table'), t('Configuração', 'Configuration'), [...names, t('Casos', 'Cases'), t('Consistência', 'Consistency'), 'PRI', t(`Suficiente para ${out}`, `Sufficient for ${out}`)], r.rows.map((x, i): Line => [String(i + 1), ...names.map((_, j) => (x.bits & (1 << j) ? '1' : '0')), { v: x.n, digits: 0 }, x.consistency, x.pri, x.out ? t('sim', 'yes') : t('não', 'no')]), t('1: presença; 0: ausência.', '1: presence; 0: absence.'))
+}
+
+// ------------------------------------------------------------------ plausibilidade
+export const plausibility: Writer<Plausibility> = (k, r, s) => {
+  const { t, n, f, say, see, tab, ref, explain, inline } = k
+  const change = (c: Change) => {
+    const link = c.kind === 'path' ? `${s.L(c.from)} → ${s.L(c.to)}` : c.kind === 'covariance' ? `${s.L(c.from)} ↔ ${s.L(c.to)}` : t(`carga de ${s.L(c.to)} em ${s.L(c.from)}`, `loading of ${s.L(c.to)} on ${s.L(c.from)}`)
+    return c.op === 'add' ? t(`inclusão: ${link}`, `added: ${link}`) : t(`retirada: ${link}`, `removed: ${link}`)
+  }
+  const name = (m: Neighbor) => (m.change ? change(m.change) : t('Modelo proposto', 'Proposed model'))
+  const p = (v: number) => (v < 0.001 ? t('inferior a 0,001', 'below .001') : v > 0.999 ? t('superior a 0,999', 'above .999') : t(`de ${f(v)}`, `of ${f(v)}`))
+  const rank = r.models.findIndex((m) => !m.change)
+  const own = r.models[rank]
+  const rival = r.models[rank ? 0 : 1]
+  const gap = Math.abs(own.gap - rival.gap)
+  const force = [t('fraca', 'weak'), t('positiva', 'positive'), t('forte', 'strong'), t('muito forte', 'very strong')][strength(gap)]
+  say(explain('plausibility'))
+  say(
+    t(`${r.scope === 'measurement' ? 'O modelo de mensuração' : 'O modelo proposto'} foi comparado com ${k.count(r.models.length - 1, 'modelo vizinho', 'modelos vizinhos')}, estimados por máxima verossimilhança com ${n(r.n)} casos completos (${see(`${s.key}#near`)}).`, `${r.scope === 'measurement' ? 'The measurement model' : 'The proposed model'} was compared with ${k.count(r.models.length - 1, 'neighboring model', 'neighboring models')}, estimated by maximum likelihood with ${n(r.n)} complete cases (${see(`${s.key}#near`)}).`),
+    r.failed ? t(`Por falta de convergência, ${r.failed === 1 ? 'desconsiderou-se' : 'desconsideraram-se'} ${k.count(r.failed, 'modelo vizinho', 'modelos vizinhos')}.`, `Because of non-convergence, ${k.count(r.failed, 'neighboring model was', 'neighboring models were')} disregarded.`) : '',
+  )
+  say(
+    rank
+      ? t(`Com probabilidades prévias iguais, o modelo proposto ocupou a posição ${rank + 1} entre ${n(r.models.length)}, com probabilidade posterior ${p(own.p)}. A maior probabilidade, ${p(rival.p)}, foi a do modelo com a seguinte alteração: ${name(rival)}.`, `With equal prior probabilities, the proposed model ranked ${rank + 1} out of ${n(r.models.length)}, with a posterior probability ${p(own.p)}. The highest probability, ${p(rival.p)}, was that of the model with the following change: ${name(rival)}.`)
+      : t(`Com probabilidades prévias iguais, o modelo proposto apresentou a maior probabilidade posterior entre os ${n(r.models.length)} modelos, ${p(own.p)}; a segunda maior, ${p(rival.p)}, foi a do modelo com a seguinte alteração: ${name(rival)}.`, `With equal prior probabilities, the proposed model had the highest posterior probability among the ${n(r.models.length)} models, ${p(own.p)}; the second highest, ${p(rival.p)}, was that of the model with the following change: ${name(rival)}.`),
+    t(`A diferença de BIC entre os dois, de ${f(gap, 1)}, corresponde a evidência ${force} ${ref('raftery1995')}.`, `The BIC difference between the two, of ${f(gap, 1)}, corresponds to ${force} evidence ${ref('raftery1995')}.`),
+    t(`Ao atribuir aos vizinhos 0,8 da probabilidade prévia do modelo proposto, conforme ${inline('pesigan2026')}, a probabilidade posterior deste foi ${p(own.led).replace(/^de /, 'de ')}. Para que alcançasse ${k.pct(r.target, 0)}, a probabilidade prévia do modelo teria de ser ${p(r.needed)}.`, `When the neighbors were given 0.8 of the prior probability of the proposed model, following ${inline('pesigan2026')}, its posterior probability was ${p(own.led).replace(/^of /, '')}. For it to reach ${k.pct(r.target, 0)}, the prior probability of the model would have to be ${p(r.needed).replace(/^of /, '')}.`),
+  )
+  if (rank) say(t(`A existência de um concorrente mais provável não autoriza, por si só, a modificação do modelo, que requer fundamento teórico ${ref('maccallum1992')}.`, `The existence of a more probable competitor does not in itself authorize modifying the model, which requires theoretical grounds ${ref('maccallum1992')}.`))
+  const top = r.models.slice(0, 10)
+  const list = top.includes(own) ? top : [...top, own]
+  tab(`${s.key}#near`, t('Probabilidade posterior dos modelos mais plausíveis', 'Posterior probability of the most plausible models'), t('Modelo', 'Model'), [t('Probabilidade posterior', 'Posterior probability'), 'ΔBIC', t('gl', 'df'), 'CFI', 'RMSEA', 'SRMR'],
+    list.map((m): Line => [name(m), m.p, { v: m.gap, digits: 2 }, { v: m.df, digits: 0 }, m.cfi, m.rmsea, m.srmr]), t(`ΔBIC: diferença em relação ao modelo proposto; valores negativos favorecem a alternativa. gl: graus de liberdade.${r.models.length > list.length ? ` Apresentam-se ${n(list.length)} dos ${n(r.models.length)} modelos comparados.` : ''}`, `ΔBIC: difference from the proposed model; negative values favor the alternative. df: degrees of freedom.${r.models.length > list.length ? ` ${n(list.length)} of the ${n(r.models.length)} models compared are presented.` : ''}`))
 }
 
 // ------------------------------------------------------------------ covariâncias

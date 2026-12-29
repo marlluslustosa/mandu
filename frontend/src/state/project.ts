@@ -10,6 +10,7 @@ import {
   type Construct, type Dataset, type Model, type Note, type Settings, type Side,
 } from '../model/types.ts'
 import type { DataRun } from '../stats/compute.ts'
+import { replicaSchema, type ReplicaStep } from '../replica/study.ts'
 import { screenSchema } from './ui.ts'
 
 const stat = z.object({
@@ -40,12 +41,14 @@ export const bootstrapSummarySchema = z.object({
 export type BootstrapSummary = z.infer<typeof bootstrapSummarySchema>
 export type BootstrapRow = z.infer<typeof row>
 
+/** Com que opções e quando o cálculo foi feito, para outra pessoa poder refazê-lo. */
+const asked = { options: z.record(z.string(), z.unknown()).optional(), at: z.number().optional() }
 /** Resultados demorados ficam no projeto, presos à chave do modelo que os gerou. */
 const savedResultSchema = z.object({
-  bootstrap: z.object({ key: z.string(), value: bootstrapSummarySchema }).optional(),
-  predict: z.object({ key: z.string(), value: predictSchema }).optional(),
+  bootstrap: z.object({ key: z.string(), value: bootstrapSummarySchema, ...asked }).optional(),
+  predict: z.object({ key: z.string(), value: predictSchema, ...asked }).optional(),
   /** Análises do catálogo. Uma desconhecida, de versão futura, é guardada sem ser lida. */
-  analyses: z.record(z.string(), z.object({ key: z.string(), value: z.unknown() })).optional(),
+  analyses: z.record(z.string(), z.object({ key: z.string(), value: z.unknown(), ...asked })).optional(),
 })
 export type SavedResult = z.infer<typeof savedResultSchema>
 
@@ -64,6 +67,7 @@ export const projectSchema = z.object({
     uid: z.string(), id: z.string(), key: z.string(), value: z.unknown(),
     options: z.looseObject({ roles: z.record(z.string(), z.array(z.string())), categorical: z.array(z.string()).optional() }),
     layout: z.record(z.string(), z.tuple([z.number(), z.number()])).optional(),
+    at: z.number().optional(),
   })).optional(),
   results: z.record(z.string(), savedResultSchema),
   /** Ausentes em arquivos de antes do registro de passos. */
@@ -73,6 +77,8 @@ export const projectSchema = z.object({
   console: z.string().optional(),
   /** De que exemplo o projeto veio: as janelas das análises já abrem preenchidas. */
   example: z.string().optional(),
+  /** O projeto veio de um arquivo de replicação: os passos do autor e os números dele. */
+  replica: replicaSchema.optional(),
   /** Só no arquivo exportado: a tela em que o projeto estava. */
   screen: screenSchema.optional(),
   // Um arquivo editado à mão pode apontar para um modelo que não está nele: abre no primeiro.
@@ -108,6 +114,7 @@ interface Actions {
   arrange(uid: string, layout: DataRun['layout']): void
   setCell(column: string, row: number, value: number | string | null): void
   setCover(c: Cover): void
+  setReplicaStep(i: number, s: Partial<ReplicaStep>): void
   setConsole(code: string): void
   log(entries: Entry[]): void
   keepSnapshot(id: string, value: unknown): void
@@ -233,6 +240,7 @@ export const useProject = create<ProjectState>()(
             return { ...p, dataset: { ...d, revision: `${dataOrigin(d)}~${uid('')}`, columns } }
           }),
         setCover: (cover) => edit((p) => ({ ...p, cover })),
+        setReplicaStep: (i, s) => edit((p) => (p.replica ? { ...p, replica: { ...p.replica, steps: p.replica.steps.map((x, k) => (k === i ? { ...x, ...s } : x)) } } : p)),
         setConsole: (console) => edit((p) => ({ ...p, console })),
         log: (entries) => edit((p) => ({ ...p, audit: { ...p.audit, entries: append(p.audit.entries, [...waiting.splice(0), ...entries]) } })),
         keepSnapshot: (id, value) => edit((p) => ({ ...p, audit: { ...p.audit, snapshots: { ...p.audit.snapshots, [id]: value } } })),

@@ -91,6 +91,10 @@
     "pt": { "title": "Preparar a entrega do trabalho", "url": "https://videos-mandu.marllus.com/pt/publish.mp4", "duration": "4:08" },
     "en": { "title": "Prepare the submission", "url": "https://videos-mandu.marllus.com/en/publish.mp4", "duration": "3:38" }
   },
+  "replica": {
+    "pt": { "title": "Refazer o estudo de outra pessoa", "url": "", "duration": "" },
+    "en": { "title": "Redo another person’s study", "url": "", "duration": "" }
+  },
   "versions": {
     "pt": { "title": "Comparar versões do modelo", "url": "https://videos-mandu.marllus.com/pt/versions.mp4", "duration": "4:15" },
     "en": { "title": "Compare versions of the model", "url": "https://videos-mandu.marllus.com/en/versions.mp4", "duration": "3:39" }
@@ -102,6 +106,10 @@
   "inspect": {
     "pt": { "title": "Examinar os dados", "url": "https://videos-mandu.marllus.com/pt/inspect.mp4", "duration": "5:32" },
     "en": { "title": "Check the data for problems", "url": "https://videos-mandu.marllus.com/en/inspect.mp4", "duration": "4:47" }
+  },
+  "careless": {
+    "pt": { "title": "Achar respostas sem atenção", "url": "", "duration": "" },
+    "en": { "title": "Find careless responding", "url": "", "duration": "" }
   },
   "reliability": {
     "pt": { "title": "Posso somar estas perguntas?", "url": "https://videos-mandu.marllus.com/pt/reliability.mp4", "duration": "5:41" },
@@ -230,6 +238,10 @@
   "cbsem": {
     "pt": { "title": "Calcular também pelo CB-SEM", "url": "https://videos-mandu.marllus.com/pt/cbsem.mp4", "duration": "4:56" },
     "en": { "title": "Also calculate with CB-SEM", "url": "https://videos-mandu.marllus.com/en/cbsem.mp4", "duration": "4:27" }
+  },
+  "plausibility": {
+    "pt": { "title": "Ver se outro modelo explicaria melhor", "url": "", "duration": "" },
+    "en": { "title": "See whether another model would explain better", "url": "", "duration": "" }
   },
   "invariance": {
     "pt": { "title": "Testar a invariância", "url": "https://videos-mandu.marllus.com/pt/invariance.mp4", "duration": "4:38" },

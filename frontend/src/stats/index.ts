@@ -8,6 +8,8 @@ import { isDataAnalysis, type DataAnalysisId, type DataOptionsOf, type DataResul
 import { describeScript, describeSection } from './describe.report.ts'
 import { general } from './general.ts'
 import { inspectScript, inspectSection } from './inspect.report.ts'
+import { FEW_SCALES, carelessScript, carelessSection } from './careless.report.ts'
+import { LEAST_SCALES, scalesOf } from './careless.ts'
 import { processName, processScript, processSection } from './process.report.ts'
 import { familyName, regressionScript, regressionSection } from './regression.report.ts'
 import { familyOf, MAX_LEVELS } from './regression.ts'
@@ -92,6 +94,39 @@ export function describeData(t: T): { [K in DataAnalysisId]: Definition<DataOpti
       title: (o) => { const c = o.roles.columns ?? []; return t(`Exame dos dados: ${c.length === 1 ? c[0] : `${c.length} colunas`}`, `Data check: ${c.length === 1 ? c[0] : `${c.length} columns`}`) },
       sections: (r) => [inspectSection(r, t)],
       script: (r, _o, all) => inspectScript(r, t, all),
+    },
+    careless: {
+      theme: 'prepare', blocks: true,
+      name: t('Respostas sem atenção', 'Careless responding'),
+      question: t('Alguém respondeu sem ler as perguntas?', 'Did anyone answer without reading the questions?'),
+      lead: t('Procura quem se contradiz entre perguntas do mesmo assunto, quem respondeu muito diferente de todos e quem marcou tudo igual. Não apaga ninguém.', 'Looks for who contradicts themselves among questions on the same subject, who answered very differently from everyone and who gave the same answer to everything. It deletes no one.'),
+      roles: [
+        { key: 'items', label: t('Perguntas de escala', 'Scale questions'), hint: t('Marque todas as do questionário, de vários assuntos: quanto mais assuntos, melhor. Deixe de fora idade, renda e códigos.', 'Check all those in the questionnaire, on several subjects: the more subjects, the better. Leave out age, income and codes.'), kind: 'number', min: 5, max: 300 },
+        { key: 'check', label: t('Quem respondeu sem atenção, se você já sabe', 'Who answered without attention, if you already know'), hint: t('Uma coluna com dois valores, como errar uma pergunta de controle. O grupo menor é lido como o dos desatentos, e a análise mostra se os índices o encontram.', 'A column with two values, such as failing a control question. The smaller group is read as the careless one, and the analysis shows whether the indices find it.'), kind: 'category', min: 0, max: 1, more: true },
+      ],
+      defaults: { roles: {}, cut: 30, splits: 25, seed: 123 },
+      categories: ['check'],
+      start: (items) => ({ items }),
+      fields: [
+        { key: 'cut', label: t('Corte da consistência, em centésimos', 'Consistency cutoff, in hundredths'), min: -90, max: 90, step: 5, hint: t('30 quer dizer 0,30, o ponto de partida mais usado. Com 15 escalas ou mais e perguntas precisas, 55 ainda acusa poucos por engano.', '30 means 0.30, the most used starting point. With 15 or more scales and precise questions, 55 still accuses few by mistake.') },
+        { key: 'splits', label: t('Divisões sorteadas', 'Random splits'), min: 1, max: 200, step: 5, hint: t('25 bastam, segundo Goldammer et al. (2024b).', '25 are enough, according to Goldammer et al. (2024b).') },
+        seed(t),
+      ],
+      plan(o, d) {
+        const items = o.roles.items ?? []
+        if (items.length < 5) return null
+        const check = o.roles.check?.[0]
+        if (check && items.includes(check)) return { text: t('A coluna que diz quem respondeu sem atenção não pode estar também entre as perguntas.', 'The column that says who answered without attention cannot also be among the questions.'), blocked: true }
+        const c = check ? d.columns.find((x) => x.name === check) : undefined
+        if (c && levelsOf(d, c).length !== 2) return { text: t(`A coluna ${check} precisa ter exatamente dois valores.`, `The column ${check} must have exactly two values.`), blocked: true }
+        const scales = scalesOf(items, (o as { blocks?: Record<string, string> }).blocks)
+        const named = scales.slice(0, 8).map((s) => `${s.name} (${s.items.length})`).join(', ')
+        if (scales.length < LEAST_SCALES) return { text: t(`Só ${scales.length} ${scales.length === 1 ? 'escala reconhecida' : 'escalas reconhecidas'}. Sem ${LEAST_SCALES}, a análise vê só a distância e quem marcou tudo igual. Para ligar cada pergunta à sua escala, desenhe os constructos no modelo.`, `Only ${scales.length} ${scales.length === 1 ? 'scale' : 'scales'} recognized. Without ${LEAST_SCALES}, the analysis only sees the distance and who gave the same answer to everything. To link each question to its scale, draw the constructs in the model.`) }
+        return { text: `${t(`${scales.length} escalas: ${named}${scales.length > 8 ? '…' : '.'}`, `${scales.length} scales: ${named}${scales.length > 8 ? '…' : '.'}`)}${scales.length < FEW_SCALES ? t(' Com menos de 15, a consistência acusa também quem leu com atenção: leia junto com a distância.', ' With fewer than 15, consistency also accuses those who read with attention: read it together with the distance.') : ''}` }
+      },
+      title: (o) => t(`Respostas sem atenção: ${(o.roles.items ?? []).length} perguntas`, `Careless responding: ${(o.roles.items ?? []).length} questions`),
+      sections: (r) => [carelessSection(r, t)],
+      script: (r, o, all) => carelessScript(r, o.roles.items, t, all),
     },
     regression: {
       theme: 'relations',

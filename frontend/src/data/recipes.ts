@@ -123,6 +123,11 @@ export const recipes: Record<Key, Recipe[]> = {
     m('democracy', 'O que o CB-SEM, método que Bollen usou, diz sobre a democracia?', 'What does CB-SEM, the method Bollen used, say about democracy?'),
     m('abilities', 'Os nove testes medem mesmo três habilidades?', 'Do the nine tests really measure three abilities?'),
   ],
+  'model:plausibility': [
+    m('intelligence', 'Os treze testes medem só o que se esperava de cada um?', 'Do the thirteen tests measure only what was expected of each one?', 0, { scope: 'measurement', target: 60 }),
+    m('chain', 'A cadeia de efeitos é a melhor explicação, ou há uma parecida?', 'Is the chain of effects the best explanation, or is there a similar one?'),
+    m('democracy', 'Falta ou sobra alguma seta entre industrialização e democracia?', 'Is any arrow missing or left over between industrialization and democracy?'),
+  ],
   'model:invariance': [
     m('abilities', 'Os testes querem dizer o mesmo nas duas escolas?', 'Do the tests mean the same in the two schools?', 0, { column: 'school', a: 'Grant-White', b: 'Pasteur' }),
     m('corp', 'Os itens querem dizer o mesmo para clientes de plano pré-pago e de contrato?', 'Do the items mean the same for prepaid and contract customers?', 0, { column: 'servicetype', a: '1', b: '2' }),
@@ -148,6 +153,11 @@ export const recipes: Record<Key, Recipe[]> = {
   'data:inspect': [
     r('bfi', 'Há respostas estranhas nas 25 perguntas de personalidade?', 'Are there odd answers in the 25 personality questions?', { columns: traits }),
     r('corp', 'Há respostas estranhas na pesquisa de reputação?', 'Are there odd answers in the reputation survey?', { columns: [...seq('comp_', 3), ...seq('like_', 3), 'cusa', ...seq('cusl_', 3)] }),
+  ],
+  'data:careless': [
+    r('attention', 'Os índices encontram quem respondeu qualquer coisa?', 'Do the indices find who answered anything at all?', { items: Array.from({ length: 15 }, (_, k) => seq(`T${String(k + 1).padStart(2, '0')}_`, 4)).flat(), check: ['careless'] }),
+    r('bfi', 'Quem se contradiz nas 25 perguntas de personalidade?', 'Who contradicts themselves in the 25 personality questions?', { items: traits }),
+    r('influencer', 'Alguém respondeu a pesquisa sobre influenciadores sem ler?', 'Did anyone answer the influencer survey without reading?', { items: [...seq('sic_', 7), ...seq('pl_', 4), ...seq('pq_', 4), ...seq('pic_', 5), ...seq('pi_', 5)] }),
   ],
   'data:reliability': [
     r('bfi', 'Posso somar as cinco perguntas de neuroticismo?', 'Can I add the five neuroticism questions together?', { items: seq('N', 5) }),

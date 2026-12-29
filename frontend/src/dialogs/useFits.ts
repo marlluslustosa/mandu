@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { fitsCbsem } from '../analyses/cbsem.ts'
+import { fitsPlausibility } from '../analyses/plausibility.ts'
 import { clusters } from '../analyses/groupings.ts'
 import { triples } from '../analyses/pcm.ts'
 import { outcomesOf } from '../analyses/qca.ts'
@@ -36,7 +37,8 @@ export function useFits(): (id: string) => boolean {
   const formative = useRedundancy().constructs.length > 0
   const clustered = useClusters().length > 0
   const factors = useAnalysis((s) => !!s.input && fitsCbsem(s.input.spec))
+  const near = useAnalysis((s) => !!s.input && fitsPlausibility(s.input.spec))
   const combined = useOutcomes().length > 0
   const mediated = useAnalysis((s) => !!s.input && triples(s.input.spec).length > 0)
-  return (id) => (id !== 'redundancy' || formative) && (id !== 'nested' || clustered) && (id !== 'pcm' || mediated) && (id !== 'qca' || combined) && ((id !== 'cbsem' && id !== 'invariance') || factors)
+  return (id) => (id !== 'redundancy' || formative) && (id !== 'nested' || clustered) && (id !== 'pcm' || mediated) && (id !== 'qca' || combined) && ((id !== 'cbsem' && id !== 'invariance') || factors) && (id !== 'plausibility' || near)
 }

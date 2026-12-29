@@ -117,6 +117,7 @@ export function MenuBar() {
           <Item onSelect={() => set({ chat: true })}>{t('Pergunte ao Mandu', 'Ask Mandu')}</Item>
           <Item onSelect={() => set({ dialog: { id: 'videos' } })}>{t('Vídeos', 'Videos')}</Item>
           <Item onSelect={() => set({ dialog: { id: 'guide' } })}>{t('Fazer análise guiada…', 'Take a guided analysis…')}</Item>
+          {project?.replica ? <Item onSelect={() => set({ guide: null, plan: true, dialog: { id: 'replica' } })}>{t('Roteiro da replicação', 'Replication roadmap')}</Item> : null}
           {planOf(project).length ? <Item onSelect={() => set({ guide: null, plan: true })}>{t('Roteiro deste exemplo', 'Roadmap of this example')}</Item> : null}
           <Item onSelect={() => void startTutorial()}>{t('Tutorial guiado', 'Guided tutorial')}</Item>
           <Item onSelect={() => set({ dialog: { id: 'smartpls' } })}>{t('Vindo do SmartPLS?', 'Coming from SmartPLS?')}</Item>

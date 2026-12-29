@@ -40,7 +40,8 @@ test('vídeo da ajuda toca no player da ferramenta e volta de onde parou', async
   await app.getByRole('button', { name: 'Configurações' }).click()
   await app.getByRole('menuitem', { name: /Velocidade/ }).click()
   await app.getByRole('menuitemradio', { name: '1.5×' }).click()
-  expect(await video.evaluate((v: HTMLVideoElement) => v.playbackRate)).toBe(1.5)
+  // O player aplica a velocidade logo depois do clique, e não no mesmo instante.
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.playbackRate)).toBe(1.5)
 
   await video.evaluate((v: HTMLVideoElement) => { v.currentTime = 9 })
   await expect.poll(() => app.evaluate(() => localStorage.getItem('plsweb.video.pt.start'))).toBe('9')

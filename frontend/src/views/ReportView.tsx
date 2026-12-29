@@ -5,6 +5,7 @@ import { record, snapshot } from '../audit/record.ts'
 import type { AnalysisId } from '../analyses/index.ts'
 import { translator, useT, type T } from '../i18n.ts'
 import { buildReport } from '../report/build.ts'
+import { replicaSection } from '../replica/report.ts'
 import { exportWord, exportWorkbook } from '../report/export.tsx'
 import { reportFacts } from '../report/facts.ts'
 import { cellText, copyTable, statusIcon, statusText, isTextColumn } from '../report/render.ts'
@@ -91,7 +92,7 @@ function SaveSegments({ from, run }: { from: NonNullable<Section['segment']>; ru
   }
   return (
     <p className="next-step">
-      <span>{from === 'types' ? t('Quer saber de que tipo é cada pessoa?', 'Want to know which type each person is?') : t('Quer saber em que segmento está cada caso?', 'Want to know which segment each case is in?')}</span>
+      <span>{from === 'careless' ? t('Quer deixar essas pessoas de fora, ou comparar com e sem elas?', 'Want to leave these people out, or compare with and without them?') : from === 'types' ? t('Quer saber de que tipo é cada pessoa?', 'Want to know which type each person is?') : t('Quer saber em que segmento está cada caso?', 'Want to know which segment each case is in?')}</span>
       <button className="button" onClick={save}><TableProperties />{t('Guardar como coluna dos dados', 'Save as a data column')}</button>
     </p>
   )
@@ -226,7 +227,8 @@ export function ReportView() {
   const { dataRuns } = project
   // As análises só com os dados aparecem mesmo sem um modelo completo.
   const free = useMemo(() => dataReport(dataRuns ?? [], dataset, translator(lang)), [dataRuns, dataset, lang])
-  const report = useMemo(() => ({ sections: [...own.sections, ...free.sections], missing: [...own.missing, ...free.missing] }), [own, free])
+  const checked = useMemo(() => replicaSection(project, translator(lang), lang), [project, lang])
+  const report = useMemo(() => ({ sections: [...own.sections, ...free.sections, ...(checked ? [checked] : [])], missing: [...own.missing, ...free.missing] }), [own, free, checked])
   const now = report.sections.find((s) => s.id === section)
   const gone = report.missing.find((m) => m.id === section) ?? (/^boot|mediation/.test(section) ? report.missing.find((m) => m.group === 'boot') : undefined)
     // Ao excluir a análise aberta, pode só haver outras a recalcular.

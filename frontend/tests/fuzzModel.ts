@@ -1,5 +1,6 @@
 import { analysisIds, computeOf, type AnalysisId } from '../src/analyses/compute.ts'
 import { fitsCbsem } from '../src/analyses/cbsem.ts'
+import { fitsPlausibility } from '../src/analyses/plausibility.ts'
 import { canWeaken } from '../src/analyses/simulation.ts'
 import { clusters, groupings } from '../src/analyses/groupings.ts'
 import { definitionOf } from '../src/analyses/index.ts'
@@ -99,6 +100,7 @@ export function drawAsk(id: AnalysisId, p: Project, spec: EngineSpec, d: Dice): 
   const o: Record<string, unknown> = { ...def.defaults, ...(few[id] ? { samples: d.int(...few[id]!) } : {}) }
   if ('seed' in o) o.seed = d.int(1, 2e9)
   if ((id === 'cbsem' || id === 'invariance') && !fitsCbsem(spec)) return null
+  if (id === 'plausibility') { if (!fitsPlausibility(spec)) return null; Object.assign(o, { scope: d.one(['model', 'measurement']), target: d.int(50, 95) }) }
   if (id === 'pcm' && !triples(spec).length) return null
   if (id === 'qca') { const list = outcomesOf(spec); if (!list.length) return null; Object.assign(o, { outcome: d.one(list), consistency: d.int(75, 100), pri: d.int(50, 100), cases: d.int(1, 5) }) }
   if (id === 'redundancy') { const own = spec.constructs.filter((c) => c.mode === 'B' && c.items.length > 1 && c.items[0].startsWith('x')); if (!own.length) return null; Object.assign(o, { construct: d.one(own).id, column: d.one(['geral', 'idade', 'peso', 'turma']) }) }

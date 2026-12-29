@@ -68,7 +68,8 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
   // Nos tipos de pessoas, sim ou não em 0 e 1 é categoria: como número, a curva normal não serve e nenhum tipo aparece.
   const binary = id === 'types' && !o.categorical && (o.roles.items ?? []).length > 2 && o.roles.items.every((n) => columns.some(({ c, levels }) => c.name === n && c.kind === 'number' && levels === 2)) ? o.roles.items : undefined
   const categorical = o.categorical ?? binary
-  const plan = d.plan?.({ ...o, categorical }, dataset) ?? null
+  const blocks = d.blocks ? Object.fromEntries(constructs.flatMap((c) => c.items.map((i) => [i, c.name]))) : undefined
+  const plan = d.plan?.({ ...o, categorical, ...(blocks ? { blocks } : {}) } as DataOptions, dataset) ?? null
   const ready = d.roles.every((r) => o.roles[r.key].length >= r.min) && !plan?.blocked
   const used = (d.categories ?? []).flatMap((k) => o.roles[k])
   const codes = d.categories ? columns.filter(({ c, levels }) => c.kind === 'number' && levels > (id === 'types' ? 1 : 2) && levels <= 12 && used.includes(c.name)).map(({ c }) => c.name) : []
@@ -123,7 +124,6 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
     set({ dialog: null })
     const numbers = Object.fromEntries(d.fields.map((f) => [f.key, Math.min(f.max, Math.max(f.min, Math.round(Number(o[f.key]) || f.min)))]))
     const clean = { ...o, ...numbers, ...(categorical ? { categorical: categorical.filter((c) => codes.includes(c)) } : {}) }
-    const blocks = d.blocks ? Object.fromEntries(constructs.flatMap((c) => c.items.map((i) => [i, c.name]))) : undefined
     const at = await runData(id, { ...clean, ...(blocks ? { blocks } : {}) }, run)
     if (at) {
       set({ view: 'report', section: runSection(at) })

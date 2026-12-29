@@ -32,8 +32,11 @@ const chosen: Record<string, Key[]> = {
   school: ['model:pls', 'model:bootstrap', 'data:multilevel'],
   teams: ['model:pls', 'model:bootstrap', 'model:nested', 'data:multilevel'],
   abilities: ['data:factor', 'model:cbsem', 'model:invariance', 'data:network'],
+  intelligence: ['model:plausibility'],
+  chain: ['model:pls', 'model:bootstrap', 'model:plausibility'],
+  attention: ['data:careless'],
   verbal: ['data:reliability', 'data:items', 'data:dif', 'data:types'],
-  bfi: ['data:reliability', 'data:factor', 'data:network', 'data:networks'],
+  bfi: ['data:careless', 'data:reliability', 'data:factor', 'data:network', 'data:networks'],
 }
 /** O desenho, as setas, e depois o que os dados pedem. */
 export function planFor(e: Example): Key[] {

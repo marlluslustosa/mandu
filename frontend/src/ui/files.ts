@@ -27,6 +27,12 @@ export function openProjectFile(t: T): void {
     if (!f) return
     try {
       const p = parseProjectFile(await f.text())
+      if (p.replica && !p.replica.started) {
+        // Sempre um projeto novo: o do autor, se estiver neste navegador, não é tocado.
+        openProject({ ...p, id: uid('p'), replica: { ...p.replica, started: true } }, 'replica')
+        useUi.getState().set({ dialog: { id: 'replica' }, ...(p.replica.steps[0].model ? {} : { view: 'data' }) })
+        return
+      }
       // Sem acesso ao banco do navegador, o arquivo ainda abre.
       const here = await loadProject(p.id).catch(() => null)
       // O projeto deste navegador seguiu adiante: o arquivo abre como cópia, sem apagar nada.

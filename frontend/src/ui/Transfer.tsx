@@ -37,8 +37,8 @@ export function Transfer() {
   return (
     <>
       <Drop icon={<FolderOpen />} label={t('Importar', 'Import')}>
-        <Entry onSelect={() => openProjectFile(t)} about={t('Continua um trabalho exportado: dados, desenho, resultados e passos', 'Continues an exported work: data, drawing, results and steps')}>
-          {t('Projeto completo (.mandu)', 'Whole project (.mandu)')}
+        <Entry onSelect={() => openProjectFile(t)} about={t('Continua um trabalho exportado ou refaz o estudo de outra pessoa', 'Continues an exported work or redoes the study of another person')}>
+          {t('Projeto completo ou replicação (.mandu)', 'Whole project or replication (.mandu)')}
         </Entry>
         <Entry onSelect={() => set({ dialog: { id: 'import' } })} about={t('Excel, CSV, SPSS, Stata ou LibreOffice, com um caso por linha', 'Excel, CSV, SPSS, Stata or LibreOffice, one case per row')}>
           {project?.dataset ? t('Dados, no lugar dos atuais…', 'Data, replacing the current ones…') : t('Dados…', 'Data…')}
@@ -64,7 +64,8 @@ export function Transfer() {
           <Entry onSelect={() => set({ dialog: { id: 'figure' } })} disabled={!drawn}>{t('Figura para revista…', 'Figure for a journal…')}</Entry>
           <Entry onSelect={exportScores} disabled={!estimate}>{t('Escores dos constructos (CSV)', 'Construct scores (CSV)')}</Entry>
           <Entry onSelect={() => set({ dialog: { id: 'rcode' } })} disabled={!input && !extra}>{t('Código R e dados…', 'R code and data…')}</Entry>
-          <Entry onSelect={() => void exportReplication()} disabled={!estimate && !extra} about={t('Dados, código R, relatório e instruções, em um .zip', 'Data, R code, report and instructions, in a .zip')}>{t('Pacote de replicação', 'Replication package')}</Entry>
+          <Entry onSelect={() => void exportReplication()} disabled={!estimate && !extra} about={t('Para refazer no R: dados, código, relatório e instruções, em um .zip', 'To redo it in R: data, code, report and instructions, in a .zip')}>{t('Pacote de replicação', 'Replication package')}</Entry>
+          <Entry onSelect={() => set({ dialog: { id: 'replica-file' } })} disabled={!estimate && !extra} about={t('Outra pessoa abre aqui, refaz os seus cálculos e confere os números', 'Another person opens it here, redoes your calculations and checks the numbers')}>{t('Arquivo de replicação (.mandu)…', 'Replication file (.mandu)…')}</Entry>
           <DropdownMenu.Sub>
             <DropdownMenu.SubTrigger className="menu-item" disabled={!estimate && !extra}><span>{t('Mais formatos', 'More formats')}</span><ChevronRight className="caret" /></DropdownMenu.SubTrigger>
             <DropdownMenu.Portal>

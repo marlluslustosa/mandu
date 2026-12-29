@@ -11,6 +11,7 @@ import { NewConstruct } from './NewConstruct.tsx'
 import { ModelText } from './ModelText.tsx'
 import { PublishFigure } from './PublishFigure.tsx'
 import { Versions } from './Versions.tsx'
+import { ReplicaDialog, ReplicaFile } from '../replica/Replica.tsx'
 import { Prepare } from './Prepare.tsx'
 import { LocalR, RCode, RConsole, Verify } from './RDialogs.tsx'
 import { SampleSize } from './SampleSize.tsx'
@@ -53,6 +54,8 @@ export function Dialogs() {
     case 'about': return <About />
     case 'mandu': return <Mandu />
     case 'analysis-report': return <Suspense><AnalysisReport /></Suspense>
+    case 'replica': return <ReplicaDialog />
+    case 'replica-file': return <ReplicaFile />
     case 'steps': return <Suspense><Steps /></Suspense>
   }
 }

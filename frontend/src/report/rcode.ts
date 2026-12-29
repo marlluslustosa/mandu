@@ -9,6 +9,7 @@ import type { Pos } from '../analyses/pos.ts'
 import type { Pcm } from '../analyses/pcm.ts'
 import { productItems, sharedErrors } from '../core/semChecks.ts'
 import type { Cbsem } from '../analyses/cbsem.ts'
+import type { Plausibility } from '../analyses/plausibility.ts'
 import type { Qca } from '../analyses/qca.ts'
 import type { Nested } from '../analyses/nested.ts'
 import type { Simulation } from '../analyses/simulation.ts'
@@ -253,6 +254,19 @@ print(head(modindices(cb, sort. = TRUE), 10))
 ` : ''}${o.analyses?.invariance ? `# ${t('Invariância: junte a dados a coluna que separa os grupos e troque o nome abaixo', 'Invariance: add to mydata the column that splits the groups and change the name below')}
 # ${t('niveis', 'levels')} <- list(NULL, "loadings", c("loadings", "intercepts"), c("loadings", "intercepts", "residuals"))
 # print(lapply(${t('niveis', 'levels')}, function(e) fitMeasures(cfa(${drawing}, ${r.data}, estimator = "MLR", group = "${t('grupo', 'group')}", group.equal = e), c("cfi.robust", "rmsea.robust"))))` : ''}`)
+  }
+  const near = o.analyses?.plausibility as Plausibility | undefined
+  if (near) {
+    // Constructo de uma pergunta só entra como a própria pergunta, como no guia do modelbpp.
+    const alone = (id: string) => { const c = spec.constructs.find((x) => x.id === id)!; return c.items.length === 1 ? item(c.items[0]) : name(id) }
+    const drawing = [...spec.constructs.filter((c) => c.items.length > 1).map((c) => `${name(c.id)} =~ ${c.items.map(item).join(' + ')}`), ...(near.scope === 'measurement' ? [] : [...new Set(spec.paths.map(([, y]) => y))].map((y) => `${alone(y)} ~ ${spec.paths.filter(([, k]) => k === y).map(([a]) => alone(a)).join(' + ')}`))]
+    out.push(`# ${t('Plausibilidade do modelo diante dos vizinhos; requer', 'Plausibility of the model against its neighbors; requires')} install.packages(c("lavaan", "modelbpp"))
+if (requireNamespace("modelbpp", quietly = TRUE)) {
+  ${t('original', 'original_fit')} <- lavaan::${near.scope === 'measurement' ? 'cfa' : 'sem'}("
+${drawing.join('\n')}
+", data = ${r.data})
+  print(modelbpp::model_set(${t('original', 'original_fit')}, progress = FALSE), bpp_target = ${near.target}, max_models = 10)
+}`)
   }
   const tree = o.analyses?.tree as Tree | undefined
   if (tree && !spec.consistent && !spec.dimensions && !spec.interactions.length)

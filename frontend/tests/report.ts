@@ -1,6 +1,6 @@
 import { flat, type Doc } from '../src/document/blocks.ts'
 import { concepts, type ConceptId } from '../src/document/concepts.ts'
-import { inSentence, parenthesis, references, type RefKey } from '../src/report/references.ts'
+import { called, inSentence, parenthesis, references, type RefKey } from '../src/report/references.ts'
 
 /** Ordens a quem analisa, ou nomes de telas, soltas no meio dos achados do relatório de análise. */
 const ASKS = /(?:[:;,] |[.!?] |^)(?:(?:[Pp]ense|[Rr]elate|[Rr]eleia|[Ee]screva|[Vv]eja|[Uu]se|[Pp]rocure|[Cc]onfira|[Cc]ompare|[Tt]rate|[Dd]iga|[Rr]eveja|[Oo]lhe|[Pp]laneje|[Pp]refira|exija|calcule|[Mm]antenha)\b|[Nn]ão (?:escreva|diga|use|compare|mude|planeje|interprete|tire)\b|(?:[Tt]hink of|[Rr]eport the|[Rr]eread|[Ww]rite that|[Ll]ook (?:at|for)|[Tt]reat|[Ss]ay so|[Rr]eview|[Pp]lan (?:for|the)|[Pp]refer the|require a|[Dd]o not (?:write|say|use|compare|change|plan|interpret|draw))\b)[^.]*\./gu
@@ -27,7 +27,7 @@ export function citations(d: Doc): string[] {
   const text = plain(d) + '\n' + d.body.flatMap((b) => (b.kind === 'grid' ? [b.caption, b.note ?? '', ...b.rows.flat()] : [])).join('\n')
   const list = d.body.flatMap((b) => (b.kind === 'ref' ? [flat(b.text)] : []))
   const safe = (v: string) => v.replaceAll('_', '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const groups = groupBy(Object.keys(references) as RefKey[], (k) => `${references[k].names.join('; ')} ${references[k].year}`)
+  const groups = groupBy(Object.keys(references) as RefKey[], (k) => `${called(references[k])} ${references[k].year}`)
   const forms = groups.flatMap((keys) => {
     const bare = (v: string) => v.replace(/(\d{4})[a-z]$/, '$1')
     return [bare(parenthesis([[keys[0]]]).slice(1, -1)), bare(inSentence(keys[0], d.lang).slice(0, -1))].map((form) => ({ keys, form }))
