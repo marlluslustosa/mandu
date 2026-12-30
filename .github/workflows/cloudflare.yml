@@ -40,7 +40,19 @@ jobs:
       env:
         CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      run: npx --yes wrangler@4.60.0 pages deploy frontend/dist --project-name mandu --branch main --commit-message "Mandu"
+      run: |
+        # Tira espaços, quebras de linha, aspas e a palavra "Bearer", se vieram junto ao colar.
+        limpa() { printf '%s' "$1" | tr -d '[:space:]"' | sed -E 's/^(Authorization:)?(Bearer)?//I'; }
+        CLOUDFLARE_API_TOKEN="$(limpa "$CLOUDFLARE_API_TOKEN")"; CLOUDFLARE_ACCOUNT_ID="$(limpa "$CLOUDFLARE_ACCOUNT_ID")"
+        [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::O segredo CLOUDFLARE_API_TOKEN está vazio."; exit 1; }
+        echo "::add-mask::$CLOUDFLARE_API_TOKEN"
+        [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[0-9a-f]{32}$ ]] || { echo "::error::CLOUDFLARE_ACCOUNT_ID não tem o formato certo: são 32 letras e números."; exit 1; }
+        echo "::add-mask::$CLOUDFLARE_ACCOUNT_ID"
+        export CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
+        [ "$CLOUDFLARE_API_TOKEN" != "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::Os dois segredos têm o mesmo valor. CLOUDFLARE_API_TOKEN deve ser a chave."; exit 1; }
+        resposta="$(printf 'header = "Authorization: Bearer %s"\n' "$CLOUDFLARE_API_TOKEN" | curl -s -o /dev/null -w '%{http_code}' -K - "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/mandu")"
+        [ "$resposta" = 200 ] || { echo "::error::O Cloudflare recusou a chave (resposta $resposta, ${#CLOUDFLARE_API_TOKEN} caracteres). Crie outra em My Profile, API Tokens, com a permissão Account, Cloudflare Pages, Edit."; exit 1; }
+        npx --yes wrangler@4.60.0 pages deploy frontend/dist --project-name mandu --branch main --commit-message "Mandu"
 
     - name: Conferir o site
       run: |
