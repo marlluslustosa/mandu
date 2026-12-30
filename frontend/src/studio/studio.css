@@ -67,7 +67,8 @@
 .st-progress > [role='status'] { overflow: hidden; text-overflow: ellipsis; }
 .st-progress progress { appearance: none; width: 150px; height: 10px; border: 0; border-radius: 5px; overflow: hidden; background: var(--line); }
 .st-progress progress::-webkit-progress-bar { background: var(--line); }
-.st-progress progress::-webkit-progress-value { background: var(--accent); transition: width 0.2s; }
+/* Sem transição: os pedaços chegam tão depressa que ela recomeçaria sempre, e a barra ficaria vazia. */
+.st-progress progress::-webkit-progress-value { background: var(--accent); }
 .st-progress progress::-moz-progress-bar { background: var(--accent); }
 .st-progress progress:indeterminate { background: linear-gradient(90deg, var(--line) 30%, var(--accent) 50%, var(--line) 70%) 0 0 / 300% 100%; animation: st-run 1.4s linear infinite; }
 .st-progress progress:indeterminate::-webkit-progress-bar { background: none; }
