@@ -86,7 +86,7 @@ Home page open, with no project.
 
 **Speech:**
 > Now, the course. Direito, law, appeared written in two ways. Left alone, they would be two different groups.
-> I confirm it is Direito, and the two become one.
+> I click Direito, and the two become one.
 
 ### Scene 9. Who answered twice
 

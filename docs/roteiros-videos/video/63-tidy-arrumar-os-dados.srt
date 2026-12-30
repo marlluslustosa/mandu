@@ -1,0 +1,239 @@
+1
+00:00:00,300 --> 00:00:01,950
+Sua planilha chegou bagunçada?
+
+2
+00:00:02,650 --> 00:00:04,450
+Calma, isso acontece com todo mundo.
+
+3
+00:00:05,050 --> 00:00:09,517
+Hoje eu vou mostrar como arrumar tudo com alguns cliques, sem fórmula e sem sair do
+
+4
+00:00:09,517 --> 00:00:09,840
+Mandu.
+
+5
+00:00:11,141 --> 00:00:14,301
+Esta é uma pesquisa inventada, com 120 respostas.
+
+6
+00:00:14,901 --> 00:00:15,891
+Veja os problemas.
+
+7
+00:00:16,491 --> 00:00:18,211
+Tem um título em cima da tabela.
+
+8
+00:00:18,811 --> 00:00:22,661
+A idade veio com a palavra anos, e alguém escreveu dezenove por extenso.
+
+9
+00:00:23,261 --> 00:00:26,701
+E há erros de digitação, no curso e na resposta.
+
+10
+00:00:28,001 --> 00:00:30,861
+Use com a planilha do seu formulário, do jeito que ela veio.
+
+11
+00:00:31,461 --> 00:00:32,741
+E pode mexer sem medo.
+
+12
+00:00:33,341 --> 00:00:34,791
+O arquivo original não muda.
+
+13
+00:00:36,093 --> 00:00:38,953
+Clico em Usar meus dados, e escolho o arquivo.
+
+14
+00:00:39,553 --> 00:00:42,373
+A ferramenta leu tudo e já deixou o título de fora.
+
+15
+00:00:42,973 --> 00:00:45,843
+Do lado esquerdo, ela separa o que precisa de você.
+
+16
+00:00:46,443 --> 00:00:47,953
+São só 4 decisões.
+
+17
+00:00:49,254 --> 00:00:53,445
+Ela percebeu que três perguntas usam a mesma escala, de discordo totalmente a
+
+18
+00:00:53,445 --> 00:00:54,534
+concordo totalmente.
+
+19
+00:00:55,134 --> 00:00:57,904
+Cada resposta já ganhou o seu número, de 1 a 5.
+
+20
+00:00:58,504 --> 00:00:59,944
+Você só confere a ordem.
+
+21
+00:01:00,544 --> 00:01:02,724
+Este aviso amarelo é a primeira dúvida.
+
+22
+00:01:03,324 --> 00:01:05,754
+Alguém trocou uma letra em concordo parcialmente.
+
+23
+00:01:06,354 --> 00:01:09,044
+Um clique, e a resposta vai para o lugar certo.
+
+24
+00:01:10,344 --> 00:01:12,904
+Muita gente pergunta se pode tirar o ponto do meio.
+
+25
+00:01:13,504 --> 00:01:15,414
+Pode, mas veja o preço antes.
+
+26
+00:01:16,014 --> 00:01:19,694
+Aqui, 100 das 360 respostas ficariam em branco.
+
+27
+00:01:20,294 --> 00:01:21,694
+São 28%.
+
+28
+00:01:22,294 --> 00:01:23,214
+É muita coisa.
+
+29
+00:01:23,814 --> 00:01:25,454
+Ficar no meio também é uma opinião.
+
+30
+00:01:26,054 --> 00:01:27,714
+Por isso, eu mantenho o ponto.
+
+31
+00:01:29,014 --> 00:01:30,014
+Próxima decisão.
+
+32
+00:01:30,614 --> 00:01:33,174
+A idade já perdeu a palavra anos e virou número.
+
+33
+00:01:33,774 --> 00:01:35,534
+Faltou só quem escreveu dezenove.
+
+34
+00:01:36,134 --> 00:01:38,964
+A ferramenta sugere 19, e eu confirmo.
+
+35
+00:01:40,265 --> 00:01:41,545
+Agora, o curso.
+
+36
+00:01:42,145 --> 00:01:44,265
+Direito apareceu escrito de dois jeitos.
+
+37
+00:01:44,865 --> 00:01:47,485
+Sem arrumar, seriam dois grupos diferentes.
+
+38
+00:01:48,085 --> 00:01:50,485
+Clico em Direito, e os dois viram um só.
+
+39
+00:01:51,788 --> 00:01:54,448
+Por último, o mesmo e-mail respondeu duas vezes.
+
+40
+00:01:55,048 --> 00:01:57,218
+Uma pessoa não pode contar por duas.
+
+41
+00:01:57,818 --> 00:02:00,238
+Marco para usar só a primeira resposta de cada um.
+
+42
+00:02:01,538 --> 00:02:03,478
+Pronto, nenhuma dúvida sobrou.
+
+43
+00:02:04,078 --> 00:02:05,938
+Aqui eu vejo como a tabela vai ficar.
+
+44
+00:02:06,538 --> 00:02:07,888
+Clico em Importar.
+
+45
+00:02:08,488 --> 00:02:11,478
+As perguntas entraram como números, prontas para a conta.
+
+46
+00:02:12,078 --> 00:02:14,948
+O e-mail ficou de fora sozinho, porque é dado pessoal.
+
+47
+00:02:15,548 --> 00:02:17,168
+Nenhuma análise precisa dele.
+
+48
+00:02:18,470 --> 00:02:21,730
+E tudo o que você decidiu fica anotado em Preparo feito.
+
+49
+00:02:22,330 --> 00:02:25,380
+Na hora de escrever o método, é só consultar esta lista.
+
+50
+00:02:26,683 --> 00:02:27,803
+Dois erros comuns.
+
+51
+00:02:28,403 --> 00:02:31,293
+O primeiro é tirar o ponto do meio só para forçar um lado.
+
+52
+00:02:31,893 --> 00:02:35,003
+O segundo é arrumar os dados e não contar no artigo.
+
+53
+00:02:36,307 --> 00:02:37,307
+Agora é com você.
+
+54
+00:02:37,907 --> 00:02:40,937
+Pause o vídeo e experimente, com a sua própria planilha.
+
+55
+00:02:41,537 --> 00:02:43,327
+Veja a lista do que precisa de você.
+
+56
+00:02:43,927 --> 00:02:45,577
+Quantas decisões apareceram?
+
+57
+00:02:46,980 --> 00:02:47,660
+Para guardar.
+
+58
+00:02:48,260 --> 00:02:49,970
+Olhe primeiro o que precisa de você.
+
+59
+00:02:50,570 --> 00:02:52,800
+Na dúvida, leia o aviso antes de clicar.
+
+60
+00:02:53,400 --> 00:02:56,060
+E fique tranquilo, porque tudo pode ser desfeito.

@@ -86,7 +86,7 @@ Página inicial aberta, sem projeto.
 
 **Fala:**
 > Agora, o curso. Direito apareceu escrito de dois jeitos. Sem arrumar, seriam dois grupos diferentes.
-> Confirmo que é Direito, e os dois viram um só.
+> Clico em Direito, e os dois viram um só.
 
 ### Cena 9. Quem respondeu duas vezes
 

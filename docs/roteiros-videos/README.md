@@ -80,6 +80,7 @@ Cada aula conta uma história do dia a dia, mostra o recurso em dois exemplos da
 | 60 | [Juntar muitos estudos em um resultado](60-meta-meta-analise.md) | [Bring many studies into one result](en/60-meta-meta-analysis.md) | `meta` | 4:14 | 3:47 |
 | 61 | [Preparar a entrega do trabalho](61-publish-preparar-a-entrega.md) | [Prepare the submission](en/61-publish-prepare-the-submission.md) | `publish` | 4:08 | 3:38 |
 | 62 | [Comparar versões do modelo](62-versions-comparar-versoes.md) | [Compare versions of the model](en/62-versions-compare-versions.md) | `versions` | 4:15 | 3:39 |
+| 63 | [Arrumar os dados](63-tidy-arrumar-os-dados.md) | [Tidy the data](en/63-tidy-clean-table.md) | `tidy` | 2:57 | |
 <!-- fim das aulas -->
 
 As falas, os cliques e os cartões de cada aula ficam em um arquivo só, `gravacao/aulas/NN-chave.mjs`, nos dois idiomas. Os `.md` são gerados a partir dele. O formato está em [gravacao/aulas/README.md](gravacao/aulas/README.md).
@@ -136,6 +137,16 @@ Mudou a fala no roteiro? Gere de novo só aquele vídeo, trocando `N` pelo núme
 ```
 
 Com `--texto`, o comando só mostra o que será falado, com siglas e números por extenso. A pronúncia das siglas fica na lista `SIGLAS` do script.
+
+### Voz nova (vídeo 63 em diante)
+
+O vídeo 63 usa a voz 5b, do VoxCPM2 (`openbmb/VoxCPM2`, licença Apache 2.0). O trecho `material/voz/ref5b.flac` mantém sempre a mesma voz. Sem GPU, são cerca de 11 minutos de processamento por minuto de áudio.
+
+```bash
+uv venv --python 3.12 ~/.venvs/vox && uv pip install --python ~/.venvs/vox/bin/python voxcpm soundfile num2words "torch==2.8.0" "torchaudio==2.8.0"
+~/.venvs/vox/bin/python docs/roteiros-videos/narracao/narrar_vox.py N              # todas as cenas
+~/.venvs/vox/bin/python docs/roteiros-videos/narracao/narrar_vox.py N 8 --semente 11   # refaz só a cena 8
+```
 
 ## Vídeos em inglês
 

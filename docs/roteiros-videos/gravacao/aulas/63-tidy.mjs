@@ -56,7 +56,7 @@ export default {
     { nome: ['O curso', 'The course'], tela: ['coluna Curso, com respostas quase iguais.', 'Curso column, with nearly equal answers.'], segue: true,
       falas: [
         ['Agora, o curso. Direito apareceu escrito de dois jeitos. Sem arrumar, seriam dois grupos diferentes.', 'Now, the course. Direito, law, appeared written in two ways. Left alone, they would be two different groups.', async (t) => { await proxima(t); await t.seg(0.4); await t.aponta(t.dialogo().locator('.doubts').first()) }],
-        ['Confirmo que é Direito, e os dois viram um só.', 'I confirm it is Direito, and the two become one.', (t) => t.clica(b(t, 'É “Direito”', 'It is “Direito”'))],
+        ['Clico em Direito, e os dois viram um só.', 'I click Direito, and the two become one.', (t) => t.clica(b(t, 'É “Direito”', 'It is “Direito”'))],
       ] },
     { nome: ['Quem respondeu duas vezes', 'Who answered twice'], tela: ['Respostas repetidas.', 'Repeated answers.'], segue: true,
       falas: [
