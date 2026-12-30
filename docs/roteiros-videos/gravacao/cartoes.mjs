@@ -29,7 +29,7 @@ export const completa = (a, n) => {
   const cena = {
     nome: ['Agora é com você', 'Now it is your turn'], tela: ['cartão com o exercício.', 'card with the exercise.'],
     cartao: (t) => `<h1>${t.L('Agora é com você', 'Now it is your turn')}</h1><p style="font-size:36px;text-align:center;max-width:1050px;line-height:1.5">${t.L(...a.exercicio)}</p>`,
-    falas: [['Agora é com você. Pause o vídeo e experimente, com o mesmo exemplo.', 'Now it is your turn. Pause the video and try it, with the same example.'], a.exercicio],
+    falas: [a.convite ?? ['Agora é com você. Pause o vídeo e experimente, com o mesmo exemplo.', 'Now it is your turn. Pause the video and try it, with the same example.'], a.exercicio],
   }
   return { ...a, cenas: [...a.cenas.slice(0, -1), cena, ...a.cenas.slice(-1)] }
 }
