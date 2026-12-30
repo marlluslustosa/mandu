@@ -148,6 +148,12 @@ uv venv --python 3.12 ~/.venvs/vox && uv pip install --python ~/.venvs/vox/bin/p
 ~/.venvs/vox/bin/python docs/roteiros-videos/narracao/narrar_vox.py N 8 --semente 11   # refaz só a cena 8
 ```
 
+Com a placa de vídeo do Google Colab, abra [narrar_colab.ipynb](https://colab.research.google.com/github/marlluslustosa/mandu/blob/main/docs/roteiros-videos/narracao/narrar_colab.ipynb), rode os três passos e traga o arquivo baixado:
+
+```bash
+~/.venvs/vox/bin/python docs/roteiros-videos/narracao/receber.py narracao-mandu.zip
+```
+
 ## Vídeos em inglês
 
 A pasta `en/` tem a versão em inglês: falas em `en/0N-*.md`, com as mesmas cenas e os mesmos números, tela da ferramenta em inglês, e `en/video/` com mp4, legenda e capítulos.
