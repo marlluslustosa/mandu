@@ -93,7 +93,7 @@
   },
   "replica": {
     "pt": { "title": "Refazer o estudo de outra pessoa", "url": "https://videos-mandu.marllus.com/pt/replica.mp4", "duration": "3:56" },
-    "en": { "title": "Redo another person’s study", "url": "", "duration": "" }
+    "en": { "title": "Redo another person’s study", "url": "https://videos-mandu.marllus.com/en/replica.mp4", "duration": "3:53" }
   },
   "versions": {
     "pt": { "title": "Comparar versões do modelo", "url": "https://videos-mandu.marllus.com/pt/versions.mp4", "duration": "4:15" },
@@ -101,7 +101,7 @@
   },
   "tidy": {
     "pt": { "title": "Arrumar os dados", "url": "https://videos-mandu.marllus.com/pt/tidy.mp4", "duration": "2:57" },
-    "en": { "title": "Tidy the data", "url": "", "duration": "" }
+    "en": { "title": "Tidy the data", "url": "https://videos-mandu.marllus.com/en/tidy.mp4", "duration": "2:50" }
   },
   "prepare": {
     "pt": { "title": "Preparar os dados", "url": "https://videos-mandu.marllus.com/pt/prepare.mp4", "duration": "5:32" },
@@ -113,7 +113,7 @@
   },
   "careless": {
     "pt": { "title": "Achar respostas sem atenção", "url": "https://videos-mandu.marllus.com/pt/careless.mp4", "duration": "4:05" },
-    "en": { "title": "Find careless responding", "url": "", "duration": "" }
+    "en": { "title": "Find careless responding", "url": "https://videos-mandu.marllus.com/en/careless.mp4", "duration": "4:00" }
   },
   "reliability": {
     "pt": { "title": "Posso somar estas perguntas?", "url": "https://videos-mandu.marllus.com/pt/reliability.mp4", "duration": "5:41" },
@@ -137,23 +137,23 @@
   },
   "change": {
     "pt": { "title": "Ver se as pessoas trocaram de resposta", "url": "https://videos-mandu.marllus.com/pt/change.mp4", "duration": "4:10" },
-    "en": { "title": "See whether people changed their answer", "url": "", "duration": "" }
+    "en": { "title": "See whether people changed their answer", "url": "https://videos-mandu.marllus.com/en/change.mp4", "duration": "4:01" }
   },
   "loglinear": {
     "pt": { "title": "Ligar três ou mais categorias", "url": "https://videos-mandu.marllus.com/pt/loglinear.mp4", "duration": "4:04" },
-    "en": { "title": "Link three or more categories", "url": "", "duration": "" }
+    "en": { "title": "Link three or more categories", "url": "https://videos-mandu.marllus.com/en/loglinear.mp4", "duration": "4:01" }
   },
   "clusters": {
     "pt": { "title": "Agrupar casos parecidos", "url": "https://videos-mandu.marllus.com/pt/clusters.mp4", "duration": "4:29" },
-    "en": { "title": "Group similar cases", "url": "", "duration": "" }
+    "en": { "title": "Group similar cases", "url": "https://videos-mandu.marllus.com/en/clusters.mp4", "duration": "4:18" }
   },
   "rules": {
     "pt": { "title": "Montar uma árvore de decisão", "url": "https://videos-mandu.marllus.com/pt/rules.mp4", "duration": "4:22" },
-    "en": { "title": "Build a decision tree", "url": "", "duration": "" }
+    "en": { "title": "Build a decision tree", "url": "https://videos-mandu.marllus.com/en/rules.mp4", "duration": "4:09" }
   },
   "neural": {
     "pt": { "title": "Prever com uma rede neural", "url": "https://videos-mandu.marllus.com/pt/neural.mp4", "duration": "4:09" },
-    "en": { "title": "Predict with a neural network", "url": "", "duration": "" }
+    "en": { "title": "Predict with a neural network", "url": "https://videos-mandu.marllus.com/en/neural.mp4", "duration": "4:08" }
   },
   "discriminant": {
     "pt": { "title": "Descobrir o que separa os grupos", "url": "https://videos-mandu.marllus.com/pt/discriminant.mp4", "duration": "4:30" },
@@ -265,7 +265,7 @@
   },
   "plausibility": {
     "pt": { "title": "Ver se outro modelo explicaria melhor", "url": "https://videos-mandu.marllus.com/pt/plausibility.mp4", "duration": "4:33" },
-    "en": { "title": "See whether another model would explain better", "url": "", "duration": "" }
+    "en": { "title": "See whether another model would explain better", "url": "https://videos-mandu.marllus.com/en/plausibility.mp4", "duration": "4:23" }
   },
   "invariance": {
     "pt": { "title": "Testar a invariância", "url": "https://videos-mandu.marllus.com/pt/invariance.mp4", "duration": "4:38" },
