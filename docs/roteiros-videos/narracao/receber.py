@@ -20,7 +20,7 @@ def recebe(z: zipfile.ZipFile) -> None:
             if m[2].endswith(".json"):
                 (pasta / m[2]).write_text(json.dumps(json.loads(z.read(nome))))
             else:
-                som, taxa = sf.read(io.BytesIO(z.read(nome)), dtype="int32")
+                som, taxa = sf.read(io.BytesIO(z.read(nome)), dtype="float64")
                 sf.write(pasta / m[2].replace(".flac", ".wav"), som, taxa, subtype="PCM_24")
             feitos.add(m[1])
     for f in sorted(feitos):

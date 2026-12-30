@@ -115,7 +115,7 @@ def entrega(pasta: Path, destino: Path) -> Path:
     with zipfile.ZipFile(provisorio, "w") as z:
         z.write(pasta / "duracoes.json", f"{pasta.name}/duracoes.json")
         for w in sorted(pasta.glob("[0-9][0-9].wav")):
-            som, taxa = sf.read(w, dtype="int32")
+            som, taxa = sf.read(w, dtype="float64")
             f = w.with_suffix(".flac")
             sf.write(f, som, taxa, subtype="PCM_24")
             z.write(f, f"{pasta.name}/{f.name}")
