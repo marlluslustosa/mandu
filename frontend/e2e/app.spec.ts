@@ -526,3 +526,13 @@ test('mais análises da 1.3: receitas, tipo de estimação e segmentos guardados
   await app.locator('summary', { hasText: 'Outras medidas de ajuste' }).click()
   await expect(app.getByRole('row', { name: /^FIT / })).toBeVisible()
 })
+
+test('começar do zero: abre a tela do desenho vazia, e os dados entram depois', async ({ app }) => {
+  await expect(app.getByRole('heading', { level: 1 })).toContainText('análises estatísticas')
+  await expect(app.locator('.hero')).toContainText('teste t, ANOVA, qui-quadrado')
+  await app.getByRole('button', { name: 'Começar projeto do zero' }).click()
+  await expect(app.locator('.canvas')).toContainText('Comece pelos dados')
+  for (const name of ['Dados', 'Modelo', 'Relatório']) await expect(app.getByRole('banner').getByRole('button', { name, exact: true }).or(app.getByRole('banner').getByRole('tab', { name, exact: true }))).toBeVisible()
+  await app.locator('.canvas').getByRole('button', { name: 'Importar dados' }).click()
+  await expect(app.getByRole('dialog')).toContainText('Importar dados')
+})

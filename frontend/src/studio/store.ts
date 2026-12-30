@@ -4,11 +4,15 @@ import { record } from '../audit/record.ts'
 import { translator, useLangStore } from '../i18n.ts'
 import { bootOf } from './project.ts'
 import { useProject } from '../state/project.ts'
+import type { Key } from '../data/recipes.ts'
+import { useLook } from '../ui/look.ts'
+import { useUi } from '../state/ui.ts'
 import { fromGithub, packagesIn, placesIn, plainError } from './code.ts'
 import * as r from './engine.ts'
 
 export interface File { name: string; bytes: Uint8Array }
 export interface Line { id: number; kind: 'code' | 'note' | 'plain' | r.Out['kind']; text: string }
+export type Did = 'table' | 'line' | 'all' | 'failed'
 export type Side = 'files' | 'plots' | 'packages' | 'help'
 interface Kept { id: string; files: File[]; tabs: string[]; active: string | null; packages: string[]; history: string[]; generated: string }
 
@@ -26,6 +30,8 @@ export interface Ask { get: string[]; /** Quantos o código não pediu, mas os o
 interface Studio {
   place: string
   ready: 'off' | 'opening' | 'on' | 'failed'
+  /** Bytes que já chegaram do R, enquanto ele abre pela primeira vez. */
+  loaded: { done: number; total: number } | null
   busy: string | null
   files: File[]
   tabs: string[]
@@ -42,10 +48,16 @@ interface Studio {
   topic: string
   ask: Ask | null
   generated: string
+  /** O que a pessoa já fez nesta visita, para o passo a passo andar sozinho. */
+  did: Did[]
+  /** O código do exemplo está sendo escrito. */
+  writing: boolean
+  /** Análise que o script aberto faz. */
+  about: Key | null
   set(p: Partial<Studio>): void
 }
 export const useStudio = create<Studio>((set) => ({
-  place: '', ready: 'off', busy: null, files: [], tabs: [], active: null, table: null, lines: [], history: [], items: [], packages: [], wanted: [], plots: [], plot: -1, side: 'files', topic: '', ask: null, generated: '', set,
+  place: '', ready: 'off', loaded: null, busy: null, files: [], tabs: [], active: null, table: null, lines: [], history: [], items: [], packages: [], wanted: [], plots: [], plot: -1, side: 'files', topic: '', ask: null, generated: '', did: [], writing: false, about: null, set,
 }))
 const get = useStudio.getState
 const set = (p: Partial<Studio>) => useStudio.setState(p)
@@ -53,6 +65,8 @@ const set = (p: Partial<Studio>) => useStudio.setState(p)
 let next = 0
 const say = (kind: Line['kind'], value: string) => useStudio.setState((s) => ({ lines: [...s.lines.slice(-1500), { id: ++next, kind, text: value }] }))
 const explained = (message: string) => { say('error', message); const p = plainError(message, tr()); if (p) say('plain', p) }
+
+const mark = (d: Did, drop?: Did) => set({ did: [...new Set([...get().did.filter((x) => x !== drop), d])] })
 
 let timer: ReturnType<typeof setTimeout> | undefined
 /** Guarda no navegador o que não é do R: arquivos, abas, pacotes escolhidos e comandos digitados. */
@@ -138,25 +152,50 @@ export async function openStudio() {
     if (get().place) { await save(); await r.stop() }
     const kept = await db.places.get(place).catch(() => undefined)
     clearPlots()
-    set({ place, ready: 'off', busy: null, files: kept?.files ?? [], tabs: kept?.tabs ?? [], active: kept?.active ?? null, wanted: kept?.packages ?? [], history: kept?.history ?? [], generated: kept?.generated ?? '', lines: [], items: [], packages: [], table: null, side: 'files', topic: '' })
+    set({ place, ready: 'off', busy: null, files: kept?.files ?? [], tabs: kept?.tabs ?? [], active: kept?.active ?? null, wanted: kept?.packages ?? [], history: kept?.history ?? [], generated: kept?.generated ?? '', lines: [], items: [], packages: [], table: null, side: 'files', topic: '', did: [], writing: false, about: null })
     // Outro computador: os scripts vieram dentro do arquivo do projeto.
     if (!kept) for (const s of project?.studio?.scripts ?? []) putFile(s.name, bytes(s.text), true)
     if (!kept && project?.studio) set({ wanted: project.studio.packages.map((p) => p.name) })
   }
   const own = bootOf()
   for (const f of own.files) putFile(f.name, bytes(f.text))
-  if (own.script) {
+  // Na aparência RStudio-like, o desenho sem análises chega por `bringScripts`, comentado e pronto.
+  if (own.script && !(own.fresh && useLook.getState().look === 'rstudio')) {
     const now = get().files.find((f) => f.name === own.script!.name)
     // O que a pessoa mudou no script não é trocado pelo da ferramenta.
     if (!now || text(now.bytes) === get().generated) { putFile(own.script.name, bytes(own.script.text), !now); set({ generated: own.script.text }) }
   }
-  if (get().ready === 'off' || get().ready === 'failed') await begin()
+  const opening = get().ready === 'off' || get().ready === 'failed' ? begin() : null
+  await bringScripts()
+  await opening
+}
+/** Na aparência RStudio-like, o exemplo e os dados da pessoa já abrem com o código pronto. */
+async function bringScripts() {
+  const { project } = useProject.getState()
+  if (useLook.getState().look !== 'rstudio' || !project?.dataset) return
+  const key = useUi.getState().studioKey
+  useUi.getState().set({ studioKey: null })
+  const { readyKeys, readyScript } = await import('./ready.ts')
+  const keys = readyKeys(project, key)
+  // Quem volta encontra o que deixou; só uma análise pedida agora traz script novo.
+  if (!key && get().tabs.length) { set({ about: keys[0] ?? null }); return }
+  set({ writing: true })
+  for (const [i, k] of (keys.length ? keys : [null]).entries()) {
+    const s = await readyScript(k).catch(() => null)
+    // A pessoa pode ter saído ou aberto outro projeto enquanto o código era escrito.
+    if (get().place !== project.id) return
+    if (!i) set({ writing: false })
+    if (!s) continue
+    if (!get().files.some((f) => f.name === s.name)) putFile(s.name, bytes(s.text), !i)
+    else if (!i) openTab(s.name)
+    if (!i) set({ about: k })
+  }
 }
 async function begin() {
   const t = tr()
-  set({ ready: 'opening', items: [], packages: [] })
+  set({ ready: 'opening', loaded: null, items: [], packages: [] })
   try {
-    await r.start({ pronto: t('já está pronto para usar.', 'is ready to use.'), falta: t('não existe para o R do navegador.', 'does not exist for R in the browser.'), escolha: t('Envie o arquivo em Arquivos e escreva o nome dele no código.', 'Upload the file in Files and write its name in the code.') })
+    await r.start({ pronto: t('já está pronto para usar.', 'is ready to use.'), falta: t('não existe para o R do navegador.', 'does not exist for R in the browser.'), escolha: t('Envie o arquivo em Arquivos e escreva o nome dele no código.', 'Upload the file in Files and write its name in the code.') }, (done, total) => set({ loaded: { done, total } }))
     r.setHooks({ page: () => { fresh = true }, image: draw })
     for (const f of get().files) await r.write(f.name, f.bytes)
     set({ ready: 'on' })
@@ -271,7 +310,7 @@ export async function run(code: string, whole = false): Promise<boolean> {
     const old = await marks()
     fine = await execute(code)
     const { table, topic } = await r.asked()
-    if (table) set({ table })
+    if (table) { set({ table }); mark('table') }
     if (topic) set({ topic, side: 'help' })
     await refresh()
     await collect(old)
@@ -280,6 +319,7 @@ export async function run(code: string, whole = false): Promise<boolean> {
     if (get().ready === 'on') say('error', e instanceof Error ? e.message : String(e))
   }
   if (get().ready === 'on') set({ busy: null })
+  mark(fine ? (whole ? 'all' : 'line') : 'failed', fine ? 'failed' : undefined)
   if (useProject.getState().project) {
     const output = get().lines.filter((l) => l.id > before && l.kind !== 'code').map((l) => l.text).join('\n').slice(0, 6000)
     const used = packagesIn(code)
@@ -295,6 +335,6 @@ export function remember(code: string) {
 }
 export async function show(name: string) {
   const v = await r.look(name)
-  if (typeof v === 'string') { say('code', name); say('out', v) } else set({ table: v })
+  if (typeof v === 'string') { say('code', name); say('out', v) } else { set({ table: v }); mark('table') }
 }
 export const clearConsole = () => set({ lines: [] })

@@ -2,7 +2,7 @@ import { describe } from '../dialogs/topics.ts'
 import { translator, formatNumber, type Lang } from '../i18n.ts'
 import { references, screenCite, inSentence, type RefKey } from '../report/references.ts'
 import { cards, differenceOf, has, type TopicId } from './cards.ts'
-import { useLook } from '../ui/look.ts'
+import { frameOf, useLook } from '../ui/look.ts'
 import { pathTo, sayPath } from '../ui/menus.ts'
 import type { Match, Read } from './match.ts'
 import { mine, placesOf, type Facts, type Mine } from './numbers.ts'
@@ -139,7 +139,7 @@ function path(c: Card, facts: Facts, lang: Lang): string {
   const t = translator(lang)
   if (c.run) {
     const { question } = describe(c.run, t)
-    const look = useLook.getState().look
+    const look = frameOf(useLook.getState().look)
     const menu = look === 'mandu' ? null : pathTo(look, t, c.run)
     if (menu) return `${c.run.startsWith('data:') ? '' : t('Com o modelo desenhado: ', 'With the model drawn: ')}${sayPath(menu, t)}.`
     return c.run.startsWith('data:')

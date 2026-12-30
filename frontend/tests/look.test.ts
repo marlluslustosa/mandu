@@ -24,7 +24,7 @@ describe('aparências', () => {
     expect(ids('diagram')).toContain('dataMore')
   })
   it('dizem que lembram, sem ser, e os menus não usam as marcas', () => {
-    expect(lookIds.map((l) => describeLook(l, t).name)).toEqual(['Mandu', 'SPSS-like', 'SmartPLS-like'])
+    expect(lookIds.map((l) => describeLook(l, t).name)).toEqual(['Mandu', 'SPSS-like', 'SmartPLS-like', 'RStudio-like'])
     expect(looksNotice(t)).toContain('marcas de seus titulares')
     for (const lang of ['pt', 'en'] as const) {
       const x = translator(lang)

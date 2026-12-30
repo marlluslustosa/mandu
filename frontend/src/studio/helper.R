@@ -12,8 +12,13 @@ local({
   define(".st_partes", function(codigo) {
     e <- tryCatch(parse(text = codigo, keep.source = TRUE, encoding = "UTF-8"), error = function(e) conditionMessage(e))
     if (is.character(e)) return(c("erro", e))
-    refs <- attr(e, "srcref")
-    c("ok", unlist(lapply(refs, function(r) c(as.character(r[1]), as.character(r[3]), paste(as.character(r, useSource = TRUE), collapse = "\n")))))
+    # Por linhas inteiras: com acentos, a coluna em que o R diz que o comando começa não é confiável.
+    refs <- attr(e, "srcref"); linhas <- strsplit(codigo, "\n", fixed = TRUE)[[1]]
+    if (!length(refs)) return("ok")
+    de <- vapply(refs, function(r) r[1], 1L); ate <- vapply(refs, function(r) r[3], 1L)
+    # Comandos na mesma linha, separados por ponto e vírgula, seguem juntos.
+    grupo <- cumsum(c(TRUE, de[-1] > cummax(ate)[-length(ate)]))
+    c("ok", unlist(lapply(split(seq_along(de), grupo), function(i) { a <- min(de[i]); z <- max(ate[i]); c(as.character(a), as.character(z), paste(linhas[a:z], collapse = "\n")) }), use.names = FALSE))
   })
   # O comando que começa em uma linha: junta linhas até ficar completo.
   define(".st_comando", function(linhas, de) {
@@ -72,4 +77,25 @@ local({
     invisible(NULL)
   })
   define("file.choose", function(...) stop(.st$escolha, call. = FALSE))
+
+  # O navegador só tem um processo, e muitos pacotes pedem vários, como o seminr no
+  # bootstrapping. As funções de `parallel` passam a fazer tudo aqui mesmo, uma por vez.
+  setHook(packageEvent("parallel", "onLoad"), function(...) {
+    ns <- asNamespace("parallel")
+    troca <- function(nomes, f) { environment(f) <- ns; for (n in nomes) { unlockBinding(n, ns); assign(n, f, envir = ns); lockBinding(n, ns) } }
+    troca("detectCores", function(...) 1L)
+    troca(c("makeCluster", "makePSOCKcluster", "makeForkCluster"), function(...) structure(list(1L), class = c("mandu_cluster", "cluster")))
+    troca(c("stopCluster", "setDefaultCluster", "clusterExport"), function(...) invisible(NULL))
+    troca("clusterEvalQ", function(cl = NULL, expr) list(eval(substitute(expr), parent.frame())))
+    troca("clusterCall", function(cl = NULL, fun, ...) list(fun(...)))
+    troca("clusterSetRNGStream", function(cl = NULL, iseed = NULL) { if (!is.null(iseed)) set.seed(iseed); invisible(NULL) })
+    troca(c("clusterApply", "clusterApplyLB"), function(cl = NULL, x, fun, ...) lapply(unname(as.list(x)), fun, ...))
+    troca("clusterMap", function(cl = NULL, fun, ..., MoreArgs = NULL, RECYCLE = TRUE, SIMPLIFY = FALSE, USE.NAMES = TRUE, .scheduling = NULL) mapply(fun, ..., MoreArgs = MoreArgs, SIMPLIFY = SIMPLIFY, USE.NAMES = USE.NAMES))
+    troca(c("parLapply", "parLapplyLB"), function(cl = NULL, X, fun, ..., chunk.size = NULL) lapply(X, fun, ...))
+    troca(c("parSapply", "parSapplyLB"), function(cl = NULL, X, FUN, ..., simplify = TRUE, USE.NAMES = TRUE, chunk.size = NULL) sapply(X, FUN, ..., simplify = simplify, USE.NAMES = USE.NAMES))
+    troca("parApply", function(cl = NULL, X, MARGIN, FUN, ..., chunk.size = NULL) apply(X, MARGIN, FUN, ...))
+    troca("mclapply", function(X, FUN, ..., mc.preschedule, mc.set.seed, mc.silent, mc.cores, mc.cleanup, mc.allow.recursive, affinity.list) lapply(X, FUN, ...))
+    troca("mcmapply", function(FUN, ..., MoreArgs = NULL, SIMPLIFY = TRUE, USE.NAMES = TRUE, mc.preschedule, mc.set.seed, mc.silent, mc.cores, mc.cleanup, affinity.list) mapply(FUN, ..., MoreArgs = MoreArgs, SIMPLIFY = SIMPLIFY, USE.NAMES = USE.NAMES))
+    troca("pvec", function(v, FUN, ..., mc.set.seed, mc.silent, mc.cores, mc.cleanup) FUN(v, ...))
+  })
 })

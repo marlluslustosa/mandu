@@ -6,7 +6,7 @@ import { CreditLine } from '../help/Credits.tsx'
 import { useT } from '../i18n.ts'
 import { useUi } from '../state/ui.ts'
 import { describeLook, lookIds, looksNotice, useLook } from '../ui/look.ts'
-import { openProjectFile } from '../ui/files.ts'
+import { openProjectFile, startBlank } from '../ui/files.ts'
 import { startExample } from '../ui/recipes.ts'
 import { LiveModel } from './LiveModel.tsx'
 import { institutional } from '../data/institutional.ts'
@@ -21,11 +21,13 @@ export function Start() {
       <section className="hero">
         <LiveModel />
         <div className="hero-copy">
-          <h1>{t('PLS-SEM, bootstrapping e redes psicológicas,', 'PLS-SEM, bootstrapping and psychological networks,')} <span>{t('no seu computador', 'on your computer')}</span></h1>
+          <h1>{t('PLS-SEM, bootstrapping, redes psicológicas e análises estatísticas,', 'PLS-SEM, bootstrapping, psychological networks and statistical analyses,')} <span>{t('no seu computador', 'on your computer')}</span></h1>
+          <p className="hero-tests">{t('Também tem os testes estatísticos comuns: teste t, ANOVA, qui-quadrado, correlação, regressão, análise fatorial, testes não paramétricos e muitos outros.', 'It also has the common statistical tests: t-test, ANOVA, chi-square, correlation, regression, factor analysis, nonparametric tests and many others.')}</p>
           <p><strong>{t('Privacidade de dados em primeiro lugar.', 'Data privacy first.')}</strong> {t('Todos os cálculos são feitos aqui, no navegador, e seus dados não saem deste computador.', 'Every calculation is done here, in the browser, and your data never leave this computer.')}</p>
           <div className="hero-actions">
             <button className="hero-main" data-tour="import" onClick={() => set({ dialog: { id: 'import' } })}>{t('Usar meus dados', 'Use my data')}</button>
             <button className="hero-main hero-guide" onClick={() => set({ dialog: { id: 'guide' } })}>{t('Fazer análise guiada', 'Take a guided analysis')}</button>
+            <button className="hero-main hero-guide" onClick={startBlank}>{t('Começar projeto do zero', 'Start a project from scratch')}</button>
             <button className="hero-link" onClick={() => void startExample(examples[0])}>{t('Ver um exemplo pronto', 'See a ready example')}</button>
           </div>
           <p className="hero-source">{t('Exemplo: reputação de empresas, com 344 respostas. Do livro aberto de Hair et al. (2021).', 'Example: corporate reputation, with 344 answers. From the open access book by Hair et al. (2021).')} <a href={examples[0].link} target="_blank" rel="noreferrer">{t('Ler o livro grátis', 'Read the book for free')}</a></p>

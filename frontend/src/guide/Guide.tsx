@@ -8,7 +8,7 @@ import { useAnalysis, useResults } from '../state/analysis.ts'
 import { useModel, useProject } from '../state/project.ts'
 import { useUi, type DialogId } from '../state/ui.ts'
 import { useIssues } from '../ui/CalculateButton.tsx'
-import { useLook } from '../ui/look.ts'
+import { frameOf, useLook } from '../ui/look.ts'
 import { storedOf } from './keep.ts'
 import { planOf } from './plan.ts'
 import { guideMine, resultsOf } from './start.ts'
@@ -51,7 +51,7 @@ function useHighlight(step: GuideStep | undefined) {
 function Panel({ form, inside }: { form?: GuideForm; inside?: boolean }) {
   const { t } = useT()
   const { set, view, dataTab, section, dialog, selection } = useUi()
-  const look = useLook((s) => s.look)
+  const look = useLook((s) => frameOf(s.look))
   const g = useUi((s) => s.guide)!
   const project = useProject((s) => s.project)
   const model = useModel() ?? null

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useT } from '../i18n.ts'
 import { CalculateButton } from './CalculateButton.tsx'
 import { useCommands, type Command, type CommandId } from './commands.ts'
-import { useLook } from './look.ts'
+import { frameOf, useLook } from './look.ts'
 import { Tip } from './Tip.tsx'
 import { Transfer } from './Transfer.tsx'
 
@@ -36,7 +36,7 @@ export function QuickButtons({ look }: { look: 'sheet' | 'diagram' }) {
 
 export function QuickBar() {
   const { t } = useT()
-  const look = useLook((s) => s.look)
+  const look = useLook((s) => frameOf(s.look))
   if (look === 'mandu') return null
   return (
     <div className="toolbar quick" role="toolbar" aria-label={t('Atalhos', 'Shortcuts')}>

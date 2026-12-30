@@ -1,14 +1,17 @@
-import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, CircleStop, Download, Eraser, FilePlus2, FileText, PackagePlus, Play, RotateCcw, Trash2, Upload, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, CircleStop, Download, Eraser, FilePlus2, FileText, Footprints, Home, PackagePlus, Play, RotateCcw, Trash2, Upload, X } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { bringModel } from '../model/bring.ts'
 import { rModelSchema } from '../model/fromR.ts'
 import { useT } from '../i18n.ts'
+import { useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { download } from '../ui/files.ts'
 import { Editor, type Hand } from './Editor.tsx'
 import { placesIn, readCommand, withoutPlaces } from './code.ts'
 import { drawing, statement } from './engine.ts'
 import { lessons, openLesson } from './examples.ts'
+import { Progress } from './Progress.tsx'
+import { keepSteps, Steps, stepsWanted } from './Steps.tsx'
 import { bytes, clearConsole, clearPlots, closeTab, ensure, isScript, newScript, openStudio, openTab, putFile, remember, removeFile, renameFile, restart, run, save, show, text, upload, useStudio, type Side } from './store.ts'
 import { broken, tested } from './tested.ts'
 import './studio.css'
@@ -22,7 +25,7 @@ function Pane({ area, title, children, actions }: { area: string; title: ReactNo
 
 function Source({ handRef }: { handRef: { current: Hand | null } }) {
   const { t } = useT()
-  const { tabs, active, files, table, busy, ready } = useStudio()
+  const { tabs, active, files, table, busy, ready, writing } = useStudio()
   const file = files.find((f) => f.name === active)
   const [clean, setClean] = useState(0)
   const code = file ? text(file.bytes) : ''
@@ -50,6 +53,7 @@ function Source({ handRef }: { handRef: { current: Hand | null } }) {
       </div>
     } actions={file && !table ? (
       <>
+        {ready === 'opening' ? <Progress short /> : null}
         <Icon label={t('Baixar este script', 'Download this script')} onClick={() => download(file.name, code)}><Download /></Icon>
         <button className="button small" onClick={() => void one()} disabled={!idle} title="Ctrl+Enter"><Play />{t('Executar', 'Run')}</button>
         <button className="button small primary" onClick={all} disabled={!idle || !code.trim()} title="Ctrl+Shift+Enter">{t('Executar tudo', 'Run all')}</button>
@@ -65,6 +69,8 @@ function Source({ handRef }: { handRef: { current: Hand | null } }) {
           {places.length ? <p className="notice st-strip">{t('Este código procura arquivos em pastas do seu computador, que o navegador não enxerga.', 'This code looks for files in folders on your computer, which the browser cannot see.')} <button className="button small" onClick={() => { putFile(file.name, bytes(withoutPlaces(code))); setClean(clean + 1) }}>{t('Usar só o nome dos arquivos', 'Use only the file names')}</button></p> : null}
           <Editor key={`${file.name}${clean}`} name={file.name} start={code} handRef={handRef} onRun={() => void one()} onRunAll={all} onChange={(v) => putFile(file.name, bytes(v))} />
         </>
+      ) : writing ? (
+        <div className="st-empty"><p>{t('Escrevendo o código em R deste exemplo…', 'Writing the R code of this example…')}</p><progress className="st-writing" aria-label={t('Escrevendo o código', 'Writing the code')} /></div>
       ) : (
         <div className="st-empty">
           <p>{t('Envie um script .R e a sua tabela, ou comece um script novo.', 'Upload an .R script and your table, or start a new script.')}</p>
@@ -108,9 +114,9 @@ function Console() {
     }
   }
   return (
-    <Pane area="console" title="Console" actions={<><span className="hint" role="status">{busy ?? (ready === 'opening' ? t('Abrindo o R…', 'Opening R…') : ready === 'on' ? t('R pronto', 'R ready') : ready === 'failed' ? t('O R não abriu', 'R did not open') : '')}</span><Icon label={t('Limpar o console', 'Clear the console')} onClick={clearConsole}><Eraser /></Icon></>}>
+    <Pane area="console" title="Console" actions={<><Progress /><Icon label={t('Limpar o console', 'Clear the console')} onClick={clearConsole}><Eraser /></Icon></>}>
       <div className="st-scroll st-lines" role="log" aria-label={t('Resposta do R', 'R output')}>
-        {!lines.length ? <p className="hint">{t('Na primeira vez, o R baixa cerca de 25 MB. Depois, abre em segundos, mesmo sem internet.', 'The first time, R downloads about 25 MB. After that, it opens in seconds, even without internet.')}</p> : null}
+        {!lines.length ? <p className="hint">{t('Na primeira vez, o R baixa cerca de 22 MB. Depois, abre em segundos, mesmo sem internet.', 'The first time, R downloads about 22 MB. After that, it opens in seconds, even without internet.')}</p> : null}
         {lines.map((l) => <pre key={l.id} className={`is-${l.kind}`}>{l.kind === 'code' ? l.text.split('\n').map((x, i) => `${i ? '+' : '>'} ${x}`).join('\n') : l.text}</pre>)}
         <div ref={end} />
       </div>
@@ -249,14 +255,19 @@ function AskPackages() {
 
 export function Studio() {
   const { t } = useT()
-  const { side, busy, ready, set } = useStudio()
+  const { place, side, busy, ready, set } = useStudio()
   const handRef = useRef<Hand | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const [split, setSplit] = useState({ x: 56, y: 52 })
   const [over, setOver] = useState(false)
+  const [steps, setSteps] = useState(stepsWanted)
+  const [area, setArea] = useState<string | null>(null)
+  const showSteps = (on: boolean) => { setSteps(on); keepSteps(on) }
+  const open = useProject((s) => !!s.project)
   useEffect(() => { void openStudio() }, [])
   const leave = () => { void save(); useUi.getState().set({ studio: false }) }
+  const home = () => { leave(); useProject.getState().close(); useUi.getState().set({ dialog: null, selection: [], tutorial: null, guide: null }) }
   const drag = (axis: 'x' | 'y') => (e: PointerEvent) => {
     const el = e.currentTarget as HTMLElement
     el.setPointerCapture(e.pointerId)
@@ -273,14 +284,17 @@ export function Studio() {
       onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); void upload([...e.dataTransfer.files]) } setOver(false) }}>
       <header className="st-top">
         <button className="button small" onClick={leave}><ArrowLeft />{t('Voltar ao Mandu', 'Back to Mandu')}</button>
+        {open ? <button className="button small" onClick={home}><Home />{t('Início', 'Home')}</button> : null}
         <h1>RStudio-like</h1>
         <span className="grow" />
         <button className="button small" onClick={pick}><Upload />{t('Enviar arquivos', 'Upload files')}</button>
+        <button className="button small" aria-pressed={steps} onClick={() => showSteps(!steps)}><Footprints />{t('Passo a passo', 'Step by step')}</button>
         <button className="button small" onClick={() => set({ side: 'help' })}><BookOpen />{t('Exemplos e ajuda', 'Examples and help')}</button>
         <button className="button small" onClick={() => void restart()} disabled={ready === 'opening'}>{busy ? <CircleStop /> : <RotateCcw />}{busy ? t('Parar', 'Stop') : t('Reiniciar o R', 'Restart R')}</button>
         <input ref={input} type="file" multiple hidden aria-label={t('Arquivos para enviar', 'Files to upload')} onChange={(e) => { void upload([...e.target.files!]); e.target.value = '' }} />
       </header>
-      <div className="st-grid" style={{ '--x': `${split.x}%`, '--y': `${split.y}%` } as React.CSSProperties}>
+      {steps ? <Steps key={place} close={() => showSteps(false)} point={setArea} /> : null}
+      <div className="st-grid" data-area={area ?? undefined} style={{ '--x': `${split.x}%`, '--y': `${split.y}%` } as React.CSSProperties}>
         <Source handRef={handRef} />
         <Console />
         <Environment />

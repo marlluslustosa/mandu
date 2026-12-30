@@ -10,6 +10,7 @@ import { uid, type Column, type Dataset } from '../model/types.ts'
 import { newProject, useProject } from '../state/project.ts'
 import { brief } from '../report/brief.ts'
 import { useUi } from '../state/ui.ts'
+import { useLook } from '../ui/look.ts'
 import { Modal } from '../ui/Modal.tsx'
 import { Name } from '../ui/Name.tsx'
 import { TidyEditor, useTidying } from './TidyEditor.tsx'
@@ -130,7 +131,7 @@ export function Import() {
     const base: Dataset = matrix ? { revision: uid('d'), name, rows: size, columns: casesFrom(matrix, size), missingCodes: [], matrix: true } : tidyNew({ revision: uid('d'), name, rows: table.rows, columns: table.columns, missingCodes: missing }, findings)
     if (!matrix && table.frame) base.prepared = [{ id: uid('p'), kind: 'frame', made: [], count: aside.length, from: [], how: aside.join('; ') }, ...(base.prepared ?? [])]
     setDataset(base)
-    set({ dialog: null, view: 'data' })
+    set({ dialog: null, view: 'data', ...(useLook.getState().look === 'rstudio' ? { studio: true } : {}) })
     toast(matrix ? t(`Matriz de ${matrix.names.length} variáveis importada.`, `Matrix of ${matrix.names.length} variables imported.`) : t(`${base.rows} casos e ${base.columns.length} colunas importados.`, `${base.rows} cases and ${base.columns.length} columns imported.`), 'ok')
   }
   const sep: Record<string, string> = { ';': t('ponto e vírgula', 'semicolon'), ',': t('vírgula', 'comma'), '\t': t('tabulação', 'tab'), '|': '|' }

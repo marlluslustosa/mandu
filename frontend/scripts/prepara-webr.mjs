@@ -2,7 +2,7 @@
 // seminr e jsonlite e o motor.R. Assim tudo é servido junto com a aplicação, em
 // versões fixas, e funciona sem acesso a outros sites.
 import { createHash } from 'node:crypto'
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
@@ -26,6 +26,10 @@ if (!existsSync(mark) || readFileSync(mark, 'utf8') !== version) {
   })
   writeFileSync(mark, version)
 }
+
+// O que o R baixa ao abrir, com o tamanho de cada arquivo já aberto: o servidor os
+// manda comprimidos, sem dizer o total, e a barra de progresso precisa dele.
+writeFileSync(join(pub, 'webr/tamanhos.json'), JSON.stringify(Object.fromEntries(['R.wasm', 'R.js', 'libRblas.so', 'libRlapack.so', 'webr-worker.js', 'webr.js'].map((f) => [f, statSync(join(pub, 'webr', f)).size]))))
 
 const repo = join(pub, 'webr-repo/bin/emscripten/contrib/4.6')
 mkdirSync(repo, { recursive: true })

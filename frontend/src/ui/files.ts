@@ -1,9 +1,9 @@
 import type { How } from '../audit/log.ts'
 import { recordOpen } from '../audit/record.ts'
-import type { T } from '../i18n.ts'
+import { translator, useLangStore, type T } from '../i18n.ts'
 import { uid } from '../model/types.ts'
 import { loadProject, parseProjectFile } from '../state/storage.ts'
-import { useProject, type Project } from '../state/project.ts'
+import { newProject, useProject, type Project } from '../state/project.ts'
 import { firstScreen, useUi } from '../state/ui.ts'
 import { firstTab, useLook } from './look.ts'
 
@@ -54,7 +54,14 @@ export function openProjectFile(t: T): void {
 
 /** Abre na tela em que o arquivo foi exportado; os demais, no desenho. */
 export function openProject({ screen, ...project }: Project, how: How): void {
+  const { look } = useLook.getState()
   useProject.getState().open(project)
   recordOpen(how)
-  useUi.setState({ ...firstScreen, dataTab: firstTab(useLook.getState().look), ...screen, tutorial: null, guide: null, dialog: null, selection: [], tool: 'select', connectFrom: null })
+  useUi.setState({ ...firstScreen, dataTab: firstTab(look), ...screen, tutorial: null, guide: null, dialog: null, selection: [], tool: 'select', connectFrom: null, studioKey: null, studio: look === 'rstudio' && how !== 'tutorial' && !project.replica })
+}
+
+/** Um projeto vazio, na tela do desenho: os dados e o modelo entram na ordem que a pessoa quiser. */
+export function startBlank(): void {
+  const t = translator(useLangStore.getState().lang)
+  openProject(newProject(t('Meu projeto', 'My project'), t('Modelo 1', 'Model 1')), 'new')
 }

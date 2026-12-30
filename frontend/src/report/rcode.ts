@@ -331,7 +331,7 @@ print(${r.model}$Estimates$R2)
 }
 
 /** Script seminr equivalente ao desenho. Roda sozinho, com o CSV de `rData` na mesma pasta. */
-export function rScript(input: EngineInput, o: { modelName: string; bootstrap: BootstrapSummary | null; prediction?: Prediction | null; analyses?: Partial<Record<string, unknown>> }, t: T): string {
+export function rScript(input: EngineInput, o: { modelName: string; bootstrap: BootstrapSummary | null; prediction?: Prediction | null; analyses?: Partial<Record<string, unknown>>; /** Reamostras quando ainda não houve bootstrapping. */ nboot?: number }, t: T): string {
   if ((input.spec.method && input.spec.method !== 'sum') || input.spec.correlations) return csemScript(input, o.modelName, o.bootstrap, t)
   const { spec, label } = input
   const { item, construct } = rNames(input)
@@ -407,7 +407,7 @@ print(${r.summary}$validity$htmt)
 print(${r.summary}$validity$vif_items)
 `}
 # Bootstrapping (${t('pode demorar', 'may take a while')})
-bootstrap <- bootstrap_model(${r.model}, nboot = ${b?.samples ?? 10000}, seed = ${b?.seed ?? 123})
+bootstrap <- bootstrap_model(${r.model}, nboot = ${b?.samples ?? o.nboot ?? 10000}, seed = ${b?.seed ?? 123})
 print(summary(bootstrap, alpha = ${b ? (b.tails === 2 ? b.alpha : 2 * b.alpha) : 0.05}))
 ${bare ? '' : followUps(input, o, (id) => [...spec.constructs, ...(spec.dimensions ?? [])].find((c) => c.id === id)!.items.map((i) => q(item.get(i) ?? construct.get(i)!)).join(', '), name, r, t)}`
 }

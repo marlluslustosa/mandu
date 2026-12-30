@@ -12,7 +12,7 @@ import { redo, undo, useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import type { DataAnalysisId } from '../stats/compute.ts'
 import { useIssues } from './CalculateButton.tsx'
-import { openProjectFile } from './files.ts'
+import { openProjectFile, startBlank } from './files.ts'
 import { install, installed } from './install.ts'
 import { commandLabels } from './menus.ts'
 
@@ -38,6 +38,7 @@ export function useCommands() {
 
   return {
     home: { label: t('Início', 'Home'), run: () => { close(); set({ dialog: null, selection: [], tutorial: null, guide: null }) } },
+    blank: { label: t('Começar projeto do zero', 'Start a project from scratch'), run: () => startBlank() },
     projects: { label: t('Meus projetos…', 'My projects…'), run: () => set({ dialog: { id: 'projects' } }) },
     examples: { label: t('Abrir exemplo…', 'Open example…'), run: () => set({ dialog: { id: 'examples' } }) },
     import: { label: data ? t('Substituir dados…', 'Replace data…') : t('Importar dados…', 'Import data…'), run: () => set({ dialog: { id: 'import' } }) },

@@ -24,7 +24,28 @@ let hooks: Hooks = { image: () => {}, page: () => {} }
 export const setHooks = (h: Hooks) => { hooks = h }
 let words = { pronto: '', falta: '', escolha: '' }
 
-async function boot(): Promise<WebR> {
+/**
+ * Baixa antes os arquivos com que o R abre, só para contar os bytes: quem os usa é
+ * o próprio R, logo depois, já da cópia que ficou no navegador.
+ */
+async function fetchAhead(step: (done: number, total: number) => void): Promise<void> {
+  const sizes = (await (await fetch(url('webr/tamanhos.json'))).json()) as Record<string, number>
+  const total = Object.values(sizes).reduce((a, b) => a + b, 0)
+  let done = 0
+  step(0, total)
+  await Promise.all(Object.keys(sizes).map(async (f) => {
+    const reader = (await fetch(url(`webr/${f}`))).body!.getReader()
+    for (;;) {
+      const { done: end, value } = await reader.read()
+      if (end) return
+      step(Math.min(total, (done += value.length)), total)
+    }
+  }))
+}
+async function boot(step: (done: number, total: number) => void): Promise<WebR> {
+  // Sem internet, o R ainda pode abrir do que ficou guardado: a contagem é que se perde.
+  await fetchAhead(step).catch(() => {})
+  step(1, 1)
   const lib = (await import(/* @vite-ignore */ url('webr/webr.js'))) as typeof import('webr')
   const r = new lib.WebR({ baseUrl: url('webr/'), channelType: lib.ChannelType.PostMessage, interactive: false })
   await r.init()
@@ -45,9 +66,10 @@ async function listen(r: WebR) {
     else if (d.image) hooks.image(d.image)
   }
 }
-export function start(texts: typeof words): Promise<WebR> {
+/** `step` conta os bytes que chegam; igual ao total quando só falta o R iniciar. */
+export function start(texts: typeof words, step: (done: number, total: number) => void): Promise<WebR> {
   words = texts
-  current ??= boot().catch((e) => { current = null; throw e })
+  current ??= boot(step).catch((e) => { current = null; throw e })
   return current
 }
 const live = async () => { if (!current) throw new Error('R'); return current }

@@ -11,7 +11,7 @@ import { useAnalysis } from '../state/analysis.ts'
 import { useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { openAnalysis, useCommands, type Command, type CommandId } from './commands.ts'
-import { describeLook, lookIds, looksNotice, useLook, type Look } from './look.ts'
+import { describeLook, frameOf, lookIds, looksNotice, useLook, type Look } from './look.ts'
 import { analysisLabel, menusOf, type Entry } from './menus.ts'
 import { Transfer } from './Transfer.tsx'
 import { ViewTabs } from './ViewTabs.tsx'
@@ -103,7 +103,7 @@ export function MenuBar() {
   const set = useUi((s) => s.set)
   const has = useProject((s) => !!s.project)
   const engine = useAnalysis((s) => s.engine)
-  const look = useLook((s) => s.look)
+  const look = useLook((s) => frameOf(s.look))
   const commands = useCommands()
   return (
     <header className={`topbar ${has ? '' : 'is-home'}`}>

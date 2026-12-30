@@ -728,6 +728,7 @@ export const help: Record<string, HelpTopic> = {
     steps: [
       { pt: 'Menu R, Ver código R: gera o script do pacote seminr equivalente ao desenho.', en: 'R menu, View R code: generates the seminr script equivalent to the drawing.' },
       { pt: 'Tela RStudio-like: envie a sua tabela e o seu script e rode como no R do computador, com pacotes, gráficos e arquivos para baixar.', en: 'RStudio-like screen: upload your table and your script and run them as in the R on your computer, with packages, plots and files to download.' },
+      { pt: 'Na aparência RStudio-like (paleta no alto, à direita), cada exemplo já abre com o código em R escrito, e um passo a passo mostra o que fazer.', en: 'In the RStudio-like appearance (palette at the top right), each example opens with the R code already written, and a step by step shows what to do.' },
       { pt: 'Console R: executa o seu código no navegador e traz para a tela um modelo criado nele.', en: 'R console: runs your code in the browser and brings a model created there to the canvas.' },
       { pt: 'Conferir com o seminr: recalcula em R e compara cada número.', en: 'Check against seminr: recalculates in R and compares each number.' },
       { pt: 'R local: usa o R instalado no seu computador. No Windows, abre com dois cliques em um arquivo; nos outros, com uma linha colada no R.', en: 'Local R: uses the R installed on your computer. On Windows it opens with a double click on a file; elsewhere, with one line pasted in R.' },

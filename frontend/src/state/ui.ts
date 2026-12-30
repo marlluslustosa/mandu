@@ -3,6 +3,7 @@ import { z } from 'zod'
 import type { AnalysisId } from '../analyses/compute.ts'
 import type { DataAnalysisId } from '../stats/compute.ts'
 import type { Construct, Path } from '../model/types.ts'
+import type { Key } from '../data/recipes.ts'
 import type { Guide } from '../guide/steps.ts'
 
 export type View = Screen['view']
@@ -80,6 +81,8 @@ interface UiState extends Screen {
   dialog: DialogId | null
   /** Tela RStudio-like aberta. */
   studio: boolean
+  /** Análise cujo código a tela RStudio-like deve trazer pronto ao abrir. */
+  studioKey: Key | null
   /** Painel de perguntas aberto. */
   chat: boolean
   /** Análise guiada em andamento. */
@@ -105,6 +108,7 @@ export const useUi = create<UiState>((set) => ({
   connectFrom: null,
   dialog: null,
   studio: false,
+  studioKey: null,
   chat: false,
   guide: null,
   clipboard: null,

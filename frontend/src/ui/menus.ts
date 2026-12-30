@@ -2,7 +2,7 @@ import type { Key } from '../data/recipes.ts'
 import { describe } from '../dialogs/topics.ts'
 import type { T } from '../i18n.ts'
 import type { CommandId } from './commands.ts'
-import type { Look } from './look.ts'
+import { frameOf, type Look } from './look.ts'
 
 /** Um comando, uma análise (`data:` ou `model:`), um traço, um submenu, um atalho com outro nome (`open`) ou uma escolha. */
 export type Entry = CommandId | Key | '-' | { label: string; entries: Entry[] } | { label: string; open: Key } | { choice: 'engine' | 'look' | 'language' }
@@ -14,7 +14,7 @@ const helpMenu = (t: T, look: Look): Menu => ({
 })
 
 const mandu = (t: T): Menu[] => [
-  { label: t('Arquivo', 'File'), entries: ['home', 'projects', 'examples', '-', 'import', 'tidy', 'prepare', '-', 'open', 'save'] },
+  { label: t('Arquivo', 'File'), entries: ['home', 'blank', 'projects', 'examples', '-', 'import', 'tidy', 'prepare', '-', 'open', 'save'] },
   { label: t('Editar', 'Edit'), entries: ['undo', 'redo', '-', 'copy', 'paste', 'selectAll', 'remove', '-', 'fromData', 'modelText', 'versions', 'organize'] },
   { label: t('Calcular', 'Calculate'), entries: ['pls', 'bootstrap', 'predict', 'more', 'dataMore', '-', 'sample', 'settings'] },
   { label: 'R', entries: ['studio', 'rcode', 'console', 'verify', '-', { choice: 'engine' }] },
@@ -27,7 +27,7 @@ const modelAnalyses: Key[] = [
 ]
 
 const sheet = (t: T): Menu[] => [
-  { label: t('Arquivo', 'File'), entries: ['home', 'projects', 'examples', '-', 'import', 'open', '-', 'save'] },
+  { label: t('Arquivo', 'File'), entries: ['home', 'blank', 'projects', 'examples', '-', 'import', 'open', '-', 'save'] },
   { label: t('Editar', 'Edit'), entries: ['undo', 'redo', '-', 'copy', 'paste', 'selectAll', 'remove'] },
   { label: t('Exibir', 'View'), entries: ['viewRows', 'viewColumns', 'viewModel', 'viewReport', '-', { choice: 'look' }, '-', { choice: 'language' }] },
   { label: t('Dados', 'Data'), entries: ['tidy', '-', 'labels', 'cases', '-', 'prepare'] },
@@ -76,7 +76,7 @@ const sheet = (t: T): Menu[] => [
 ]
 
 const diagram = (t: T): Menu[] => [
-  { label: t('Arquivo', 'File'), entries: ['home', 'projects', 'examples', '-', 'import', 'tidy', 'prepare', '-', 'open', 'save', '-', 'figure', 'svg', 'png'] },
+  { label: t('Arquivo', 'File'), entries: ['home', 'blank', 'projects', 'examples', '-', 'import', 'tidy', 'prepare', '-', 'open', 'save', '-', 'figure', 'svg', 'png'] },
   { label: t('Editar', 'Edit'), entries: ['undo', 'redo', '-', 'copy', 'paste', 'selectAll', 'remove', '-', 'fromData', 'modelText', 'organize', 'versions'] },
   { label: t('Exibir', 'View'), entries: ['viewRows', 'viewColumns', 'viewModel', 'viewReport'] },
   { label: t('Aparência', 'Appearance'), entries: [{ choice: 'look' }] },
@@ -96,7 +96,7 @@ const diagram = (t: T): Menu[] => [
 
 /** Sem projeto aberto só cabe a ajuda: os outros menus não teriam sobre o que agir. */
 export const menusOf = (look: Look, t: T, open: boolean): Menu[] =>
-  [...(open ? { mandu, sheet, diagram }[look](t) : []), helpMenu(t, look)]
+  [...(open ? { mandu, sheet, diagram }[frameOf(look)](t) : []), helpMenu(t, look)]
 
 /** Comandos que a análise guiada também cita pelo nome. */
 export const commandLabels = (t: T) => ({
