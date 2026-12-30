@@ -1,0 +1,315 @@
+1
+00:00:00,300 --> 00:00:02,230
+You read a paper and want to check a result.
+
+2
+00:00:02,730 --> 00:00:04,830
+You write to the author and ask for the data.
+
+3
+00:00:05,330 --> 00:00:07,670
+Then you try to find out which options were used.
+
+4
+00:00:08,170 --> 00:00:09,830
+And the seed of the random draws?
+
+5
+00:00:10,430 --> 00:00:11,590
+Nobody wrote it down.
+
+6
+00:00:12,090 --> 00:00:14,600
+Your number comes out similar, but never the same.
+
+7
+00:00:15,801 --> 00:00:17,631
+The replication file solves this.
+
+8
+00:00:18,131 --> 00:00:19,121
+Think of a recipe.
+
+9
+00:00:19,621 --> 00:00:22,351
+It carries the ingredients: the data and the model.
+
+10
+00:00:22,851 --> 00:00:27,221
+It carries the directions: each calculation, with the options and the seeds.
+
+11
+00:00:27,721 --> 00:00:30,991
+And it carries the photo of the cake: the numbers the author found.
+
+12
+00:00:31,491 --> 00:00:33,311
+Whoever redoes it compares with them.
+
+13
+00:00:34,512 --> 00:00:38,382
+Use it when submitting the thesis or paper, so the committee or the reviewer can
+
+14
+00:00:38,382 --> 00:00:38,672
+check.
+
+15
+00:00:39,172 --> 00:00:43,750
+Use it in class: the teacher sends the file, and the students redo the study step by
+
+16
+00:00:43,750 --> 00:00:44,022
+step.
+
+17
+00:00:44,522 --> 00:00:46,312
+But only if the data can be shown.
+
+18
+00:00:46,812 --> 00:00:48,162
+They go inside the file.
+
+19
+00:00:49,365 --> 00:00:50,965
+First, I am the author.
+
+20
+00:00:51,465 --> 00:00:54,045
+I open the simple reputation model and calculate.
+
+21
+00:00:54,545 --> 00:00:57,265
+Then I run bootstrapping, to know what is significant.
+
+22
+00:00:57,765 --> 00:01:00,335
+Done, my study has two calculations.
+
+23
+00:01:01,536 --> 00:01:03,946
+In Export, I choose Replication file.
+
+24
+00:01:04,446 --> 00:01:05,986
+Read this notice carefully.
+
+25
+00:01:06,486 --> 00:01:07,626
+The data go along.
+
+26
+00:01:08,126 --> 00:01:12,136
+Name, ID number, email: none of that can be in the columns.
+
+27
+00:01:12,636 --> 00:01:14,056
+I write who signs the study.
+
+28
+00:01:14,556 --> 00:01:16,506
+Down here are the calculations I did.
+
+29
+00:01:17,006 --> 00:01:18,616
+In each one, I can leave a note.
+
+30
+00:01:19,116 --> 00:01:22,206
+In this one, I ask to look at which path is not significant.
+
+31
+00:01:22,706 --> 00:01:23,786
+And I save the file.
+
+32
+00:01:24,987 --> 00:01:26,197
+Now I switch chairs.
+
+33
+00:01:26,697 --> 00:01:30,627
+I am another person, on another computer, and I received this file.
+
+34
+00:01:31,127 --> 00:01:32,597
+I click Import project.
+
+35
+00:01:33,097 --> 00:01:37,347
+The window tells whose study it is, and that it has 344 cases.
+
+36
+00:01:37,847 --> 00:01:40,087
+And it shows the two steps, still to do.
+
+37
+00:01:40,587 --> 00:01:43,367
+I can run everything at once, or follow step by step.
+
+38
+00:01:43,867 --> 00:01:45,187
+I will go step by step.
+
+39
+00:01:46,389 --> 00:01:50,109
+The first step is done: the model gave the same numbers as the author.
+
+40
+00:01:50,609 --> 00:01:51,559
+And here is her note.
+
+41
+00:01:52,059 --> 00:01:53,389
+I click Do the next one.
+
+42
+00:01:53,889 --> 00:01:59,368
+The window comes already filled in, with the same 10,000 draws and the same seed,
+
+43
+00:01:59,368 --> 00:01:59,639
+123.
+
+44
+00:02:00,139 --> 00:02:00,709
+Start.
+
+45
+00:02:01,910 --> 00:02:02,480
+Done.
+
+46
+00:02:02,980 --> 00:02:04,200
+I ask to see the check.
+
+47
+00:02:04,700 --> 00:02:09,570
+It compared 189 numbers in the model, and 503 in bootstrapping.
+
+48
+00:02:10,070 --> 00:02:11,370
+The largest difference?
+
+49
+00:02:11,970 --> 00:02:12,610
+0.
+
+50
+00:02:13,120 --> 00:02:14,600
+All the same as the author’s.
+
+51
+00:02:15,801 --> 00:02:17,161
+What if I change something?
+
+52
+00:02:17,761 --> 00:02:21,471
+I redo bootstrapping with another seed: 999.
+
+53
+00:02:21,971 --> 00:02:23,561
+The tool does not let it pass.
+
+54
+00:02:24,061 --> 00:02:25,981
+It warns that the options were changed.
+
+55
+00:02:26,481 --> 00:02:27,781
+That is not an error.
+
+56
+00:02:28,281 --> 00:02:32,431
+It is even a good test: with another seed, the conclusion should stay the same.
+
+57
+00:02:33,632 --> 00:02:38,052
+In See in the report, the check becomes a section, with the table ready to copy.
+
+58
+00:02:38,552 --> 00:02:41,212
+It is evidence that someone redid the calculations.
+
+59
+00:02:41,712 --> 00:02:44,772
+You can attach it to the review, or to the class assignment.
+
+60
+00:02:45,979 --> 00:02:48,809
+Equal numbers show that the calculation can be redone.
+
+61
+00:02:49,309 --> 00:02:51,919
+Nobody mistyped, nobody hid an option.
+
+62
+00:02:52,419 --> 00:02:53,799
+But the data are the same.
+
+63
+00:02:54,299 --> 00:02:58,219
+To know whether the conclusion holds for other people, you need to collect new data.
+
+64
+00:02:59,426 --> 00:03:01,426
+In the paper, say where the file is.
+
+65
+00:03:01,926 --> 00:03:05,786
+A public repository, with a permanent address, is ideal.
+
+66
+00:03:06,286 --> 00:03:07,716
+Say the version of the tool.
+
+67
+00:03:08,216 --> 00:03:10,576
+And the seeds, which are also in the file.
+
+68
+00:03:11,779 --> 00:03:15,089
+A serious mistake: publishing data that identify people.
+
+69
+00:03:15,589 --> 00:03:17,749
+Check column by column before saving.
+
+70
+00:03:18,249 --> 00:03:22,179
+Another: changing the data or the model and forgetting to save the file again.
+
+71
+00:03:23,385 --> 00:03:24,545
+Now it is your turn.
+
+72
+00:03:25,045 --> 00:03:29,395
+Pause the video and try it, with a study of yours or with the same example.
+
+73
+00:03:29,895 --> 00:03:34,322
+Save the file of a study of yours, open it on another computer and run everything at
+
+74
+00:03:34,322 --> 00:03:34,585
+once.
+
+75
+00:03:35,085 --> 00:03:36,845
+Do all the steps come out the same?
+
+76
+00:03:38,157 --> 00:03:38,917
+To remember.
+
+77
+00:03:39,427 --> 00:03:43,237
+Data, model, options and numbers go in a single file.
+
+78
+00:03:43,737 --> 00:03:47,677
+Whoever receives it redoes everything, and the tool compares each number.
+
+79
+00:03:48,177 --> 00:03:51,937
+And remember: a right calculation is not yet a right conclusion.

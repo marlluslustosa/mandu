@@ -80,15 +80,15 @@ Cada aula conta uma história do dia a dia, mostra o recurso em dois exemplos da
 | 60 | [Juntar muitos estudos em um resultado](60-meta-meta-analise.md) | [Bring many studies into one result](en/60-meta-meta-analysis.md) | `meta` | 4:14 | 3:47 |
 | 61 | [Preparar a entrega do trabalho](61-publish-preparar-a-entrega.md) | [Prepare the submission](en/61-publish-prepare-the-submission.md) | `publish` | 4:08 | 3:38 |
 | 62 | [Comparar versões do modelo](62-versions-comparar-versoes.md) | [Compare versions of the model](en/62-versions-compare-versions.md) | `versions` | 4:15 | 3:39 |
-| 63 | [Arrumar os dados](63-tidy-arrumar-os-dados.md) | [Tidy the data](en/63-tidy-clean-table.md) | `tidy` | 2:57 | |
-| 64 | [Achar respostas sem atenção](64-careless-respostas-sem-atencao.md) | [Find careless responding](en/64-careless-careless-responding.md) | `careless` | 4:05 | |
-| 65 | [Ver se as pessoas trocaram de resposta](65-change-trocaram-de-resposta.md) | [See whether people changed their answer](en/65-change-changed-their-answer.md) | `change` | 4:10 | |
-| 66 | [Ligar três ou mais categorias](66-loglinear-tres-ou-mais-categorias.md) | [Link three or more categories](en/66-loglinear-three-or-more-categories.md) | `loglinear` | 4:04 | |
-| 67 | [Agrupar casos parecidos](67-clusters-casos-parecidos.md) | [Group similar cases](en/67-clusters-similar-cases.md) | `clusters` | 4:29 | |
-| 68 | [Montar uma árvore de decisão](68-rules-arvore-de-decisao.md) | [Build a decision tree](en/68-rules-decision-tree.md) | `rules` | 4:22 | |
-| 69 | [Prever com uma rede neural](69-neural-rede-neural.md) | [Predict with a neural network](en/69-neural-neural-network.md) | `neural` | 4:09 | |
-| 70 | [Ver se outro modelo explicaria melhor](70-plausibility-outro-modelo-explicaria-melhor.md) | [See whether another model would explain better](en/70-plausibility-would-another-model-explain-better.md) | `plausibility` | 4:33 | |
-| 71 | [Refazer o estudo de outra pessoa](71-replica-refazer-um-estudo.md) | [Redo another person’s study](en/71-replica-redo-a-study.md) | `replica` | 3:56 | |
+| 63 | [Arrumar os dados](63-tidy-arrumar-os-dados.md) | [Tidy the data](en/63-tidy-clean-table.md) | `tidy` | 2:57 | 2:50 |
+| 64 | [Achar respostas sem atenção](64-careless-respostas-sem-atencao.md) | [Find careless responding](en/64-careless-careless-responding.md) | `careless` | 4:05 | 4:00 |
+| 65 | [Ver se as pessoas trocaram de resposta](65-change-trocaram-de-resposta.md) | [See whether people changed their answer](en/65-change-changed-their-answer.md) | `change` | 4:10 | 4:01 |
+| 66 | [Ligar três ou mais categorias](66-loglinear-tres-ou-mais-categorias.md) | [Link three or more categories](en/66-loglinear-three-or-more-categories.md) | `loglinear` | 4:04 | 4:01 |
+| 67 | [Agrupar casos parecidos](67-clusters-casos-parecidos.md) | [Group similar cases](en/67-clusters-similar-cases.md) | `clusters` | 4:29 | 4:18 |
+| 68 | [Montar uma árvore de decisão](68-rules-arvore-de-decisao.md) | [Build a decision tree](en/68-rules-decision-tree.md) | `rules` | 4:22 | 4:09 |
+| 69 | [Prever com uma rede neural](69-neural-rede-neural.md) | [Predict with a neural network](en/69-neural-neural-network.md) | `neural` | 4:09 | 4:08 |
+| 70 | [Ver se outro modelo explicaria melhor](70-plausibility-outro-modelo-explicaria-melhor.md) | [See whether another model would explain better](en/70-plausibility-would-another-model-explain-better.md) | `plausibility` | 4:33 | 4:23 |
+| 71 | [Refazer o estudo de outra pessoa](71-replica-refazer-um-estudo.md) | [Redo another person’s study](en/71-replica-redo-a-study.md) | `replica` | 3:56 | 3:53 |
 <!-- fim das aulas -->
 
 As falas, os cliques e os cartões de cada aula ficam em um arquivo só, `gravacao/aulas/NN-chave.mjs`, nos dois idiomas. Os `.md` são gerados a partir dele. O formato está em [gravacao/aulas/README.md](gravacao/aulas/README.md).

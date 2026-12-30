@@ -1,0 +1,315 @@
+1
+00:00:00,300 --> 00:00:05,003
+Imagine a table with 50 American states and four numbers for each one, almost all
+
+2
+00:00:05,003 --> 00:00:05,700
+about crime.
+
+3
+00:00:06,200 --> 00:00:09,580
+You want to put the similar ones together, like tidying a drawer.
+
+4
+00:00:10,080 --> 00:00:11,890
+Only nobody said what the groups are.
+
+5
+00:00:12,390 --> 00:00:15,270
+Cluster analysis does this tidying by the numbers.
+
+6
+00:00:16,471 --> 00:00:17,781
+Each dot is a case.
+
+7
+00:00:18,281 --> 00:00:20,721
+Similar numbers put the dots close to each other.
+
+8
+00:00:21,221 --> 00:00:24,951
+The calculation joins those who are close and separates those who are far.
+
+9
+00:00:25,451 --> 00:00:26,611
+There are two ways.
+
+10
+00:00:27,111 --> 00:00:31,511
+In k-means, you say how many groups you want, and each case goes to the nearest
+
+11
+00:00:31,511 --> 00:00:31,901
+center.
+
+12
+00:00:32,401 --> 00:00:36,800
+In the hierarchical way, each case starts alone, and the most similar ones keep
+
+13
+00:00:36,800 --> 00:00:38,971
+joining, until there is only one group.
+
+14
+00:00:40,172 --> 00:00:45,073
+Use it to describe people, companies, cities or countries, when the groups do not
+
+15
+00:00:45,073 --> 00:00:46,102
+exist beforehand.
+
+16
+00:00:46,602 --> 00:00:48,152
+The columns must be numbers.
+
+17
+00:00:48,652 --> 00:00:52,562
+Leave out those that say almost the same thing, or the subject counts twice.
+
+18
+00:00:53,072 --> 00:00:57,572
+If you want the chance of each person being of each type, use types of people, in
+
+19
+00:00:57,572 --> 00:00:58,072
+video 28.
+
+20
+00:00:59,272 --> 00:01:00,802
+I open the states example.
+
+21
+00:01:01,302 --> 00:01:03,172
+The data are from 1973.
+
+22
+00:01:03,672 --> 00:01:07,562
+The method is Ward’s, a hierarchical one that looks for compact groups.
+
+23
+00:01:08,072 --> 00:01:10,092
+I let the data say how many groups.
+
+24
+00:01:10,592 --> 00:01:13,962
+And, under More options, equal weight for all columns.
+
+25
+00:01:14,462 --> 00:01:17,642
+Without that, the one with the largest numbers rules alone.
+
+26
+00:01:18,142 --> 00:01:18,722
+Start.
+
+27
+00:01:20,267 --> 00:01:24,337
+Two groups came out: one with 31 states and another with 19.
+
+28
+00:01:24,837 --> 00:01:25,557
+Who are they?
+
+29
+00:01:26,157 --> 00:01:31,067
+In the first, murder arrests are 5.00 per 100 thousand people.
+
+30
+00:01:31,567 --> 00:01:33,717
+In the second, 12.33.
+
+31
+00:01:34,217 --> 00:01:39,197
+For assault, 116.48 against 259.32.
+
+32
+00:01:39,697 --> 00:01:40,737
+More than double.
+
+33
+00:01:41,237 --> 00:01:47,137
+The urban population hardly changes: 63.84% and 68.32%.
+
+34
+00:01:47,637 --> 00:01:51,017
+What separates the groups is crime, not the size of the cities.
+
+35
+00:01:52,226 --> 00:01:53,956
+This drawing is called a dendrogram.
+
+36
+00:01:54,456 --> 00:01:57,056
+It tells the story of the joins, from left to right.
+
+37
+00:01:57,556 --> 00:02:00,266
+Those that happen early join very similar cases.
+
+38
+00:02:00,766 --> 00:02:03,956
+The last ones, far to the right, join different groups.
+
+39
+00:02:04,456 --> 00:02:08,176
+A large jump before a join is a sign that there were two separate groups there.
+
+40
+00:02:09,379 --> 00:02:10,239
+And why two?
+
+41
+00:02:10,839 --> 00:02:11,849
+Because of the silhouette.
+
+42
+00:02:12,349 --> 00:02:15,900
+It compares the distance of each case to its own group with the distance to the
+
+43
+00:02:15,900 --> 00:02:16,709
+neighboring group.
+
+44
+00:02:17,209 --> 00:02:20,919
+With 2 groups, 0.405, the highest of all.
+
+45
+00:02:21,419 --> 00:02:24,649
+With 3, it falls to 0.310.
+
+46
+00:02:25,149 --> 00:02:28,119
+But 0.40 is still a weak separation.
+
+47
+00:02:28,619 --> 00:02:30,179
+The groups blend at the edges.
+
+48
+00:02:30,679 --> 00:02:33,659
+They are good for describing, not for stamping labels.
+
+49
+00:02:34,862 --> 00:02:39,142
+Second example: 342 penguins and four body measurements.
+
+50
+00:02:39,642 --> 00:02:43,812
+I used k-means and asked for 3 groups, because I know there are three species.
+
+51
+00:02:44,312 --> 00:02:50,262
+The tool did it, but warned: with 2 groups, the separation would be greater, 0.53.
+
+52
+00:02:50,762 --> 00:02:51,862
+Look at group 2.
+
+53
+00:02:52,362 --> 00:02:55,932
+They weigh 5076.02 grams on average.
+
+54
+00:02:56,432 --> 00:02:58,532
+The others, less than 4 thousand.
+
+55
+00:02:59,032 --> 00:03:01,802
+These are the big ones, and the other two are more alike.
+
+56
+00:03:02,302 --> 00:03:03,242
+Who decides?
+
+57
+00:03:03,842 --> 00:03:06,122
+You, with the number and the theory in hand.
+
+58
+00:03:06,622 --> 00:03:08,752
+And you explain in the text why you chose.
+
+59
+00:03:09,965 --> 00:03:11,025
+Now, the trap.
+
+60
+00:03:11,525 --> 00:03:15,315
+Many people build the groups and then test whether they differ on the same columns.
+
+61
+00:03:15,815 --> 00:03:16,815
+Of course they do.
+
+62
+00:03:17,315 --> 00:03:18,385
+They were built for that.
+
+63
+00:03:18,885 --> 00:03:22,935
+It is like splitting people by height and celebrating that one group is taller.
+
+64
+00:03:23,435 --> 00:03:27,335
+Compare the groups on another column, one that did not enter the calculation.
+
+65
+00:03:28,548 --> 00:03:32,608
+In the paper, say the method, the columns used and whether they had the same weight.
+
+66
+00:03:33,108 --> 00:03:35,688
+Say how you chose how many groups, with the silhouette.
+
+67
+00:03:36,188 --> 00:03:38,278
+And show the size and profile of each one.
+
+68
+00:03:39,481 --> 00:03:43,811
+A common mistake: thinking the groups exist because the calculation gave them.
+
+69
+00:03:44,311 --> 00:03:45,611
+It always gives some group.
+
+70
+00:03:46,111 --> 00:03:49,651
+Another: using codes, such as 1 for north and 2 for south.
+
+71
+00:03:50,151 --> 00:03:52,421
+The distance between codes means nothing.
+
+72
+00:03:53,629 --> 00:03:54,789
+Now it is your turn.
+
+73
+00:03:55,289 --> 00:03:58,239
+Pause the video and try it, with the same example.
+
+74
+00:03:58,739 --> 00:04:02,319
+In the states example, change Ward’s method to k-means.
+
+75
+00:04:02,819 --> 00:04:05,719
+Do the groups still have 31 and 19 states?
+
+76
+00:04:07,030 --> 00:04:07,790
+To remember.
+
+77
+00:04:08,290 --> 00:04:10,770
+Clustering joins cases with similar numbers.
+
+78
+00:04:11,270 --> 00:04:13,400
+The silhouette tells whether the groups are clear.
+
+79
+00:04:13,900 --> 00:04:16,730
+And, to compare the groups, use another column.

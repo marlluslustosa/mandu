@@ -1,0 +1,323 @@
+1
+00:00:00,300 --> 00:00:01,980
+A detective finds a suspect.
+
+2
+00:00:02,480 --> 00:00:03,600
+All the clues match.
+
+3
+00:00:04,100 --> 00:00:05,030
+Case closed?
+
+4
+00:00:05,630 --> 00:00:06,210
+Hold on.
+
+5
+00:00:06,710 --> 00:00:08,980
+What if the same clues also match the brother?
+
+6
+00:00:09,580 --> 00:00:11,070
+It is the same with models.
+
+7
+00:00:11,570 --> 00:00:13,650
+Yours fits well, and you celebrate.
+
+8
+00:00:14,150 --> 00:00:17,980
+But nobody asked whether another one, almost the same, fits better.
+
+9
+00:00:19,181 --> 00:00:21,671
+The tool takes your drawing and creates the neighbors.
+
+10
+00:00:22,171 --> 00:00:23,411
+One without this arrow.
+
+11
+00:00:23,911 --> 00:00:25,381
+Another with one more arrow.
+
+12
+00:00:25,881 --> 00:00:28,331
+And so on, always one change at a time.
+
+13
+00:00:28,831 --> 00:00:33,095
+Then it calculates all of them with the same data and splits 100% of probability
+
+14
+00:00:33,095 --> 00:00:33,681
+among them.
+
+15
+00:00:34,181 --> 00:00:36,701
+The one that fits well with few arrows gets more.
+
+16
+00:00:37,201 --> 00:00:38,951
+A spare arrow costs points.
+
+17
+00:00:40,152 --> 00:00:42,182
+Use it after the fit of your model is good.
+
+18
+00:00:42,682 --> 00:00:44,092
+It is the next question.
+
+19
+00:00:44,592 --> 00:00:48,392
+And when theory leaves some arrow in doubt, or what a question measures.
+
+20
+00:00:48,892 --> 00:00:54,972
+Note: the calculation uses the covariance model, the one in video 43, not PLS.
+
+21
+00:00:56,173 --> 00:00:59,863
+This example repeats the guide of the package that calculates this in R.
+
+22
+00:01:00,363 --> 00:01:04,383
+A cause acts on the outcome through two steps in between, and also directly.
+
+23
+00:01:04,893 --> 00:01:07,603
+I will compare the whole drawing, with the arrows.
+
+24
+00:01:08,103 --> 00:01:11,333
+And I say the probability that would satisfy me: 80%.
+
+25
+00:01:11,843 --> 00:01:12,413
+Start.
+
+26
+00:01:13,837 --> 00:01:15,547
+There were 7 models in the race.
+
+27
+00:01:16,047 --> 00:01:18,987
+Mine came first, with 32.3%.
+
+28
+00:01:19,487 --> 00:01:23,517
+But look at the second, without the direct arrow: 32.0%.
+
+29
+00:01:24,017 --> 00:01:24,937
+It is a tie.
+
+30
+00:01:25,437 --> 00:01:29,527
+In other words, these data cannot tell whether the direct effect exists.
+
+31
+00:01:30,027 --> 00:01:32,507
+If I showed only my model, nobody would know that.
+
+32
+00:01:33,711 --> 00:01:38,631
+The probability comes from BIC, a score that rewards fit and charges per arrow.
+
+33
+00:01:39,131 --> 00:01:42,671
+My model is the zero, and here is how far above each neighbor is.
+
+34
+00:01:43,171 --> 00:01:48,331
+The last one, without the arrow from the second step to the outcome, is 9.0 above.
+
+35
+00:01:48,831 --> 00:01:52,061
+That arrow is needed: it only has 0.4%.
+
+36
+00:01:52,561 --> 00:01:55,881
+To read the difference: up to 2, the evidence is weak.
+
+37
+00:01:56,381 --> 00:01:58,131
+From 6 to 10, strong.
+
+38
+00:01:58,631 --> 00:02:00,521
+Above 10, very strong.
+
+39
+00:02:01,727 --> 00:02:06,547
+This calculation assumes that, before the data, all the models had the same chance.
+
+40
+00:02:07,047 --> 00:02:08,057
+But you have a theory.
+
+41
+00:02:08,557 --> 00:02:11,227
+So the tool asks the question the other way around.
+
+42
+00:02:11,727 --> 00:02:17,687
+To reach 80%, I would already need 58.3% confidence in the model, before the data.
+
+43
+00:02:18,187 --> 00:02:20,107
+Do earlier studies justify that?
+
+44
+00:02:20,707 --> 00:02:22,277
+If so, argue for it.
+
+45
+00:02:22,777 --> 00:02:24,737
+If not, say that there is still doubt.
+
+46
+00:02:25,944 --> 00:02:31,431
+Second example, from the article that presented the method: 145 pupils, thirteen
+
+47
+00:02:31,431 --> 00:02:33,214
+tests and three abilities.
+
+48
+00:02:33,714 --> 00:02:36,084
+Now I compare only what each test measures.
+
+49
+00:02:36,584 --> 00:02:39,644
+The CFI of the model is 0.936.
+
+50
+00:02:40,144 --> 00:02:42,184
+Many people would accept it and move on.
+
+51
+00:02:42,684 --> 00:02:47,194
+Only it came 5th out of 30, with less than 0.1% of probability.
+
+52
+00:02:47,694 --> 00:02:50,124
+The first one has 65.5%.
+
+53
+00:02:50,624 --> 00:02:54,844
+In it, the spatial ability also measures the straight and curved letters test.
+
+54
+00:02:56,052 --> 00:02:57,982
+So do I swap my model for the winner?
+
+55
+00:02:58,582 --> 00:02:59,162
+Hold on.
+
+56
+00:02:59,662 --> 00:03:00,732
+First, theory.
+
+57
+00:03:01,232 --> 00:03:04,192
+Telling straight letters from curved ones takes looking at the shape.
+
+58
+00:03:04,692 --> 00:03:06,442
+It makes sense that it is spatial.
+
+59
+00:03:06,942 --> 00:03:09,812
+Even so, this idea was born from these data.
+
+60
+00:03:10,312 --> 00:03:13,672
+It becomes a new hypothesis, to test in another sample.
+
+61
+00:03:14,172 --> 00:03:18,272
+Changing the drawing only because the list says so fits the model to this sample,
+
+62
+00:03:18,272 --> 00:03:19,132
+not to the world.
+
+63
+00:03:20,334 --> 00:03:22,914
+A high probability does not mean a true model.
+
+64
+00:03:23,414 --> 00:03:25,394
+It only compares the models on the list.
+
+65
+00:03:25,894 --> 00:03:29,184
+If the world works in a very different way, no neighbor will show it.
+
+66
+00:03:29,684 --> 00:03:31,274
+The neighbors live on the same street.
+
+67
+00:03:32,477 --> 00:03:36,227
+In the paper, say how many models were compared and where yours ranked.
+
+68
+00:03:36,727 --> 00:03:39,857
+Give the probability of yours and that of the main competitor.
+
+69
+00:03:40,357 --> 00:03:44,267
+And explain, by theory, why you kept it or why you changed it.
+
+70
+00:03:45,472 --> 00:03:49,582
+A common mistake: stopping at a good fit, as if it proved the model.
+
+71
+00:03:50,082 --> 00:03:54,230
+Another, a serious one: swapping for the winner and writing as if it had been the
+
+72
+00:03:54,230 --> 00:03:55,562
+hypothesis from the start.
+
+73
+00:03:56,769 --> 00:03:57,929
+Now it is your turn.
+
+74
+00:03:58,429 --> 00:04:01,379
+Pause the video and try it, with the same example.
+
+75
+00:04:01,879 --> 00:04:05,409
+In the chain example, change the desired probability to 60.
+
+76
+00:04:05,909 --> 00:04:08,479
+How much prior confidence does it ask for now?
+
+77
+00:04:09,789 --> 00:04:10,549
+To remember.
+
+78
+00:04:11,049 --> 00:04:13,909
+A good fit is not enough: compare with the neighbors.
+
+79
+00:04:14,409 --> 00:04:16,299
+A tie is also information.
+
+80
+00:04:16,799 --> 00:04:17,889
+Tell it in the text.
+
+81
+00:04:18,389 --> 00:04:21,899
+And what decides whether the model changes is theory, not the list.

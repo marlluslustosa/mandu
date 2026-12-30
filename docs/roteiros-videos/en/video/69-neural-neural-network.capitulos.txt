@@ -1,0 +1,14 @@
+0:00 Does artificial intelligence always win?
+0:19 What the network is
+0:38 Learning or memorizing
+0:57 When to use it
+1:10 Open the example
+1:35 Who won?
+1:57 See it memorizing
+2:14 Where it is wrong
+2:32 What weighed in the prediction
+2:56 A tie
+3:15 How to report it
+3:30 Common mistakes
+3:43 Now it is your turn
+3:56 Summary

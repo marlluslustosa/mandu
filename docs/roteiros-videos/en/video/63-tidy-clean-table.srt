@@ -1,0 +1,239 @@
+1
+00:00:00,300 --> 00:00:02,050
+Did your spreadsheet arrive messy?
+
+2
+00:00:02,650 --> 00:00:04,610
+Relax, it happens to everyone.
+
+3
+00:00:05,110 --> 00:00:09,619
+Today I will show how to tidy it all with a few clicks, with no formulas and without
+
+4
+00:00:09,619 --> 00:00:10,370
+leaving Mandu.
+
+5
+00:00:11,571 --> 00:00:14,921
+This is a made-up survey, with 120 answers.
+
+6
+00:00:15,421 --> 00:00:16,641
+Look at the problems.
+
+7
+00:00:17,141 --> 00:00:18,921
+There is a title above the table.
+
+8
+00:00:19,421 --> 00:00:23,461
+Age came with the word anos, years, and someone wrote nineteen in full.
+
+9
+00:00:23,961 --> 00:00:26,601
+And there are typos, in the course and in the answer.
+
+10
+00:00:27,801 --> 00:00:30,791
+Use it with the spreadsheet from your form, just as it came.
+
+11
+00:00:31,291 --> 00:00:32,881
+And feel free to try things.
+
+12
+00:00:33,381 --> 00:00:35,281
+The original file does not change.
+
+13
+00:00:36,482 --> 00:00:38,892
+I click Use my data, and choose the file.
+
+14
+00:00:39,392 --> 00:00:41,922
+The tool read everything and already left the title out.
+
+15
+00:00:42,422 --> 00:00:44,762
+On the left, it sets apart what needs you.
+
+16
+00:00:45,262 --> 00:00:46,932
+There are only 4 decisions.
+
+17
+00:00:48,132 --> 00:00:52,384
+It noticed that three questions use the same scale, from strongly disagree to
+
+18
+00:00:52,384 --> 00:00:53,212
+strongly agree.
+
+19
+00:00:53,712 --> 00:00:56,542
+Each answer already got its number, from 1 to 5.
+
+20
+00:00:57,042 --> 00:00:58,352
+You only check the order.
+
+21
+00:00:58,852 --> 00:01:00,612
+This yellow notice is the first doubt.
+
+22
+00:01:01,112 --> 00:01:03,442
+Someone got one letter wrong in partly agree.
+
+23
+00:01:03,942 --> 00:01:06,672
+One click, and the answer goes to the right place.
+
+24
+00:01:07,876 --> 00:01:10,126
+Many people ask if they can remove the middle point.
+
+25
+00:01:10,626 --> 00:01:12,826
+You can, but look at the cost first.
+
+26
+00:01:13,326 --> 00:01:16,856
+Here, 100 of the 360 answers would become blank.
+
+27
+00:01:17,356 --> 00:01:18,916
+That is 28%.
+
+28
+00:01:19,416 --> 00:01:20,136
+It is a lot.
+
+29
+00:01:20,636 --> 00:01:22,566
+Staying in the middle is also an opinion.
+
+30
+00:01:23,066 --> 00:01:24,076
+So I keep the point.
+
+31
+00:01:25,287 --> 00:01:26,287
+Next decision.
+
+32
+00:01:26,787 --> 00:01:29,587
+Age already lost the word anos and became a number.
+
+33
+00:01:30,087 --> 00:01:32,377
+Only the person who wrote nineteen was missing.
+
+34
+00:01:32,877 --> 00:01:35,517
+The tool suggests 19, and I confirm.
+
+35
+00:01:36,716 --> 00:01:37,936
+Now, the course.
+
+36
+00:01:38,436 --> 00:01:41,576
+Direito, law, appeared written in two ways.
+
+37
+00:01:42,076 --> 00:01:44,696
+Left alone, they would be two different groups.
+
+38
+00:01:45,196 --> 00:01:47,636
+I click Direito, and the two become one.
+
+39
+00:01:48,836 --> 00:01:51,336
+Last, the same e-mail answered twice.
+
+40
+00:01:51,836 --> 00:01:53,716
+One person cannot count as two.
+
+41
+00:01:54,216 --> 00:01:56,636
+I choose to use only the first answer of each one.
+
+42
+00:01:57,837 --> 00:01:59,477
+Done, no doubt is left.
+
+43
+00:01:59,977 --> 00:02:01,537
+Here I see how the table will look.
+
+44
+00:02:02,037 --> 00:02:03,017
+I click Import.
+
+45
+00:02:03,517 --> 00:02:06,497
+The questions came in as numbers, ready to calculate.
+
+46
+00:02:06,997 --> 00:02:10,397
+The e-mail was left out on its own, because it is personal data.
+
+47
+00:02:10,897 --> 00:02:12,207
+No analysis needs it.
+
+48
+00:02:13,409 --> 00:02:16,429
+And everything you decided is written down in Preparation done.
+
+49
+00:02:16,929 --> 00:02:19,739
+When you write the method section, just look at this list.
+
+50
+00:02:20,943 --> 00:02:22,253
+Two common mistakes.
+
+51
+00:02:22,753 --> 00:02:25,623
+The first is removing the middle point just to force a side.
+
+52
+00:02:26,123 --> 00:02:29,193
+The second is tidying the data and not telling it in the paper.
+
+53
+00:02:30,397 --> 00:02:31,557
+Now it is your turn.
+
+54
+00:02:32,057 --> 00:02:34,947
+Pause the video and try it, with your own spreadsheet.
+
+55
+00:02:35,447 --> 00:02:37,027
+Look at the list of what needs you.
+
+56
+00:02:37,527 --> 00:02:39,077
+How many decisions appeared?
+
+57
+00:02:40,385 --> 00:02:41,145
+To remember.
+
+58
+00:02:41,645 --> 00:02:43,135
+Look first at what needs you.
+
+59
+00:02:43,635 --> 00:02:45,935
+In doubt, read the notice before clicking.
+
+60
+00:02:46,435 --> 00:02:49,275
+And do not worry, because everything can be undone.

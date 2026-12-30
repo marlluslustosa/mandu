@@ -1,0 +1,319 @@
+1
+00:00:00,300 --> 00:00:02,990
+A survey asks whether people approve of the government.
+
+2
+00:00:03,490 --> 00:00:05,210
+59% say yes.
+
+3
+00:00:05,710 --> 00:00:08,460
+Six months later, the same people answer again.
+
+4
+00:00:08,960 --> 00:00:10,630
+Now it is 55%.
+
+5
+00:00:11,130 --> 00:00:14,600
+Did support really fall, or is this just the usual swing?
+
+6
+00:00:15,900 --> 00:00:19,030
+Those who approved and still approve say nothing about change.
+
+7
+00:00:19,530 --> 00:00:21,730
+Nor do those who disapproved and still do.
+
+8
+00:00:22,230 --> 00:00:23,920
+The story is in those who switched.
+
+9
+00:00:24,420 --> 00:00:27,390
+Some went from yes to no, others from no to yes.
+
+10
+00:00:27,890 --> 00:00:32,090
+If nothing really changed, the switches in the two directions would be similar, like
+
+11
+00:00:32,090 --> 00:00:32,890
+heads and tails.
+
+12
+00:00:33,390 --> 00:00:35,330
+That is what McNemar’s test checks.
+
+13
+00:00:36,531 --> 00:00:40,651
+Use it when the same people answered twice, such as before and after a course.
+
+14
+00:00:41,161 --> 00:00:45,401
+And when the answer is a category: yes or no, approve or disapprove.
+
+15
+00:00:45,901 --> 00:00:49,171
+If they are different people in each survey, use the crosstab.
+
+16
+00:00:49,671 --> 00:00:52,061
+If the answer is a score, repeated measures.
+
+17
+00:00:53,261 --> 00:00:55,321
+I open the government approval example.
+
+18
+00:00:55,821 --> 00:00:59,021
+There are 1,600 people, one per row.
+
+19
+00:00:59,521 --> 00:01:01,061
+There are only two choices.
+
+20
+00:01:01,561 --> 00:01:02,551
+The first answer.
+
+21
+00:01:03,051 --> 00:01:05,801
+And the second, with the same options as the first.
+
+22
+00:01:06,301 --> 00:01:06,881
+Start.
+
+23
+00:01:08,298 --> 00:01:12,428
+In the table, the rows are the first survey, and the columns, the second.
+
+24
+00:01:12,928 --> 00:01:16,098
+794 people approved and still approve.
+
+25
+00:01:16,598 --> 00:01:19,788
+And 570 people disapproved and still disapprove.
+
+26
+00:01:20,288 --> 00:01:21,678
+These stay out of the test.
+
+27
+00:01:22,178 --> 00:01:23,688
+Now, those who switched.
+
+28
+00:01:24,188 --> 00:01:28,448
+150 stopped approving, and only 86 started to approve.
+
+29
+00:01:29,651 --> 00:01:32,161
+There are 236 switches in total.
+
+30
+00:01:32,661 --> 00:01:35,931
+If it were luck, there would be about 118 each way.
+
+31
+00:01:36,431 --> 00:01:38,691
+It was 150 against 86.
+
+32
+00:01:39,191 --> 00:01:43,041
+McNemar’s chi-square measures that distance: 17.36.
+
+33
+00:01:43,541 --> 00:01:46,251
+The p-value is below 0.001.
+
+34
+00:01:46,751 --> 00:01:48,901
+The fall is larger than chance would explain.
+
+35
+00:01:49,401 --> 00:01:53,101
+When there are fewer than 25 switches, look at the exact test row.
+
+36
+00:01:53,601 --> 00:01:55,651
+It does not depend on a large sample.
+
+37
+00:01:56,853 --> 00:01:59,573
+Being larger than chance does not mean being large.
+
+38
+00:02:00,073 --> 00:02:04,213
+Approval went from 59.0% to 55.0%.
+
+39
+00:02:04,713 --> 00:02:06,893
+That is 4.0 points less.
+
+40
+00:02:07,393 --> 00:02:12,663
+With 95% confidence, the fall is between 2.1 and 5.9 points.
+
+41
+00:02:13,163 --> 00:02:16,253
+And the ratio between the switches is 0.57.
+
+42
+00:02:16,753 --> 00:02:21,103
+For every 100 people who stopped approving, about 57 started to approve.
+
+43
+00:02:22,309 --> 00:02:23,449
+Second example.
+
+44
+00:02:23,949 --> 00:02:25,279
+The bus left without you.
+
+45
+00:02:25,779 --> 00:02:27,069
+Do you feel like cursing?
+
+46
+00:02:27,669 --> 00:02:29,099
+And do you actually curse?
+
+47
+00:02:29,699 --> 00:02:34,209
+71.2% feel like it, and 71.2% curse.
+
+48
+00:02:34,719 --> 00:02:35,879
+Exactly the same.
+
+49
+00:02:36,379 --> 00:02:38,059
+So those who want to, do it?
+
+50
+00:02:38,659 --> 00:02:39,159
+No.
+
+51
+00:02:39,659 --> 00:02:40,769
+Look at the switches.
+
+52
+00:02:41,269 --> 00:02:43,429
+49 people feel like it and hold back.
+
+53
+00:02:43,929 --> 00:02:46,579
+And 49 curse without having said they wanted to.
+
+54
+00:02:47,079 --> 00:02:48,259
+The switches cancel out.
+
+55
+00:02:48,759 --> 00:02:51,569
+The total stayed still, but many people changed.
+
+56
+00:02:52,069 --> 00:02:54,109
+That is why you should always show the table.
+
+57
+00:02:55,312 --> 00:02:56,382
+Back to the government.
+
+58
+00:02:56,882 --> 00:02:58,602
+The test shows that support fell.
+
+59
+00:02:59,102 --> 00:03:00,372
+It does not say why.
+
+60
+00:03:00,882 --> 00:03:02,472
+A lot happens in six months.
+
+61
+00:03:02,972 --> 00:03:06,202
+Without a comparison group, there is no way to point to the cause.
+
+62
+00:03:06,702 --> 00:03:08,902
+The same goes for your course or your training.
+
+63
+00:03:09,402 --> 00:03:11,732
+Those who improved might have improved anyway.
+
+64
+00:03:12,935 --> 00:03:15,445
+In the paper, show the table with the four counts.
+
+65
+00:03:15,945 --> 00:03:18,395
+Give McNemar’s chi-square and the p-value.
+
+66
+00:03:18,895 --> 00:03:21,055
+With few switches, the exact one.
+
+67
+00:03:21,555 --> 00:03:24,205
+And the difference in points, with the confidence interval.
+
+68
+00:03:25,409 --> 00:03:29,860
+A common mistake: using the ordinary chi-square, as if they were two different
+
+69
+00:03:29,860 --> 00:03:30,259
+groups.
+
+70
+00:03:30,759 --> 00:03:32,079
+They are the same people.
+
+71
+00:03:32,579 --> 00:03:36,339
+Another: comparing only the two percentages and missing those who switched.
+
+72
+00:03:37,544 --> 00:03:38,704
+Now it is your turn.
+
+73
+00:03:39,204 --> 00:03:42,154
+Pause the video and try it, with the same example.
+
+74
+00:03:42,654 --> 00:03:47,154
+In the aggression example, compare wanting to shout with actually shouting, at the
+
+75
+00:03:47,154 --> 00:03:47,374
+bus.
+
+76
+00:03:47,874 --> 00:03:49,314
+Do the switches cancel out?
+
+77
+00:03:50,616 --> 00:03:51,376
+To remember.
+
+78
+00:03:51,876 --> 00:03:54,736
+McNemar is for the same people, with two answers.
+
+79
+00:03:55,236 --> 00:03:56,546
+Only the switches count.
+
+80
+00:03:57,046 --> 00:03:59,826
+And showing that it changed is not showing why it changed.

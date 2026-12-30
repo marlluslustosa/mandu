@@ -1,0 +1,287 @@
+1
+00:00:00,300 --> 00:00:04,565
+Among teenagers, those who have drunk alcohol have often smoked cigarettes and
+
+2
+00:00:04,565 --> 00:00:05,330
+marijuana too.
+
+3
+00:00:05,830 --> 00:00:08,240
+But is alcohol directly linked to marijuana?
+
+4
+00:00:08,840 --> 00:00:11,440
+Or do the two only go together because of cigarettes?
+
+5
+00:00:12,040 --> 00:00:15,660
+With three columns at once, the ordinary crosstab cannot answer.
+
+6
+00:00:16,861 --> 00:00:18,391
+Think of the children in a school.
+
+7
+00:00:18,891 --> 00:00:20,491
+Those with bigger feet read better.
+
+8
+00:00:20,991 --> 00:00:22,011
+Strange, right?
+
+9
+00:00:22,611 --> 00:00:23,411
+It is age.
+
+10
+00:00:23,911 --> 00:00:26,211
+The older ones have bigger feet and read better.
+
+11
+00:00:26,711 --> 00:00:29,621
+Among children of the same age, the link vanishes.
+
+12
+00:00:30,121 --> 00:00:32,621
+The log-linear model does this with categories.
+
+13
+00:00:33,121 --> 00:00:36,261
+It tests each pair, discounting the other columns.
+
+14
+00:00:37,462 --> 00:00:41,252
+Use it with three or more columns of categories, with few answers each.
+
+15
+00:00:41,752 --> 00:00:43,432
+And when none of them is the outcome.
+
+16
+00:00:43,932 --> 00:00:45,832
+You want to understand how they all link.
+
+17
+00:00:46,332 --> 00:00:48,582
+With two columns, the crosstab is enough.
+
+18
+00:00:49,082 --> 00:00:51,272
+To predict one of them, use regression.
+
+19
+00:00:52,472 --> 00:00:58,382
+The example has 2,276 students at the end of high school, from a table published by
+
+20
+00:00:58,382 --> 00:00:58,952
+Agresti.
+
+21
+00:00:59,452 --> 00:01:01,712
+There are three columns, all yes or no.
+
+22
+00:01:02,212 --> 00:01:04,562
+Under More options, I let the data say.
+
+23
+00:01:05,062 --> 00:01:08,272
+The tool starts with all the links and removes the ones that are not needed.
+
+24
+00:01:08,772 --> 00:01:09,342
+Start.
+
+25
+00:01:10,733 --> 00:01:12,443
+The three links in pairs remained.
+
+26
+00:01:12,943 --> 00:01:17,544
+So the answer is yes: alcohol is linked to marijuana, even when cigarettes are
+
+27
+00:01:17,544 --> 00:01:18,193
+discounted.
+
+28
+00:01:18,693 --> 00:01:21,763
+This column says how much the model gets worse without each link.
+
+29
+00:01:22,263 --> 00:01:26,483
+Without the alcohol and marijuana one, it gets worse by 91.64.
+
+30
+00:01:26,983 --> 00:01:31,093
+Without the cigarettes and marijuana one, 497.00.
+
+31
+00:01:31,593 --> 00:01:33,003
+It is the one most needed.
+
+32
+00:01:33,503 --> 00:01:36,513
+And the p-values are all below 0.001.
+
+33
+00:01:37,714 --> 00:01:39,714
+The size comes as the odds ratio.
+
+34
+00:01:40,214 --> 00:01:43,394
+Between alcohol and marijuana, 19.81.
+
+35
+00:01:43,894 --> 00:01:45,034
+Read it like this.
+
+36
+00:01:45,534 --> 00:01:48,294
+Compare two students with the same answer about cigarettes.
+
+37
+00:01:48,794 --> 00:01:52,654
+The odds of marijuana are almost 20 times higher in the one who has drunk.
+
+38
+00:01:53,154 --> 00:01:56,564
+Odds, here, means how many used it for each one who did not.
+
+39
+00:01:57,064 --> 00:01:58,484
+It is not the percentage.
+
+40
+00:01:58,984 --> 00:02:03,304
+Between alcohol and cigarettes, the link is smaller: 7.80.
+
+41
+00:02:04,509 --> 00:02:05,789
+Now, a trap.
+
+42
+00:02:06,289 --> 00:02:10,409
+In this table, a high p-value is good: 0.541.
+
+43
+00:02:10,909 --> 00:02:13,259
+It asks whether the model gets the counts wrong.
+
+44
+00:02:13,759 --> 00:02:15,689
+High means there is no sign of error.
+
+45
+00:02:16,189 --> 00:02:21,069
+And read the warning: 25% of the combinations expect fewer than 5 cases.
+
+46
+00:02:21,569 --> 00:02:25,089
+Hardly anyone smoked marijuana without drinking or smoking cigarettes.
+
+47
+00:02:25,589 --> 00:02:27,609
+The p-values become less precise.
+
+48
+00:02:28,818 --> 00:02:33,138
+Second example, the Titanic: class, sex and who survived.
+
+49
+00:02:33,638 --> 00:02:36,008
+Here a link of the three columns together showed up.
+
+50
+00:02:36,508 --> 00:02:40,388
+It means that being a woman helped, but not in the same way in every class.
+
+51
+00:02:40,888 --> 00:02:47,318
+Removing it makes the model worse by 47.17, and the p-value is below 0.001.
+
+52
+00:02:48,522 --> 00:02:49,952
+This fold has the counts.
+
+53
+00:02:50,452 --> 00:02:54,852
+In 1st class, 139 women were saved, and only 5 died.
+
+54
+00:02:55,352 --> 00:02:59,252
+In 3rd class, 106 were saved and 110 died.
+
+55
+00:02:59,752 --> 00:03:00,512
+Half and half.
+
+56
+00:03:01,012 --> 00:03:04,932
+So you cannot give a single number for the link between sex and survival.
+
+57
+00:03:05,432 --> 00:03:07,352
+You have to tell it class by class.
+
+58
+00:03:08,574 --> 00:03:12,594
+In the paper, say which links remained in the final model, and how you got there.
+
+59
+00:03:13,094 --> 00:03:17,234
+Give the fit: the G², the degrees of freedom and the p-value.
+
+60
+00:03:17,734 --> 00:03:20,734
+And the odds ratios of each pair, which give the size.
+
+61
+00:03:21,939 --> 00:03:25,309
+A common mistake: saying that drinking leads to marijuana.
+
+62
+00:03:25,809 --> 00:03:28,959
+The model shows that they go together, not which came first.
+
+63
+00:03:29,459 --> 00:03:31,519
+Another: using too many columns.
+
+64
+00:03:32,019 --> 00:03:35,009
+The combinations multiply, and many end up empty.
+
+65
+00:03:36,215 --> 00:03:37,375
+Now it is your turn.
+
+66
+00:03:37,875 --> 00:03:40,825
+Pause the video and try it, with the same example.
+
+67
+00:03:41,325 --> 00:03:44,555
+In the students example, ask for the model with no links.
+
+68
+00:03:45,055 --> 00:03:46,345
+Is the fit still good?
+
+69
+00:03:47,654 --> 00:03:48,414
+To remember.
+
+70
+00:03:48,914 --> 00:03:52,764
+The log-linear model shows each pair, discounting the other columns.
+
+71
+00:03:53,264 --> 00:03:55,504
+In the fit, a high p-value is good.
+
+72
+00:03:56,004 --> 00:03:59,744
+And, with a link of three columns, do not read the pairs on their own.

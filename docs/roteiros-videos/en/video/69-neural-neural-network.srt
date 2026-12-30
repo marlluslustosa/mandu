@@ -1,0 +1,311 @@
+1
+00:00:00,300 --> 00:00:03,580
+Neural networks are the basis of today’s artificial intelligence.
+
+2
+00:00:04,080 --> 00:00:06,770
+So they must predict better than good old regression, right?
+
+3
+00:00:07,370 --> 00:00:08,280
+Not always.
+
+4
+00:00:08,780 --> 00:00:11,710
+With the data of an ordinary study, it often ties.
+
+5
+00:00:12,210 --> 00:00:13,830
+Sometimes, it loses.
+
+6
+00:00:14,330 --> 00:00:16,330
+The honest way is to make the two compete.
+
+7
+00:00:16,830 --> 00:00:18,330
+That is what we are going to do.
+
+8
+00:00:19,531 --> 00:00:23,961
+On the left, what you know about each person: age, weight, an exam.
+
+9
+00:00:24,461 --> 00:00:26,071
+In the middle, the neurons.
+
+10
+00:00:26,571 --> 00:00:30,891
+Each one mixes the inputs in its own way, and learns curves and combinations.
+
+11
+00:00:31,391 --> 00:00:32,911
+On the right, the prediction.
+
+12
+00:00:33,411 --> 00:00:37,731
+The network trains by adjusting the weights of each wire, until it makes few errors.
+
+13
+00:00:38,933 --> 00:00:40,203
+But there is a danger.
+
+14
+00:00:40,703 --> 00:00:43,863
+Think of the student who memorized the answers of the exercise list.
+
+15
+00:00:44,363 --> 00:00:46,293
+On the list, they get full marks.
+
+16
+00:00:46,793 --> 00:00:49,773
+In the exam, with new questions, they do badly.
+
+17
+00:00:50,273 --> 00:00:51,643
+The network does the same.
+
+18
+00:00:52,143 --> 00:00:56,683
+That is why, here, it is always assessed on cases it did not see in training.
+
+19
+00:00:57,883 --> 00:01:00,833
+Use it when what matters is predicting, not explaining.
+
+20
+00:01:01,333 --> 00:01:02,663
+And with many cases.
+
+21
+00:01:03,163 --> 00:01:05,253
+The network has many weights to adjust.
+
+22
+00:01:05,753 --> 00:01:09,203
+To test hypotheses, use regression or PLS-SEM.
+
+23
+00:01:10,403 --> 00:01:12,773
+The example has 532 women.
+
+24
+00:01:13,273 --> 00:01:17,053
+We want to predict who has diabetes from seven simple pieces of information.
+
+25
+00:01:17,553 --> 00:01:21,023
+Under More options, the network has 5 neurons in the middle.
+
+26
+00:01:21,523 --> 00:01:23,263
+It is small, on purpose.
+
+27
+00:01:23,763 --> 00:01:25,303
+The weight penalty is the brake.
+
+28
+00:01:25,803 --> 00:01:27,723
+It keeps the network from memorizing.
+
+29
+00:01:28,223 --> 00:01:28,793
+Start.
+
+30
+00:01:29,303 --> 00:01:33,013
+The training happens right here, on your computer, in a few seconds.
+
+31
+00:01:33,513 --> 00:01:34,753
+The data do not leave it.
+
+32
+00:01:35,955 --> 00:01:36,785
+And the score?
+
+33
+00:01:37,385 --> 00:01:41,295
+The network got 75.0% of the cases it had not seen right.
+
+34
+00:01:41,795 --> 00:01:44,325
+Regression, 78.2%.
+
+35
+00:01:44,825 --> 00:01:45,835
+Regression won.
+
+36
+00:01:46,335 --> 00:01:51,605
+In the area under the curve, too: 0.853 against 0.816.
+
+37
+00:01:52,105 --> 00:01:56,485
+And the message from the tool is direct: stay with regression, which also explains.
+
+38
+00:01:57,687 --> 00:01:59,427
+Want to see the network memorizing?
+
+39
+00:02:00,037 --> 00:02:04,247
+In the training cases themselves, it gets 82.0% right.
+
+40
+00:02:04,747 --> 00:02:07,397
+In new cases, 75.0%.
+
+41
+00:02:07,897 --> 00:02:09,647
+That difference is the memorized part.
+
+42
+00:02:10,147 --> 00:02:13,107
+If someone shows you only the first number, be suspicious.
+
+43
+00:02:14,311 --> 00:02:15,581
+And see where it is wrong.
+
+44
+00:02:16,081 --> 00:02:19,561
+Of those without diabetes, it gets 84.8% right.
+
+45
+00:02:20,061 --> 00:02:23,121
+Of those with it, only 55.4%.
+
+46
+00:02:23,621 --> 00:02:25,851
+It missed 79 women with the disease.
+
+47
+00:02:26,351 --> 00:02:28,441
+In health, this error is costly.
+
+48
+00:02:28,941 --> 00:02:31,341
+The overall hits, on their own, hide it.
+
+49
+00:02:32,542 --> 00:02:34,542
+The network does not show coefficients.
+
+50
+00:02:35,042 --> 00:02:39,422
+So the tool runs a test: it shuffles one column and sees how much the hits fall.
+
+51
+00:02:39,922 --> 00:02:42,942
+Without glucose, they fall 9.3 points.
+
+52
+00:02:43,442 --> 00:02:45,052
+It is by far the most important.
+
+53
+00:02:45,552 --> 00:02:47,882
+Age comes next, with 3.2.
+
+54
+00:02:48,382 --> 00:02:52,432
+But that says how much the column helps, not whether it raises or lowers the risk.
+
+55
+00:02:52,932 --> 00:02:55,152
+And, of course, it does not prove cause.
+
+56
+00:02:56,359 --> 00:03:01,059
+Second example: recognizing the species of a penguin from four body measurements.
+
+57
+00:03:01,559 --> 00:03:04,099
+The network gets 99.1% right.
+
+58
+00:03:04,599 --> 00:03:05,359
+Impressive!
+
+59
+00:03:05,859 --> 00:03:08,459
+But regression gets 98.8%.
+
+60
+00:03:08,959 --> 00:03:09,889
+It is a tie.
+
+61
+00:03:10,389 --> 00:03:14,484
+The credit goes to the measurements, which already separate the species well, not to
+
+62
+00:03:14,484 --> 00:03:15,069
+the network.
+
+63
+00:03:16,271 --> 00:03:20,771
+In the paper, say how many neurons the network has, the penalty and the seed.
+
+64
+00:03:21,271 --> 00:03:23,881
+Give the hits in new cases, not those in training.
+
+65
+00:03:24,381 --> 00:03:26,121
+And put those of regression next to it.
+
+66
+00:03:26,621 --> 00:03:29,791
+Without a comparison, 99% means nothing.
+
+67
+00:03:30,997 --> 00:03:35,533
+A common mistake: choosing the network because it is modern, without comparing it
+
+68
+00:03:35,533 --> 00:03:36,317
+with anything.
+
+69
+00:03:36,817 --> 00:03:40,387
+Another: adding neurons until it gets everything right in training.
+
+70
+00:03:40,887 --> 00:03:42,257
+It only memorized better.
+
+71
+00:03:43,461 --> 00:03:44,621
+Now it is your turn.
+
+72
+00:03:45,121 --> 00:03:48,071
+Pause the video and try it, with the same example.
+
+73
+00:03:48,571 --> 00:03:52,651
+In the diabetes example, change the penalty from medium to very strong.
+
+74
+00:03:53,151 --> 00:03:55,241
+Does the network catch up with regression?
+
+75
+00:03:56,552 --> 00:03:57,312
+To remember.
+
+76
+00:03:57,812 --> 00:04:01,152
+The network is for predicting, not for testing hypotheses.
+
+77
+00:04:01,662 --> 00:04:03,432
+Only the hits in new cases count.
+
+78
+00:04:03,932 --> 00:04:07,132
+And, if it did not beat regression, stay with regression.

@@ -1,0 +1,291 @@
+1
+00:00:00,300 --> 00:00:02,530
+Have you ever answered a questionnaire without reading?
+
+2
+00:00:03,130 --> 00:00:05,170
+Ticked anything, just to be done with it?
+
+3
+00:00:05,770 --> 00:00:06,260
+Right.
+
+4
+00:00:06,760 --> 00:00:07,940
+Now think of your data.
+
+5
+00:00:08,440 --> 00:00:09,980
+Someone did that to you too.
+
+6
+00:00:10,480 --> 00:00:13,050
+Those answers enter the calculation as if they were real.
+
+7
+00:00:13,550 --> 00:00:16,340
+They blur the relations and may change your conclusion.
+
+8
+00:00:17,541 --> 00:00:18,771
+The idea is simple.
+
+9
+00:00:19,271 --> 00:00:22,471
+A good questionnaire asks several questions about the same subject.
+
+10
+00:00:22,971 --> 00:00:25,771
+I split the questions of each subject into two halves.
+
+11
+00:00:26,271 --> 00:00:30,071
+Those who read agree with themselves: high in both, or low in both.
+
+12
+00:00:30,571 --> 00:00:33,321
+Those who did not read contradict themselves all the time.
+
+13
+00:00:33,821 --> 00:00:36,141
+That is the personal consistency index.
+
+14
+00:00:36,641 --> 00:00:40,932
+Since the split is random, the tool repeats the draw several times and takes the
+
+15
+00:00:40,932 --> 00:00:41,361
+average.
+
+16
+00:00:42,561 --> 00:00:45,371
+Use it with scale questionnaires that have several subjects.
+
+17
+00:00:45,871 --> 00:00:47,591
+The more subjects, the better.
+
+18
+00:00:48,091 --> 00:00:52,151
+Do it before calculating the model, not after seeing whether you liked the result.
+
+19
+00:00:52,651 --> 00:00:54,951
+And leave out age, income and codes.
+
+20
+00:00:55,451 --> 00:00:57,231
+Only the scale questions go in.
+
+21
+00:00:58,430 --> 00:01:00,840
+In this example, the data were simulated.
+
+22
+00:01:01,340 --> 00:01:05,520
+There are 300 people, and we know that 90 of them ticked anything at all.
+
+23
+00:01:06,020 --> 00:01:08,890
+There are 60 questions, on 15 subjects.
+
+24
+00:01:09,390 --> 00:01:15,090
+Under More options, the cutoff: below 0.30, the person deserves a look.
+
+25
+00:01:15,590 --> 00:01:17,700
+It is a starting point, not a law.
+
+26
+00:01:18,200 --> 00:01:18,780
+Start.
+
+27
+00:01:20,412 --> 00:01:25,892
+The answer comes first: 89 people have some sign, and 56 have a strong sign.
+
+28
+00:01:26,392 --> 00:01:30,022
+82 people gave incoherent answers, which contradict each other.
+
+29
+00:01:30,522 --> 00:01:34,432
+And 63 gave a combination of answers very far from everyone else’s.
+
+30
+00:01:34,932 --> 00:01:38,212
+It is another way of looking: the Mahalanobis distance.
+
+31
+00:01:38,712 --> 00:01:42,645
+A strong sign is when both signs show up in the same person, or when they ticked the
+
+32
+00:01:42,645 --> 00:01:43,722
+same answer everywhere.
+
+33
+00:01:44,926 --> 00:01:47,876
+Here is the list, from the most suspicious to the least.
+
+34
+00:01:48,376 --> 00:01:50,626
+The person in row 41 comes first.
+
+35
+00:01:51,126 --> 00:01:52,966
+Their consistency is minus 1.
+
+36
+00:01:53,466 --> 00:01:56,726
+It cannot get worse: the halves say the opposite of each other.
+
+37
+00:01:57,226 --> 00:02:00,946
+And notice the longest identical run: only 4 repeated answers.
+
+38
+00:02:01,446 --> 00:02:04,829
+Someone looking only for people who ticked the same thing would not find this
+
+39
+00:02:04,829 --> 00:02:05,136
+person.
+
+40
+00:02:06,342 --> 00:02:09,102
+Since the example brings the answer key, we can check.
+
+41
+00:02:09,602 --> 00:02:14,842
+The signs found 84 of the 90 careless people, and wrongly accused 5 attentive ones.
+
+42
+00:02:15,352 --> 00:02:18,492
+The area for consistency is 0.991.
+
+43
+00:02:18,992 --> 00:02:22,512
+One would separate everyone, and 0.5 would be luck.
+
+44
+00:02:23,012 --> 00:02:26,012
+The longest run, on the other hand, found nobody.
+
+45
+00:02:26,512 --> 00:02:28,262
+On its own, it misleads.
+
+46
+00:02:29,465 --> 00:02:30,785
+A sign is not proof.
+
+47
+00:02:31,285 --> 00:02:34,725
+The tool deletes no one, and you should not delete in a hurry either.
+
+48
+00:02:35,225 --> 00:02:37,625
+The way is to save the result as a data column.
+
+49
+00:02:38,125 --> 00:02:41,035
+Then calculate the model with these people and without them.
+
+50
+00:02:41,535 --> 00:02:43,735
+If the conclusion does not change, great.
+
+51
+00:02:44,235 --> 00:02:46,385
+If it does, the reader needs to know.
+
+52
+00:02:47,594 --> 00:02:53,558
+Second example, with real people: 2,800 people and 25 questions, but only 5
+
+53
+00:02:53,558 --> 00:02:54,274
+subjects.
+
+54
+00:02:54,774 --> 00:02:59,494
+Here 514 people have some sign, but only 31 have a strong sign.
+
+55
+00:02:59,994 --> 00:03:04,394
+With 5 subjects, consistency swings a lot, and also accuses those who read.
+
+56
+00:03:04,894 --> 00:03:06,404
+So ask for a second sign.
+
+57
+00:03:06,904 --> 00:03:09,794
+Look at this person: all 25 answers the same.
+
+58
+00:03:10,294 --> 00:03:11,464
+This case is clear.
+
+59
+00:03:12,669 --> 00:03:15,939
+In the paper, say which indices you used and with what cutoff.
+
+60
+00:03:16,439 --> 00:03:19,569
+Say how many people had a sign, and how many were removed.
+
+61
+00:03:20,069 --> 00:03:22,319
+And report the result with and without them.
+
+62
+00:03:23,523 --> 00:03:26,783
+A common mistake: looking only at who ticked all the same.
+
+63
+00:03:27,283 --> 00:03:29,083
+Those who tick at random slip through.
+
+64
+00:03:29,593 --> 00:03:33,663
+Another, much more serious: removing people until the result looks good.
+
+65
+00:03:34,163 --> 00:03:35,883
+The rule comes before the result.
+
+66
+00:03:37,089 --> 00:03:38,249
+Now it is your turn.
+
+67
+00:03:38,749 --> 00:03:41,699
+Pause the video and try it, with the same example.
+
+68
+00:03:42,199 --> 00:03:45,659
+Open More options and change the cutoff from 30 to 55.
+
+69
+00:03:46,159 --> 00:03:47,939
+How many more people have a sign?
+
+70
+00:03:49,242 --> 00:03:50,002
+To remember.
+
+71
+00:03:50,502 --> 00:03:52,352
+Those who read agree with themselves.
+
+72
+00:03:52,852 --> 00:03:54,592
+Two signs are worth more than one.
+
+73
+00:03:55,092 --> 00:03:58,752
+And compare with and without these people, reporting both results.

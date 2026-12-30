@@ -1,0 +1,331 @@
+1
+00:00:00,300 --> 00:00:01,420
+Let us play a game.
+
+2
+00:00:01,920 --> 00:00:05,780
+I think of a Titanic passenger, and you have to guess whether they survived.
+
+3
+00:00:06,290 --> 00:00:08,350
+You can only ask yes or no questions.
+
+4
+00:00:08,860 --> 00:00:09,460
+A man?
+
+5
+00:00:10,060 --> 00:00:10,790
+A child?
+
+6
+00:00:11,390 --> 00:00:12,240
+Which class?
+
+7
+00:00:12,840 --> 00:00:14,540
+Which question would you ask first?
+
+8
+00:00:15,140 --> 00:00:16,980
+The one that helps most, of course.
+
+9
+00:00:18,181 --> 00:00:20,001
+The decision tree does exactly that.
+
+10
+00:00:20,501 --> 00:00:24,121
+It starts with everyone together and looks for the question that separates most.
+
+11
+00:00:24,621 --> 00:00:26,751
+On each side, it looks for the next one.
+
+12
+00:00:27,251 --> 00:00:30,741
+And so on, until it reaches the ends, which give the prediction.
+
+13
+00:00:31,241 --> 00:00:33,551
+The nice thing is that anyone can understand it.
+
+14
+00:00:34,051 --> 00:00:35,441
+Just follow the branches.
+
+15
+00:00:36,643 --> 00:00:41,598
+Use it when you want rules that are easy to explain, to a doctor, a manager or a
+
+16
+00:00:41,598 --> 00:00:42,093
+teacher.
+
+17
+00:00:42,593 --> 00:00:45,223
+And when you suspect that one thing depends on another.
+
+18
+00:00:45,723 --> 00:00:47,943
+The tree finds these combinations on its own.
+
+19
+00:00:48,443 --> 00:00:52,293
+To test hypotheses, with a p-value, the way is regression.
+
+20
+00:00:53,493 --> 00:00:55,153
+I open the Titanic example.
+
+21
+00:00:55,653 --> 00:00:58,533
+The outcome I want to predict is whether the person survived.
+
+22
+00:00:59,033 --> 00:01:01,383
+What may help: sex, age and class.
+
+23
+00:01:01,883 --> 00:01:04,123
+Only include what was known before the outcome.
+
+24
+00:01:04,623 --> 00:01:05,203
+Start.
+
+25
+00:01:06,586 --> 00:01:07,316
+Here it is.
+
+26
+00:01:07,816 --> 00:01:11,606
+At the top, all 1046 passengers with complete data.
+
+27
+00:01:12,106 --> 00:01:14,506
+Most did not survive: 59%.
+
+28
+00:01:15,016 --> 00:01:17,016
+The first question is whether it was a man.
+
+29
+00:01:17,516 --> 00:01:19,336
+It is the one that separates most.
+
+30
+00:01:19,836 --> 00:01:21,356
+If yes, go down the left.
+
+31
+00:01:21,856 --> 00:01:22,976
+If not, the right.
+
+32
+00:01:23,476 --> 00:01:27,502
+The color shows the prediction, and the percentage, how many really had that
+
+33
+00:01:27,502 --> 00:01:27,926
+outcome.
+
+34
+00:01:29,126 --> 00:01:32,266
+If you do not like drawings, you can read the rules in words.
+
+35
+00:01:32,766 --> 00:01:36,456
+Woman in 1st or 2nd class: 93% survived.
+
+36
+00:01:36,956 --> 00:01:39,816
+Male over 9 years old: 82% died.
+
+37
+00:01:40,316 --> 00:01:41,176
+And the boys?
+
+38
+00:01:41,776 --> 00:01:44,556
+In the first two classes, all 14 were saved.
+
+39
+00:01:45,056 --> 00:01:46,636
+In the 3rd, most were not.
+
+40
+00:01:47,136 --> 00:01:48,996
+Women and children first, yes.
+
+41
+00:01:49,496 --> 00:01:50,916
+But class also mattered.
+
+42
+00:01:52,127 --> 00:01:53,237
+Careful with this one.
+
+43
+00:01:53,737 --> 00:01:57,237
+Woman in 3rd class: the tree predicts that she did not survive.
+
+44
+00:01:57,737 --> 00:02:00,197
+But only 54% had that outcome.
+
+45
+00:02:00,697 --> 00:02:02,457
+It is almost heads or tails.
+
+46
+00:02:02,967 --> 00:02:05,487
+And an end with 7 cases is very few people.
+
+47
+00:02:05,987 --> 00:02:08,907
+Always look at the percentage and the number of cases together.
+
+48
+00:02:10,110 --> 00:02:12,050
+A large tree memorizes the data.
+
+49
+00:02:12,550 --> 00:02:16,833
+So the tool hides part of the cases, builds the tree without them and sees whether
+
+50
+00:02:16,833 --> 00:02:17,460
+it is right.
+
+51
+00:02:17,960 --> 00:02:19,590
+It gets 79% right.
+
+52
+00:02:20,090 --> 00:02:23,300
+Someone always betting that the person died would get 59%.
+
+53
+00:02:23,800 --> 00:02:25,050
+There is a real gain.
+
+54
+00:02:25,550 --> 00:02:26,500
+But not evenly.
+
+55
+00:02:27,000 --> 00:02:30,470
+Among those who died, it gets 92.7% right.
+
+56
+00:02:30,970 --> 00:02:34,570
+Among those who survived, only 59.3%.
+
+57
+00:02:35,776 --> 00:02:39,106
+Second example: 81 children who had spine surgery.
+
+58
+00:02:39,606 --> 00:02:41,206
+Which ones still have the curvature?
+
+59
+00:02:41,806 --> 00:02:45,946
+The tree ended up with a single question: which was the first vertebra operated on.
+
+60
+00:02:46,446 --> 00:02:51,326
+And it gets 81% right, against 79% for betting on the most common answer.
+
+61
+00:02:51,826 --> 00:02:52,916
+Almost no gain.
+
+62
+00:02:53,416 --> 00:02:56,916
+With so few cases, the tree changes if a few of them change.
+
+63
+00:02:57,416 --> 00:03:00,256
+Treat the rules as clues, not as a protocol.
+
+64
+00:03:01,460 --> 00:03:03,790
+A rule shows who tends to have each outcome.
+
+65
+00:03:04,290 --> 00:03:05,840
+It does not say what caused it.
+
+66
+00:03:06,340 --> 00:03:09,640
+And one more thing, for those coming from SPSS.
+
+67
+00:03:10,140 --> 00:03:14,470
+It usually uses another method, CHAID, which splits by chi-square tests.
+
+68
+00:03:14,970 --> 00:03:18,140
+The tree may come out different, and neither of the two is wrong.
+
+69
+00:03:19,346 --> 00:03:23,526
+In the paper, say the method, CART, and how you chose the size of the tree.
+
+70
+00:03:24,036 --> 00:03:26,926
+Show the figure, with the number of cases in each end.
+
+71
+00:03:27,426 --> 00:03:31,326
+And the hits in new cases, next to the hits of betting on the most common answer.
+
+72
+00:03:32,529 --> 00:03:36,399
+A common mistake: reporting the hits in the same data that built the tree.
+
+73
+00:03:36,899 --> 00:03:38,539
+They always look better than they are.
+
+74
+00:03:39,039 --> 00:03:43,521
+Another: using for prediction something only known afterwards, such as the lifeboat
+
+75
+00:03:43,521 --> 00:03:43,899
+number.
+
+76
+00:03:45,106 --> 00:03:46,266
+Now it is your turn.
+
+77
+00:03:46,766 --> 00:03:49,716
+Pause the video and try it, with the same example.
+
+78
+00:03:50,216 --> 00:03:53,266
+In the Titanic example, remove sex from the list.
+
+79
+00:03:53,766 --> 00:03:55,406
+Which question comes first now?
+
+80
+00:03:56,715 --> 00:03:57,475
+To remember.
+
+81
+00:03:57,975 --> 00:04:01,895
+The tree asks yes or no questions, from the most useful to the least.
+
+82
+00:04:02,395 --> 00:04:05,105
+Read the percentage and the number of cases together.
+
+83
+00:04:05,605 --> 00:04:07,815
+And what counts is the hits in new cases.
