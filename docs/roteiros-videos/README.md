@@ -156,7 +156,7 @@ uv venv --python 3.12 ~/.venvs/vox && uv pip install --python ~/.venvs/vox/bin/p
 ~/.venvs/vox/bin/python docs/roteiros-videos/narracao/narrar_vox.py N 8 --semente 11   # refaz só a cena 8
 ```
 
-Com a placa de vídeo do Google Colab, abra [narrar_colab.ipynb](https://colab.research.google.com/github/marlluslustosa/mandu/blob/main/docs/roteiros-videos/narracao/narrar_colab.ipynb), rode os três passos e traga o arquivo baixado:
+Com a placa de vídeo do Google Colab, abra [narrar_colab.ipynb](https://colab.research.google.com/github/marlluslustosa/mandu/blob/main/docs/roteiros-videos/narracao/narrar_colab.ipynb), rode os passos 1, 2 e 4 e traga o arquivo baixado. O passo 3, em teste, grava também a tela lá mesmo, com `gravacao/colab.py`:
 
 ```bash
 ~/.venvs/vox/bin/python docs/roteiros-videos/narracao/receber.py narracao-mandu.zip
