@@ -7,6 +7,7 @@ import { useProject } from '../state/project.ts'
 import type { Key } from '../data/recipes.ts'
 import { useLook } from '../ui/look.ts'
 import { useUi } from '../state/ui.ts'
+import { localStore } from '../state/browserStore.ts'
 import { fromGithub, packagesIn, placesIn, plainError } from './code.ts'
 import * as r from './engine.ts'
 
@@ -14,7 +15,7 @@ export interface File { name: string; bytes: Uint8Array }
 export interface Line { id: number; kind: 'code' | 'note' | 'plain' | r.Out['kind']; text: string }
 export type Did = 'table' | 'line' | 'all' | 'failed'
 export type Side = 'files' | 'plots' | 'packages' | 'help'
-interface Kept { id: string; files: File[]; tabs: string[]; active: string | null; packages: string[]; history: string[]; generated: string }
+interface Kept { id: string; files: File[]; tabs: string[]; active: string | null; packages: string[]; history: string[]; generated: string; /** O que estava no Console; ausente no que foi guardado antes. */ lines?: Line[] }
 
 const db = new Dexie('mandu-r') as Dexie & { places: EntityTable<Kept, 'id'> }
 db.version(1).stores({ places: 'id' })
@@ -69,15 +70,48 @@ const explained = (message: string) => { say('error', message); const p = plainE
 const mark = (d: Did, drop?: Did) => set({ did: [...new Set([...get().did.filter((x) => x !== drop), d])] })
 
 let timer: ReturnType<typeof setTimeout> | undefined
+let dirty = false
+let changes = 0
+const EXIT = 'mandu-r.saida.'
 /** Guarda no navegador o que não é do R: arquivos, abas, pacotes escolhidos e comandos digitados. */
 function keep() {
+  dirty = true
+  changes++
   clearTimeout(timer)
   timer = setTimeout(() => void save(), 400)
 }
 export async function save() {
   clearTimeout(timer)
-  const { place, files, tabs, active, wanted, history, generated } = get()
-  if (place) await db.places.put({ id: place, files, tabs, active, packages: wanted, history, generated }).catch(() => {})
+  const at = changes
+  const { place, files, tabs, active, wanted, history, generated, lines } = get()
+  if (!place) return
+  await db.places.put({ id: place, files, tabs, active, packages: wanted, history, generated, lines: lines.slice(-300) }).then(() => {
+    // Só o que chegou ao banco dispensa a cópia de saída.
+    if (changes === at) dirty = false
+    localStore.drop(EXIT + place)
+  }, () => {})
+}
+/**
+ * Quem recarrega ou fecha a página logo depois de digitar não perde as últimas letras: o
+ * banco do navegador não termina de gravar na saída, então os scripts vão para um texto,
+ * que é gravado na hora e lido na próxima abertura.
+ */
+addEventListener('pagehide', () => {
+  const { place, files, tabs, active, history, lines } = get()
+  if (!dirty || !place) return
+  localStore.set(EXIT + place, JSON.stringify({ scripts: files.filter((f) => isScript(f.name)).map((f) => [f.name, text(f.bytes)]), tabs, active, history, lines: lines.slice(-300) }))
+})
+function withExit(place: string, kept: Kept | undefined): Kept | undefined {
+  try {
+    const x = JSON.parse(localStore.get(EXIT + place) ?? 'null') as (Pick<Kept, 'tabs' | 'active' | 'history' | 'lines'> & { scripts: [string, string][] }) | null
+    if (!x) return kept
+    const { scripts, ...rest } = x
+    const files = [...(kept?.files ?? []).filter((f) => !isScript(f.name)), ...scripts.map(([name, s]) => ({ name, bytes: bytes(s) }))].sort((a, b) => a.name.localeCompare(b.name))
+    const has = (n: string | null) => files.some((f) => f.name === n)
+    return { id: place, packages: [], generated: '', ...kept, ...rest, files, tabs: rest.tabs.filter(has), active: has(rest.active) ? rest.active : null }
+  } catch {
+    return kept
+  }
 }
 
 // ------------------------------------------------------------------- arquivos
@@ -153,11 +187,13 @@ export async function openStudio() {
     // Um R que ainda está abrindo não tem nada do projeto anterior: serve para este, sem esperar de novo.
     const opening = get().ready === 'opening'
     if (get().place && !opening) await r.stop()
-    const kept = await db.places.get(place).catch(() => undefined)
+    const kept = withExit(place, await db.places.get(place).catch(() => undefined))
     clearPlots()
-    set({ place, ...(opening ? {} : { ready: 'off' as const }), busy: null, files: kept?.files ?? [], tabs: kept?.tabs ?? [], active: kept?.active ?? null, wanted: kept?.packages ?? [], history: kept?.history ?? [], generated: kept?.generated ?? '', lines: [], items: [], packages: [], table: null, side: 'files', topic: '', did: [], writing: false, about: null })
+    set({ place, ...(opening ? {} : { ready: 'off' as const }), busy: null, files: kept?.files ?? [], tabs: kept?.tabs ?? [], active: kept?.active ?? null, wanted: kept?.packages ?? [], history: kept?.history ?? [], generated: kept?.generated ?? '', lines: kept?.lines ?? [], items: [], packages: [], table: null, side: 'files', topic: '', did: [], writing: false, about: null })
     // Outro computador: os scripts vieram dentro do arquivo do projeto.
     if (!kept) for (const s of project?.studio?.scripts ?? []) putFile(s.name, bytes(s.text), true)
+    next = Math.max(next, ...get().lines.map((l) => l.id))
+    if (get().lines.length) say('note', tr()('Você voltou. O R começou de novo: os arquivos continuam, e as tabelas criadas pelo código voltam quando ele for executado outra vez.', 'You are back. R started again: the files remain, and the tables created by the code come back when it is run again.'))
     if (!kept && project?.studio) set({ wanted: project.studio.packages.map((p) => p.name) })
   }
   const own = bootOf()

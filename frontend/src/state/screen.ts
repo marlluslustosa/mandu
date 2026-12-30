@@ -14,12 +14,14 @@ interface Place {
   screen: Screen
   /** Análise guiada em andamento. */
   guide?: KeptGuide
+  /** Tela RStudio-like aberta. */
+  studio?: boolean
 }
 
 export function readPlace(): Place | null {
   try {
     const raw = JSON.parse(sessionStore.get(KEY) ?? localStore.get(KEY) ?? 'null') as Place | null
-    if (raw) return { project: raw.project ?? null, screen: screenSchema.parse(raw.screen), guide: keptGuideSchema.optional().catch(undefined).parse(raw.guide) }
+    if (raw) return { project: raw.project ?? null, screen: screenSchema.parse(raw.screen), guide: keptGuideSchema.optional().catch(undefined).parse(raw.guide), studio: raw.studio === true }
   } catch {
     // De outra versão: abre como na primeira vez.
   }
@@ -31,8 +33,8 @@ export function startPlace(): void {
   let last = ''
   const save = () => {
     const { project } = useProject.getState()
-    const { guide } = useUi.getState()
-    const text = JSON.stringify({ project: project?.id ?? null, screen: currentScreen(), ...(guide ? { guide: keepGuide(guide, project) } : {}) } satisfies Place)
+    const { guide, studio } = useUi.getState()
+    const text = JSON.stringify({ project: project?.id ?? null, screen: currentScreen(), ...(guide ? { guide: keepGuide(guide, project) } : {}), ...(studio ? { studio } : {}) } satisfies Place)
     if (text === last) return
     last = text
     sessionStore.set(KEY, text)

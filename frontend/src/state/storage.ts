@@ -225,6 +225,8 @@ export async function restoreLast(): Promise<void> {
   const p = id ? await loadProject(id) : null
   // Sem projeto, o guia espera o arquivo da pessoa; se o projeto dele sumiu, não há o que guiar.
   if (place?.guide && (p || !id)) useUi.setState({ guide: wakeGuide(place.guide, p) })
+  // A tela RStudio-like também abre sem projeto; se o projeto dela sumiu, não.
+  if (place?.studio && (p || !id)) useUi.setState({ studio: true })
   if (!p) return
   useProject.getState().open(p)
   if (place) useUi.setState(place.screen)

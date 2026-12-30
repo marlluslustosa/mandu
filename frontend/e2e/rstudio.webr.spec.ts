@@ -67,3 +67,21 @@ test('RStudio-like: trocar de exemplo enquanto o R abre mostra logo o código do
   await expect(app.getByRole('log')).toContainText('[1] 222')
   await expect(app.locator('.st-lines .is-error')).toHaveCount(0)
 })
+
+test('RStudio-like: recarregar a página volta ao mesmo script, com o que acabou de ser digitado', async ({ app }) => {
+  await app.getByRole('radio', { name: /^RStudio-like/ }).check()
+  await app.locator('.cards li', { hasText: 'telefonia móvel' }).click()
+  await expect(app.locator('.st-source')).toContainText('IMAG1')
+  await app.getByRole('textbox', { name: /Script/ }).click()
+  await app.keyboard.press('Control+Home')
+  await app.keyboard.type('# meu recado')
+  // Sem esperar: a gravação não pode depender de uma pausa.
+  await app.reload()
+  await expect(app.getByRole('region', { name: 'Tela RStudio-like' })).toBeVisible()
+  await expect(app.locator('.st-source')).toContainText('# meu recado')
+  // Quem saiu para o Mandu continua no Mandu.
+  await app.getByRole('button', { name: 'Voltar ao Mandu' }).click()
+  await app.reload()
+  await expect(app.locator('.canvas')).toBeVisible()
+  await expect(app.locator('.studio')).toHaveCount(0)
+})

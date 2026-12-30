@@ -31,10 +31,10 @@ test('RStudio-like: exemplo, tabela, gráfico, arquivo gravado, console e erro e
   await app.keyboard.press('Control+Enter')
   await expect(app.getByRole('log')).toContainText('[1] 42')
   // Tudo continua depois de recarregar.
-  await app.waitForTimeout(600)
   await app.reload()
-  await app.getByRole('button', { name: /RStudio-like/ }).click()
   await expect(app.getByRole('textbox', { name: /Script/ })).toContainText('sum(x)')
+  await expect(app.getByRole('log')).toContainText('[1] 42')
+  await expect(app.getByRole('log')).toContainText('Você voltou.')
 })
 
 test('RStudio-like: arquivos da pessoa, endereço do computador e R reiniciado', async ({ app }) => {
