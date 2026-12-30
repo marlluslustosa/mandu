@@ -92,7 +92,7 @@
     "en": { "title": "Prepare the submission", "url": "https://videos-mandu.marllus.com/en/publish.mp4", "duration": "3:38" }
   },
   "replica": {
-    "pt": { "title": "Refazer o estudo de outra pessoa", "url": "https://videos-mandu.marllus.com/pt/replica.mp4", "duration": "3:56" },
+    "pt": { "title": "Refazer o estudo de outra pessoa", "url": "", "duration": "" },
     "en": { "title": "Redo another person’s study", "url": "", "duration": "" }
   },
   "versions": {
@@ -100,7 +100,7 @@
     "en": { "title": "Compare versions of the model", "url": "https://videos-mandu.marllus.com/en/versions.mp4", "duration": "3:39" }
   },
   "tidy": {
-    "pt": { "title": "Arrumar os dados", "url": "https://videos-mandu.marllus.com/pt/tidy.mp4", "duration": "2:57" },
+    "pt": { "title": "Arrumar os dados", "url": "", "duration": "" },
     "en": { "title": "Tidy the data", "url": "", "duration": "" }
   },
   "prepare": {
@@ -112,7 +112,7 @@
     "en": { "title": "Check the data for problems", "url": "https://videos-mandu.marllus.com/en/inspect.mp4", "duration": "4:47" }
   },
   "careless": {
-    "pt": { "title": "Achar respostas sem atenção", "url": "https://videos-mandu.marllus.com/pt/careless.mp4", "duration": "4:05" },
+    "pt": { "title": "Achar respostas sem atenção", "url": "", "duration": "" },
     "en": { "title": "Find careless responding", "url": "", "duration": "" }
   },
   "reliability": {
@@ -136,23 +136,23 @@
     "en": { "title": "Cross two columns of categories", "url": "https://videos-mandu.marllus.com/en/crosstab.mp4", "duration": "4:51" }
   },
   "change": {
-    "pt": { "title": "Ver se as pessoas trocaram de resposta", "url": "https://videos-mandu.marllus.com/pt/change.mp4", "duration": "4:10" },
+    "pt": { "title": "Ver se as pessoas trocaram de resposta", "url": "", "duration": "" },
     "en": { "title": "See whether people changed their answer", "url": "", "duration": "" }
   },
   "loglinear": {
-    "pt": { "title": "Ligar três ou mais categorias", "url": "https://videos-mandu.marllus.com/pt/loglinear.mp4", "duration": "4:04" },
+    "pt": { "title": "Ligar três ou mais categorias", "url": "", "duration": "" },
     "en": { "title": "Link three or more categories", "url": "", "duration": "" }
   },
   "clusters": {
-    "pt": { "title": "Agrupar casos parecidos", "url": "https://videos-mandu.marllus.com/pt/clusters.mp4", "duration": "4:29" },
+    "pt": { "title": "Agrupar casos parecidos", "url": "", "duration": "" },
     "en": { "title": "Group similar cases", "url": "", "duration": "" }
   },
   "rules": {
-    "pt": { "title": "Montar uma árvore de decisão", "url": "https://videos-mandu.marllus.com/pt/rules.mp4", "duration": "4:22" },
+    "pt": { "title": "Montar uma árvore de decisão", "url": "", "duration": "" },
     "en": { "title": "Build a decision tree", "url": "", "duration": "" }
   },
   "neural": {
-    "pt": { "title": "Prever com uma rede neural", "url": "https://videos-mandu.marllus.com/pt/neural.mp4", "duration": "4:09" },
+    "pt": { "title": "Prever com uma rede neural", "url": "", "duration": "" },
     "en": { "title": "Predict with a neural network", "url": "", "duration": "" }
   },
   "discriminant": {
@@ -264,7 +264,7 @@
     "en": { "title": "Also calculate with CB-SEM", "url": "https://videos-mandu.marllus.com/en/cbsem.mp4", "duration": "4:27" }
   },
   "plausibility": {
-    "pt": { "title": "Ver se outro modelo explicaria melhor", "url": "https://videos-mandu.marllus.com/pt/plausibility.mp4", "duration": "4:33" },
+    "pt": { "title": "Ver se outro modelo explicaria melhor", "url": "", "duration": "" },
     "en": { "title": "See whether another model would explain better", "url": "", "duration": "" }
   },
   "invariance": {
