@@ -536,3 +536,10 @@ test('começar do zero: abre a tela do desenho vazia, e os dados entram depois',
   await app.locator('.canvas').getByRole('button', { name: 'Importar dados' }).click()
   await expect(app.getByRole('dialog')).toContainText('Importar dados')
 })
+
+test('começar do zero na aparência RStudio-like: o desenho vem vazio, e não a tela do R', async ({ app }) => {
+  await app.getByRole('radio', { name: /^RStudio-like/ }).check()
+  await app.getByRole('button', { name: 'Começar projeto do zero' }).click()
+  await expect(app.locator('.studio')).toHaveCount(0)
+  await expect(app.locator('.canvas').getByRole('button', { name: 'Importar dados' })).toBeVisible()
+})

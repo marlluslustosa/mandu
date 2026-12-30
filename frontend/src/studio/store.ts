@@ -149,10 +149,13 @@ export async function openStudio() {
   const project = useProject.getState().project
   const place = project?.id ?? 'livre'
   if (get().place !== place) {
-    if (get().place) { await save(); await r.stop() }
+    if (get().place) await save()
+    // Um R que ainda está abrindo não tem nada do projeto anterior: serve para este, sem esperar de novo.
+    const opening = get().ready === 'opening'
+    if (get().place && !opening) await r.stop()
     const kept = await db.places.get(place).catch(() => undefined)
     clearPlots()
-    set({ place, ready: 'off', busy: null, files: kept?.files ?? [], tabs: kept?.tabs ?? [], active: kept?.active ?? null, wanted: kept?.packages ?? [], history: kept?.history ?? [], generated: kept?.generated ?? '', lines: [], items: [], packages: [], table: null, side: 'files', topic: '', did: [], writing: false, about: null })
+    set({ place, ...(opening ? {} : { ready: 'off' as const }), busy: null, files: kept?.files ?? [], tabs: kept?.tabs ?? [], active: kept?.active ?? null, wanted: kept?.packages ?? [], history: kept?.history ?? [], generated: kept?.generated ?? '', lines: [], items: [], packages: [], table: null, side: 'files', topic: '', did: [], writing: false, about: null })
     // Outro computador: os scripts vieram dentro do arquivo do projeto.
     if (!kept) for (const s of project?.studio?.scripts ?? []) putFile(s.name, bytes(s.text), true)
     if (!kept && project?.studio) set({ wanted: project.studio.packages.map((p) => p.name) })

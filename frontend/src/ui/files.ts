@@ -64,4 +64,6 @@ export function openProject({ screen, ...project }: Project, how: How): void {
 export function startBlank(): void {
   const t = translator(useLangStore.getState().lang)
   openProject(newProject(t('Meu projeto', 'My project'), t('Modelo 1', 'Model 1')), 'new')
+  // Sem dados não há o que rodar no R: a tela RStudio-like abre depois da importação.
+  useUi.getState().set({ studio: false })
 }
