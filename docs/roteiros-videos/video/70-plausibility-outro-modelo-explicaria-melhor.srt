@@ -1,0 +1,323 @@
+1
+00:00:00,300 --> 00:00:02,380
+Um detetive encontra um suspeito.
+
+2
+00:00:02,980 --> 00:00:04,750
+Todas as pistas combinam com ele.
+
+3
+00:00:05,350 --> 00:00:06,280
+Caso resolvido?
+
+4
+00:00:06,980 --> 00:00:07,450
+Calma.
+
+5
+00:00:08,050 --> 00:00:11,290
+E se as mesmas pistas combinam também com o irmão dele?
+
+6
+00:00:11,990 --> 00:00:13,260
+Com modelos é igual.
+
+7
+00:00:13,860 --> 00:00:16,140
+O seu tem bom ajuste, e você comemora.
+
+8
+00:00:16,740 --> 00:00:20,250
+Mas ninguém perguntou se outro, quase igual, se ajusta melhor.
+
+9
+00:00:21,551 --> 00:00:24,281
+A ferramenta pega o seu desenho e cria os vizinhos.
+
+10
+00:00:24,881 --> 00:00:26,011
+Um sem esta seta.
+
+11
+00:00:26,611 --> 00:00:28,161
+Outro com uma seta a mais.
+
+12
+00:00:28,761 --> 00:00:31,451
+E assim por diante, sempre uma mudança por vez.
+
+13
+00:00:32,051 --> 00:00:37,361
+Depois calcula todos com os mesmos dados e reparte 100% de probabilidade entre eles.
+
+14
+00:00:37,961 --> 00:00:40,551
+Quem se ajusta bem com poucas setas leva mais.
+
+15
+00:00:41,151 --> 00:00:42,961
+Seta sobrando custa pontos.
+
+16
+00:00:44,262 --> 00:00:46,792
+Use depois que o ajuste do seu modelo ficou bom.
+
+17
+00:00:47,392 --> 00:00:48,572
+É a pergunta seguinte.
+
+18
+00:00:49,172 --> 00:00:53,112
+E quando a teoria deixa dúvida em alguma seta, ou no que uma pergunta mede.
+
+19
+00:00:53,712 --> 00:00:59,732
+Atenção: a conta usa o modelo de covariância, o do vídeo 43, e não o PLS.
+
+20
+00:01:01,032 --> 00:01:04,252
+Este exemplo repete o guia do pacote que calcula isso no R.
+
+21
+00:01:04,852 --> 00:01:08,852
+Uma causa age sobre o resultado por dois passos no meio, e também direto.
+
+22
+00:01:09,452 --> 00:01:11,902
+Vou comparar o desenho inteiro, com as setas.
+
+23
+00:01:12,502 --> 00:01:16,172
+E digo a probabilidade que me deixaria satisfeito: 80%.
+
+24
+00:01:16,772 --> 00:01:17,382
+Iniciar.
+
+25
+00:01:18,805 --> 00:01:20,555
+Foram 7 modelos na disputa.
+
+26
+00:01:21,155 --> 00:01:24,305
+O meu ficou em primeiro, com 32,3%.
+
+27
+00:01:24,905 --> 00:01:29,265
+Mas olhe o segundo, sem a seta direta: 32,0%.
+
+28
+00:01:29,865 --> 00:01:30,715
+É um empate.
+
+29
+00:01:31,315 --> 00:01:35,135
+Ou seja, estes dados não sabem dizer se o efeito direto existe.
+
+30
+00:01:35,735 --> 00:01:38,605
+Se eu mostrasse só o meu modelo, ninguém saberia disso.
+
+31
+00:01:39,909 --> 00:01:44,559
+A probabilidade sai do BIC, uma nota que premia o ajuste e cobra por seta.
+
+32
+00:01:45,159 --> 00:01:49,139
+O meu modelo é o zero, e aqui está quanto cada vizinho fica acima.
+
+33
+00:01:49,739 --> 00:01:54,539
+O último, sem a seta do segundo passo para o resultado, fica 9,0 acima.
+
+34
+00:01:55,139 --> 00:01:58,839
+Essa seta faz falta: ele só tem 0,4%.
+
+35
+00:01:59,439 --> 00:02:02,649
+Para ler a diferença: até 2, a evidência é fraca.
+
+36
+00:02:03,249 --> 00:02:04,909
+De 6 a 10, forte.
+
+37
+00:02:05,509 --> 00:02:07,419
+Acima de 10, muito forte.
+
+38
+00:02:08,725 --> 00:02:13,305
+Essa conta supõe que, antes dos dados, todos os modelos tinham a mesma chance.
+
+39
+00:02:13,905 --> 00:02:15,235
+Mas você tem uma teoria.
+
+40
+00:02:15,835 --> 00:02:18,205
+Então a ferramenta faz a pergunta ao contrário.
+
+41
+00:02:18,805 --> 00:02:24,474
+Para chegar a 80%, eu já precisaria ter 58,3% de confiança no modelo, antes dos
+
+42
+00:02:24,474 --> 00:02:24,905
+dados.
+
+43
+00:02:25,505 --> 00:02:27,725
+Os estudos anteriores justificam isso?
+
+44
+00:02:28,425 --> 00:02:29,835
+Se sim, argumente.
+
+45
+00:02:30,435 --> 00:02:32,245
+Se não, diga que ainda há dúvida.
+
+46
+00:02:33,552 --> 00:02:39,598
+Segundo exemplo, do artigo que apresentou o método: 145 alunos, treze testes e três
+
+47
+00:02:39,598 --> 00:02:40,472
+habilidades.
+
+48
+00:02:41,072 --> 00:02:43,352
+Agora comparo só o que cada teste mede.
+
+49
+00:02:43,952 --> 00:02:47,192
+O CFI do modelo é 0,936.
+
+50
+00:02:47,792 --> 00:02:50,002
+Muita gente aceitaria e seguiria em frente.
+
+51
+00:02:50,602 --> 00:02:55,842
+Só que ele ficou em 5º lugar entre 30, com menos de 0,1% de probabilidade.
+
+52
+00:02:56,442 --> 00:02:59,712
+O primeiro colocado tem 65,5%.
+
+53
+00:03:00,312 --> 00:03:04,682
+Nele, a habilidade espacial também mede o teste das letras retas e curvas.
+
+54
+00:03:05,986 --> 00:03:07,946
+Então troco o meu modelo pelo vencedor?
+
+55
+00:03:08,646 --> 00:03:09,116
+Calma.
+
+56
+00:03:09,716 --> 00:03:11,206
+Primeiro, a teoria.
+
+57
+00:03:11,806 --> 00:03:14,826
+Distinguir letras retas de curvas exige olhar a forma.
+
+58
+00:03:15,426 --> 00:03:17,006
+Faz sentido que seja espacial.
+
+59
+00:03:17,606 --> 00:03:20,146
+Mesmo assim, essa ideia nasceu destes dados.
+
+60
+00:03:20,746 --> 00:03:23,816
+Ela vira uma hipótese nova, para testar em outra amostra.
+
+61
+00:03:24,416 --> 00:03:28,559
+Mudar o desenho só porque a lista mandou ajusta o modelo a esta amostra, e não ao
+
+62
+00:03:28,559 --> 00:03:28,866
+mundo.
+
+63
+00:03:30,171 --> 00:03:32,771
+Probabilidade alta não quer dizer modelo verdadeiro.
+
+64
+00:03:33,371 --> 00:03:35,261
+Ela só compara os modelos da lista.
+
+65
+00:03:35,861 --> 00:03:39,901
+Se o mundo funciona de um jeito bem diferente, nenhum vizinho vai mostrar isso.
+
+66
+00:03:40,501 --> 00:03:42,151
+Os vizinhos moram na mesma rua.
+
+67
+00:03:43,464 --> 00:03:47,764
+No artigo, diga quantos modelos foram comparados e em que posição ficou o seu.
+
+68
+00:03:48,364 --> 00:03:51,594
+Dê a probabilidade do seu e a do principal concorrente.
+
+69
+00:03:52,194 --> 00:03:55,694
+E explique, pela teoria, por que manteve ou por que mudou.
+
+70
+00:03:56,999 --> 00:04:00,859
+Erro comum: parar no bom ajuste, como se ele provasse o modelo.
+
+71
+00:04:01,459 --> 00:04:06,139
+Outro, grave: trocar pelo vencedor e escrever como se fosse a hipótese desde o
+
+72
+00:04:06,139 --> 00:04:06,559
+começo.
+
+73
+00:04:07,864 --> 00:04:08,864
+Agora é com você.
+
+74
+00:04:09,464 --> 00:04:12,194
+Pause o vídeo e experimente, com o mesmo exemplo.
+
+75
+00:04:12,794 --> 00:04:16,464
+No exemplo da cadeia, troque a probabilidade desejada para 60.
+
+76
+00:04:17,064 --> 00:04:19,114
+Quanta confiança prévia ela pede agora?
+
+77
+00:04:20,525 --> 00:04:21,215
+Para guardar.
+
+78
+00:04:21,815 --> 00:04:24,905
+Bom ajuste não basta: compare com os vizinhos.
+
+79
+00:04:25,505 --> 00:04:27,165
+Um empate também é informação.
+
+80
+00:04:27,765 --> 00:04:28,675
+Conte no texto.
+
+81
+00:04:29,275 --> 00:04:32,515
+E quem decide se o modelo muda é a teoria, e não a lista.

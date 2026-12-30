@@ -1,0 +1,283 @@
+1
+00:00:00,300 --> 00:00:04,362
+Entre adolescentes, quem já bebeu álcool também costuma ter fumado cigarro e
+
+2
+00:00:04,362 --> 00:00:04,790
+maconha.
+
+3
+00:00:05,390 --> 00:00:07,790
+Mas será que o álcool se liga direto à maconha?
+
+4
+00:00:08,490 --> 00:00:10,790
+Ou os dois só andam juntos por causa do cigarro?
+
+5
+00:00:11,490 --> 00:00:15,610
+Com três colunas ao mesmo tempo, a tabela cruzada comum não responde.
+
+6
+00:00:16,911 --> 00:00:18,501
+Pense nas crianças de uma escola.
+
+7
+00:00:19,101 --> 00:00:20,591
+Quem tem o pé maior lê melhor.
+
+8
+00:00:21,191 --> 00:00:22,311
+Estranho, não é?
+
+9
+00:00:23,011 --> 00:00:23,811
+É a idade.
+
+10
+00:00:24,411 --> 00:00:26,861
+Os mais velhos têm pé maior e leem melhor.
+
+11
+00:00:27,461 --> 00:00:30,151
+Entre crianças da mesma idade, a ligação some.
+
+12
+00:00:30,751 --> 00:00:33,421
+O modelo log-linear faz isso com categorias.
+
+13
+00:00:34,021 --> 00:00:36,781
+Ele testa cada par, descontando as outras colunas.
+
+14
+00:00:38,081 --> 00:00:42,291
+Use com três ou mais colunas de categorias, com poucas respostas cada uma.
+
+15
+00:00:42,891 --> 00:00:44,851
+E quando nenhuma delas é o resultado.
+
+16
+00:00:45,451 --> 00:00:47,421
+Você quer entender como todas se ligam.
+
+17
+00:00:48,021 --> 00:00:50,511
+Com duas colunas, basta a tabela cruzada.
+
+18
+00:00:51,111 --> 00:00:53,661
+Para prever uma delas, use a regressão.
+
+19
+00:00:54,962 --> 00:01:00,110
+O exemplo tem 2.276 estudantes no fim do ensino médio, de uma tabela publicada por
+
+20
+00:01:00,110 --> 00:01:00,612
+Agresti.
+
+21
+00:01:01,212 --> 00:01:03,492
+São três colunas, todas de sim ou não.
+
+22
+00:01:04,092 --> 00:01:06,462
+Em Mais opções, deixo os dados dizerem.
+
+23
+00:01:07,062 --> 00:01:11,232
+A ferramenta começa com todas as ligações e vai tirando as que não fazem falta.
+
+24
+00:01:11,832 --> 00:01:12,442
+Iniciar.
+
+25
+00:01:13,819 --> 00:01:15,889
+Ficaram as três ligações em pares.
+
+26
+00:01:16,489 --> 00:01:20,849
+Então a resposta é sim: o álcool se liga à maconha, mesmo descontando o cigarro.
+
+27
+00:01:21,449 --> 00:01:24,609
+Esta coluna diz quanto o modelo piora sem cada ligação.
+
+28
+00:01:25,209 --> 00:01:29,089
+Sem a de álcool e maconha, piora 91,64.
+
+29
+00:01:29,689 --> 00:01:33,849
+Sem a de cigarro e maconha, 497,00.
+
+30
+00:01:34,449 --> 00:01:35,729
+É a que mais faz falta.
+
+31
+00:01:36,329 --> 00:01:40,689
+E os valores-p são todos menores que 0,001.
+
+32
+00:01:41,992 --> 00:01:43,762
+O tamanho vem na razão de chances.
+
+33
+00:01:44,362 --> 00:01:47,712
+Entre álcool e maconha, 19,81.
+
+34
+00:01:48,312 --> 00:01:48,982
+Leia assim.
+
+35
+00:01:49,582 --> 00:01:52,442
+Compare dois estudantes com a mesma resposta sobre o cigarro.
+
+36
+00:01:53,042 --> 00:01:56,422
+A chance de maconha é quase 20 vezes maior em quem já bebeu.
+
+37
+00:01:57,022 --> 00:02:00,242
+Chance, aqui, é quantos usaram para cada um que não usou.
+
+38
+00:02:00,842 --> 00:02:01,942
+Não é a porcentagem.
+
+39
+00:02:02,542 --> 00:02:06,532
+Entre álcool e cigarro, a ligação é menor: 7,80.
+
+40
+00:02:07,834 --> 00:02:09,274
+Agora, uma pegadinha.
+
+41
+00:02:09,874 --> 00:02:14,014
+Nesta tabela, o valor-p alto é bom: 0,541.
+
+42
+00:02:14,614 --> 00:02:16,854
+Ele pergunta se o modelo erra as contagens.
+
+43
+00:02:17,454 --> 00:02:19,544
+Alto quer dizer que não há sinal de erro.
+
+44
+00:02:20,144 --> 00:02:24,664
+E leia o aviso: 25% das combinações esperam menos de 5 casos.
+
+45
+00:02:25,264 --> 00:02:28,114
+Quase ninguém fumou maconha sem beber nem fumar cigarro.
+
+46
+00:02:28,714 --> 00:02:31,004
+Os valores-p ficam menos precisos.
+
+47
+00:02:32,315 --> 00:02:36,595
+Segundo exemplo, o Titanic: classe, sexo e quem sobreviveu.
+
+48
+00:02:37,195 --> 00:02:39,925
+Aqui apareceu uma ligação das três colunas juntas.
+
+49
+00:02:40,525 --> 00:02:44,575
+Quer dizer que ser mulher ajudou, mas não do mesmo jeito em todas as classes.
+
+50
+00:02:45,175 --> 00:02:51,125
+Tirá-la piora o modelo em 47,17, e o valor-p é menor que 0,001.
+
+51
+00:02:52,431 --> 00:02:54,171
+Nesta dobra estão as contagens.
+
+52
+00:02:54,771 --> 00:02:59,291
+Na 1ª classe, 139 mulheres se salvaram, e só 5 morreram.
+
+53
+00:02:59,891 --> 00:03:03,541
+Na 3ª classe, 106 se salvaram e 110 morreram.
+
+54
+00:03:04,141 --> 00:03:04,801
+Meio a meio.
+
+55
+00:03:05,401 --> 00:03:09,551
+Por isso, não dá para dar um número só para a ligação entre sexo e sobrevivência.
+
+56
+00:03:10,151 --> 00:03:12,211
+É preciso contar classe por classe.
+
+57
+00:03:13,524 --> 00:03:18,054
+No artigo, diga que ligações ficaram no modelo final, e como você chegou nele.
+
+58
+00:03:18,654 --> 00:03:22,214
+Dê o ajuste: o G², os graus de liberdade e o valor-p.
+
+59
+00:03:22,814 --> 00:03:25,564
+E as razões de chances de cada par, que dão o tamanho.
+
+60
+00:03:26,868 --> 00:03:29,108
+Erro comum: dizer que beber leva à maconha.
+
+61
+00:03:29,708 --> 00:03:32,948
+O modelo mostra que andam juntos, e não quem veio primeiro.
+
+62
+00:03:33,548 --> 00:03:35,328
+Outro: pôr colunas demais.
+
+63
+00:03:35,928 --> 00:03:39,208
+As combinações se multiplicam, e muitas ficam vazias.
+
+64
+00:03:40,514 --> 00:03:41,514
+Agora é com você.
+
+65
+00:03:42,114 --> 00:03:44,844
+Pause o vídeo e experimente, com o mesmo exemplo.
+
+66
+00:03:45,444 --> 00:03:48,804
+No exemplo dos estudantes, peça o modelo sem nenhuma ligação.
+
+67
+00:03:49,404 --> 00:03:50,694
+O ajuste continua bom?
+
+68
+00:03:52,103 --> 00:03:52,793
+Para guardar.
+
+69
+00:03:53,393 --> 00:03:56,933
+O log-linear mostra cada par, descontando as outras colunas.
+
+70
+00:03:57,533 --> 00:03:59,633
+No ajuste, valor-p alto é bom.
+
+71
+00:04:00,233 --> 00:04:03,573
+E, com ligação de três colunas, não leia os pares sozinhos.

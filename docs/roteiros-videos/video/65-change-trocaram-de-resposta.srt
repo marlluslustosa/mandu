@@ -1,0 +1,315 @@
+1
+00:00:00,300 --> 00:00:02,870
+Uma pesquisa pergunta se as pessoas aprovam o governo.
+
+2
+00:00:03,470 --> 00:00:05,440
+59% dizem que sim.
+
+3
+00:00:06,040 --> 00:00:09,210
+Seis meses depois, as mesmas pessoas respondem de novo.
+
+4
+00:00:09,810 --> 00:00:11,750
+Agora são 55%.
+
+5
+00:00:12,350 --> 00:00:15,600
+O apoio caiu mesmo, ou isso é só a oscilação de sempre?
+
+6
+00:00:17,001 --> 00:00:20,471
+Quem aprovava e continua aprovando não diz nada sobre mudança.
+
+7
+00:00:21,071 --> 00:00:22,721
+Nem quem reprovava e continua.
+
+8
+00:00:23,321 --> 00:00:24,801
+A história está em quem trocou.
+
+9
+00:00:25,401 --> 00:00:28,331
+Uns foram do sim para o não, outros do não para o sim.
+
+10
+00:00:28,931 --> 00:00:33,902
+Se nada mudou de verdade, as trocas nos dois sentidos seriam parecidas, como cara e
+
+11
+00:00:33,902 --> 00:00:34,261
+coroa.
+
+12
+00:00:34,861 --> 00:00:36,981
+É isso que o teste de McNemar confere.
+
+13
+00:00:38,281 --> 00:00:42,385
+Use quando as mesmas pessoas responderam duas vezes, como antes e depois de um
+
+14
+00:00:42,385 --> 00:00:42,701
+curso.
+
+15
+00:00:43,301 --> 00:00:47,311
+E quando a resposta é uma categoria: sim ou não, aprova ou reprova.
+
+16
+00:00:47,911 --> 00:00:51,731
+Se são pessoas diferentes em cada pesquisa, use a tabela cruzada.
+
+17
+00:00:52,331 --> 00:00:54,941
+Se a resposta é uma nota, medidas repetidas.
+
+18
+00:00:56,241 --> 00:00:58,301
+Abro o exemplo da aprovação do governo.
+
+19
+00:00:58,901 --> 00:01:01,501
+São 1.600 pessoas, uma por linha.
+
+20
+00:01:02,101 --> 00:01:03,371
+Só há duas escolhas.
+
+21
+00:01:03,971 --> 00:01:05,121
+A primeira resposta.
+
+22
+00:01:05,721 --> 00:01:08,311
+E a segunda, com as mesmas opções da primeira.
+
+23
+00:01:08,911 --> 00:01:09,531
+Iniciar.
+
+24
+00:01:10,895 --> 00:01:14,935
+Na tabela, as linhas são a primeira pesquisa, e as colunas, a segunda.
+
+25
+00:01:15,535 --> 00:01:19,255
+794 pessoas aprovavam e continuam aprovando.
+
+26
+00:01:19,855 --> 00:01:23,575
+E 570 pessoas reprovavam e continuam reprovando.
+
+27
+00:01:24,175 --> 00:01:25,855
+Essas ficam de fora do teste.
+
+28
+00:01:26,455 --> 00:01:27,775
+Agora, quem trocou.
+
+29
+00:01:28,375 --> 00:01:32,895
+150 deixaram de aprovar, e só 86 passaram a aprovar.
+
+30
+00:01:34,196 --> 00:01:36,606
+São 236 trocas no total.
+
+31
+00:01:37,206 --> 00:01:40,376
+Se fosse sorte, seriam umas 118 para cada lado.
+
+32
+00:01:40,976 --> 00:01:43,416
+Foram 150 contra 86.
+
+33
+00:01:44,016 --> 00:01:48,476
+O qui-quadrado de McNemar mede essa distância: 17,36.
+
+34
+00:01:49,076 --> 00:01:51,866
+O valor-p é menor que 0,001.
+
+35
+00:01:52,466 --> 00:01:54,506
+A queda é maior do que o acaso explicaria.
+
+36
+00:01:55,106 --> 00:01:58,566
+Quando houver menos de 25 trocas, olhe a linha do teste exato.
+
+37
+00:01:59,166 --> 00:02:01,016
+Ele não depende de amostra grande.
+
+38
+00:02:02,323 --> 00:02:04,803
+Ser maior que o acaso não quer dizer ser grande.
+
+39
+00:02:05,403 --> 00:02:10,813
+A aprovação foi de 59,0% para 55,0%.
+
+40
+00:02:11,413 --> 00:02:13,633
+São 4,0 pontos a menos.
+
+41
+00:02:14,233 --> 00:02:20,143
+Com 95% de confiança, a queda fica entre 2,1 e 5,9 pontos.
+
+42
+00:02:20,743 --> 00:02:23,753
+E a razão entre as trocas é 0,57.
+
+43
+00:02:24,353 --> 00:02:28,863
+Para cada 100 pessoas que deixaram de aprovar, umas 57 passaram a aprovar.
+
+44
+00:02:30,169 --> 00:02:31,019
+Segundo exemplo.
+
+45
+00:02:31,619 --> 00:02:33,349
+O ônibus foi embora sem você.
+
+46
+00:02:33,949 --> 00:02:35,489
+Você tem vontade de xingar?
+
+47
+00:02:36,189 --> 00:02:37,039
+E xinga mesmo?
+
+48
+00:02:37,739 --> 00:02:42,889
+71,2% têm vontade, e 71,2% xingam.
+
+49
+00:02:43,489 --> 00:02:44,499
+Exatamente igual.
+
+50
+00:02:45,099 --> 00:02:46,499
+Então quem quer, faz?
+
+51
+00:02:47,199 --> 00:02:47,569
+Não.
+
+52
+00:02:48,169 --> 00:02:49,159
+Olhe as trocas.
+
+53
+00:02:49,759 --> 00:02:52,559
+49 pessoas têm vontade e se seguram.
+
+54
+00:02:53,159 --> 00:02:55,599
+E 49 xingam sem ter dito que queriam.
+
+55
+00:02:56,199 --> 00:02:57,319
+As trocas se anulam.
+
+56
+00:02:57,919 --> 00:03:00,529
+O total ficou parado, mas muita gente mudou.
+
+57
+00:03:01,129 --> 00:03:03,029
+Por isso, mostre sempre a tabela.
+
+58
+00:03:04,337 --> 00:03:05,187
+Volto ao governo.
+
+59
+00:03:05,787 --> 00:03:07,427
+O teste mostra que o apoio caiu.
+
+60
+00:03:08,027 --> 00:03:09,137
+Ele não diz por quê.
+
+61
+00:03:09,737 --> 00:03:12,017
+Em seis meses, muita coisa acontece.
+
+62
+00:03:12,617 --> 00:03:15,547
+Sem um grupo de comparação, não dá para apontar a causa.
+
+63
+00:03:16,147 --> 00:03:18,847
+O mesmo vale para o seu curso ou o seu treinamento.
+
+64
+00:03:19,447 --> 00:03:21,737
+Quem melhorou talvez melhorasse de qualquer jeito.
+
+65
+00:03:23,046 --> 00:03:25,816
+No artigo, mostre a tabela com as quatro contagens.
+
+66
+00:03:26,416 --> 00:03:28,836
+Dê o qui-quadrado de McNemar e o valor-p.
+
+67
+00:03:29,436 --> 00:03:31,186
+Com poucas trocas, o exato.
+
+68
+00:03:31,786 --> 00:03:34,486
+E a diferença em pontos, com o intervalo de confiança.
+
+69
+00:03:35,789 --> 00:03:40,179
+Erro comum: usar o qui-quadrado comum, como se fossem duas turmas diferentes.
+
+70
+00:03:40,779 --> 00:03:42,239
+São as mesmas pessoas.
+
+71
+00:03:42,839 --> 00:03:46,399
+Outro: comparar só as duas porcentagens e perder quem trocou.
+
+72
+00:03:47,704 --> 00:03:48,704
+Agora é com você.
+
+73
+00:03:49,304 --> 00:03:52,034
+Pause o vídeo e experimente, com o mesmo exemplo.
+
+74
+00:03:52,634 --> 00:03:56,944
+No exemplo da agressão, compare a vontade de gritar com gritar de fato, no ônibus.
+
+75
+00:03:57,544 --> 00:03:58,854
+As trocas se compensam?
+
+76
+00:04:00,255 --> 00:04:00,945
+Para guardar.
+
+77
+00:04:01,545 --> 00:04:04,465
+McNemar é para as mesmas pessoas, com duas respostas.
+
+78
+00:04:05,065 --> 00:04:06,245
+Só as trocas contam.
+
+79
+00:04:06,845 --> 00:04:09,285
+E mostrar que mudou não é mostrar por que mudou.

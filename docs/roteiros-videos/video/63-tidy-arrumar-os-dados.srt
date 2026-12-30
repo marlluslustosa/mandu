@@ -15,151 +15,151 @@ Hoje eu vou mostrar como arrumar tudo com alguns cliques, sem fórmula e sem sai
 Mandu.
 
 5
-00:00:11,141 --> 00:00:14,301
+00:00:11,142 --> 00:00:14,302
 Esta é uma pesquisa inventada, com 120 respostas.
 
 6
-00:00:14,901 --> 00:00:15,891
+00:00:14,902 --> 00:00:15,892
 Veja os problemas.
 
 7
-00:00:16,491 --> 00:00:18,211
+00:00:16,492 --> 00:00:18,212
 Tem um título em cima da tabela.
 
 8
-00:00:18,811 --> 00:00:22,661
+00:00:18,812 --> 00:00:22,662
 A idade veio com a palavra anos, e alguém escreveu dezenove por extenso.
 
 9
-00:00:23,261 --> 00:00:26,701
+00:00:23,262 --> 00:00:26,702
 E há erros de digitação, no curso e na resposta.
 
 10
-00:00:28,001 --> 00:00:30,861
+00:00:28,003 --> 00:00:30,863
 Use com a planilha do seu formulário, do jeito que ela veio.
 
 11
-00:00:31,461 --> 00:00:32,741
+00:00:31,463 --> 00:00:32,743
 E pode mexer sem medo.
 
 12
-00:00:33,341 --> 00:00:34,791
+00:00:33,343 --> 00:00:34,793
 O arquivo original não muda.
 
 13
-00:00:36,093 --> 00:00:38,953
+00:00:36,096 --> 00:00:38,956
 Clico em Usar meus dados, e escolho o arquivo.
 
 14
-00:00:39,553 --> 00:00:42,373
+00:00:39,556 --> 00:00:42,376
 A ferramenta leu tudo e já deixou o título de fora.
 
 15
-00:00:42,973 --> 00:00:45,843
+00:00:42,976 --> 00:00:45,846
 Do lado esquerdo, ela separa o que precisa de você.
 
 16
-00:00:46,443 --> 00:00:47,953
+00:00:46,446 --> 00:00:47,956
 São só 4 decisões.
 
 17
-00:00:49,254 --> 00:00:53,445
+00:00:49,256 --> 00:00:53,447
 Ela percebeu que três perguntas usam a mesma escala, de discordo totalmente a
 
 18
-00:00:53,445 --> 00:00:54,534
+00:00:53,447 --> 00:00:54,536
 concordo totalmente.
 
 19
-00:00:55,134 --> 00:00:57,904
+00:00:55,136 --> 00:00:57,906
 Cada resposta já ganhou o seu número, de 1 a 5.
 
 20
-00:00:58,504 --> 00:00:59,944
+00:00:58,506 --> 00:00:59,946
 Você só confere a ordem.
 
 21
-00:01:00,544 --> 00:01:02,724
+00:01:00,546 --> 00:01:02,726
 Este aviso amarelo é a primeira dúvida.
 
 22
-00:01:03,324 --> 00:01:05,754
+00:01:03,326 --> 00:01:05,756
 Alguém trocou uma letra em concordo parcialmente.
 
 23
-00:01:06,354 --> 00:01:09,044
+00:01:06,356 --> 00:01:09,046
 Um clique, e a resposta vai para o lugar certo.
 
 24
-00:01:10,344 --> 00:01:12,904
+00:01:10,348 --> 00:01:12,908
 Muita gente pergunta se pode tirar o ponto do meio.
 
 25
-00:01:13,504 --> 00:01:15,414
+00:01:13,508 --> 00:01:15,418
 Pode, mas veja o preço antes.
 
 26
-00:01:16,014 --> 00:01:19,694
+00:01:16,018 --> 00:01:19,698
 Aqui, 100 das 360 respostas ficariam em branco.
 
 27
-00:01:20,294 --> 00:01:21,694
+00:01:20,298 --> 00:01:21,698
 São 28%.
 
 28
-00:01:22,294 --> 00:01:23,214
+00:01:22,298 --> 00:01:23,218
 É muita coisa.
 
 29
-00:01:23,814 --> 00:01:25,454
+00:01:23,818 --> 00:01:25,458
 Ficar no meio também é uma opinião.
 
 30
-00:01:26,054 --> 00:01:27,714
+00:01:26,058 --> 00:01:27,718
 Por isso, eu mantenho o ponto.
 
 31
-00:01:29,014 --> 00:01:30,014
+00:01:29,018 --> 00:01:30,018
 Próxima decisão.
 
 32
-00:01:30,614 --> 00:01:33,174
+00:01:30,618 --> 00:01:33,178
 A idade já perdeu a palavra anos e virou número.
 
 33
-00:01:33,774 --> 00:01:35,534
+00:01:33,778 --> 00:01:35,538
 Faltou só quem escreveu dezenove.
 
 34
-00:01:36,134 --> 00:01:38,964
+00:01:36,138 --> 00:01:38,968
 A ferramenta sugere 19, e eu confirmo.
 
 35
-00:01:40,265 --> 00:01:41,545
+00:01:40,267 --> 00:01:41,547
 Agora, o curso.
 
 36
-00:01:42,145 --> 00:01:44,265
+00:01:42,147 --> 00:01:44,267
 Direito apareceu escrito de dois jeitos.
 
 37
-00:01:44,865 --> 00:01:47,485
+00:01:44,867 --> 00:01:47,487
 Sem arrumar, seriam dois grupos diferentes.
 
 38
-00:01:48,085 --> 00:01:50,485
+00:01:48,087 --> 00:01:50,487
 Clico em Direito, e os dois viram um só.
 
 39
-00:01:51,788 --> 00:01:54,448
+00:01:51,787 --> 00:01:54,447
 Por último, o mesmo e-mail respondeu duas vezes.
 
 40
-00:01:55,048 --> 00:01:57,218
+00:01:55,047 --> 00:01:57,217
 Uma pessoa não pode contar por duas.
 
 41
-00:01:57,818 --> 00:02:00,238
+00:01:57,817 --> 00:02:00,237
 Marco para usar só a primeira resposta de cada um.
 
 42
@@ -195,45 +195,45 @@ E tudo o que você decidiu fica anotado em Preparo feito.
 Na hora de escrever o método, é só consultar esta lista.
 
 50
-00:02:26,683 --> 00:02:27,803
+00:02:26,681 --> 00:02:27,801
 Dois erros comuns.
 
 51
-00:02:28,403 --> 00:02:31,293
+00:02:28,401 --> 00:02:31,291
 O primeiro é tirar o ponto do meio só para forçar um lado.
 
 52
-00:02:31,893 --> 00:02:35,003
+00:02:31,891 --> 00:02:35,001
 O segundo é arrumar os dados e não contar no artigo.
 
 53
-00:02:36,307 --> 00:02:37,307
+00:02:36,302 --> 00:02:37,302
 Agora é com você.
 
 54
-00:02:37,907 --> 00:02:40,937
+00:02:37,902 --> 00:02:40,932
 Pause o vídeo e experimente, com a sua própria planilha.
 
 55
-00:02:41,537 --> 00:02:43,327
+00:02:41,532 --> 00:02:43,322
 Veja a lista do que precisa de você.
 
 56
-00:02:43,927 --> 00:02:45,577
+00:02:43,922 --> 00:02:45,572
 Quantas decisões apareceram?
 
 57
-00:02:46,980 --> 00:02:47,660
+00:02:46,978 --> 00:02:47,658
 Para guardar.
 
 58
-00:02:48,260 --> 00:02:49,970
+00:02:48,258 --> 00:02:49,968
 Olhe primeiro o que precisa de você.
 
 59
-00:02:50,570 --> 00:02:52,800
+00:02:50,568 --> 00:02:52,798
 Na dúvida, leia o aviso antes de clicar.
 
 60
-00:02:53,400 --> 00:02:56,060
+00:02:53,398 --> 00:02:56,058
 E fique tranquilo, porque tudo pode ser desfeito.

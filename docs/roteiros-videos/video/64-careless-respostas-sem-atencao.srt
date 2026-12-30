@@ -1,0 +1,287 @@
+1
+00:00:00,300 --> 00:00:02,340
+Você já respondeu um questionário sem ler?
+
+2
+00:00:03,040 --> 00:00:05,330
+Marcou qualquer coisa, só para acabar logo?
+
+3
+00:00:06,030 --> 00:00:06,510
+Pois é.
+
+4
+00:00:07,110 --> 00:00:08,590
+Agora pense nos seus dados.
+
+5
+00:00:09,190 --> 00:00:10,750
+Alguém fez isso com você também.
+
+6
+00:00:11,350 --> 00:00:14,390
+Essas respostas entram na conta como se fossem de verdade.
+
+7
+00:00:14,990 --> 00:00:18,230
+Elas bagunçam as relações e podem mudar a sua conclusão.
+
+8
+00:00:19,531 --> 00:00:20,651
+A ideia é simples.
+
+9
+00:00:21,251 --> 00:00:24,281
+Um bom questionário faz várias perguntas sobre o mesmo assunto.
+
+10
+00:00:24,881 --> 00:00:27,641
+Divido as perguntas de cada assunto em duas metades.
+
+11
+00:00:28,241 --> 00:00:32,231
+Quem leu combina consigo mesmo: alto nas duas, ou baixo nas duas.
+
+12
+00:00:32,831 --> 00:00:34,641
+Quem não leu se contradiz o tempo todo.
+
+13
+00:00:35,241 --> 00:00:37,311
+Esse é o índice de consistência pessoal.
+
+14
+00:00:37,911 --> 00:00:42,442
+Como a divisão é sorteada, a ferramenta repete o sorteio várias vezes e tira a
+
+15
+00:00:42,442 --> 00:00:42,791
+média.
+
+16
+00:00:44,091 --> 00:00:46,861
+Use com questionários de escala que tenham vários assuntos.
+
+17
+00:00:47,461 --> 00:00:49,071
+Quanto mais assuntos, melhor.
+
+18
+00:00:49,671 --> 00:00:53,911
+Faça isso antes de calcular o modelo, e não depois de ver se o resultado agradou.
+
+19
+00:00:54,511 --> 00:00:57,271
+E deixe de fora idade, renda e códigos.
+
+20
+00:00:57,871 --> 00:00:59,491
+Só entram as perguntas de escala.
+
+21
+00:01:00,792 --> 00:01:03,242
+Neste exemplo, os dados foram simulados.
+
+22
+00:01:03,842 --> 00:01:08,502
+São 300 pessoas, e nós sabemos que 90 delas marcaram qualquer coisa.
+
+23
+00:01:09,102 --> 00:01:11,862
+São 60 perguntas, de 15 assuntos.
+
+24
+00:01:12,462 --> 00:01:17,582
+Em Mais opções, o corte: abaixo de 0,30, a pessoa merece um olhar.
+
+25
+00:01:18,182 --> 00:01:20,222
+É um ponto de partida, e não uma lei.
+
+26
+00:01:20,822 --> 00:01:21,432
+Iniciar.
+
+27
+00:01:22,867 --> 00:01:28,637
+A resposta vem primeiro: 89 pessoas têm algum indício, e 56 têm sinal forte.
+
+28
+00:01:29,237 --> 00:01:33,117
+82 pessoas deram respostas incoerentes, que se contradizem.
+
+29
+00:01:33,717 --> 00:01:38,067
+E 63 deram uma combinação de respostas muito distante da de todo mundo.
+
+30
+00:01:38,667 --> 00:01:41,487
+É outro jeito de olhar: a distância de Mahalanobis.
+
+31
+00:01:42,087 --> 00:01:46,322
+Sinal forte é quando os dois indícios aparecem na mesma pessoa, ou quando ela marcou
+
+32
+00:01:46,322 --> 00:01:46,877
+tudo igual.
+
+33
+00:01:48,182 --> 00:01:50,902
+Aqui está a lista, das mais suspeitas às menos.
+
+34
+00:01:51,502 --> 00:01:53,552
+A pessoa da linha 41 vem primeiro.
+
+35
+00:01:54,152 --> 00:01:56,112
+A consistência dela é menos 1.
+
+36
+00:01:56,712 --> 00:02:00,332
+Pior não existe: as metades dizem o contrário uma da outra.
+
+37
+00:02:00,932 --> 00:02:04,812
+E repare na maior sequência igual: só 4 respostas repetidas.
+
+38
+00:02:05,412 --> 00:02:08,652
+Quem procura apenas quem marcou tudo igual não acharia essa pessoa.
+
+39
+00:02:09,953 --> 00:02:12,503
+Como o exemplo traz o gabarito, dá para conferir.
+
+40
+00:02:13,103 --> 00:02:18,743
+Os indícios encontraram 84 dos 90 desatentos, e acusaram por engano 5 atentos.
+
+41
+00:02:19,343 --> 00:02:22,413
+A área da consistência é 0,991.
+
+42
+00:02:23,013 --> 00:02:26,113
+Um separaria todos, e 0,5 seria sorte.
+
+43
+00:02:26,713 --> 00:02:28,993
+Já a sequência mais longa não encontrou ninguém.
+
+44
+00:02:29,593 --> 00:02:31,033
+Sozinha, ela engana.
+
+45
+00:02:32,336 --> 00:02:33,506
+Indício não é prova.
+
+46
+00:02:34,106 --> 00:02:37,796
+A ferramenta não apaga ninguém, e você também não deve apagar no susto.
+
+47
+00:02:38,396 --> 00:02:41,426
+O caminho é guardar o resultado como uma coluna dos dados.
+
+48
+00:02:42,026 --> 00:02:45,536
+Depois, calcule o modelo com essas pessoas e sem elas.
+
+49
+00:02:46,136 --> 00:02:47,786
+Se a conclusão não muda, ótimo.
+
+50
+00:02:48,386 --> 00:02:50,356
+Se muda, o leitor precisa saber.
+
+51
+00:02:51,668 --> 00:02:57,667
+Segundo exemplo, com gente de verdade: 2.800 pessoas e 25 perguntas, mas só 5
+
+52
+00:02:57,667 --> 00:02:58,368
+assuntos.
+
+53
+00:02:58,968 --> 00:03:04,038
+Aqui 514 pessoas têm algum indício, mas só 31 pessoas têm sinal forte.
+
+54
+00:03:04,638 --> 00:03:08,888
+Com 5 assuntos, a consistência oscila muito, e acusa também quem leu.
+
+55
+00:03:09,488 --> 00:03:11,608
+Por isso, exija um segundo indício.
+
+56
+00:03:12,208 --> 00:03:15,088
+Olhe esta pessoa: as 25 respostas iguais.
+
+57
+00:03:15,688 --> 00:03:17,478
+Esse caso, sim, é claro.
+
+58
+00:03:18,781 --> 00:03:21,751
+No artigo, diga que índices usou e com que corte.
+
+59
+00:03:22,351 --> 00:03:25,241
+Diga quantas pessoas tinham indício, e quantas saíram.
+
+60
+00:03:25,841 --> 00:03:27,911
+E conte o resultado com e sem elas.
+
+61
+00:03:29,214 --> 00:03:31,554
+Erro comum: olhar só quem marcou tudo igual.
+
+62
+00:03:32,154 --> 00:03:33,964
+Quem marca ao acaso passa batido.
+
+63
+00:03:34,564 --> 00:03:38,204
+Outro, bem mais grave: tirar gente até o resultado ficar bom.
+
+64
+00:03:38,804 --> 00:03:40,444
+A regra vem antes do resultado.
+
+65
+00:03:41,747 --> 00:03:42,747
+Agora é com você.
+
+66
+00:03:43,347 --> 00:03:46,077
+Pause o vídeo e experimente, com o mesmo exemplo.
+
+67
+00:03:46,677 --> 00:03:50,047
+Abra Mais opções e troque o corte de 30 para 55.
+
+68
+00:03:50,647 --> 00:03:52,537
+Quantas pessoas a mais têm indício?
+
+69
+00:03:53,946 --> 00:03:54,636
+Para guardar.
+
+70
+00:03:55,236 --> 00:03:56,786
+Quem lê combina consigo mesmo.
+
+71
+00:03:57,386 --> 00:03:59,106
+Dois indícios valem mais que um.
+
+72
+00:03:59,706 --> 00:04:03,726
+E compare com e sem essas pessoas, contando os dois resultados.

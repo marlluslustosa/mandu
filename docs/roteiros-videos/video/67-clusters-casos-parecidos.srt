@@ -1,0 +1,315 @@
+1
+00:00:00,300 --> 00:00:04,871
+Imagine uma tabela com 50 estados americanos e quatro números de cada um, quase
+
+2
+00:00:04,871 --> 00:00:05,970
+todos sobre crimes.
+
+3
+00:00:06,570 --> 00:00:09,660
+Você quer juntar os parecidos, como quem arruma uma gaveta.
+
+4
+00:00:10,260 --> 00:00:12,380
+Só que ninguém disse quais são os grupos.
+
+5
+00:00:12,980 --> 00:00:16,310
+A análise de agrupamentos faz essa arrumação pelos números.
+
+6
+00:00:17,613 --> 00:00:18,763
+Cada ponto é um caso.
+
+7
+00:00:19,363 --> 00:00:22,283
+Números parecidos deixam os pontos perto um do outro.
+
+8
+00:00:22,883 --> 00:00:25,893
+A conta junta quem está perto e separa quem está longe.
+
+9
+00:00:26,493 --> 00:00:27,483
+Há dois caminhos.
+
+10
+00:00:28,083 --> 00:00:32,183
+Nas k-médias, você diz quantos grupos quer, e cada caso vai para o centro mais
+
+11
+00:00:32,183 --> 00:00:32,603
+próximo.
+
+12
+00:00:33,203 --> 00:00:37,959
+No hierárquico, cada caso começa sozinho, e os mais parecidos vão se juntando, até
+
+13
+00:00:37,959 --> 00:00:39,003
+virar um grupo só.
+
+14
+00:00:40,303 --> 00:00:44,442
+Use para descrever pessoas, empresas, cidades ou países, quando os grupos não
+
+15
+00:00:44,442 --> 00:00:45,463
+existem de antemão.
+
+16
+00:00:46,063 --> 00:00:47,853
+As colunas precisam ser números.
+
+17
+00:00:48,453 --> 00:00:52,593
+Deixe de fora as que dizem quase a mesma coisa, senão o assunto conta em dobro.
+
+18
+00:00:53,193 --> 00:00:58,041
+Se você quer a chance de cada pessoa ser de cada tipo, use os tipos de pessoas, do
+
+19
+00:00:58,041 --> 00:00:58,573
+vídeo 28.
+
+20
+00:00:59,873 --> 00:01:01,433
+Abro o exemplo dos estados.
+
+21
+00:01:02,033 --> 00:01:04,593
+Os dados são de 1973.
+
+22
+00:01:05,193 --> 00:01:09,623
+O método é o de Ward, um hierárquico que procura grupos bem compactos.
+
+23
+00:01:10,223 --> 00:01:12,433
+Deixo os dados dizerem quantos grupos.
+
+24
+00:01:13,033 --> 00:01:16,473
+E, em Mais opções, peso igual para todas as colunas.
+
+25
+00:01:17,073 --> 00:01:20,013
+Sem isso, a que tem os números maiores manda sozinha.
+
+26
+00:01:20,613 --> 00:01:21,223
+Iniciar.
+
+27
+00:01:22,681 --> 00:01:26,771
+Saíram dois grupos: um com 31 estados e outro com 19.
+
+28
+00:01:27,371 --> 00:01:28,221
+Quem são eles?
+
+29
+00:01:28,921 --> 00:01:34,171
+No primeiro, as prisões por homicídio são 5,00 por 100 mil pessoas.
+
+30
+00:01:34,771 --> 00:01:36,981
+No segundo, 12,33.
+
+31
+00:01:37,581 --> 00:01:43,161
+Por agressão, 116,48 contra 259,32.
+
+32
+00:01:43,761 --> 00:01:44,631
+Mais que o dobro.
+
+33
+00:01:45,231 --> 00:01:52,741
+Já a população urbana quase não muda: 63,84% e 68,32%.
+
+34
+00:01:53,341 --> 00:01:56,661
+O que separa os grupos é o crime, e não o tamanho das cidades.
+
+35
+00:01:57,962 --> 00:01:59,922
+Este desenho se chama dendrograma.
+
+36
+00:02:00,522 --> 00:02:03,442
+Ele conta a história das junções, da esquerda para a direita.
+
+37
+00:02:04,042 --> 00:02:07,102
+As que acontecem cedo unem casos muito parecidos.
+
+38
+00:02:07,702 --> 00:02:10,682
+As últimas, bem à direita, unem grupos diferentes.
+
+39
+00:02:11,282 --> 00:02:16,292
+Um salto grande antes de uma junção é sinal de que ali havia dois grupos separados.
+
+40
+00:02:17,608 --> 00:02:18,598
+E por que dois?
+
+41
+00:02:19,298 --> 00:02:20,478
+Por causa da silhueta.
+
+42
+00:02:21,078 --> 00:02:24,842
+Ela compara a distância de cada caso ao próprio grupo com a distância ao grupo
+
+43
+00:02:24,842 --> 00:02:25,228
+vizinho.
+
+44
+00:02:25,828 --> 00:02:29,808
+Com 2 grupos, 0,405, a maior de todas.
+
+45
+00:02:30,408 --> 00:02:33,598
+Com 3, cai para 0,310.
+
+46
+00:02:34,198 --> 00:02:37,418
+Mas 0,40 ainda é uma separação fraca.
+
+47
+00:02:38,018 --> 00:02:39,808
+Os grupos se misturam nas bordas.
+
+48
+00:02:40,408 --> 00:02:42,968
+Servem para descrever, e não para carimbar.
+
+49
+00:02:44,277 --> 00:02:48,487
+Segundo exemplo: 342 pinguins e quatro medidas do corpo.
+
+50
+00:02:49,087 --> 00:02:53,247
+Usei as k-médias e pedi 3 grupos, porque sei que são três espécies.
+
+51
+00:02:53,847 --> 00:03:00,267
+A ferramenta fez, mas avisou: com 2 grupos, a separação seria maior, 0,53.
+
+52
+00:03:00,867 --> 00:03:01,937
+Olhe o grupo 2.
+
+53
+00:03:02,537 --> 00:03:06,257
+Eles pesam em média 5076,02 gramas.
+
+54
+00:03:06,857 --> 00:03:08,597
+Os outros, menos de 4 mil.
+
+55
+00:03:09,197 --> 00:03:12,127
+São os grandalhões, e os outros dois se parecem mais.
+
+56
+00:03:12,727 --> 00:03:13,497
+Quem decide?
+
+57
+00:03:14,197 --> 00:03:16,317
+Você, com o número e a teoria na mão.
+
+58
+00:03:16,917 --> 00:03:18,817
+E explica no texto por que escolheu.
+
+59
+00:03:20,133 --> 00:03:21,533
+Agora, a armadilha.
+
+60
+00:03:22,133 --> 00:03:26,673
+Muita gente faz os grupos e depois testa se eles são diferentes nas mesmas colunas.
+
+61
+00:03:27,273 --> 00:03:28,083
+Claro que são.
+
+62
+00:03:28,683 --> 00:03:30,003
+Foram montados para isso.
+
+63
+00:03:30,603 --> 00:03:34,603
+É como separar as pessoas pela altura e comemorar que um grupo é mais alto.
+
+64
+00:03:35,203 --> 00:03:38,073
+Compare os grupos em outra coluna, que não entrou na conta.
+
+65
+00:03:39,392 --> 00:03:43,762
+No artigo, diga o método, as colunas usadas e se elas tinham o mesmo peso.
+
+66
+00:03:44,362 --> 00:03:47,052
+Diga como escolheu quantos grupos, com a silhueta.
+
+67
+00:03:47,652 --> 00:03:49,612
+E mostre o tamanho e o perfil de cada um.
+
+68
+00:03:50,915 --> 00:03:54,275
+Erro comum: achar que os grupos existem porque a conta os deu.
+
+69
+00:03:54,875 --> 00:03:56,145
+Ela sempre dá algum grupo.
+
+70
+00:03:56,745 --> 00:04:00,305
+Outro: pôr códigos, como 1 para norte e 2 para sul.
+
+71
+00:04:00,905 --> 00:04:03,335
+A distância entre códigos não quer dizer nada.
+
+72
+00:04:04,643 --> 00:04:05,643
+Agora é com você.
+
+73
+00:04:06,243 --> 00:04:08,973
+Pause o vídeo e experimente, com o mesmo exemplo.
+
+74
+00:04:09,573 --> 00:04:13,293
+No exemplo dos estados, troque o método de Ward pelas k-médias.
+
+75
+00:04:13,893 --> 00:04:16,813
+Os grupos continuam com 31 e 19 estados?
+
+76
+00:04:18,214 --> 00:04:18,904
+Para guardar.
+
+77
+00:04:19,504 --> 00:04:22,194
+O agrupamento junta casos com números parecidos.
+
+78
+00:04:22,794 --> 00:04:25,174
+A silhueta diz se os grupos são nítidos.
+
+79
+00:04:25,774 --> 00:04:28,374
+E, para comparar os grupos, use outra coluna.

@@ -1,0 +1,303 @@
+1
+00:00:00,300 --> 00:00:03,100
+Rede neural é a base da inteligência artificial de hoje.
+
+2
+00:00:03,700 --> 00:00:07,080
+Então ela deve prever melhor do que a velha regressão, certo?
+
+3
+00:00:07,780 --> 00:00:08,470
+Nem sempre.
+
+4
+00:00:09,070 --> 00:00:12,410
+Com os dados de uma pesquisa comum, muitas vezes ela empata.
+
+5
+00:00:13,010 --> 00:00:14,230
+Às vezes, perde.
+
+6
+00:00:14,830 --> 00:00:17,120
+O jeito honesto é pôr as duas para disputar.
+
+7
+00:00:17,720 --> 00:00:18,720
+É o que vamos fazer.
+
+8
+00:00:20,021 --> 00:00:24,451
+À esquerda, o que você sabe de cada pessoa: idade, peso, um exame.
+
+9
+00:00:25,051 --> 00:00:26,541
+No meio, os neurônios.
+
+10
+00:00:27,141 --> 00:00:31,481
+Cada um mistura as entradas do seu jeito, e aprende curvas e combinações.
+
+11
+00:00:32,081 --> 00:00:33,561
+À direita, a previsão.
+
+12
+00:00:34,161 --> 00:00:37,811
+A rede treina ajustando os pesos de cada fio, até errar pouco.
+
+13
+00:00:39,114 --> 00:00:40,284
+Só que existe um perigo.
+
+14
+00:00:40,884 --> 00:00:44,144
+Pense no aluno que decorou as respostas da lista de exercícios.
+
+15
+00:00:44,744 --> 00:00:46,304
+Na lista, ele tira dez.
+
+16
+00:00:46,904 --> 00:00:49,124
+Na prova, com questões novas, vai mal.
+
+17
+00:00:49,724 --> 00:00:50,854
+A rede faz igual.
+
+18
+00:00:51,454 --> 00:00:55,174
+Por isso, aqui, ela é sempre avaliada em casos que não viu no treino.
+
+19
+00:00:56,474 --> 00:00:59,194
+Use quando o que importa é prever, e não explicar.
+
+20
+00:00:59,794 --> 00:01:00,954
+E com muitos casos.
+
+21
+00:01:01,554 --> 00:01:03,664
+A rede tem muitos pesos para ajustar.
+
+22
+00:01:04,264 --> 00:01:08,544
+Para testar hipóteses, use a regressão ou o PLS-SEM.
+
+23
+00:01:09,845 --> 00:01:12,135
+O exemplo tem 532 mulheres.
+
+24
+00:01:12,735 --> 00:01:16,295
+Queremos prever quem tem diabetes a partir de sete informações simples.
+
+25
+00:01:16,895 --> 00:01:19,655
+Em Mais opções, a rede tem 5 neurônios no meio.
+
+26
+00:01:20,255 --> 00:01:21,875
+É pequena, de propósito.
+
+27
+00:01:22,475 --> 00:01:24,405
+A penalização dos pesos é o freio.
+
+28
+00:01:25,005 --> 00:01:26,565
+Ela impede a rede de decorar.
+
+29
+00:01:27,165 --> 00:01:27,775
+Iniciar.
+
+30
+00:01:28,375 --> 00:01:32,085
+O treino acontece aqui mesmo, no seu computador, em poucos segundos.
+
+31
+00:01:32,685 --> 00:01:34,025
+Os dados não saem dele.
+
+32
+00:01:35,326 --> 00:01:36,006
+E o placar?
+
+33
+00:01:36,706 --> 00:01:40,826
+A rede acertou 75,0% dos casos que não viu.
+
+34
+00:01:41,426 --> 00:01:44,146
+A regressão, 78,2%.
+
+35
+00:01:44,746 --> 00:01:45,826
+A regressão ganhou.
+
+36
+00:01:46,426 --> 00:01:52,236
+Na área sob a curva, também: 0,853 contra 0,816.
+
+37
+00:01:52,836 --> 00:01:57,036
+E o recado da ferramenta é direto: fique com a regressão, que também explica.
+
+38
+00:01:58,339 --> 00:01:59,759
+Quer ver a rede decorando?
+
+39
+00:02:00,459 --> 00:02:04,729
+Nos próprios casos do treino, ela acerta 82,0%.
+
+40
+00:02:05,329 --> 00:02:08,419
+Nos casos novos, 75,0%.
+
+41
+00:02:09,019 --> 00:02:10,979
+Essa diferença é a parte decorada.
+
+42
+00:02:11,579 --> 00:02:14,169
+Se alguém lhe mostrar só o primeiro número, desconfie.
+
+43
+00:02:15,483 --> 00:02:16,603
+E veja onde ela erra.
+
+44
+00:02:17,203 --> 00:02:20,923
+De quem não tem diabetes, acerta 84,8%.
+
+45
+00:02:21,523 --> 00:02:24,723
+De quem tem, só 55,4%.
+
+46
+00:02:25,323 --> 00:02:27,923
+Deixou passar 79 mulheres com a doença.
+
+47
+00:02:28,523 --> 00:02:30,483
+Em saúde, esse erro custa caro.
+
+48
+00:02:31,083 --> 00:02:33,583
+O acerto geral, sozinho, esconde isso.
+
+49
+00:02:34,889 --> 00:02:36,829
+A rede não mostra coeficientes.
+
+50
+00:02:37,429 --> 00:02:41,879
+Então a ferramenta faz um teste: embaralha uma coluna e vê quanto o acerto cai.
+
+51
+00:02:42,479 --> 00:02:45,249
+Sem a glicose, cai 9,3 pontos.
+
+52
+00:02:45,849 --> 00:02:47,319
+É de longe a mais importante.
+
+53
+00:02:47,919 --> 00:02:50,449
+A idade vem depois, com 3,2.
+
+54
+00:02:51,049 --> 00:02:55,259
+Mas isso diz quanto a coluna ajuda, e não se ela aumenta ou diminui o risco.
+
+55
+00:02:55,859 --> 00:02:57,429
+E, claro, não prova causa.
+
+56
+00:02:58,735 --> 00:03:02,725
+Segundo exemplo: reconhecer a espécie de um pinguim por quatro medidas do corpo.
+
+57
+00:03:03,325 --> 00:03:05,855
+A rede acerta 99,1%.
+
+58
+00:03:06,455 --> 00:03:07,375
+Impressionante!
+
+59
+00:03:07,975 --> 00:03:11,045
+Mas a regressão acerta 98,8%.
+
+60
+00:03:11,645 --> 00:03:12,485
+É um empate.
+
+61
+00:03:13,085 --> 00:03:17,655
+O mérito é das medidas, que já separam bem as espécies, e não da rede.
+
+62
+00:03:18,959 --> 00:03:23,369
+No artigo, diga quantos neurônios a rede tem, a penalização e a semente.
+
+63
+00:03:23,969 --> 00:03:26,579
+Dê o acerto em casos novos, e não o do treino.
+
+64
+00:03:27,179 --> 00:03:28,749
+E ponha o da regressão ao lado.
+
+65
+00:03:29,349 --> 00:03:32,599
+Sem comparação, 99% não quer dizer nada.
+
+66
+00:03:33,906 --> 00:03:37,366
+Erro comum: escolher a rede porque é moderna, sem comparar com nada.
+
+67
+00:03:37,966 --> 00:03:41,376
+Outro: aumentar os neurônios até acertar tudo no treino.
+
+68
+00:03:41,976 --> 00:03:43,136
+Ela só decorou melhor.
+
+69
+00:03:44,442 --> 00:03:45,442
+Agora é com você.
+
+70
+00:03:46,042 --> 00:03:48,772
+Pause o vídeo e experimente, com o mesmo exemplo.
+
+71
+00:03:49,372 --> 00:03:53,052
+No exemplo do diabetes, troque a penalização de média para muito forte.
+
+72
+00:03:53,652 --> 00:03:55,162
+A rede alcança a regressão?
+
+73
+00:03:56,563 --> 00:03:57,253
+Para guardar.
+
+74
+00:03:57,853 --> 00:04:01,083
+A rede serve para prever, e não para testar hipóteses.
+
+75
+00:04:01,683 --> 00:04:03,653
+Só vale o acerto em casos novos.
+
+76
+00:04:04,253 --> 00:04:07,843
+E, se ela não ganhou da regressão, fique com a regressão.

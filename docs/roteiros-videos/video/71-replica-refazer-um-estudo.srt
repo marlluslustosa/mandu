@@ -1,0 +1,303 @@
+1
+00:00:00,300 --> 00:00:02,750
+Você lê um artigo e quer conferir um resultado.
+
+2
+00:00:03,350 --> 00:00:05,460
+Escreve para o autor e pede os dados.
+
+3
+00:00:06,060 --> 00:00:08,390
+Depois tenta descobrir que opções foram usadas.
+
+4
+00:00:08,990 --> 00:00:10,480
+E a semente dos sorteios?
+
+5
+00:00:11,180 --> 00:00:12,050
+Ninguém anotou.
+
+6
+00:00:12,650 --> 00:00:15,090
+O seu número sai parecido, mas nunca igual.
+
+7
+00:00:16,390 --> 00:00:18,370
+O arquivo de replicação resolve isso.
+
+8
+00:00:18,970 --> 00:00:20,050
+Pense em uma receita.
+
+9
+00:00:20,650 --> 00:00:23,730
+Ele leva os ingredientes: os dados e o modelo.
+
+10
+00:00:24,330 --> 00:00:28,370
+Leva o modo de fazer: cada cálculo, com as opções e as sementes.
+
+11
+00:00:28,970 --> 00:00:32,180
+E leva a foto do bolo: os números que o autor encontrou.
+
+12
+00:00:32,780 --> 00:00:34,420
+Quem refaz compara com eles.
+
+13
+00:00:35,721 --> 00:00:39,461
+Use ao entregar a tese ou o artigo, para a banca ou o revisor conferir.
+
+14
+00:00:40,061 --> 00:00:44,701
+Use em aula: o professor manda o arquivo, e a turma refaz o estudo passo a passo.
+
+15
+00:00:45,301 --> 00:00:47,531
+Mas só se os dados podem ser mostrados.
+
+16
+00:00:48,131 --> 00:00:49,341
+Eles vão dentro do arquivo.
+
+17
+00:00:50,642 --> 00:00:52,132
+Primeiro, sou o autor.
+
+18
+00:00:52,732 --> 00:00:55,302
+Abro o modelo simples da reputação e calculo.
+
+19
+00:00:55,902 --> 00:00:58,982
+Depois faço o bootstrapping, para saber o que é significativo.
+
+20
+00:00:59,582 --> 00:01:01,852
+Pronto, o meu estudo tem dois cálculos.
+
+21
+00:01:03,153 --> 00:01:05,753
+Em Exportar, escolho Arquivo de replicação.
+
+22
+00:01:06,353 --> 00:01:07,833
+Leia este aviso com calma.
+
+23
+00:01:08,433 --> 00:01:09,583
+Os dados vão junto.
+
+24
+00:01:10,183 --> 00:01:13,863
+Nome, CPF, e-mail: nada disso pode estar nas colunas.
+
+25
+00:01:14,463 --> 00:01:15,933
+Escrevo quem assina o estudo.
+
+26
+00:01:16,533 --> 00:01:18,613
+Aqui embaixo estão os cálculos que eu fiz.
+
+27
+00:01:19,213 --> 00:01:21,113
+Em cada um, posso deixar um recado.
+
+28
+00:01:21,713 --> 00:01:24,643
+Neste, peço para olhar qual caminho não é significativo.
+
+29
+00:01:25,243 --> 00:01:26,173
+E salvo o arquivo.
+
+30
+00:01:27,473 --> 00:01:28,723
+Agora troco de cadeira.
+
+31
+00:01:29,323 --> 00:01:32,543
+Sou outra pessoa, em outro computador, e recebi esse arquivo.
+
+32
+00:01:33,143 --> 00:01:34,463
+Clico em Importar projeto.
+
+33
+00:01:35,063 --> 00:01:39,483
+A janela conta de quem é o estudo, e que ele tem 344 casos.
+
+34
+00:01:40,083 --> 00:01:42,333
+E mostra os dois passos, ainda por fazer.
+
+35
+00:01:42,933 --> 00:01:46,003
+Posso executar tudo de uma vez, ou seguir passo a passo.
+
+36
+00:01:46,603 --> 00:01:47,553
+Vou passo a passo.
+
+37
+00:01:48,858 --> 00:01:52,518
+O primeiro passo já foi: o modelo deu os mesmos números da autora.
+
+38
+00:01:53,118 --> 00:01:54,398
+E aqui está o recado dela.
+
+39
+00:01:54,998 --> 00:01:56,328
+Clico em Fazer o próximo.
+
+40
+00:01:56,928 --> 00:02:02,858
+A janela já vem preenchida, com os mesmos 10.000 sorteios e a mesma semente, 123.
+
+41
+00:02:03,458 --> 00:02:04,068
+Iniciar.
+
+42
+00:02:05,369 --> 00:02:05,809
+Pronto.
+
+43
+00:02:06,409 --> 00:02:07,789
+Peço para ver a conferência.
+
+44
+00:02:08,389 --> 00:02:13,229
+Foram comparados 189 números no modelo, e 503 no bootstrapping.
+
+45
+00:02:13,829 --> 00:02:14,929
+A maior diferença?
+
+46
+00:02:15,629 --> 00:02:16,139
+0.
+
+47
+00:02:16,739 --> 00:02:18,059
+Todos iguais aos da autora.
+
+48
+00:02:19,361 --> 00:02:20,761
+E se eu mudar alguma coisa?
+
+49
+00:02:21,461 --> 00:02:25,401
+Refaço o bootstrapping com outra semente: 999.
+
+50
+00:02:26,001 --> 00:02:27,471
+A ferramenta não deixa passar.
+
+51
+00:02:28,071 --> 00:02:30,191
+Ela avisa que as opções foram mudadas.
+
+52
+00:02:30,791 --> 00:02:31,641
+Isso não é erro.
+
+53
+00:02:32,241 --> 00:02:36,841
+É até um bom teste: com outra semente, a conclusão deve continuar a mesma.
+
+54
+00:02:38,148 --> 00:02:42,578
+Em Ver no relatório, a conferência vira uma seção, com a tabela pronta para copiar.
+
+55
+00:02:43,178 --> 00:02:45,258
+É a prova de que alguém refez as contas.
+
+56
+00:02:45,858 --> 00:02:48,898
+Dá para anexar ao parecer, ou ao trabalho da disciplina.
+
+57
+00:02:50,206 --> 00:02:52,816
+Números iguais mostram que a conta pode ser refeita.
+
+58
+00:02:53,416 --> 00:02:55,956
+Ninguém digitou errado, ninguém escondeu uma opção.
+
+59
+00:02:56,556 --> 00:02:58,126
+Mas os dados são os mesmos.
+
+60
+00:02:58,726 --> 00:03:03,056
+Para saber se a conclusão vale para outras pessoas, é preciso coletar dados novos.
+
+61
+00:03:04,364 --> 00:03:06,384
+No artigo, diga onde está o arquivo.
+
+62
+00:03:06,984 --> 00:03:10,134
+Um repositório público, com endereço fixo, é o ideal.
+
+63
+00:03:10,734 --> 00:03:12,114
+Diga a versão da ferramenta.
+
+64
+00:03:12,714 --> 00:03:14,644
+E as sementes, que também estão no arquivo.
+
+65
+00:03:15,946 --> 00:03:19,026
+Erro grave: publicar dados que identificam pessoas.
+
+66
+00:03:19,626 --> 00:03:22,016
+Confira coluna por coluna antes de salvar.
+
+67
+00:03:22,616 --> 00:03:26,866
+Outro: mudar os dados ou o modelo e esquecer de salvar o arquivo de novo.
+
+68
+00:03:28,166 --> 00:03:29,166
+Agora é com você.
+
+69
+00:03:29,766 --> 00:03:33,766
+Pause o vídeo e experimente, com um estudo seu ou com o mesmo exemplo.
+
+70
+00:03:34,366 --> 00:03:38,928
+Salve o arquivo de um estudo seu, abra em outro computador e execute tudo de uma
+
+71
+00:03:38,928 --> 00:03:39,156
+vez.
+
+72
+00:03:39,756 --> 00:03:41,376
+Todos os passos saem iguais?
+
+73
+00:03:42,788 --> 00:03:43,478
+Para guardar.
+
+74
+00:03:44,078 --> 00:03:47,638
+Dados, modelo, opções e números vão em um arquivo só.
+
+75
+00:03:48,238 --> 00:03:51,598
+Quem recebe refaz tudo, e a ferramenta compara cada número.
+
+76
+00:03:52,198 --> 00:03:55,248
+E lembre: conta certa ainda não é conclusão certa.
