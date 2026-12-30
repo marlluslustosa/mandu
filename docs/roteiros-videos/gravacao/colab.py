@@ -68,6 +68,12 @@ def main() -> None:
     zips = {n: next(iter(sorted(voz.glob(f"{n}-*.zip"))), None) for n in numeros}
     if sem := [n for n in numeros if not zips[n]]:
         sys.exit(f"Ainda não há voz para: {', '.join(sem)}. Rode o passo 2 com esses números.")
+    # Já gravado com a voz que está na pasta: se o Colab caiu, segue do ponto em que parou.
+    for n in [n for n in numeros if (v := saida / f"{zips[n].stem}.mp4").exists() and v.stat().st_mtime >= zips[n].stat().st_mtime]:
+        print("já estava gravado:", zips[n].stem, flush=True)
+        numeros.remove(n)
+    if not numeros:
+        return
     prepara()
     saida.mkdir(parents=True, exist_ok=True)
     os.environ["PLSWEB_URL"] = ENDERECO
@@ -105,8 +111,10 @@ def grava(n: str, pacote: Path, saida: Path) -> bool:
     resumo = f"RESUMO {nome}: {(time.time() - inicio) / 60:.1f} min para gravar, {len(atrasos)} atraso(s) acima de 1,2 s" + (f", o maior de {max(atrasos)} s" if atrasos else "") + f", {tudo.count('ESTOUROU')} cena(s) mais longa(s) que a voz, {len(os.sched_getaffinity(0))} processadores"
     print(resumo, flush=True)
     (saida / f"{nome}.txt").write_text(tudo + resumo + "\n")
-    for f in (RAIZ / "video").glob(f"{nome}.*"):
-        shutil.copyfile(f, saida / f.name)
+    if certo:
+        for f in (RAIZ / "video").glob(f"{nome}.*"):
+            shutil.copyfile(f, saida / f"{f.name}.parte")
+            (saida / f"{f.name}.parte").replace(saida / f.name)
     return certo
 
 
