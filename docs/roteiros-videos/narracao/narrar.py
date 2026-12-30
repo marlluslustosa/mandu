@@ -39,6 +39,8 @@ SIGLAS = [
     (r"\bEnter\b", "ênter"), (r"\bExcel\b", "écséu"), (r"\bControl\b", "contrôl"), (r"\b[Oo]nline\b", "onláin"),
     (r"\bFornell-Larcker\b", "Fornéu Lárquer"), (r"\bcliques\b", "cliques"), (r"\bR\b", "érre"), (r"\bC\b", "cê"),
     (r"\bvalor-p\b", "valor pê"), (r"\bValor-p\b", "Valor pê"), (r"\bp\b", "pê"), (r"\bEstatística t\b", "Estatística tê"),
+    (r"\bG²", "gê dois"), (r"\bCHAID\b", "tchêid"), (r"\bCART\b", "cárt"), (r"\bCPF\b", "cê pê éfe"), (r"\bMcNemar\b", "Méc Nemár"),
+    (r"\bMahalanobis\b", "Mahalanóbis"), (r"\bWard\b", "Uórd"), (r"\bk-médias\b", "cá médias"),
     (r'"ns"', "ene ésse"), (r"\brô A\b", "rô á"), (r"\brô C\b", "rô cê"),
 ]
 

@@ -25,3 +25,5 @@ Pelo menos dez cenas e cerca de 700 a 1.000 palavras faladas em português:
 Os limites e as interpretações vêm da seção Critério do relatório. Frases curtas, sem parênteses, sem ponto e vírgula. Número com casas decimais sempre como está na tela.
 
 Nas aulas sem exemplo pronto na página inicial, `receitas` usa `tela:nome`, que é o texto colhido das telas percorridas na aula (`tela_nome.pt.txt` e `tela_nome.en.txt` na mesma pasta `BASE`).
+
+`BASE=<pasta> node ../colher.mjs 'data:types verbal'` colhe o relatório de um exemplo nos dois idiomas, com a posição de cada tabela, conselho e campo.

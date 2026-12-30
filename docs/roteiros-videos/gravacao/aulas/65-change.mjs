@@ -1,0 +1,93 @@
+import { abre, enganos, guardar, relatar, usar } from '../cartoes.mjs'
+export default {
+  titulo: ['Ver se as pessoas trocaram de resposta', 'See whether people changed their answer'],
+  arquivo: ['trocaram-de-resposta', 'changed-their-answer'],
+  exemplos: ['Aprovação do governo em duas pesquisas (n = 1.600) e agressão verbal (n = 316)', 'Government approval in two surveys (n = 1,600) and verbal aggression (n = 316)'],
+  receitas: ['data:change approval', 'data:change verbal'],
+  antes: ['Vídeo 21', 'Video 21'],
+  objetivo: ['Comparar duas respostas de categoria da mesma pessoa com o teste de McNemar, entender por que só contam as trocas e medir o tamanho da mudança.', 'Compare two categorical answers from the same person with McNemar’s test, understand why only the switches count and measure the size of the change.'],
+  prepara: async () => {},
+  cenas: [
+    { nome: ['O governo perdeu apoio?', 'Did the government lose support?'], tela: ['cartão com a pergunta.', 'card with the question.'],
+      cartao: abre(['O governo perdeu apoio?', 'Did the government lose support?'], ['Primeira pesquisa: <strong>59%</strong> aprovam', 'First survey: <strong>59%</strong> approve'], ['Seis meses depois: <strong>55%</strong>', 'Six months later: <strong>55%</strong>']),
+      falas: [
+        ['Uma pesquisa pergunta se as pessoas aprovam o governo. 59% dizem que sim.', 'A survey asks whether people approve of the government. 59% say yes.', (t) => t.revela(1)],
+        ['Seis meses depois, as mesmas pessoas respondem de novo. Agora são 55%.', 'Six months later, the same people answer again. Now it is 55%.', (t) => t.revela(2)],
+        ['O apoio caiu mesmo, ou isso é só a oscilação de sempre?', 'Did support really fall, or is this just the usual swing?'],
+      ] },
+    { nome: ['Só conta quem trocou', 'Only those who switched count'], tela: ['cartão: quem ficou igual aparece apagado; quem trocou, em destaque.', 'card: those who stayed appear faded; those who switched, highlighted.'],
+      cartao: (t) => `<h1>${t.L('Quem conta a história?', 'Who tells the story?')}</h1><div class="v-duas"><div class="v-caixa" data-p="1"><h2>${t.L('Ficou igual', 'Stayed the same')}</h2><p style="font-size:30px;opacity:.55">${t.L('sim → sim', 'yes → yes')}<br>${t.L('não → não', 'no → no')}</p></div><div class="v-caixa" data-p="2"><h2>${t.L('Trocou', 'Switched')}</h2><p style="font-size:34px"><strong>${t.L('sim → não', 'yes → no')}</strong><br><strong>${t.L('não → sim', 'no → yes')}</strong></p></div></div>`,
+      falas: [
+        ['Quem aprovava e continua aprovando não diz nada sobre mudança. Nem quem reprovava e continua.', 'Those who approved and still approve say nothing about change. Nor do those who disapproved and still do.', (t) => t.revela(1)],
+        ['A história está em quem trocou. Uns foram do sim para o não, outros do não para o sim.', 'The story is in those who switched. Some went from yes to no, others from no to yes.', (t) => t.revela(2)],
+        ['Se nada mudou de verdade, as trocas nos dois sentidos seriam parecidas, como cara e coroa. É isso que o teste de McNemar confere.', 'If nothing really changed, the switches in the two directions would be similar, like heads and tails. That is what McNemar’s test checks.'],
+      ] },
+    usar([
+      ['As <strong>mesmas pessoas</strong>, duas vezes', 'The <strong>same people</strong>, twice', 'Use quando as mesmas pessoas responderam duas vezes, como antes e depois de um curso.', 'Use it when the same people answered twice, such as before and after a course.'],
+      ['Resposta em <strong>categorias</strong>', 'Answer in <strong>categories</strong>', 'E quando a resposta é uma categoria: sim ou não, aprova ou reprova.', 'And when the answer is a category: yes or no, approve or disapprove.'],
+      ['Pessoas diferentes: <strong>Tabela cruzada</strong>. Notas: <strong>Medidas repetidas</strong>', 'Different people: <strong>Crosstab</strong>. Scores: <strong>Repeated measures</strong>', 'Se são pessoas diferentes em cada pesquisa, use a tabela cruzada. Se a resposta é uma nota, medidas repetidas.', 'If they are different people in each survey, use the crosstab. If the answer is a score, repeated measures.'],
+    ]),
+    { nome: ['Abrir o exemplo', 'Open the example'], tela: ['exemplo da aprovação; primeira e segunda resposta.', 'approval example; first and second answer.'],
+      falas: [
+        ['Abro o exemplo da aprovação do governo. São 1.600 pessoas, uma por linha.', 'I open the government approval example. There are 1,600 people, one per row.', (t) => t.receita('data:change approval')],
+        ['Só há duas escolhas. A primeira resposta.', 'There are only two choices. The first answer.', (t) => t.aponta(t.campo(0).locator('select'))],
+        ['E a segunda, com as mesmas opções da primeira.', 'And the second, with the same options as the first.', (t) => t.aponta(t.campo(1).locator('select'))],
+        ['Iniciar.', 'Start.', (t) => t.inicia()],
+      ] },
+    { nome: ['Ler a tabela', 'Read the table'], tela: ['tabela Quem mudou e quem ficou igual?', 'Who changed and who stayed the same? table.'], segue: true,
+      falas: [
+        ['Na tabela, as linhas são a primeira pesquisa, e as colunas, a segunda.', 'In the table, the rows are the first survey, and the columns, the second.', (t) => t.aponta(t.tab(0).locator('thead'))],
+        ['794 pessoas aprovavam e continuam aprovando. E 570 pessoas reprovavam e continuam reprovando. Essas ficam de fora do teste.', '794 people approved and still approve. And 570 people disapproved and still disapprove. These stay out of the test.', (t) => t.ve([0, 1, 2], [0, 0, 1])],
+        ['Agora, quem trocou. 150 deixaram de aprovar, e só 86 passaram a aprovar.', 'Now, those who switched. 150 stopped approving, and only 86 started to approve.', (t) => t.ve([0, 1, 1], [0, 0, 2])],
+      ] },
+    { nome: ['É mais que o acaso?', 'Is it more than chance?'], tela: ['tabela A mudança é maior que o acaso?', 'Is the change larger than chance? table.'], segue: true,
+      falas: [
+        ['São 236 trocas no total. Se fosse sorte, seriam umas 118 para cada lado. Foram 150 contra 86.', 'There are 236 switches in total. If it were luck, there would be about 118 each way. It was 150 against 86.', (t) => t.aponta(t.fig(0))],
+        ['O qui-quadrado de McNemar mede essa distância: 17,36.', 'McNemar’s chi-square measures that distance: 17.36.', (t) => t.ve([1, 0, 1])],
+        ['O valor-p é menor que 0,001. A queda é maior do que o acaso explicaria.', 'The p-value is below 0.001. The fall is larger than chance would explain.', (t) => t.ve([1, 0, 3])],
+        ['Quando houver menos de 25 trocas, olhe a linha do teste exato. Ele não depende de amostra grande.', 'When there are fewer than 25 switches, look at the exact test row. It does not depend on a large sample.', (t) => t.ve([1, 2, 0])],
+      ] },
+    { nome: ['De que tamanho?', 'How large?'], tela: ['tabela De que tamanho foi a mudança?', 'How large was the change? table.'], segue: true,
+      falas: [
+        ['Ser maior que o acaso não quer dizer ser grande. A aprovação foi de 59,0% para 55,0%.', 'Being larger than chance does not mean being large. Approval went from 59.0% to 55.0%.', (t) => t.ve([2, 0, 1], [2, 1, 1])],
+        ['São 4,0 pontos a menos. Com 95% de confiança, a queda fica entre 2,1 e 5,9 pontos.', 'That is 4.0 points less. With 95% confidence, the fall is between 2.1 and 5.9 points.', (t) => t.ve([2, 2, 1])],
+        ['E a razão entre as trocas é 0,57. Para cada 100 pessoas que deixaram de aprovar, umas 57 passaram a aprovar.', 'And the ratio between the switches is 0.57. For every 100 people who stopped approving, about 57 started to approve.', (t) => t.ve([2, 3, 1])],
+      ] },
+    { nome: ['O total esconde as trocas', 'The total hides the switches'], tela: ['relatório da agressão verbal: vontade de xingar e xingar.', 'verbal aggression report: wanting to curse and cursing.'], segue: true,
+      falas: [
+        ['Segundo exemplo. O ônibus foi embora sem você. Você tem vontade de xingar? E xinga mesmo?', 'Second example. The bus left without you. Do you feel like cursing? And do you actually curse?', (t) => t.outra('data:change verbal')],
+        ['71,2% têm vontade, e 71,2% xingam. Exatamente igual. Então quem quer, faz?', '71.2% feel like it, and 71.2% curse. Exactly the same. So those who want to, do it?', (t) => t.ve([2, 0, 1], [2, 1, 1])],
+        ['Não. Olhe as trocas. 49 pessoas têm vontade e se seguram. E 49 xingam sem ter dito que queriam.', 'No. Look at the switches. 49 people feel like it and hold back. And 49 curse without having said they wanted to.', (t) => t.ve([0, 1, 1], [0, 0, 2])],
+        ['As trocas se anulam. O total ficou parado, mas muita gente mudou. Por isso, mostre sempre a tabela.', 'The switches cancel out. The total stayed still, but many people changed. That is why you should always show the table.', (t) => t.conselho(0)],
+      ] },
+    { nome: ['O que ela não prova', 'What it does not prove'], tela: ['relatório da aprovação, segundo item de O que fazer.', 'approval report, second item in What to do.'], segue: true,
+      falas: [
+        ['Volto ao governo. O teste mostra que o apoio caiu. Ele não diz por quê.', 'Back to the government. The test shows that support fell. It does not say why.', (t) => t.outra('data:change approval')],
+        ['Em seis meses, muita coisa acontece. Sem um grupo de comparação, não dá para apontar a causa.', 'A lot happens in six months. Without a comparison group, there is no way to point to the cause.', (t) => t.conselho(1)],
+        ['O mesmo vale para o seu curso ou o seu treinamento. Quem melhorou talvez melhorasse de qualquer jeito.', 'The same goes for your course or your training. Those who improved might have improved anyway.'],
+      ] },
+    relatar([
+      ['A <strong>tabela</strong> com as quatro contagens', 'The <strong>table</strong> with the four counts', 'No artigo, mostre a tabela com as quatro contagens.', 'In the paper, show the table with the four counts.'],
+      ['O <strong>teste</strong> e o valor-p', 'The <strong>test</strong> and the p-value', 'Dê o qui-quadrado de McNemar e o valor-p. Com poucas trocas, o exato.', 'Give McNemar’s chi-square and the p-value. With few switches, the exact one.'],
+      ['A <strong>diferença</strong>, com o intervalo', 'The <strong>difference</strong>, with the interval', 'E a diferença em pontos, com o intervalo de confiança.', 'And the difference in points, with the confidence interval.'],
+    ]),
+    enganos([
+      ['Fazer uma <strong>tabela cruzada comum</strong>', 'Doing an <strong>ordinary crosstab</strong>', 'Erro comum: usar o qui-quadrado comum, como se fossem duas turmas diferentes. São as mesmas pessoas.', 'A common mistake: using the ordinary chi-square, as if they were two different groups. They are the same people.'],
+      ['Comparar só as <strong>porcentagens</strong>', 'Comparing only the <strong>percentages</strong>', 'Outro: comparar só as duas porcentagens e perder quem trocou.', 'Another: comparing only the two percentages and missing those who switched.'],
+    ]),
+    guardar([
+      ['Mesmas pessoas, <strong>duas respostas</strong>', 'Same people, <strong>two answers</strong>', 'Para guardar. McNemar é para as mesmas pessoas, com duas respostas.', 'To remember. McNemar is for the same people, with two answers.'],
+      ['Só as <strong>trocas</strong> contam', 'Only the <strong>switches</strong> count', 'Só as trocas contam.', 'Only the switches count.'],
+      ['Mudança não é <strong>causa</strong>', 'Change is not <strong>cause</strong>', 'E mostrar que mudou não é mostrar por que mudou.', 'And showing that it changed is not showing why it changed.'],
+    ]),
+  ],
+  fora: { 59: 'arredondamento de 59,0', 55: 'arredondamento de 55,0', 236: 'soma das trocas: 150 + 86', 118: 'metade de 236', 100: 'base da razão de 0,57', 57: '0,57 vezes 100', 95: 'nível de confiança do intervalo' },
+  artigo: ['A aprovação caiu de 59,0% para 55,0% entre as duas pesquisas (n = 1.600; diferença = −4,0 pontos percentuais, IC 95% [−5,9; −2,1]). A mudança foi maior que o esperado pelo acaso (McNemar, χ²(1) = 17,36, p < 0,001): 150 pessoas deixaram de aprovar e 86 passaram a aprovar.', 'Approval fell from 59.0% to 55.0% between the two surveys (n = 1,600; difference = −4.0 percentage points, 95% CI [−5.9, −2.1]). The change was larger than expected by chance (McNemar, χ²(1) = 17.36, p < 0.001): 150 people stopped approving and 86 started to approve.'],
+  erros: [
+    ['Usar o qui-quadrado de independência com respostas das mesmas pessoas.', 'Using the chi-square of independence with answers from the same people.'],
+    ['Relatar só as porcentagens de antes e de depois.', 'Reporting only the before and after percentages.'],
+    ['Confiar no qui-quadrado com menos de 25 trocas, em vez do teste exato.', 'Trusting the chi-square with fewer than 25 switches, instead of the exact test.'],
+    ['Dizer que o curso causou a mudança, sem grupo de comparação.', 'Saying that the course caused the change, without a comparison group.'],
+  ],
+  exercicio: ['No exemplo da agressão, compare a vontade de gritar com gritar de fato, no ônibus. As trocas se compensam?', 'In the aggression example, compare wanting to shout with actually shouting, at the bus. Do the switches cancel out?'],
+}

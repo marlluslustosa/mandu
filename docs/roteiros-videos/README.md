@@ -2,7 +2,7 @@
 
 Autor: Marllus Lustosa
 
-São 62 roteiros em português e 62 em inglês, um para cada tema da janela **Vídeos** da ferramenta. Os nove primeiros ensinam o caminho principal; os outros 53 são uma mini aula sobre cada recurso. Cada um traz o objetivo, a preparação, as cenas com os cliques e a fala pronta, um modelo de texto para o artigo, os erros comuns e um exercício.
+São 71 roteiros em português e 71 em inglês, um para cada tema da janela **Vídeos** da ferramenta. Os nove primeiros ensinam o caminho principal; os outros 62 são uma mini aula sobre cada recurso. Cada um traz o objetivo, a preparação, as cenas com os cliques e a fala pronta, um modelo de texto para o artigo, os erros comuns e um exercício.
 
 ## Ordem, chave e duração
 
@@ -81,6 +81,14 @@ Cada aula conta uma história do dia a dia, mostra o recurso em dois exemplos da
 | 61 | [Preparar a entrega do trabalho](61-publish-preparar-a-entrega.md) | [Prepare the submission](en/61-publish-prepare-the-submission.md) | `publish` | 4:08 | 3:38 |
 | 62 | [Comparar versões do modelo](62-versions-comparar-versoes.md) | [Compare versions of the model](en/62-versions-compare-versions.md) | `versions` | 4:15 | 3:39 |
 | 63 | [Arrumar os dados](63-tidy-arrumar-os-dados.md) | [Tidy the data](en/63-tidy-clean-table.md) | `tidy` | 2:57 | |
+| 64 | [Achar respostas sem atenção](64-careless-respostas-sem-atencao.md) | [Find careless responding](en/64-careless-careless-responding.md) | `careless` | | |
+| 65 | [Ver se as pessoas trocaram de resposta](65-change-trocaram-de-resposta.md) | [See whether people changed their answer](en/65-change-changed-their-answer.md) | `change` | | |
+| 66 | [Ligar três ou mais categorias](66-loglinear-tres-ou-mais-categorias.md) | [Link three or more categories](en/66-loglinear-three-or-more-categories.md) | `loglinear` | | |
+| 67 | [Agrupar casos parecidos](67-clusters-casos-parecidos.md) | [Group similar cases](en/67-clusters-similar-cases.md) | `clusters` | | |
+| 68 | [Montar uma árvore de decisão](68-rules-arvore-de-decisao.md) | [Build a decision tree](en/68-rules-decision-tree.md) | `rules` | | |
+| 69 | [Prever com uma rede neural](69-neural-rede-neural.md) | [Predict with a neural network](en/69-neural-neural-network.md) | `neural` | | |
+| 70 | [Ver se outro modelo explicaria melhor](70-plausibility-outro-modelo-explicaria-melhor.md) | [See whether another model would explain better](en/70-plausibility-would-another-model-explain-better.md) | `plausibility` | | |
+| 71 | [Refazer o estudo de outra pessoa](71-replica-refazer-um-estudo.md) | [Redo another person’s study](en/71-replica-redo-a-study.md) | `replica` | | |
 <!-- fim das aulas -->
 
 As falas, os cliques e os cartões de cada aula ficam em um arquivo só, `gravacao/aulas/NN-chave.mjs`, nos dois idiomas. Os `.md` são gerados a partir dele. O formato está em [gravacao/aulas/README.md](gravacao/aulas/README.md).

@@ -1,0 +1,93 @@
+import { abre, desenho as d, enganos, guardar, relatar, usar } from '../cartoes.mjs'
+export default {
+  titulo: ['Ligar três ou mais categorias', 'Link three or more categories'],
+  arquivo: ['tres-ou-mais-categorias', 'three-or-more-categories'],
+  exemplos: ['Álcool, cigarro e maconha entre estudantes (n = 2.276) e passageiros do Titanic (n = 1.309)', 'Alcohol, cigarettes and marijuana among students (n = 2,276) and Titanic passengers (n = 1,309)'],
+  receitas: ['data:loglinear seniors', 'data:loglinear titanic'],
+  antes: ['Vídeo 21', 'Video 21'],
+  objetivo: ['Descobrir quais ligações entre várias colunas de categorias continuam quando se descontam as outras, e reconhecer quando a relação de um par muda conforme a terceira.', 'Find which links among several columns of categories remain when the others are discounted, and recognize when the relation of a pair changes with the third.'],
+  prepara: async () => {},
+  cenas: [
+    { nome: ['Uma puxa a outra?', 'Does one lead to the other?'], tela: ['cartão com a pergunta.', 'card with the question.'],
+      cartao: abre(['Álcool, cigarro e maconha', 'Alcohol, cigarettes and marijuana'], ['Quem usa um usa mais os outros', 'Those who use one use the others more'], ['Mas cada par está ligado <strong>de verdade</strong>?', 'But is each pair <strong>really</strong> linked?']),
+      falas: [
+        ['Entre adolescentes, quem já bebeu álcool também costuma ter fumado cigarro e maconha.', 'Among teenagers, those who have drunk alcohol have often smoked cigarettes and marijuana too.', (t) => t.revela(1)],
+        ['Mas será que o álcool se liga direto à maconha? Ou os dois só andam juntos por causa do cigarro?', 'But is alcohol directly linked to marijuana? Or do the two only go together because of cigarettes?', (t) => t.revela(2)],
+        ['Com três colunas ao mesmo tempo, a tabela cruzada comum não responde.', 'With three columns at once, the ordinary crosstab cannot answer.'],
+      ] },
+    { nome: ['Descontar o terceiro', 'Discount the third'], tela: ['cartão: tamanho do pé e leitura, ligados pela idade.', 'card: foot size and reading, linked through age.'],
+      cartao: (t) => d(t.L('Pé grande lê melhor?', 'Do big feet read better?'), 900, 380, `${d.caixa(60, 280, 260, t.L('Tamanho do pé', 'Foot size'))}${d.caixa(580, 280, 260, t.L('Leitura', 'Reading'))}<line x1="330" y1="303" x2="570" y2="303" stroke="#9fb3b7" stroke-width="5" stroke-dasharray="10 9"/><g data-p="1">${d.caixa(320, 50, 260, t.L('Idade', 'Age'))}<path d="M400 106L210 268" stroke="#1f5c66" stroke-width="5" marker-end="url(#pt)"/><path d="M500 106L690 268" stroke="#1f5c66" stroke-width="5" marker-end="url(#pt)"/></g>`),
+      falas: [
+        ['Pense nas crianças de uma escola. Quem tem o pé maior lê melhor. Estranho, não é?', 'Think of the children in a school. Those with bigger feet read better. Strange, right?'],
+        ['É a idade. Os mais velhos têm pé maior e leem melhor. Entre crianças da mesma idade, a ligação some.', 'It is age. The older ones have bigger feet and read better. Among children of the same age, the link vanishes.', (t) => t.revela(1)],
+        ['O modelo log-linear faz isso com categorias. Ele testa cada par, descontando as outras colunas.', 'The log-linear model does this with categories. It tests each pair, discounting the other columns.'],
+      ] },
+    usar([
+      ['<strong>Três ou mais</strong> colunas de categorias', '<strong>Three or more</strong> columns of categories', 'Use com três ou mais colunas de categorias, com poucas respostas cada uma.', 'Use it with three or more columns of categories, with few answers each.'],
+      ['Nenhuma é <strong>o resultado</strong>', 'None of them is <strong>the outcome</strong>', 'E quando nenhuma delas é o resultado. Você quer entender como todas se ligam.', 'And when none of them is the outcome. You want to understand how they all link.'],
+      ['Duas colunas: <strong>Tabela cruzada</strong>. Prever uma: <strong>Regressão</strong>', 'Two columns: <strong>Crosstab</strong>. Predict one: <strong>Regression</strong>', 'Com duas colunas, basta a tabela cruzada. Para prever uma delas, use a regressão.', 'With two columns, the crosstab is enough. To predict one of them, use regression.'],
+    ]),
+    { nome: ['Abrir o exemplo', 'Open the example'], tela: ['exemplo de álcool, cigarro e maconha; Mais opções.', 'alcohol, cigarettes and marijuana example; More options.'],
+      falas: [
+        ['O exemplo tem 2.276 estudantes no fim do ensino médio, de uma tabela publicada por Agresti.', 'The example has 2,276 students at the end of high school, from a table published by Agresti.', (t) => t.receita('data:loglinear seniors')],
+        ['São três colunas, todas de sim ou não.', 'There are three columns, all yes or no.', (t) => t.aponta(t.campo(0))],
+        ['Em Mais opções, deixo os dados dizerem. A ferramenta começa com todas as ligações e vai tirando as que não fazem falta.', 'Under More options, I let the data say. The tool starts with all the links and removes the ones that are not needed.', async (t) => { await t.mais(); await t.aponta(t.campo(1).locator('select')) }],
+        ['Iniciar.', 'Start.', (t) => t.inicia()],
+      ] },
+    { nome: ['Que ligações ficaram?', 'Which links remained?'], tela: ['tabela Que ligações fazem falta?', 'Which links are needed? table.'], segue: true,
+      falas: [
+        ['Ficaram as três ligações em pares. Então a resposta é sim: o álcool se liga à maconha, mesmo descontando o cigarro.', 'The three links in pairs remained. So the answer is yes: alcohol is linked to marijuana, even when cigarettes are discounted.', (t) => t.conselho(0)],
+        ['Esta coluna diz quanto o modelo piora sem cada ligação. Sem a de álcool e maconha, piora 91,64.', 'This column says how much the model gets worse without each link. Without the alcohol and marijuana one, it gets worse by 91.64.', (t) => t.ve([0, 1, 1])],
+        ['Sem a de cigarro e maconha, 497,00. É a que mais faz falta.', 'Without the cigarettes and marijuana one, 497.00. It is the one most needed.', (t) => t.ve([0, 2, 1])],
+        ['E os valores-p são todos menores que 0,001.', 'And the p-values are all below 0.001.', (t) => t.ve([0, 0, 3], [0, 1, 3], [0, 2, 3])],
+      ] },
+    { nome: ['De que tamanho?', 'How large?'], tela: ['tabela De que tamanho é cada ligação?', 'How large is each link? table.'], segue: true,
+      falas: [
+        ['O tamanho vem na razão de chances. Entre álcool e maconha, 19,81.', 'The size comes as the odds ratio. Between alcohol and marijuana, 19.81.', (t) => t.ve([1, 1, 1])],
+        ['Leia assim. Compare dois estudantes com a mesma resposta sobre o cigarro. A chance de maconha é quase 20 vezes maior em quem já bebeu.', 'Read it like this. Compare two students with the same answer about cigarettes. The odds of marijuana are almost 20 times higher in the one who has drunk.'],
+        ['Chance, aqui, é quantos usaram para cada um que não usou. Não é a porcentagem.', 'Odds, here, means how many used it for each one who did not. It is not the percentage.'],
+        ['Entre álcool e cigarro, a ligação é menor: 7,80.', 'Between alcohol and cigarettes, the link is smaller: 7.80.', (t) => t.ve([1, 0, 1])],
+      ] },
+    { nome: ['Aqui, valor-p alto é bom', 'Here, a high p-value is good'], tela: ['tabela O modelo reproduz as contagens? e o aviso.', 'Does the model reproduce the counts? table and the warning.'], segue: true,
+      falas: [
+        ['Agora, uma pegadinha. Nesta tabela, o valor-p alto é bom: 0,541.', 'Now, a trap. In this table, a high p-value is good: 0.541.', (t) => t.ve([2, 0, 3])],
+        ['Ele pergunta se o modelo erra as contagens. Alto quer dizer que não há sinal de erro.', 'It asks whether the model gets the counts wrong. High means there is no sign of error.', (t) => t.criterio(2)],
+        ['E leia o aviso: 25% das combinações esperam menos de 5 casos. Quase ninguém fumou maconha sem beber nem fumar cigarro. Os valores-p ficam menos precisos.', 'And read the warning: 25% of the combinations expect fewer than 5 cases. Hardly anyone smoked marijuana without drinking or smoking cigarettes. The p-values become less precise.', (t) => t.conselho(2)],
+      ] },
+    { nome: ['Quando os três se misturam', 'When the three mix'], tela: ['relatório do Titanic; ligação de três colunas.', 'Titanic report; link of three columns.'], segue: true,
+      falas: [
+        ['Segundo exemplo, o Titanic: classe, sexo e quem sobreviveu.', 'Second example, the Titanic: class, sex and who survived.', (t) => t.outra('data:loglinear titanic')],
+        ['Aqui apareceu uma ligação das três colunas juntas. Quer dizer que ser mulher ajudou, mas não do mesmo jeito em todas as classes.', 'Here a link of the three columns together showed up. It means that being a woman helped, but not in the same way in every class.', (t) => t.conselho(0)],
+        ['Tirá-la piora o modelo em 47,17, e o valor-p é menor que 0,001.', 'Removing it makes the model worse by 47.17, and the p-value is below 0.001.', (t) => t.ve([0, 0, 1])],
+      ] },
+    { nome: ['Ver nas contagens', 'See it in the counts'], tela: ['abrir Cada combinação.', 'open Each combination.'], segue: true,
+      falas: [
+        ['Nesta dobra estão as contagens. Na 1ª classe, 139 mulheres se salvaram, e só 5 morreram.', 'This fold has the counts. In 1st class, 139 women were saved, and only 5 died.', async (t) => { await t.dobra(1); await t.ve([3, 1, 1], [3, 0, 1]) }],
+        ['Na 3ª classe, 106 se salvaram e 110 morreram. Meio a meio.', 'In 3rd class, 106 were saved and 110 died. Half and half.', (t) => t.ve([3, 9, 1], [3, 8, 1])],
+        ['Por isso, não dá para dar um número só para a ligação entre sexo e sobrevivência. É preciso contar classe por classe.', 'So you cannot give a single number for the link between sex and survival. You have to tell it class by class.'],
+      ] },
+    relatar([
+      ['O <strong>modelo final</strong>: que ligações ficaram', 'The <strong>final model</strong>: which links remained', 'No artigo, diga que ligações ficaram no modelo final, e como você chegou nele.', 'In the paper, say which links remained in the final model, and how you got there.'],
+      ['O <strong>ajuste</strong>: G², graus de liberdade e valor-p', 'The <strong>fit</strong>: G², degrees of freedom and p-value', 'Dê o ajuste: o G², os graus de liberdade e o valor-p.', 'Give the fit: the G², the degrees of freedom and the p-value.'],
+      ['As <strong>razões de chances</strong> de cada par', 'The <strong>odds ratios</strong> of each pair', 'E as razões de chances de cada par, que dão o tamanho.', 'And the odds ratios of each pair, which give the size.'],
+    ]),
+    enganos([
+      ['Ler ligação como <strong>causa</strong>', 'Reading a link as a <strong>cause</strong>', 'Erro comum: dizer que beber leva à maconha. O modelo mostra que andam juntos, e não quem veio primeiro.', 'A common mistake: saying that drinking leads to marijuana. The model shows that they go together, not which came first.'],
+      ['Pôr <strong>colunas demais</strong>', 'Using <strong>too many columns</strong>', 'Outro: pôr colunas demais. As combinações se multiplicam, e muitas ficam vazias.', 'Another: using too many columns. The combinations multiply, and many end up empty.'],
+    ]),
+    guardar([
+      ['Cada par, <strong>descontando</strong> os outros', 'Each pair, <strong>discounting</strong> the others', 'Para guardar. O log-linear mostra cada par, descontando as outras colunas.', 'To remember. The log-linear model shows each pair, discounting the other columns.'],
+      ['No ajuste, valor-p <strong>alto</strong> é bom', 'In the fit, a <strong>high</strong> p-value is good', 'No ajuste, valor-p alto é bom.', 'In the fit, a high p-value is good.'],
+      ['Ligação de três: conte <strong>caso a caso</strong>', 'A link of three: tell it <strong>case by case</strong>', 'E, com ligação de três colunas, não leia os pares sozinhos.', 'And, with a link of three columns, do not read the pairs on their own.'],
+    ]),
+  ],
+  fora: { 20: 'arredondamento de 19,81' },
+  artigo: ['Um modelo log-linear hierárquico, por eliminação a partir do modelo saturado (n = 2.276), manteve as três associações em pares e reproduziu bem as contagens (G²(1) = 0,37, p = 0,541). Descontada a terceira substância, a razão de chances foi de 7,80 entre álcool e cigarro, 19,81 entre álcool e maconha e 17,25 entre cigarro e maconha.', 'A hierarchical log-linear model, by elimination from the saturated model (n = 2,276), kept the three pairwise associations and reproduced the counts well (G²(1) = 0.37, p = 0.541). With the third substance discounted, the odds ratio was 7.80 between alcohol and cigarettes, 19.81 between alcohol and marijuana and 17.25 between cigarettes and marijuana.'],
+  erros: [
+    ['Ler o valor-p alto do ajuste como falta de resultado.', 'Reading the high p-value of the fit as a lack of result.'],
+    ['Interpretar os pares sozinhos quando há ligação de três colunas.', 'Interpreting the pairs on their own when there is a link of three columns.'],
+    ['Trocar razão de chances por porcentagem.', 'Mistaking the odds ratio for a percentage.'],
+    ['Usar muitas colunas e deixar combinações quase vazias.', 'Using many columns and leaving combinations almost empty.'],
+  ],
+  exercicio: ['No exemplo dos estudantes, peça o modelo sem nenhuma ligação. O ajuste continua bom?', 'In the students example, ask for the model with no links. Is the fit still good?'],
+}

@@ -17,10 +17,18 @@ TEXTO_REF = "Sua planilha chegou bagunçada? Calma, isso acontece com todo mundo
 def extenso(frase: str) -> str:
     from num2words import num2words
 
+    def ordinal(m):
+        s = num2words(int(m[1]), lang="pt_BR", to="ordinal")
+        return re.sub(r"o\b", "a", s) if m[2] == "ª" else s
+
     def troca(m):
-        s = num2words(int(m[0]), lang="pt_BR")
-        fem = re.match(r"\s+(das|respostas|pessoas|perguntas|colunas|linhas|empresas)\b", frase[m.end():])
-        return re.sub(r"entos\b", "entas", s).replace("quinhentos", "quinhentas") if fem and int(m[0]) >= 200 else s
+        s = num2words(int(m[0]), lang="pt_BR").replace(",", "")
+        fem = re.match(r"\s+(das|respostas|pessoas|perguntas|colunas|linhas|empresas|mulheres|crianças|trocas)\b", frase[m.end():])
+        if not fem:
+            return s
+        s = re.sub(r"entos\b", "entas", s).replace("quinhentos", "quinhentas")
+        return re.sub(r"\bdois$", "duas", re.sub(r"\bum$", "uma", s))
+    frase = re.sub(r"(\d+)([ªº])", ordinal, frase)
     return re.sub(r"\d+", troca, frase)
 
 
