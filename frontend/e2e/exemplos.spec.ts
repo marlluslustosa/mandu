@@ -31,7 +31,7 @@ for (const kind of ['data', 'model']) for (const half of [0, 1]) test(`exemplos 
     else {
       const dialog = app.getByRole('dialog')
       await expect(dialog, recipe).toBeVisible()
-      if (task !== 'sample') await dialog.getByRole('button', { name: 'Iniciar' }).click({ trial: true, timeout: 5000 }).catch(() => wrong.push(recipe))
+      if (task !== 'sample') await dialog.getByRole('button', { name: /^(Iniciar|Pôr no relatório)$/ }).click({ trial: true, timeout: 5000 }).catch(() => wrong.push(recipe))
       await dialog.getByRole('button', { name: 'Fechar' }).first().click()
       await expect(dialog, recipe).toHaveCount(0)
     }

@@ -259,7 +259,7 @@ export function guideSteps(g: Guide, s: Scene, t: T, form?: GuideForm): GuideSte
     }
   }
   if (!view && id !== 'sample') add({
-    id: 'start', target: 'start', done: ran, title: s.busy ? t('Calculando…', 'Calculating…') : t('Aperte Iniciar', 'Press Start'),
+    id: 'start', target: 'start', done: ran, title: s.busy ? t('Calculando…', 'Calculating…') : id === 'chart' ? t('Aperte Pôr no relatório', 'Press Put in the report') : t('Aperte Iniciar', 'Press Start'),
     text: s.busy ? t('A conta roda neste computador. O resultado abre sozinho.', 'The computation runs on this computer. The result opens by itself.')
       : form && !form.ready ? form.problem ?? t('Ainda falta preencher um lugar da janela.', 'One place of the window is still to be filled in.')
         : form?.also?.length ? t(`Antes, confira: ${form.also.join('; ')}. O resto já vem com o valor recomendado.`, `First, check: ${form.also.join('; ')}. The rest already comes with the recommended value.`)
