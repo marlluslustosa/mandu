@@ -173,6 +173,7 @@ function SectionView({ s }: { s: Section }) {
       {s.bars?.map((p) => <BarChart key={p.title} plot={p} />)}
       {s.scatters?.map((p) => <ScatterChart key={p.title} plot={p} />)}
       {s.distributions?.length ? <DistributionChart list={s.distributions} /> : null}
+      {s.spss ? <details className="more"><summary>{t('Por que pode dar diferente do SPSS', 'Why it may differ from SPSS')}</summary><ul>{s.spss.map((x) => <li key={x}>{x}</li>)}</ul></details> : null}
       {s.segment ? <SaveSegments from={s.segment} run={s.run} /> : null}
       {s.next ? <NextStep {...s.next} /> : null}
       {s.run ? <RunTools run={s.run} /> : null}

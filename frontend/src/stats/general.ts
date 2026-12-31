@@ -627,7 +627,11 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
         { key: 'group', label: t('Comparar grupos', 'Compare groups'), hint: t('Deixe em branco se não houver.', 'Leave blank if there is none.'), kind: 'category', min: 0, max: 1 },
         { key: 'covariates', label: t('O que mais pode apressar ou atrasar', 'What else may speed it up or delay it'), hint: t('Entram na regressão de Cox.', 'They enter the Cox regression.'), kind: 'any', min: 0, max: 20, more: true },
       ],
-      defaults: { roles: {}, target: 'last' }, fields: [], choices: [target], categories: ['covariates'],
+      defaults: { roles: {}, target: 'last', ties: 'efron' }, fields: [], categories: ['covariates'],
+      choices: [target, {
+        key: 'ties', label: t('Empates no tempo, na regressão de Cox', 'Ties in time, in the Cox regression'), hint: t('Quando várias pessoas passam pelo acontecimento no mesmo tempo.', 'When several people go through the event at the same time.'),
+        options: [{ value: 'efron', label: t('Efron, mais preciso (recomendado)', 'Efron, more precise (recommended)') }, { value: 'breslow', label: t('Breslow, igual ao SPSS', 'Breslow, same as SPSS') }],
+      }],
       plan(o, d) {
         const time = d.columns.find((c) => c.name === o.roles.time?.[0])
         if (time && valuesOf(d, time).some((v) => typeof v === 'number' && v < 0)) return { text: t('Há tempos negativos nesta coluna. Corrija-os antes.', 'There are negative times in this column. Correct them first.'), blocked: true }

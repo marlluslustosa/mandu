@@ -72,12 +72,14 @@ function covary(a: number[], b: number[]): number {
 export interface Curve { name: string; n: number; events: number; median: number | null; low: number | null; high: number | null; steps: { time: number; risk: number; events: number; s: number; low: number; high: number }[] }
 /** Qual das duas respostas é o caso procurado: a última em ordem, ou a primeira. */
 export interface TwoOptions extends DataOptions { target: 'last' | 'first' }
+/** Como a regressão de Cox trata os empates no tempo. Ausente em projetos antigos: Efron. */
+export interface SurvivalOptions extends TwoOptions { ties?: 'efron' | 'breslow' }
 export interface Hazard { name: string; level?: string; reference?: string; b: number; se: number; ratio: number; low: number; high: number; p: number }
 export interface Survival {
   time: string; event: string; eventLevel: string; group?: string; n: number; excluded: number; events: number
   curves: Curve[]
   logrank?: { stat: number; df: number; p: number }
-  cox?: { terms: Hazard[]; stat: number; df: number; p: number; concordance: number }
+  cox?: { terms: Hazard[]; stat: number; df: number; p: number; concordance: number; /** Só nos cálculos feitos depois que a escolha passou a existir. */ ties?: 'efron' | 'breslow'; /** −2 log da verossimilhança. */ deviance?: number }
 }
 function kaplan(name: string, t: number[], d: number[]): Curve {
   const steps: Curve['steps'] = []
@@ -99,8 +101,8 @@ function kaplan(name: string, t: number[], d: number[]): Curve {
   }
   return { name, n: t.length, events: d.reduce((a, b) => a + b, 0), median: cross((x) => x.s), low: cross((x) => x.low), high: cross((x) => x.high), steps: steps.map((x) => ({ ...x, low: x.low || 0, high: x.high || 0 })) }
 }
-/** Regressão de Cox com o ajuste de Efron para empates. */
-export function cox(X: number[][], t: number[], d: number[]): { b: number[]; V: Float64Array; logLik: number; none: number } | null {
+/** Regressão de Cox. Nos empates, Efron desconta aos poucos quem passou pelo acontecimento; Breslow, o método do SPSS, não desconta. */
+export function cox(X: number[][], t: number[], d: number[], ties: 'efron' | 'breslow' = 'efron'): { b: number[]; V: Float64Array; logLik: number; none: number } | null {
   const q = X[0].length
   const mean = X[0].map((_, j) => X.reduce((s, x) => s + x[j], 0) / X.length)
   // Em desvios-padrão: colunas em bilhões e em milésimos andam no mesmo passo.
@@ -122,7 +124,7 @@ export function cox(X: number[][], t: number[], d: number[]): { b: number[]; V: 
       const own = sums(dead)
       for (const i of dead) { l += Math.log(e[i]); for (let a = 0; a < q; a++) g[a] += C[i][a] }
       for (let k = 0; k < dead.length; k++) {
-        const f = k / dead.length
+        const f = ties === 'breslow' ? 0 : k / dead.length
         const s0 = all.s0 - f * own.s0
         l -= Math.log(s0)
         for (let a = 0; a < q; a++) {
@@ -158,7 +160,7 @@ export function cox(X: number[][], t: number[], d: number[]): { b: number[]; V: 
 export const survival = {
   total: () => 1,
   chunk: () => new Float64Array(1),
-  finish(_spec, data, o: Asked<TwoOptions>): Survival {
+  finish(_spec, data, o: Asked<SurvivalOptions>): Survival {
     const at = (role: string) => o.variables.flatMap((v, i) => (v.role === role ? [i] : []))
     const [[ti], [ev], [gr], cov] = [at('time'), at('event'), at('group'), at('covariates')]
     if (ti === undefined || ev === undefined) throw new ModelError('variables', 'faltam variáveis')
@@ -209,7 +211,8 @@ export const survival = {
     }
     if (columns.length) {
       const X = rows.map((_, i) => columns.map((c) => c.x[i]))
-      const m = cox(X, t, d)
+      const ties = o.ties === 'breslow' ? 'breslow' : 'efron'
+      const m = cox(X, t, d, ties)
       if (!m) throw new ModelError('separation', '')
       const q = columns.length
       const line = X.map((x) => x.reduce((s, v, j) => s + v * m.b[j], 0))
@@ -218,9 +221,9 @@ export const survival = {
       const stat = 2 * (m.logLik - m.none)
       out.cox = {
         terms: columns.map((c, j) => { const [b, se] = [m.b[j], Math.sqrt(m.V[j * q + j])]; return { name: c.name, ...(c.level ? { level: c.level, reference: c.reference } : {}), b, se, ratio: Math.exp(b), low: Math.exp(b - Z * se), high: Math.exp(b + Z * se), p: 2 * normalCdf(-Math.abs(b / se)) } }),
-        stat, df: q, p: chiSquareUpper(stat, q), concordance: good / pairs,
+        stat, df: q, p: chiSquareUpper(stat, q), concordance: good / pairs, ties, deviance: -2 * m.logLik,
       }
     }
     return out
   },
-} satisfies DataCompute<TwoOptions, Survival>
+} satisfies DataCompute<SurvivalOptions, Survival>

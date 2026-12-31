@@ -13,6 +13,7 @@ import { LEAST_SCALES, scalesOf } from './careless.ts'
 import { processName, processScript, processSection } from './process.report.ts'
 import { familyName, regressionScript, regressionSection } from './regression.report.ts'
 import { familyOf, MAX_LEVELS } from './regression.ts'
+import { spssNotes } from './spss.ts'
 import type { DataOptions } from './types.ts'
 
 /** Um lugar que a janela pede para preencher com colunas dos dados. */
@@ -237,7 +238,8 @@ export function dataReport(runs: DataRun[], d: Dataset | null, t: T): { sections
     if (!d || dataKey(d, run.id, run.options) !== run.key) stale()
     else
       try {
-        sections.push(...definition.sections(run.value).map((s, i) => ({ ...s, ...(run.layout && s.graphs ? { graphs: s.graphs.map((g) => ({ ...g, nodes: g.nodes.map((n) => { const at = Object.hasOwn(run.layout!, n.name) ? run.layout![n.name] : null; return at ? { ...n, x: at[0], y: at[1] } : n }) })) } : {}), ...(d.matrix ? { advice: [...s.advice, matrixNotice(t)] } : {}), id: runSection(run.uid, i), run: run.uid })))
+        const notes = spssNotes(run.id, run.value, t)
+        sections.push(...definition.sections(run.value).map((s, i) => ({ ...s, ...(run.layout && s.graphs ? { graphs: s.graphs.map((g) => ({ ...g, nodes: g.nodes.map((n) => { const at = Object.hasOwn(run.layout!, n.name) ? run.layout![n.name] : null; return at ? { ...n, x: at[0], y: at[1] } : n }) })) } : {}), ...(d.matrix ? { advice: [...s.advice, matrixNotice(t)] } : {}), id: runSection(run.uid, i), run: run.uid, ...(!i && notes.length ? { spss: notes } : {}) })))
       } catch {
         stale()
       }

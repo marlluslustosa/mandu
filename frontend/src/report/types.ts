@@ -151,6 +151,8 @@ export interface Section {
   refs?: RefKey[]
   /** O que fazer com os itens que não atendem. */
   advice: string[]
+  /** Por que o SPSS pode mostrar outro número. */
+  spss?: string[]
   plots?: SlopePlot[]
   graphs?: GraphPlot[]
   scatters?: ScatterPlot[]
