@@ -22,7 +22,7 @@ export type Recipe =
 export type PrepareError = 'formula' | 'none' | 'empty' | 'all' | 'singular'
 type Values = (number | string | null)[]
 
-const typed = (name: string, values: Values): Column =>
+export const typed = (name: string, values: Values): Column =>
   values.every((v) => v === null || typeof v === 'number') ? { name, kind: 'number', values: values as (number | null)[] } : { name, kind: 'text', values: values.map((v) => (v === null ? null : String(v))) }
 
 /** Nome que ainda não existe nos dados. */
@@ -34,7 +34,7 @@ export function freeName(d: Dataset, base: string): string {
 }
 
 /** Todos os casos, com os que estão fora do cálculo de volta ao seu lugar. */
-function whole(d: Dataset): { d: Dataset; out: Set<number> } {
+export function whole(d: Dataset): { d: Dataset; out: Set<number> } {
   const x = d.excluded
   if (!x) return { d, out: new Set() }
   const out = new Set(x.cases)
@@ -48,7 +48,7 @@ function whole(d: Dataset): { d: Dataset; out: Set<number> } {
   })
   return { d: { ...d, rows, columns, excluded: undefined }, out }
 }
-function split(d: Dataset, out: Set<number>): Dataset {
+export function split(d: Dataset, out: Set<number>): Dataset {
   if (!out.size) return { ...d, excluded: undefined }
   const cases = [...out].sort((a, b) => a - b)
   const part = (inside: boolean) => d.columns.map((c) => ({ ...c, values: c.values.filter((_, r) => out.has(r) !== inside) }) as Column)
@@ -264,6 +264,10 @@ export function preparedText(p: Prepared, t: T): string {
     case 'left': return t(`${p.count === 1 ? 'Coluna deixada' : 'Colunas deixadas'} de fora: ${from}`, `${p.count === 1 ? 'Column' : 'Columns'} left out: ${from}`)
     case 'absent': return t(`Respostas que o arquivo declara como ausentes, deixadas em branco: ${how}`, `Answers that the file declares as missing, left blank: ${how}`)
     case 'frame': return t(`Linhas do arquivo que não são respostas, deixadas de fora: ${how}`, `Rows of the file that are not answers, left out: ${how}`)
+    case 'join': return t(`Colunas do arquivo ${how} juntadas por ${from}: ${made}`, `Columns of the file ${how} joined by ${from}: ${made}`)
+    case 'append': return t(`${n} ${p.count === 1 ? 'caso acrescentado' : 'casos acrescentados'} do arquivo ${how}`, `${n} ${p.count === 1 ? 'case added' : 'cases added'} from the file ${how}`)
+    case 'long': return t(`Uma linha por momento: ${from} em ${made}`, `One row per moment: ${from} into ${made}`)
+    case 'wide': return t(`Uma linha por pessoa: ${from}, com uma coluna por momento (${made})`, `One row per person: ${from}, with one column per moment (${made})`)
     default: return p.kind
   }
 }

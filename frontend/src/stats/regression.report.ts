@@ -1,7 +1,7 @@
 import type { T } from '../i18n.ts'
 import { screenCite, type RefKey } from '../report/references.ts'
 import type { Cell, Criterion, Section, Status, Table } from '../report/types.ts'
-import { bayesCell, bayesRule, coef, perUnits, share } from './text.ts'
+import { bayesCell, bayesRule, coef, num, percent, perUnits, share } from './text.ts'
 import { list2r, text2r, tick } from './columns.ts'
 import type { Regression, RegressionOptions, Term } from './regression.ts'
 
@@ -19,7 +19,8 @@ export function regressionSection(r: Regression, t: T): Section {
   /** Com variação desigual, a leitura passa para os erros-padrão robustos. */
   const read = (x: Term) => (uneven ? x.robust! : x)
   const sig = (x: Term) => read(x).p < 0.05
-  const slopes = r.equations.flatMap((e) => e.terms.filter((x) => x.variable))
+  const pooled = r.imputed
+  const slopes = (pooled ?? r).equations.flatMap((e) => e.terms.filter((x) => x.variable))
   const exp = (v: number): Cell => ({ v: Math.exp(v) })
   const boots = r.bootstrap ? [t('Bootstrap 2,5%', 'Bootstrap 2.5%'), t('Bootstrap 97,5%', 'Bootstrap 97.5%')] : []
   const boot = (x: Term, f: (v: number) => number = (v) => v): Cell[] => (r.bootstrap ? [{ v: x.boot ? f(x.boot.low) : null }, { v: x.boot ? f(x.boot.high) : null }] : [])
@@ -29,26 +30,44 @@ export function regressionSection(r: Regression, t: T): Section {
     const by = perUnits(x.b, x.span)
     return by.k > 1 ? [` ${x.variable}: ${share(by, t)} ${x.b > 0 ? t('a mais', 'more') : t('a menos', 'less')}.`] : []
   }).join('')
-  const effects: Table[] = r.equations.map((e) => ({
-    title: e.level ? t(`${e.level}, em comparação com ${r.levels![0]}`, `${e.level}, compared with ${r.levels![0]}`) : t('Efeito de cada variável', 'Effect of each variable'),
+  const only = t(`Só com quem respondeu tudo (${r.n} casos): `, `Only those who answered everything (${r.n} cases): `)
+  const lost = pooled ? [t('Informação perdida', 'Information lost')] : []
+  const effectsOf = (equations: Regression['equations'], main: boolean): Table[] => equations.map((e) => ({
+    ...(main ? {} : { detail: true }),
+    title: (main ? '' : only) + (e.level ? t(`${e.level}, em comparação com ${r.levels![0]}`, `${e.level}, compared with ${r.levels![0]}`) : main ? t('Efeito de cada variável', 'Effect of each variable') : t('efeito de cada variável', 'effect of each variable')),
     corner: t('Variável', 'Variable'),
     columns: linear
-      ? [t('Coeficiente', 'Coefficient'), t('Padronizado', 'Standardized'), t('Erro-padrão', 'Standard error'), t('Valor-p', 'P-value'), '2,5%', '97,5%'].map((c) => t(c, c.replace(',', '.'))).concat(boots)
-      : [ratio, ...['2,5%', '97,5%'].map((c) => t(c, c.replace(',', '.'))), t('Valor-p', 'P-value'), t('Coeficiente', 'Coefficient'), t('Erro-padrão', 'Standard error'), ...boots],
+      ? [t('Coeficiente', 'Coefficient'), t('Padronizado', 'Standardized'), t('Erro-padrão', 'Standard error'), t('Valor-p', 'P-value'), '2,5%', '97,5%'].map((c) => t(c, c.replace(',', '.'))).concat(boots, main ? lost : [])
+      : [ratio, ...['2,5%', '97,5%'].map((c) => t(c, c.replace(',', '.'))), t('Valor-p', 'P-value'), t('Coeficiente', 'Coefficient'), t('Erro-padrão', 'Standard error'), ...boots, ...(main ? lost : [])],
     rows: e.terms.map((x) => ({
       head: name(x),
-      cells: linear
+      cells: (linear
         ? [{ ...coef(x.b), strong: !!x.variable && sig(x) }, { v: x.beta ?? null }, coef(read(x).se), { v: read(x).p, p: true }, coef(read(x).low), coef(read(x).high), ...boot(x)]
-        : [{ ...exp(x.b), strong: !!x.variable && sig(x) }, exp(x.low), exp(x.high), { v: x.p, p: true }, { v: x.b }, { v: x.se }, ...boot(x, Math.exp)],
+        : [{ ...exp(x.b), strong: !!x.variable && sig(x) }, exp(x.low), exp(x.high), { v: x.p, p: true }, { v: x.b }, { v: x.se }, ...boot(x, Math.exp)]).concat(main && pooled ? [{ v: percent(x.lost ?? 0, t) }] : []),
     })),
     note: linear
       ? t(`Coeficiente: quanto ${r.outcome} muda quando a variável sobe uma unidade, com as outras paradas. Padronizado: serve para comparar a força entre variáveis.${uneven ? ' Erros-padrão robustos (HC3).' : ''} Em negrito, valor-p abaixo de 0,05.`, `Coefficient: how much ${r.outcome} changes when the variable goes up one unit, with the others still. Standardized: used to compare strength between variables.${uneven ? ' Robust standard errors (HC3).' : ''} In bold, p-value below 0.05.`)
       : t(`Acima de 1, a variável aumenta ${r.family === 'poisson' || r.family === 'negbin' ? 'a contagem' : r.family === 'ordinal' ? 'a chance de respostas mais altas' : 'a chance'}; abaixo de 1, diminui. Um valor de 1,20 quer dizer 20% a mais por unidade. Em negrito, valor-p abaixo de 0,05.`, `Above 1, the variable increases ${r.family === 'poisson' || r.family === 'negbin' ? 'the count' : r.family === 'ordinal' ? 'the odds of higher answers' : 'the odds'}; below 1, it decreases. A value of 1.20 means 20% more per unit. In bold, p-value below 0.05.`) + small(e.terms),
   }))
+  const effects = pooled ? effectsOf(pooled.equations, true) : effectsOf(r.equations, true)
   const g = r.fit
+  /** O que vale para dizer se o modelo explica: com imputação, o resultado reunido. */
+  const verdict = pooled ? { p: pooled.test?.p ?? g.p, r2: pooled.r2 } : { p: g.p, r2: g.r2 ?? 0 }
   const line = (head: string, cell: Cell) => ({ head, cells: [cell] })
-  const quality: Table = {
+  const joined: Table[] = pooled ? [{
     title: t('O modelo explica o resultado?', 'Does the model explain the outcome?'), corner: t('Medida', 'Measure'), columns: [t('Valor', 'Value')],
+    rows: [
+      line(linear ? 'R²' : t('R² de Nagelkerke', 'Nagelkerke R²'), { v: pooled.r2 }),
+      ...(pooled.test ? [line(t(`F (${pooled.test.df1}; ${num(pooled.test.df2, t, 0)})`, `F (${pooled.test.df1}, ${num(pooled.test.df2, t, 0)})`), { v: pooled.test.stat, digits: 2 }), line(t('Valor-p do modelo', 'Model p-value'), { v: pooled.test.p, p: true })] : []),
+      ...(pooled.gain ? [line(t('Valor-p do que as variáveis acrescentam aos controles', 'P-value of what the variables add to the controls'), { v: pooled.gain.p, p: true })] : []),
+    ],
+    note: t(`${pooled.n} casos. Respostas em branco preenchidas: ${pooled.blanks.map((x) => `${x.variable}, ${x.count} (${percent(x.count / pooled.n, t)})`).join('; ')}. Foram feitas ${pooled.copies} cópias dos dados, cada uma com um preenchimento sorteado, e os resultados foram reunidos.${pooled.failed ? ` Outras ${pooled.failed} não tiveram solução.` : ''}`, `${pooled.n} cases. Blank answers filled: ${pooled.blanks.map((x) => `${x.variable}, ${x.count} (${percent(x.count / pooled.n, t)})`).join('; ')}. ${pooled.copies} copies of the data were made, each with a drawn filling, and the results were combined.${pooled.failed ? ` Another ${pooled.failed} had no solution.` : ''}`),
+  }] : []
+  /** Variáveis cuja leitura muda entre preencher e tirar os casos. */
+  const turned = pooled ? pooled.equations.flatMap((e, i) => e.terms.filter((x) => { const o = r.equations[i]?.terms.find((y) => y.variable === x.variable && y.level === x.level); return x.variable && o && (read(o).p < 0.05) !== (read(x).p < 0.05) })) : []
+  const quality: Table = {
+    ...(pooled ? { detail: true } : {}),
+    title: pooled ? only + t('ajuste do modelo', 'model fit') : t('O modelo explica o resultado?', 'Does the model explain the outcome?'), corner: t('Medida', 'Measure'), columns: [t('Valor', 'Value')],
     rows: [
       ...(linear ? [line('R²', { v: g.r2! }), line(t('R² ajustado', 'Adjusted R²'), { v: g.adjusted! })] : [line(t('R² de Nagelkerke', 'Nagelkerke R²'), { v: g.nagelkerke! })]),
       ...(r.checks.hits ? [line(t('Área sob a curva ROC', 'Area under the ROC curve'), { v: r.checks.hits.auc, status: r.checks.hits.auc >= 0.7 ? 'ok' as const : 'warn' as const })] : []),
@@ -84,6 +103,7 @@ export function regressionSection(r: Regression, t: T): Section {
       : t(`O que explica ${r.outcome}, com o efeito de cada variável separado do das outras. Foi usada a ${familyName(r.family, t)}.`, `What explains ${r.outcome}, with the effect of each variable separated from the others. ${familyName(r.family, t).replace(/^./, (x) => x.toUpperCase())} was used.`),
     criteria: [
       { text: t('Valor-p abaixo de 0,05: dificilmente o efeito é só acaso.', 'P-value below 0.05: the effect is hardly just chance.'), source: '' },
+      ...(pooled ? [from('rubin1987', t('Imputação múltipla: cada resposta em branco é preenchida várias vezes com valores plausíveis, e a dúvida do preenchimento entra nos intervalos. Supõe que o motivo de faltar se explica pelas colunas usadas.', 'Multiple imputation: each blank answer is filled several times with plausible values, and the uncertainty of the filling enters the intervals. It assumes that the reason for the blanks is explained by the columns used.'))] : []),
       ...(uneven ? [from('hayes2007', t('A variação dos resíduos é desigual; por isso, os erros-padrão, os valores-p e os intervalos são os robustos (HC3).', 'The spread of the residuals is unequal; so the standard errors, the p-values and the intervals are the robust ones (HC3).'))] : []),
       ...(h ? [from('hosmer2013', t('Área sob a curva ROC a partir de 0,70: o modelo separa bem os dois grupos. Com 0,50, não separa nada.', 'Area under the ROC curve from 0.70: the model separates the two groups well. At 0.50, it separates nothing.'))] : []),
       ...(r.importance ? [from('azen2003', t('Importância de cada variável: o que ela acrescenta ao R², na média de todas as ordens de entrada (dominância geral).', 'Importance of each variable: what it adds to the R², on average over all orders of entry (general dominance).'))] : []),
@@ -93,7 +113,7 @@ export function regressionSection(r: Regression, t: T): Section {
       ...(r.family === 'negbin' ? [from('cameron2013', t('A contagem varia mais do que a regressão de Poisson supõe; por isso, foi usada a binomial negativa.', 'The count varies more than Poisson regression assumes; so the negative binomial was used.'))] : []),
     ],
     tables: [
-      ...effects, quality, ...steps,
+      ...effects, ...joined, ...(pooled ? effectsOf(r.equations, false) : []), quality, ...steps,
       ...(r.importance ? [{
         title: t('O que pesa mais?', 'What weighs the most?'), corner: t('Variável', 'Variable'), columns: [t('Parte do R²', 'Share of the R²'), t('Em porcentagem', 'As a percentage')],
         rows: [...r.importance].sort((x, y) => y.share - x.share).map((x) => ({ head: x.variable, cells: [{ v: x.share }, { v: `${((100 * x.share) / g.r2!).toFixed(1).replace('.', t(',', '.'))}%` }] })),
@@ -109,9 +129,11 @@ export function regressionSection(r: Regression, t: T): Section {
       ...(r.cuts ? [{ title: t('Cortes entre as respostas', 'Cut points between answers'), corner: t('Passagem', 'Step'), columns: [t('Valor', 'Value'), t('Erro-padrão', 'Standard error')], detail: true, rows: r.cuts.map((x) => ({ head: `${x.reference} | ${x.level}`, cells: [{ v: x.b }, { v: x.se }] })) }] : []),
     ],
     advice: [
-      g.p >= 0.05 ? t('O conjunto das variáveis não explica o resultado melhor que o acaso.', 'The set of variables does not explain the outcome better than chance.')
-        : linear ? t(`As variáveis explicam ${(100 * g.r2!).toFixed(1).replace('.', ',')}% da variação de ${r.outcome}.${strongest ? ` A mais forte é ${name(strongest)}.` : ''}`, `The variables explain ${(100 * g.r2!).toFixed(1)}% of the variation of ${r.outcome}.${strongest ? ` The strongest is ${name(strongest)}.` : ''}`)
+      verdict.p >= 0.05 ? t('O conjunto das variáveis não explica o resultado melhor que o acaso.', 'The set of variables does not explain the outcome better than chance.')
+        : linear ? t(`As variáveis explicam ${(100 * verdict.r2).toFixed(1).replace('.', ',')}% da variação de ${r.outcome}.${strongest ? ` A mais forte é ${name(strongest)}.` : ''}`, `The variables explain ${(100 * verdict.r2).toFixed(1)}% of the variation of ${r.outcome}.${strongest ? ` The strongest is ${name(strongest)}.` : ''}`)
           : t('O conjunto das variáveis ajuda a explicar o resultado.', 'The set of variables helps explain the outcome.'),
+      ...(turned.length ? [t(`Preencher as respostas em branco muda a leitura de ${[...new Set(turned.map(name))].join(', ')}, em comparação com usar só quem respondeu tudo. Conte isso no trabalho.`, `Filling the blank answers changes the reading of ${[...new Set(turned.map(name))].join(', ')}, compared with using only those who answered everything. Tell this in the paper.`)] : []),
+      ...(pooled ? [t('As conferências, como o VIF e os resíduos, foram feitas só com quem respondeu tudo.', 'The checks, such as the VIF and the residuals, were done only with those who answered everything.')] : []),
       ...(highVif.length ? [t(`Há variáveis que dizem quase a mesma coisa: ${highVif.map(name).join(', ')}. Tire uma delas ou junte-as antes de interpretar os coeficientes.`, `Some variables say almost the same thing: ${highVif.map(name).join(', ')}. Remove one of them or merge them before interpreting the coefficients.`)] : []),
       ...(c.cook && c.cook.max >= 1 ? [t(`A linha ${c.cook.row} dos dados pesa demais no resultado. Confira a resposta dela.`, `Row ${c.cook.row} of the data weighs too much on the result. Check its answer.`)] : []),
       ...(c.normal && c.normal.p < 0.05 && !r.bootstrap ? [t(r.n >= 100 ? 'Os resíduos fogem da curva normal, mas com esta amostra isso pesa pouco. Para confirmar, rode com bootstrapping, em Mais opções.' : 'Os resíduos fogem da curva normal e a amostra é pequena. Rode com bootstrapping, em Mais opções, e leia as faixas dele.', r.n >= 100 ? 'The residuals depart from the normal curve, but with this sample it matters little. To confirm, run with bootstrapping, in More options.' : 'The residuals depart from the normal curve and the sample is small. Run with bootstrapping, in More options, and read its ranges.')] : []),
@@ -123,6 +145,18 @@ export function regressionSection(r: Regression, t: T): Section {
   }
 }
 
+/** Imputação múltipla no R. Os nomes das colunas viram y, x1, x2…, porque o mice não aceita espaços. */
+function copiesScript(r: Regression, m: NonNullable<Regression['imputed']>, names: string[], categories: [string, string][], t: T, all: string): string {
+  const right = names.map((_, i) => `x${i + 1}`).join(' + ')
+  const call = { linear: `lm(y ~ ${right})`, logistic: `glm(y ~ ${right}, family = binomial)`, poisson: `glm(y ~ ${right}, family = poisson)`, negbin: `MASS::glm.nb(y ~ ${right})`, ordinal: `MASS::polr(y ~ ${right}, Hess = TRUE)`, multinomial: `nnet::multinom(y ~ ${right}, trace = FALSE)` }[r.family]
+  return `# ${t('Imputação múltipla; requer', 'Multiple imputation; requires')} install.packages(c("mice", "broom")). ${t('O sorteio é outro; os números mudam pouco.', 'The draw is different; the numbers change little.')}
+if (requireNamespace("mice", quietly = TRUE)) {
+  z <- setNames(${all}[${list2r([r.outcome, ...names])}], c("y", ${names.map((_, i) => `"x${i + 1}"`).join(', ')}))
+${r.levels ? `  z$y <- factor(z$y, levels = ${list2r(r.levels)}${r.family === 'ordinal' ? ', ordered = TRUE' : ''})\n` : ''}${categories.map(([v, ref]) => `  z$x${names.indexOf(v) + 1} <- relevel(factor(z$x${names.indexOf(v) + 1}), ref = ${text2r(ref)})\n`).join('')}  z <- mice::mice(z, m = ${m.copies + m.failed}, maxit = ${m.turns}, seed = ${m.seed}, printFlag = FALSE)
+  try(print(summary(mice::pool(with(z, ${call})), conf.int = TRUE)))
+}
+`
+}
 /** O mesmo cálculo em R, a partir de `todos`, a base inteira. */
 export function regressionScript(r: Regression, o: Partial<RegressionOptions>, t: T, all: string): string {
   const names = [...r.controls, ...r.predictors]
@@ -143,5 +177,5 @@ print(lmtest::coeftest(m, vcov. = sandwich::vcovHC(m, type = "HC3")))
 ` : ''}${r.controls.length ? `print(anova(update(m, . ~ ${right(r.controls)}), m${r.family === 'logistic' || r.family === 'poisson' ? ', test = "Chisq"' : ''}))\n` : ''}${o.samples ? `set.seed(${o.seed})
 faixas <- replicate(${o.samples}, coef(update(m, data = d[sample(nrow(d), replace = TRUE), ])))
 print(apply(faixas, ${r.family === 'multinomial' ? 'c(1, 2)' : '1'}, quantile, c(0.025, 0.975), na.rm = TRUE))
-` : ''}`
+` : ''}${r.imputed ? copiesScript(r, r.imputed, names, categories, t, all) : ''}`
 }

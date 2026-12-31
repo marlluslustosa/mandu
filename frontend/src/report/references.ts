@@ -443,6 +443,16 @@ const list = {
     full: 'COX, D. R. Regression models and life-tables. **Journal of the Royal Statistical Society: Series B**, v. 34, n. 2, p. 187-202, 1972. DOI: 10.1111/j.2517-6161.1972.tb00899.x.',
     link: 'https://doi.org/10.1111/j.2517-6161.1972.tb00899.x',
   },
+  rubin1987: {
+    names: ['Rubin'], year: 1987,
+    full: 'RUBIN, Donald B. **Multiple imputation for nonresponse in surveys**. New York: Wiley, 1987. DOI: 10.1002/9780470316696.',
+    link: 'https://doi.org/10.1002/9780470316696',
+  },
+  buuren2011: {
+    names: ['van Buuren', 'Groothuis-Oudshoorn'], year: 2011,
+    full: 'VAN BUUREN, Stef; GROOTHUIS-OUDSHOORN, Karin. mice: multivariate imputation by chained equations in R. **Journal of Statistical Software**, v. 45, n. 3, p. 1-67, 2011. DOI: 10.18637/jss.v045.i03.',
+    link: 'https://doi.org/10.18637/jss.v045.i03',
+  },
   gray1988: {
     names: ['Gray'], year: 1988,
     full: 'GRAY, Robert J. A class of K-sample tests for comparing the cumulative incidence of a competing risk. **The Annals of Statistics**, v. 16, n. 3, p. 1141-1154, 1988. DOI: 10.1214/aos/1176350951.',

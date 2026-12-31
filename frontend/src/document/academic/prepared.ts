@@ -7,6 +7,9 @@ import type { Kit } from './kit.ts'
 /** O preparo que decide quem fica na análise; o outro mexe nas respostas. */
 const CASES = new Set(['keep', 'drop', 'restore'])
 
+/** O que refaz a tabela inteira sempre conta. */
+const TABLE = new Set(['join', 'append', 'long', 'wide'])
+
 /** Só o preparo que chegou aos resultados: uma coluna criada e nunca usada não entra no relatório. */
 export function withUsedPreparation(project: Project, results: Results): Project {
   const { dataset } = project
@@ -21,7 +24,7 @@ export function withUsedPreparation(project: Project, results: Results): Project
   collect([project.dataRuns?.map((r) => r.options), results.analyses])
   // De trás para a frente: a média usada na análise pode vir de um item invertido antes.
   const prepared = [...dataset.prepared].reverse().filter((p) => {
-    if (CASES.has(p.kind)) return true
+    if (CASES.has(p.kind) || TABLE.has(p.kind)) return true
     if (!(p.made.length ? p.made : (p.from ?? [])).some((x) => used.has(x))) return false
     p.from?.forEach((x) => used.add(x))
     return true
@@ -75,6 +78,10 @@ export function preparation(k: Kit, dataset: Dataset): string[] {
       case 'thousands': return t(`Em ${some(from)}, o ponto foi lido como separador de milhar.`, `In ${some(from)}, the dot was read as the thousands separator.`)
       case 'fix': return t(`Em ${some(from)}, foram reunidas as grafias diferentes da mesma resposta (${equal(how)}).`, `In ${some(from)}, different spellings of the same answer were merged (${equal(how)}).`)
       case 'split': return t(`As respostas de ${some(from)}, que admitia mais de uma opção, deram origem a ${count(made.length, 'variável', 'variáveis')} com 1 para a opção marcada e 0 para a não marcada.`, `The answers to ${some(from)}, which allowed more than one option, gave rise to ${count(made.length, 'variable', 'variables')} with 1 for a checked option and 0 for an unchecked one.`)
+      case 'join': return t(`As variáveis ${some(made)}, provenientes de um segundo arquivo (${how}), foram associadas aos casos pela variável ${from[0]}.`, `The variables ${some(made)}, from a second file (${how}), were matched to the cases by the variable ${from[0]}.`)
+      case 'append': return t(`A base reúne também ${s(p.count, 'um caso', `${n(p.count)} casos`)} de um segundo arquivo (${how}).`, `The data set also includes ${s(p.count, 'one case', `${n(p.count)} cases`)} from a second file (${how}).`)
+      case 'long': return t(`A base foi reorganizada em formato longo, com uma linha por momento de medida: ${some(from)} deram origem a ${some(made)}.`, `The data set was reorganized into long format, with one row per measurement occasion: ${some(from)} gave rise to ${some(made)}.`)
+      case 'wide': return t(`A base foi reorganizada em formato amplo, com uma linha por unidade identificada por ${from[0]} e uma coluna por momento de medida.`, `The data set was reorganized into wide format, with one row per unit identified by ${from[0]} and one column per measurement occasion.`)
       default: return ''
     }
   }

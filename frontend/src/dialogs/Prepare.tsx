@@ -14,8 +14,9 @@ import { Modal } from '../ui/Modal.tsx'
 import { Name } from '../ui/Name.tsx'
 import { Calculation, type Sum } from './Calculation.tsx'
 import { Checks } from './DataAnalysis.tsx'
+import { Join, Reshape } from './Reshape.tsx'
 
-type Task = 'reverse' | 'combine' | 'formula' | 'values' | 'fill' | 'cases' | 'weight' | 'split' | 'labels' | 'scores'
+type Task = 'reverse' | 'combine' | 'formula' | 'values' | 'fill' | 'cases' | 'weight' | 'split' | 'labels' | 'scores' | 'join' | 'shape'
 const tasks = (t: T): { id: Task; question: string; lead: string; name: string }[] => [
   { id: 'reverse', question: t('Uma pergunta foi escrita ao contrário?', 'Is a question worded in reverse?'), lead: t('Em “não gosto do serviço”, concordar é ruim. Inverta a escala para ela apontar para o mesmo lado das outras.', 'In “I do not like the service”, agreeing is bad. Reverse the scale so that it points the same way as the others.'), name: t('Inverter a escala', 'Reverse the scale') },
   { id: 'fill', question: t('Há respostas em branco?', 'Are there blank answers?'), lead: t('Preenche cada uma com o valor previsto pelas outras respostas da mesma pessoa.', 'Fills each one with the value predicted from the other answers of the same person.'), name: t('Preencher respostas em branco', 'Fill blank answers') },
@@ -25,6 +26,8 @@ const tasks = (t: T): { id: Task; question: string; lead: string; name: string }
   { id: 'values', question: t('Quer juntar respostas ou criar faixas?', 'Do you want to merge answers or create ranges?'), lead: t('Junta categorias, troca códigos por nomes ou divide a idade e a renda em faixas.', 'Merges categories, changes codes to names or splits age and income into ranges.'), name: t('Trocar valores', 'Change values') },
   { id: 'combine', question: t('Quer um número só para várias perguntas?', 'Do you want one number for several questions?'), lead: t('Cria uma coluna com a média ou a soma de outras.', 'Creates a column with the mean or the sum of others.'), name: t('Média ou soma de colunas', 'Mean or sum of columns') },
   { id: 'formula', question: t('Precisa de uma conta entre colunas?', 'Do you need a calculation between columns?'), lead: t('O tempo entre duas datas, uma subtração, o escore z, um logaritmo ou a sua própria fórmula.', 'The time between two dates, a subtraction, the z score, a logarithm or your own formula.'), name: t('Calcular com fórmula', 'Calculate with a formula') },
+  { id: 'join', question: t('Falta trazer dados de outro arquivo?', 'Do you still need to bring data from another file?'), lead: t('Junta dois arquivos pela matrícula ou por outra identificação, ou põe mais pessoas embaixo.', 'Joins two files by student ID or another identification, or puts more people below.'), name: t('Juntar outro arquivo', 'Join another file') },
+  { id: 'shape', question: t('A mesma pergunta foi feita em vários momentos?', 'Was the same question asked at several moments?'), lead: t('Passa de uma linha por pessoa para uma linha por momento, e o contrário.', 'Changes from one row per person to one row per moment, and the other way around.'), name: t('Mudar o formato da tabela', 'Change the table format') },
   { id: 'labels', question: t('Os nomes das colunas dizem pouco?', 'Do the column names say little?'), lead: t('Escreva o texto da pergunta de cada coluna. Ele aparece ao lado do nome.', 'Write the question text of each column. It appears next to the name.'), name: t('Escrever as perguntas', 'Write the questions') },
   { id: 'scores', question: t('Quer usar o resultado do modelo em outra análise?', 'Do you want to use the model result in another analysis?'), lead: t('Guarda a nota de cada pessoa em cada constructo como colunas novas.', 'Stores the score of each person on each construct as new columns.'), name: t('Guardar os escores', 'Store the scores') },
 ]
@@ -65,7 +68,7 @@ export function Prepare({ task }: { task?: Task }) {
         </ul>
       </Modal>
     )
-  return <Form key={task} task={task} />
+  return task === 'join' ? <Join /> : task === 'shape' ? <Reshape /> : <Form key={task} task={task} />
 }
 
 function Form({ task }: { task: Task }) {
@@ -107,7 +110,7 @@ function Form({ task }: { task: Task }) {
 
   const recipe = (): Recipe | null => {
     switch (task) {
-      case 'weight': case 'split': return null
+      case 'weight': case 'split': case 'join': case 'shape': return null
       case 'reverse': return chosen.length && low !== null && high !== null && low < high && Number(ends[0]) >= low && Number(ends[1]) <= high ? { kind: 'reverse', columns: chosen, min: low, max: high } : null
       case 'combine': return chosen.length > 1 ? { kind: 'combine', columns: chosen, how, name: name.trim() || (how === 'mean' ? t('Média', 'Mean') : t('Soma', 'Sum')) } : null
       case 'formula': return sum.text.trim() && !(calculated(d, { text: sum.text, lang }) instanceof FormulaError) ? { kind: 'formula', text: sum.text, lang, name: name.trim() || sum.name || t('Conta', 'Calculation') } : null

@@ -104,6 +104,8 @@ export function useCommands() {
     weight: { label: t('Ponderar casos…', 'Weight cases…'), run: () => set({ dialog: { id: 'prepare', task: 'weight' } }), disabled: !data },
     labels: { label: t('Rótulos das variáveis…', 'Variable labels…'), run: () => set({ dialog: { id: 'prepare', task: 'labels' } }), disabled: !data },
     formula: { label: t('Calcular variável (fórmula e datas)…', 'Compute variable (formula and dates)…'), run: () => set({ dialog: { id: 'prepare', task: 'formula' } }), disabled: !data },
+    join: { label: t('Juntar arquivos…', 'Merge files…'), run: () => set({ dialog: { id: 'prepare', task: 'join' } }), disabled: !data },
+    reshape: { label: t('Reestruturar (linha por pessoa ou por momento)…', 'Restructure (row per person or per moment)…'), run: () => set({ dialog: { id: 'prepare', task: 'shape' } }), disabled: !data },
     combine: { label: t('Média ou soma de variáveis…', 'Mean or sum of variables…'), run: () => set({ dialog: { id: 'prepare', task: 'combine' } }), disabled: !data },
     values: { label: t('Recodificar ou criar faixas…', 'Recode or create ranges…'), run: () => set({ dialog: { id: 'prepare', task: 'values' } }), disabled: !data },
     reverse: { label: t('Inverter escala…', 'Reverse scale…'), run: () => set({ dialog: { id: 'prepare', task: 'reverse' } }), disabled: !data },

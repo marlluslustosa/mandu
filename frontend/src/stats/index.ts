@@ -6,8 +6,8 @@ export type { NumberField }
 import { matrixNotice } from '../data/matrix.ts'
 import type { Column, Dataset } from '../model/types.ts'
 import type { Missing, Section } from '../report/types.ts'
-import { dataKey, levelsOf, namedInR } from './columns.ts'
-import { onlyName, scoped, scopeInR, scopeText } from './scope.ts'
+import { blankRows, dataKey, levelsOf, namedInR } from './columns.ts'
+import { onlyName, scoped, scopeInR, scopeText, weightFor } from './scope.ts'
 import { weightedScript } from './weighted.report.ts'
 import { isDataAnalysis, type DataAnalysisId, type DataOptionsOf, type DataResultOf, type DataRun } from './compute.ts'
 import { describeScript, describeSection } from './describe.report.ts'
@@ -186,9 +186,14 @@ export function describeData(t: T): { [K in DataAnalysisId]: Definition<DataOpti
         { key: 'predictors', label: t('O que pode explicá-lo', 'What may explain it'), hint: '', kind: 'any', min: 1, max: 40 },
         { key: 'controls', label: t('Controles', 'Controls'), hint: t('Entram antes, para mostrar o que as outras variáveis acrescentam a eles. Exemplo: idade e renda.', 'They enter first, to show what the other variables add to them. Example: age and income.'), kind: 'any', min: 0, max: 40, more: true },
       ],
-      defaults: { roles: {}, type: 'auto', samples: 0, seed: 123 },
+      defaults: { roles: {}, type: 'auto', blanks: 'drop', samples: 0, seed: 123 },
       categories: ['predictors', 'controls'],
       choices: [{
+        key: 'blanks', label: t('Quem deixou resposta em branco', 'Those who left a blank answer'),
+        when: (o, d) => !weightFor(d, 'regression') && blankRows(o, d) > 0,
+        hint: t('Preencher usa todos os casos e leva em conta a dúvida do preenchimento. Saem também os números só com quem respondeu tudo, para comparar.', 'Filling uses all the cases and takes the uncertainty of the filling into account. The numbers with only those who answered everything also come out, to compare.'),
+        options: [{ value: 'drop', label: t('Fica de fora desta análise', 'Stays out of this analysis') }, { value: 'multiple', label: t('Preencher várias vezes (imputação múltipla)', 'Fill several times (multiple imputation)') }],
+      }, {
         key: 'type', label: t('Como ler o resultado', 'How to read the outcome'),
         options: [
           { value: 'auto', label: t('Decidir pelos dados (recomendado)', 'Decide from the data (recommended)') },
@@ -210,7 +215,9 @@ export function describeData(t: T): { [K in DataAnalysisId]: Definition<DataOpti
         if ((f === 'ordinal' || f === 'multinomial') && levels.length > MAX_LEVELS) return { text: t(`Esta coluna tem ${levels.length} categorias. A regressão aceita até ${MAX_LEVELS}; junte algumas ou escolha outro resultado.`, `This column has ${levels.length} categories. The regression takes up to ${MAX_LEVELS}; merge some or choose another outcome.`), blocked: true }
         if (f === 'poisson' && levels.some((v) => Number(v) < 0 || !Number.isInteger(Number(v)))) return { text: t('Uma contagem só tem números inteiros a partir de zero.', 'A count only has whole numbers from zero up.'), blocked: true }
         const why = f === 'logistic' ? t('o resultado tem duas categorias', 'the outcome has two categories') : f === 'linear' ? t('o resultado é um número', 'the outcome is a number') : f === 'poisson' ? t('o resultado é uma contagem', 'the outcome is a count') : f === 'ordinal' ? t('as respostas têm ordem', 'the answers are ordered') : t('o resultado tem várias categorias', 'the outcome has several categories')
-        return { text: t(`Será usada a ${familyName(f, t)}, porque ${why}.`, `The ${familyName(f, t)} will be used, because ${why}.`) }
+        const away = weightFor(d, 'regression') ? 0 : blankRows(o, d)
+        const left = away ? t(` ${away} de ${d.rows} casos têm resposta em branco nestas colunas.`, ` ${away} of ${d.rows} cases have a blank answer in these columns.`) : ''
+        return { text: t(`Será usada a ${familyName(f, t)}, porque ${why}.`, `The ${familyName(f, t)} will be used, because ${why}.`) + left }
       },
       title: (o) => t(`Regressão: ${o.roles.outcome?.[0] ?? ''}`, `Regression: ${o.roles.outcome?.[0] ?? ''}`),
       sections: (r) => [regressionSection(r, t)],

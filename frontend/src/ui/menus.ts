@@ -30,7 +30,7 @@ const sheet = (t: T): Menu[] => [
   { label: t('Arquivo', 'File'), entries: ['home', 'blank', 'projects', 'examples', '-', 'import', 'open', '-', 'save'] },
   { label: t('Editar', 'Edit'), entries: ['undo', 'redo', '-', 'copy', 'paste', 'selectAll', 'remove'] },
   { label: t('Exibir', 'View'), entries: ['viewRows', 'viewColumns', 'viewModel', 'viewReport', '-', { choice: 'look' }, '-', { choice: 'language' }] },
-  { label: t('Dados', 'Data'), entries: ['tidy', '-', 'labels', 'cases', 'split', 'weight', '-', 'prepare'] },
+  { label: t('Dados', 'Data'), entries: ['tidy', '-', 'labels', 'cases', 'split', 'weight', '-', 'join', 'reshape', '-', 'prepare'] },
   { label: t('Transformar', 'Transform'), entries: ['formula', 'combine', 'values', 'reverse', '-', 'fill', 'scores'] },
   {
     label: t('Analisar', 'Analyze'),

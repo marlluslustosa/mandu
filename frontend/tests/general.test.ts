@@ -35,6 +35,7 @@ const dataset: Dataset = {
     number('turma', Array.from({ length: 180 }, (_, i) => (i * 7) % 15)),
     text('turma B', Array.from({ length: 180 }, (_, i) => `Turma ${String.fromCharCode(65 + ((i * 7) % 12))}`)),
     ...[1, 2, 3, 4].flatMap((k) => [number(`onda ${[1, 2, 4, 7][k - 1]}`, long.painel_dados[`x${k}`].slice(0, 180)), number(`par ${[1, 2, 4, 7][k - 1]}`, long.painel_dados[`y${k}`].slice(0, 180))]),
+    number('falta "1"', d.image_1?.map((v, i) => (i % 9 === 4 ? null : v)) ?? d.comp_3.map((v, i) => (i % 9 === 4 ? null : v))),
     number('ar', two.air.x), number('r', two.metar.r), number('pessoas', two.metar.n), text('estudo', two.metar.r.map((_: number, i: number) => `Estudo ${i + 1}`)),
     number('efeito', two.meta.y), number('erro', two.meta.v.map(Math.sqrt)),
     number('tempo', two.surv.data.time), number('status', two.surv.data.status), text('fim "x"', two.surv.data.status.map((v: number, i: number) => (v !== Math.max(...two.surv.data.status) ? 'ainda' : i % 3 ? 'saiu' : 'mudou'))), number('genero', two.surv.data.sex), number('idade', two.surv.data.age),
@@ -42,6 +43,7 @@ const dataset: Dataset = {
   ],
 }
 const cases: [DataAnalysisId, Record<string, string[]>, object?][] = [
+  ['regression', { outcome: ['cusa'], predictors: ['comp_1', 'falta "1"', 'trio'], controls: ['like_1'] }, { blanks: 'multiple' }], ['regression', { outcome: ['nota A'], predictors: ['comp_2', 'falta "1"'], controls: [] }, { blanks: 'multiple' }],
   ['careless', { items: ['qual_1', 'qual_2', 'qual_3', 'csor_1', 'csor_2', 'csor_3', 'attr_1', 'attr_2', 'comp_1', 'comp_2'], check: [] }], ['careless', { items: ['qual_1', 'qual_2', 'qual_3', 'csor_1', 'csor_2', 'csor_3', 'attr_1', 'attr_2'], check: ['nota A'] }, { cut: 60 }], ['careless', { items: ['qual_1', 'qual_2', 'qual_3', 'csor_1', 'csor_2'], check: [] }],
   ['reliability', { items: ['qual_1', 'qual_2', 'qual_3'] }], ['reliability', { items: ['qual_1', 'qual_2'] }],
   ['factor', { items: ['qual_1', 'qual_2', 'qual_3', 'csor_1', 'csor_2', 'csor_3', 'attr_1', 'attr_2'] }, { factors: 2, samples: 20 }], ['factor', { items: ['qual_1', 'qual_2', 'qual_3'] }, { samples: 20 }],

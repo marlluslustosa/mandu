@@ -12,6 +12,13 @@ export const levelsOf = (d: Dataset, c: Column): string[] => {
   return (c.kind === 'number' ? (seen as number[]).sort((a, b) => a - b) : (seen as string[]).sort((a, b) => a.localeCompare(b))).map(String)
 }
 
+/** Casos com alguma resposta em branco nas colunas escolhidas. */
+export function blankRows(o: DataOptions, d: Dataset): number {
+  const own = d.columns.filter((c) => Object.values(o.roles).some((v) => v.includes(c.name))).map((c) => valuesOf(d, c))
+  let n = 0
+  for (let r = 0; r < d.rows; r++) if (own.some((v) => v[r] === null)) n++
+  return n
+}
 /** Nomes das respostas, sem dois iguais: o repetido leva o código ao lado. */
 export function answersOf(c: Column): Record<string, string> | undefined {
   if (!c.answers) return undefined

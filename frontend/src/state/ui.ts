@@ -11,7 +11,7 @@ export type Tool = 'select' | 'construct' | 'connect' | 'note'
 export type DialogId =
   | { id: 'import' }
   | { id: 'tidy' }
-  | { id: 'prepare'; task?: 'reverse' | 'combine' | 'formula' | 'values' | 'fill' | 'cases' | 'weight' | 'split' | 'labels' | 'scores' }
+  | { id: 'prepare'; task?: 'reverse' | 'combine' | 'formula' | 'values' | 'fill' | 'cases' | 'weight' | 'split' | 'labels' | 'scores' | 'join' | 'shape' }
   | { id: 'model-text' }
   | { id: 'figure' }
   | { id: 'versions' }

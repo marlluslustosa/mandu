@@ -611,6 +611,7 @@ export const help: Record<string, HelpTopic> = {
     steps: [
       { pt: 'Em Dados, clique em Fazer um teste e escolha “O que explica este resultado?”.', en: 'In Data, click Run a test and choose “What explains this outcome?”.' },
       { pt: 'Escolha o resultado e marque o que pode explicá-lo. A janela diz qual regressão será usada, e por quê.', en: 'Choose the outcome and check what may explain it. The window tells which regression will be used, and why.' },
+      { pt: 'Se houver respostas em branco nessas colunas, escolha entre deixar esses casos de fora ou preencher várias vezes (imputação múltipla).', en: 'If there are blank answers in these columns, choose between leaving those cases out or filling them several times (multiple imputation).' },
       { pt: 'No relatório, leia primeiro O que fazer. Você pode fazer várias regressões; cada uma fica guardada no projeto.', en: 'In the report, read What to do first. You can run several regressions; each one is kept in the project.' },
       { pt: 'Se corrigir os dados, a regressão pede para recalcular. Mudar o desenho do modelo não a afeta.', en: 'If you correct the data, the regression asks to be recalculated. Changing the model drawing does not affect it.' },
     ],
