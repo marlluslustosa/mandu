@@ -80,6 +80,7 @@ export async function stop(): Promise<void> {
   try { (await r)?.close() } catch { /* Não chegou a abrir. */ }
 }
 
+const triples = <X>(v: string[], f: (a: string, b: string, c: string) => X) => Array.from({ length: Math.floor(v.length / 3) }, (_, i) => f(v[3 * i], v[3 * i + 1], v[3 * i + 2]))
 const strings = async (code: string, env?: Record<string, unknown>): Promise<string[]> => {
   const r = await live()
   const v = (await r.evalRRaw(code, 'string[]', env ? { env: env as never } : {})) as (string | null)[]
@@ -126,6 +127,38 @@ const tableOf = (title: string, v: string[]): Table => {
   for (let i = 0; i < rest.length; i += shown + 1) { heads.push(rest[i]); cols.push(rest.slice(i + 1, i + 1 + shown)) }
   return { title, rows, columns, heads, names, cells: names.map((_, r) => cols.map((c) => c[r])) }
 }
+export interface Hint { label: string; kind: 'arg' | 'coluna' | 'funcao' | 'tabela' | 'valor' | 'arquivo'; from: string }
+/** O que cabe no fim deste comando, e o pedaço de palavra já digitado. */
+export async function complete(line: string): Promise<{ token: string; hints: Hint[] }> {
+  const [token = '', ...v] = await strings('.st_completa(linha)', { linha: line })
+  return { token, hints: triples(v, (label, kind, from) => ({ label, kind: kind as Hint['kind'], from })) }
+}
+export const signature = async (name: string) => (await strings('.st_assinatura(nome)', { nome: name }))[0] ?? ''
+/** A página de ajuda de uma função; vazia quando nenhum pacote instalado a tem. */
+export async function manual(topic: string): Promise<{ from: string; html: string }> {
+  const [from = '', html = ''] = await strings('.st_ajuda(assunto)', { assunto: topic })
+  return { from, html }
+}
+/** O valor de uma conta escrita no meio do texto. */
+export const inlineValue = async (code: string) => (await strings('local({ v <- eval(parse(text = codigo), globalenv()); if (is.numeric(v)) format(v, digits = 4, big.mark = "") else as.character(v) })', { codigo: code })).join(', ')
+
+export interface Saved { bytes: Uint8Array; packages: string[] }
+const KEPT = '/tmp/mandu-ambiente.rda'
+/** Cópia do que o código criou; nula quando é grande demais. */
+export async function snapshot(): Promise<Saved | null> {
+  const [ok, ...packages] = await strings('.st_guarda(arquivo)', { arquivo: KEPT })
+  return ok ? { bytes: await (await live()).FS.readFile(KEPT), packages } : null
+}
+export async function restore(s: Saved): Promise<void> {
+  const r = await live()
+  if (s.packages.length) {
+    const { get } = await plan(s.packages)
+    if (get.length) await install(get)
+    for (const p of s.packages) await r.evalRVoid('suppressMessages(suppressWarnings(require(nome, character.only = TRUE)))', { env: { nome: p } }).catch(() => {})
+  }
+  await r.FS.writeFile(KEPT, s.bytes)
+  await r.evalRVoid(`load('${KEPT}', globalenv())`)
+}
 /** O que o código pediu para mostrar: uma tabela, por View(), ou a ajuda de uma função. */
 export async function asked(): Promise<{ table: Table | null; topic: string }> {
   const [view, topic] = await strings('.st_pedidos()')
@@ -136,7 +169,6 @@ export async function look(name: string): Promise<Table | string> {
   const v = await strings('.st_ver(nome)', { nome: name })
   return v[0] === 'texto' ? v.slice(1).join('\n') : tableOf(name, v)
 }
-const triples = <X>(v: string[], f: (a: string, b: string, c: string) => X) => Array.from({ length: Math.floor(v.length / 3) }, (_, i) => f(v[3 * i], v[3 * i + 1], v[3 * i + 2]))
 export const items = async (): Promise<Item[]> => triples(await strings('.st_ambiente()'), (name, kind, about) => ({ name, kind: kind as Item['kind'], about }))
 export const remotes = async (): Promise<Remote[]> => triples(await strings('.st_arquivos()'), (name, size, time) => ({ name, size: Number(size), time: Number(time) }))
 export async function installed(): Promise<{ name: string; version: string }[]> {

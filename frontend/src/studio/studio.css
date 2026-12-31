@@ -39,7 +39,7 @@
 .st-plots > p { display: flex; gap: 6px; align-items: center; padding: 5px 8px; flex-wrap: wrap; }
 .st-plots > div { flex: 1; min-height: 0; padding: 4px; text-align: center; }
 .st-plots img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.st-side form, .st-help label { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.st-side form, .st-side form label { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
 .st-side input { border: 1px solid var(--line-strong); border-radius: 4px; padding: 4px 8px; width: 150px; }
 .st-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
 .st-lessons { display: grid; gap: 6px; }
@@ -90,3 +90,13 @@
   .st-steps > div { order: 1; flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .st-progress progress:indeterminate { animation-duration: 6s; } }
+.st-frame { flex: 1; width: 100%; min-height: 0; border: 0; background: #fff; }
+.st-manual { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 8px 10px; }
+.st-manual > p { margin: 4px 0; }
+.st-editor .cm-tooltip { border: 1px solid var(--line-strong); border-radius: 6px; background: var(--paper); box-shadow: var(--shadow); }
+.st-editor .cm-tooltip.cm-tooltip-autocomplete > ul { font: 12.5px/1.6 var(--mono); max-height: 15em; }
+.st-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li { padding: 1px 10px 1px 4px; }
+.st-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] { background: var(--accent); color: #fff; }
+.st-editor .cm-completionDetail { color: var(--muted); font-style: normal; }
+.st-editor li[aria-selected] .cm-completionDetail { color: inherit; }
+.st-editor .cm-completionInfo { max-width: 380px; padding: 6px 10px; overflow-wrap: anywhere; }

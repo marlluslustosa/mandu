@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { translator } from '../src/i18n.ts'
-import { fromGithub, packagesIn, placesIn, plainError, readCommand, readIndex, resolve, withoutPlaces } from '../src/studio/code.ts'
+import { codeOnly, isTable, noteDocx, noteHtml, optionsOf, readNote, type Chunk } from '../src/studio/note.ts'
+import { fromGithub, packagesIn, placesIn, plainError, readCommand, readIndex, resolve, upTo, withoutPlaces } from '../src/studio/code.ts'
 
 const bytes = (s: string) => new TextEncoder().encode(s)
 
@@ -47,5 +48,70 @@ describe('pacotes', () => {
     expect(index.get('a')).toEqual({ version: '1.0', needs: ['b', 'c', 'd'] })
     expect(resolve(['a'], index, new Set(['b']))).toEqual({ get: ['a', 'c', 'd'], missing: ['fora'] })
     expect(resolve(['nada'], index, new Set())).toEqual({ get: [], missing: ['nada'] })
+  })
+})
+
+describe('documento com texto, código e resultado', () => {
+  const source = `---
+title: "Notas: turma A"
+author: Ana
+execute:
+  warning: false
+---
+
+# Começo
+
+São \`r nrow(d)\` casos.
+
+\`\`\`{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, fig.cap = "a, b")
+d <- cars
+\`\`\`
+\`\`\`
+{r} isto é só texto
+\`\`\`
+\`\`\`{r}
+#| label: fig-um
+#| echo: true
+plot(d)
+\`\`\`
+\`\`\`{python}
+print(1)
+\`\`\`
+`
+  const note = readNote(source)
+  const chunks = note.blocks.filter((b): b is Chunk => b.kind === 'chunk')
+  it('lê o cabeçalho, os blocos e as escolhas de cada um', () => {
+    expect(note).toMatchObject({ title: 'Notas: turma A', author: 'Ana' })
+    expect(chunks.map((c) => [c.name, c.r, c.line])).toEqual([['setup', true, 13], ['fig-um', true, 22], ['', false, 25]])
+    expect(chunks[0].code.trim()).toBe('d <- cars')
+    const o = optionsOf(note)
+    expect(o.get(chunks[0])).toMatchObject({ include: false, echo: false, warning: false, cap: 'a, b' })
+    expect(o.get(chunks[1])).toMatchObject({ include: true, echo: true, eval: true, warning: false })
+    expect(source.split('\n')[chunks[1].line - 1]).toBe('plot(d)')
+  })
+  it('separa o código sem mudar nada de lugar', () => {
+    const only = codeOnly(source)
+    expect(only.length).toBe(source.length)
+    expect(only.indexOf('plot(d)')).toBe(source.indexOf('plot(d)'))
+    expect(only).not.toMatch(/Começo|print|isto/)
+  })
+  it('sai como página e como Word', async () => {
+    const table = '|a | b|\n|:--|--:|\n|x & y | 1|'
+    expect(isTable(table)).toBe(true)
+    const made = { source, title: 'A <b>', author: 'Ana', date: '', subtitle: '', pieces: [{ kind: 'text' as const, text: `## Um\n\nTexto **forte** e *leve*.\n\n1. um\n2. dois\n\n${table}` }, { kind: 'out' as const, text: '[1] <NA>' }] }
+    const html = noteHtml(made, 'pt')
+    expect(html).toContain('<strong>forte</strong>')
+    expect(html).toContain('[1] &#60;NA&#62;')
+    expect(html).toContain('A &#60;b&#62;</h1>')
+    const { unzipSync, strFromU8 } = await import('fflate')
+    const xml = strFromU8(unzipSync(await noteDocx(made, 'pt', translator('pt')))['word/document.xml'])
+    for (const x of ['Heading2', '<w:b/></w:rPr><w:t xml:space="preserve">forte', '2. ', '<w:tbl>', 'x &#38; y', '[1] &#60;NA&#62;']) expect(xml).toContain(x)
+  })
+  it('manda ao R o comando que está sendo digitado, em uma linha só', () => {
+    const code = 'x <- 1\nlm(y ~ z, # nota\n   dat'
+    expect(upTo(code, code.length).replace(/ +/g, ' ')).toBe('lm(y ~ z, dat')
+    expect(upTo('f(1)\nmea', 8)).toBe('mea')
+    expect(upTo('x # comen', 9)).toBe('')
   })
 })

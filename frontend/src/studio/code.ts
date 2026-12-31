@@ -20,6 +20,21 @@ export function bare(code: string, quotes = true): string {
   return out
 }
 
+/** O comando que está sendo digitado, em uma linha só: é dele que o R tira os argumentos possíveis. */
+export function upTo(code: string, at: number): string {
+  const lines = code.slice(0, at).split('\n').slice(-40)
+  const kept = bare(lines.join('\n'), false).split('\n')
+  const blank = bare(lines.join('\n')).split('\n')
+  let [deep, from] = [0, 0]
+  blank.forEach((l, i) => {
+    if (deep <= 0) { deep = 0; from = i }
+    for (const c of l) deep += '([{'.includes(c) ? 1 : ')]}'.includes(c) ? -1 : 0
+  })
+  // Dentro de um comentário não há o que completar.
+  if (/#/.test(lines.at(-1)!) && !kept.at(-1)!.trimEnd().endsWith(lines.at(-1)!.trimEnd().slice(-1))) return ''
+  return kept.slice(from).join(' ')
+}
+
 const NAME = '[A-Za-z][A-Za-z0-9.]*'
 /** Já vêm com o R. */
 export const BASE = new Set('base compiler datasets grDevices graphics grid methods parallel splines stats stats4 tcltk tools utils webr'.split(' '))
@@ -53,9 +68,9 @@ const strings = (code: string) => {
 /** Arquivos que o código busca em pastas do computador. */
 export const placesIn = (code: string) => [...new Set(strings(code).map((s) => s.value).filter((v) => PLACE.test(v)))]
 /** Troca cada endereço pelo nome do arquivo e desliga setwd(). */
-export function withoutPlaces(code: string): string {
+export function withoutPlaces(code: string, seen = code): string {
   let out = code
-  for (const s of strings(code).filter((x) => PLACE.test(x.value)).reverse()) {
+  for (const s of strings(seen).filter((x) => PLACE.test(x.value)).reverse()) {
     const line = code.lastIndexOf('\n', s.from - 1) + 1
     const before = code.slice(line, s.from)
     out = /\bsetwd\s*\(\s*$/.test(before) ? `${out.slice(0, line)}# ${out.slice(line)}` : `${out.slice(0, s.from)}"${leaf(s.value)}"${out.slice(s.to)}`

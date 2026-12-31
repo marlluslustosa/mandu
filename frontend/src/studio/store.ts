@@ -10,6 +10,7 @@ import { useUi } from '../state/ui.ts'
 import { localStore } from '../state/browserStore.ts'
 import { fromGithub, packagesIn, placesIn, plainError } from './code.ts'
 import * as r from './engine.ts'
+import type { Made, Piece } from './note.ts'
 
 export interface File { name: string; bytes: Uint8Array }
 export interface Line { id: number; kind: 'code' | 'note' | 'plain' | r.Out['kind']; text: string }
@@ -23,7 +24,9 @@ db.version(1).stores({ places: 'id' })
 const tr = () => translator(useLangStore.getState().lang)
 export const text = (b: Uint8Array) => new TextDecoder().decode(b)
 export const bytes = (s: string) => new TextEncoder().encode(s)
-export const isScript = (name: string) => /\.r$/i.test(name)
+/** Documento com texto, código e resultado. */
+export const isNote = (name: string) => /\.(rmd|qmd)$/i.test(name)
+export const isScript = (name: string) => /\.r$/i.test(name) || isNote(name)
 const utf8 = (b: Uint8Array) => { try { return new TextDecoder('utf-8', { fatal: true }).decode(b) } catch { return new TextDecoder('latin1').decode(b) } }
 
 /** Pergunta antes de baixar pacotes. */
@@ -55,10 +58,14 @@ interface Studio {
   writing: boolean
   /** Análise que o script aberto faz. */
   about: Key | null
+  /** Documentos já montados, pelo nome do arquivo. */
+  made: Record<string, Made>
+  /** O que aparece no lugar do texto: o documento montado. */
+  reading: boolean
   set(p: Partial<Studio>): void
 }
 export const useStudio = create<Studio>((set) => ({
-  place: '', ready: 'off', loaded: null, busy: null, files: [], tabs: [], active: null, table: null, lines: [], history: [], items: [], packages: [], wanted: [], plots: [], plot: -1, side: 'files', topic: '', ask: null, generated: '', did: [], writing: false, about: null, set,
+  place: '', ready: 'off', loaded: null, busy: null, files: [], tabs: [], active: null, table: null, lines: [], history: [], items: [], packages: [], wanted: [], plots: [], plot: -1, side: 'files', topic: '', ask: null, generated: '', did: [], writing: false, about: null, made: {}, reading: false, set,
 }))
 const get = useStudio.getState
 const set = (p: Partial<Studio>) => useStudio.setState(p)
@@ -120,14 +127,14 @@ export function putFile(name: string, value: Uint8Array, open = false) {
   const has = files.some((f) => f.name === name)
   set({
     files: has ? files.map((f) => (f.name === name ? { name, bytes: value } : f)) : [...files, { name, bytes: value }].sort((a, b) => a.name.localeCompare(b.name)),
-    ...(open ? { tabs: tabs.includes(name) ? tabs : [...tabs, name], active: name, table: null } : {}),
+    ...(open ? { tabs: tabs.includes(name) ? tabs : [...tabs, name], active: name, table: null, reading: false } : {}),
   })
   keep()
   if (get().ready === 'on') void r.write(name, value)
 }
 export function openTab(name: string) {
   const { tabs } = get()
-  set({ tabs: tabs.includes(name) ? tabs : [...tabs, name], active: name, table: null })
+  set({ tabs: tabs.includes(name) ? tabs : [...tabs, name], active: name, table: null, reading: false })
   keep()
 }
 export function closeTab(name: string) {
@@ -135,12 +142,40 @@ export function closeTab(name: string) {
   set({ tabs, active: get().active === name ? tabs.at(-1) ?? null : get().active })
   keep()
 }
-export function newScript() {
-  const { files } = get()
-  for (let i = 1; ; i++) {
-    const name = `script${i}.R`
-    if (!files.some((f) => f.name === name)) return putFile(name, new Uint8Array(), true)
-  }
+const free = (name: (i: number) => string) => { for (let i = 1; ; i++) if (!get().files.some((f) => f.name === name(i))) return name(i) }
+export const newScript = () => putFile(free((i) => `script${i}.R`), new Uint8Array(), true)
+/** Um documento já com um pouco de cada coisa, sobre a tabela da pessoa quando há uma. */
+export function newNote() {
+  const t = tr()
+  const data = get().items.find((i) => i.kind === 'tabela')?.name
+  const table = data ?? 'cars'
+  const title = useProject.getState().project?.name ?? t('Minha análise', 'My analysis')
+  putFile(free((i) => `${t('documento', 'document')}${i}.Rmd`), bytes(`---
+title: ${JSON.stringify(title)}
+author: ""
+---
+
+## ${t('Introdução', 'Introduction')}
+
+${t('Escreva o texto aqui. Use **negrito**, *itálico* e listas:', 'Write the text here. Use **bold**, *italics* and lists:')}
+
+- ${t('o código fica entre as linhas com três crases;', 'the code goes between the lines with three backticks;')}
+- ${t('o resultado aparece logo depois, quando você monta o documento.', 'the result appears right after it, when you build the document.')}
+
+## ${t('Dados', 'Data')}
+
+${t('A tabela tem', 'The table has')} \`r nrow(${table})\` ${t('linhas', 'rows')}.
+
+\`\`\`{r}
+summary(${table})
+\`\`\`
+
+## ${t('Gráfico', 'Plot')}
+
+\`\`\`{r, echo=FALSE, fig.cap="${t('As primeiras colunas da tabela', 'The first columns of the table')}"}
+plot(${data ? `${table}[seq_len(min(3, ncol(${table})))]` : table})
+\`\`\`
+`), true)
 }
 export function removeFile(name: string) {
   closeTab(name)
@@ -189,7 +224,8 @@ export async function openStudio() {
     if (get().place && !opening) await r.stop()
     const kept = withExit(place, await db.places.get(place).catch(() => undefined))
     clearPlots()
-    set({ place, ...(opening ? {} : { ready: 'off' as const }), busy: null, files: kept?.files ?? [], tabs: kept?.tabs ?? [], active: kept?.active ?? null, wanted: kept?.packages ?? [], history: kept?.history ?? [], generated: kept?.generated ?? '', lines: kept?.lines ?? [], items: [], packages: [], table: null, side: 'files', topic: '', did: [], writing: false, about: null })
+    set({ place, ...(opening ? {} : { ready: 'off' as const }), busy: null, files: kept?.files ?? [], tabs: kept?.tabs ?? [], active: kept?.active ?? null, wanted: kept?.packages ?? [], history: kept?.history ?? [], generated: kept?.generated ?? '', lines: kept?.lines ?? [], items: [], packages: [], table: null, side: 'files', topic: '', did: [], writing: false, about: null, made: {}, reading: false })
+    saved = null
     // Outro computador: os scripts vieram dentro do arquivo do projeto.
     if (!kept) for (const s of project?.studio?.scripts ?? []) putFile(s.name, bytes(s.text), true)
     next = Math.max(next, ...get().lines.map((l) => l.id))
@@ -246,11 +282,31 @@ async function begin() {
     say('error', t('O R não abriu. Verifique a internet e aperte Reiniciar o R.', 'R did not open. Check the internet and press Restart R.') + (e instanceof Error && e.message ? ` (${e.message})` : ''))
   }
 }
+/** O que o código tinha criado antes do último comando. */
+let saved: r.Saved | null = null
+let cost = 0
+let kept = 0
+/** Guarda o que existe, sem pesar: quanto mais a cópia demora, mais rara ela é. */
+async function keepObjects() {
+  const now = performance.now()
+  if (cost > 60 && now - kept < cost * 20) return
+  saved = await r.snapshot().catch(() => null)
+  kept = performance.now()
+  cost = kept - now
+}
+/** Parar uma conta traz de volta o que já existia; reiniciar com o R parado começa do zero. */
 export async function restart() {
+  const back = get().busy ? saved : null
   await r.stop()
   set({ busy: null, ready: 'off' })
-  say('note', tr()('O R foi reiniciado. Os arquivos continuam; as tabelas criadas pelo código precisam ser criadas de novo.', 'R was restarted. The files remain; the tables created by the code must be created again.'))
+  say('note', back
+    ? tr()('A conta foi parada. O que o código já tinha criado volta em instantes.', 'The calculation was stopped. What the code had already created comes back in a moment.')
+    : tr()('O R foi reiniciado. Os arquivos continuam; as tabelas criadas pelo código precisam ser criadas de novo.', 'R was restarted. The files remain; the tables created by the code must be created again.'))
   await begin()
+  if (!back || get().ready !== 'on') return
+  set({ busy: tr()('Trazendo as tabelas de volta…', 'Bringing the tables back…') })
+  await r.restore(back).then(refresh).catch(() => say('error', tr()('Não foi possível trazer as tabelas de volta. Rode de novo o código que as cria.', 'The tables could not be brought back. Run the code that creates them again.')))
+  if (get().ready === 'on') set({ busy: null })
 }
 async function refresh() {
   set({ items: await r.items(), packages: await r.installed() })
@@ -258,6 +314,8 @@ async function refresh() {
 
 // ------------------------------------------------------------------- gráficos
 let fresh = true
+/** Gráficos do bloco que está sendo montado em um documento. */
+let sink: string[] | null = null
 const MAX_PLOTS = 40
 let page: HTMLCanvasElement | null = null
 /** Cada imagem traz só o que foi acrescentado: soma-se à página, que só começa de novo com outro gráfico. */
@@ -276,6 +334,7 @@ function draw(image: ImageBitmap) {
   image.close()
   fresh = false
   const url = page!.toDataURL('image/png')
+  if (sink) { if (add && sink.length) sink[sink.length - 1] = url; else sink.push(url) }
   const list = add ? [...plots.slice(0, -1), url] : [...plots, url].slice(-MAX_PLOTS)
   set({ plots: list, plot: list.length - 1, side: 'plots' })
 }
@@ -330,24 +389,106 @@ async function execute(code: string): Promise<boolean> {
   const list = await r.parts(code)
   if (typeof list === 'string') { say('code', code); explained(list); return false }
   for (const p of list) {
+    await keepObjects()
     say('code', p.text)
     if (!(await r.run(p.text, (o) => (o.kind === 'error' ? explained(o.text) : say(o.kind, o.text))))) return false
   }
   return true
 }
-/** Roda o código: confere os pacotes, mostra cada comando com a resposta e atualiza as outras áreas. */
-export async function run(code: string, whole = false): Promise<boolean> {
+/** Monta o documento: roda os blocos em ordem e junta texto, código e resultado. */
+async function build(name: string, source: string): Promise<{ made: Made } | { line: number }> {
   const t = tr()
-  if (get().busy || get().ready !== 'on' || !code.trim()) return false
+  const { INLINE, isTable, optionsOf, readNote } = await import('./note.ts')
+  const note = readNote(source)
+  const options = optionsOf(note)
+  const pieces: Piece[] = []
+  const stop = (line: number, message: string) => { explained(message); say('plain', t(`O documento parou na linha ${line}. Corrija e monte de novo.`, `The document stopped at line ${line}. Fix it and build it again.`)); return { line } }
+  const filled = async (text: string) => {
+    let out = text
+    for (const m of text.matchAll(INLINE)) out = out.replace(m[0], () => values.get(m[1])!)
+    return out
+  }
+  const values = new Map<string, string>()
+  const learn = async (text: string) => { for (const m of text.matchAll(INLINE)) if (!values.has(m[1])) values.set(m[1], await r.inlineValue(m[1])) }
+  say('note', t(`Montando ${name}.`, `Building ${name}.`))
+  let at = 1
+  try {
+    for (const b of note.blocks) {
+      if (b.kind === 'text') {
+        // O valor é o deste ponto do documento, e não o de antes.
+        values.clear()
+        at = source.slice(0, source.indexOf(b.text)).split('\n').length
+        try { await learn(b.text) } catch (e) { return stop(at, e instanceof Error ? e.message : String(e)) }
+        pieces.push({ kind: 'text', text: await filled(b.text) })
+        continue
+      }
+      const o = options.get(b)!
+      if (!b.r) { pieces.push({ kind: 'code', text: b.code.trim() }); say('plain', t('O navegador só roda R: um bloco em outra linguagem aparece no documento sem o resultado.', 'The browser runs only R: a block in another language appears in the document without its result.')); continue }
+      if (!o.eval) { if (o.echo && o.include) pieces.push({ kind: 'code', text: b.code.trim() }); continue }
+      const list = await r.parts(b.code)
+      if (typeof list === 'string') return stop(b.line, list)
+      const own: Piece[] = []
+      const images: string[] = (sink = [])
+      const shown: { kind: 'image'; url: string; cap: string }[] = []
+      fresh = true
+      let last = 0
+      const lines = b.code.split('\n')
+      for (const x of list) {
+        await keepObjects()
+        const code = lines.slice(last, x.to).join('\n').replace(/^\s*\n/, '').trimEnd()
+        last = x.to
+        const before = own.at(-1)
+        if (o.echo) { if (before?.kind === 'code') before.text += `\n${code}`; else own.push({ kind: 'code', text: code }) }
+        let failed = ''
+        await r.run(x.text, (y) => {
+          if (y.kind === 'error') failed = y.text
+          else if (y.kind === 'message' ? o.message : y.kind === 'warning' ? o.warning : o.results !== 'hide') own.push(y.kind === 'out' && (o.results === 'asis' || isTable(y.text)) ? { kind: 'text', text: y.text } : { kind: y.kind, text: y.text })
+        })
+        if (failed) { if (!o.error) return stop(b.line + x.from - 1, failed); own.push({ kind: 'error', text: failed }) }
+        // Os desenhos chegam por outro caminho, logo depois da resposta.
+        await new Promise((f) => setTimeout(f, 15))
+        while (shown.length < images.length) { const im = { kind: 'image' as const, url: '', cap: o.cap }; shown.push(im); own.push(im) }
+      }
+      shown.forEach((im, i) => { im.url = images[i] })
+      if (o.include) pieces.push(...own)
+    }
+    const { title, author, date, subtitle } = note
+    values.clear()
+    await learn(date).catch(() => {})
+    return { made: { source, title, author, date: values.size ? await filled(date) : date, subtitle, pieces } }
+  } finally { sink = null }
+}
+/** Roda um documento inteiro. Devolve a linha em que parou, ou zero. */
+export async function render(name: string): Promise<number> {
+  const file = get().files.find((f) => f.name === name)
+  if (!file) return 0
+  const source = text(file.bytes)
+  const { codeOnly, optionsOf, readNote } = await import('./note.ts')
+  const note = readNote(source)
+  const options = optionsOf(note)
+  let line = 0
+  // Só os pacotes dos blocos que vão rodar.
+  await run(note.blocks.map((b) => (b.kind === 'chunk' && b.r && options.get(b)!.eval ? b.code : '')).join('\n') || ' ', true, async () => {
+    const v = await build(name, source)
+    if ('line' in v) { line = v.line; return false }
+    set({ made: { ...get().made, [name]: v.made }, reading: get().active === name, table: null })
+    return true
+  }, codeOnly(source).replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim())
+  return line
+}
+/** Roda o código: confere os pacotes, mostra cada comando com a resposta e atualiza as outras áreas. */
+export async function run(code: string, whole = false, how = () => execute(code), full = code): Promise<boolean> {
+  const t = tr()
+  if (get().busy || get().ready !== 'on' || (!code.trim() && !whole)) return false
   const before = get().lines.at(-1)?.id ?? 0
   let fine = false
   try {
     if (!(await ensure(packagesIn(code), fromGithub(code)))) return false
-    const places = placesIn(code)
+    const places = placesIn(full)
     if (places.length) say('plain', t(`O código procura ${places.length === 1 ? 'um arquivo em uma pasta' : 'arquivos em pastas'} do seu computador (${places[0]}), e o navegador não a enxerga. Envie o arquivo em Arquivos e use só o nome dele.`, `The code looks for ${places.length === 1 ? 'a file in a folder' : 'files in folders'} on your computer (${places[0]}), which the browser cannot see. Upload the file in Files and use only its name.`))
     set({ busy: t('Executando…', 'Running…') })
     const old = await marks()
-    fine = await execute(code)
+    fine = await how()
     const { table, topic } = await r.asked()
     if (table) { set({ table }); mark('table') }
     if (topic) set({ topic, side: 'help' })
@@ -363,7 +504,7 @@ export async function run(code: string, whole = false): Promise<boolean> {
     const output = get().lines.filter((l) => l.id > before && l.kind !== 'code').map((l) => l.text).join('\n').slice(0, 6000)
     const used = packagesIn(code)
     const packages = get().packages.filter((p) => used.includes(p.name))
-    record({ kind: 'console', code, output, error: !fine, engine: 'webr', packages })
+    record({ kind: 'console', code: full, output, error: !fine, engine: 'webr', packages })
     if (whole) useProject.getState().setStudio({ scripts: get().files.filter((f) => isScript(f.name)).map((f) => ({ name: f.name, text: text(f.bytes) })), packages: get().packages.filter((p) => get().wanted.includes(p.name)) })
   }
   return fine

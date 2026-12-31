@@ -64,6 +64,65 @@ local({
     f <- f[!duplicated(basename(f)) & !(basename(f) %in% .st$base)]
     as.character(unlist(lapply(f, function(p) tryCatch(c(basename(p), read.dcf(file.path(p, "DESCRIPTION"), "Version")[1]), error = function(e) NULL))))
   })
+  # O que pode completar o que está sendo digitado: o próprio R sabe os argumentos, os
+  # nomes de funções e as colunas depois de $. As colunas das tabelas abertas entram também.
+  define(".st_completa", function(linha) {
+    u <- asNamespace("utils"); vazio <- c("", character())
+    achados <- tryCatch({
+      u$.assignLinebuffer(linha); u$.assignEnd(nchar(linha)); u$.guessTokenFromLine(); u$.completeToken(); u$.retrieveCompletions()
+    }, error = function(e) character())
+    palavra <- u$.CompletionEnv[["token"]]
+    if (is.null(palavra)) return(vazio)
+    achados <- unique(achados[!grepl("<-|^\\.__", achados)])
+    aspas <- isTRUE(u$.CompletionEnv[["fileName"]]) || nchar(gsub("[^\"]", "", linha)) %% 2 == 1
+    colunas <- character(); donos <- character()
+    if (nzchar(palavra) && !grepl("[$@:]", palavra)) for (n in ls(globalenv())) {
+      x <- get(n, globalenv())
+      if (is.data.frame(x)) { c <- names(x)[startsWith(tolower(names(x)), tolower(palavra))]; colunas <- c(colunas, c); donos <- c(donos, rep(n, length(c))) }
+    }
+    if (length(colunas)) { fica <- !duplicated(colunas); colunas <- colunas[fica]; donos <- donos[fica] }
+    if (aspas) achados <- achados[!vapply(achados, exists, NA)] else { ruim <- make.names(colunas) != colunas; colunas[ruim] <- paste0("`", colunas[ruim], "`") }
+    tipo <- function(n) {
+      if (grepl("=$", n)) return(c("arg", ""))
+      if (grepl("[$@]", n)) return(c("coluna", ""))
+      if (aspas) return(c("arquivo", ""))
+      if (grepl("::", n)) return(c("funcao", sub(":.*", "", n)))
+      onde <- utils::find(n)[1]
+      x <- tryCatch(get(n, globalenv()), error = function(e) NULL)
+      c(if (is.function(x)) "funcao" else if (is.data.frame(x)) "tabela" else "valor", if (is.na(onde) || onde == ".GlobalEnv") "" else sub("package:", "", onde))
+    }
+    meus <- achados %in% ls(globalenv())
+    ordem <- order(!grepl("=$", achados), !meus, nchar(achados) > 40)
+    achados <- utils::head(achados[ordem], 80)
+    c(palavra, as.character(rbind(colunas, rep("coluna", length(colunas)), donos)), unlist(lapply(achados, function(n) c(n, tipo(n))), use.names = FALSE))
+  })
+  # A primeira linha de uma função: nome e argumentos.
+  define(".st_assinatura", function(nome) {
+    f <- tryCatch(eval(parse(text = nome), globalenv()), error = function(e) NULL)
+    if (!is.function(f)) return("")
+    paste0(nome, sub("^function *", "", sub(" *(NULL)? *$", "", paste(trimws(deparse(args(f), width.cutoff = 500)), collapse = " "))))
+  })
+  # A ajuda de uma função, em HTML: primeiro nos pacotes em uso, depois nos outros instalados.
+  define(".st_ajuda", function(assunto) {
+    todos <- unlist(lapply(.libPaths(), list.files, full.names = TRUE))
+    em_uso <- basename(todos) %in% loadedNamespaces()
+    for (p in c(todos[em_uso], todos[!em_uso])) {
+      f <- tryCatch(utils:::index.search(assunto, p), error = function(e) character())
+      if (length(f)) {
+        pagina <- paste(utils::capture.output(tools::Rd2HTML(utils:::.getHelpFile(f[1]), dynamic = TRUE)), collapse = "\n")
+        return(c(basename(p), sub("(?s)^.*<body>(.*)</body>.*$", "\\1", pagina, perl = TRUE)))
+      }
+    }
+    c("", "")
+  })
+  # Guarda o que o código criou, para voltar depois de parar uma conta. Tabelas enormes ficam de fora.
+  define(".st_guarda", function(arquivo, limite = 6e7) {
+    nomes <- ls(globalenv(), all.names = TRUE)
+    tamanho <- sum(vapply(nomes, function(n) as.numeric(utils::object.size(get(n, globalenv()))), 0))
+    if (tamanho > limite) return("")
+    save(list = nomes, envir = globalenv(), file = arquivo, compress = FALSE)
+    c("ok", setdiff(rev(.packages()), .st$base))
+  })
   define(".st_pedidos", function() { r <- c(if (is.null(.st$ver)) "" else .st$ver, if (is.null(.st$ajuda)) "" else .st$ajuda); .st$ver <- .st$ajuda <- NULL; r })
 
   # No RStudio estas funções abrem janelas; aqui, avisam a tela.

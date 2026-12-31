@@ -11,20 +11,22 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const pub = join(root, 'public')
 const version = JSON.parse(readFileSync(join(root, 'node_modules/webr/package.json'), 'utf8')).version
 const mark = join(pub, 'webr/.versao')
+/** Muda quando a escolha do que copiar muda, para refazer a cópia. */
+const stamp = `${version} com ajuda`
 
 const packages = [
   { name: 'seminr', version: '2.5.0', sha: '2cb8d06d6d787146042c9d31d28006d916815cd3ba756dab3c603b96143163ea' },
   { name: 'jsonlite', version: '2.0.0', sha: '35df0622339690661adc69521caab76a7b54e3a2f39b4b0d53832d2be3ccd5ea' },
 ]
 
-if (!existsSync(mark) || readFileSync(mark, 'utf8') !== version) {
-  const skip = /(\/(repl|tests)(\/|$))|\.(map|cjs|mjs)$|\.d\.ts$|\/dist\/webR(\/|$)|help\.data\.gz|\/usr\/share\/(gdal|proj)\.|doc\.data\.gz/
+if (!existsSync(mark) || readFileSync(mark, 'utf8') !== stamp) {
+  const skip = /(\/(repl|tests)(\/|$))|\.(map|cjs|mjs)$|\.d\.ts$|\/dist\/webR(\/|$)|\/usr\/share\/(gdal|proj)\.|doc\.data\.gz/
   rmSync(join(pub, 'webr'), { recursive: true, force: true })
   cpSync(join(root, 'node_modules/webr/dist'), join(pub, 'webr'), {
     recursive: true,
     filter: (src) => !skip.test(src),
   })
-  writeFileSync(mark, version)
+  writeFileSync(mark, stamp)
 }
 
 // O que o R baixa ao abrir, com o tamanho de cada arquivo já aberto: o servidor os
