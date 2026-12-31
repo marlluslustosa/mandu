@@ -1,5 +1,6 @@
 import { useStore } from 'zustand'
 import type { AnalysisId } from '../analyses/index.ts'
+import { analysisIds } from '../analyses/compute.ts'
 import type { Key } from '../data/recipes.ts'
 import { copySelection, organize, pasteSelection, removeSelection } from '../editor/actions.ts'
 import { openedByR } from '../engines/local.ts'
@@ -9,7 +10,7 @@ import { useT } from '../i18n.ts'
 import { exportFigure, exportProject } from '../report/export.tsx'
 import { runEstimate, useResults } from '../state/analysis.ts'
 import { redo, undo, useModel, useProject } from '../state/project.ts'
-import { useUi } from '../state/ui.ts'
+import { useUi, type DialogId } from '../state/ui.ts'
 import type { DataAnalysisId } from '../stats/compute.ts'
 import { useIssues } from './CalculateButton.tsx'
 import { openProjectFile, startBlank } from './files.ts'
@@ -109,6 +110,13 @@ export function useCommands() {
 }
 export type CommandId = keyof ReturnType<typeof useCommands>
 
+/** A janela de uma análise; nenhuma quando ela é o próprio desenho ou uma parte do relatório. */
+export function dialogOf(key: Key): DialogId | null {
+  const id = key.slice(key.indexOf(':') + 1)
+  if (key.startsWith('data:')) return { id: 'data-analysis', analysis: id as DataAnalysisId }
+  if (id === 'bootstrap' || id === 'predict' || id === 'sample') return { id }
+  return analysisIds.includes(id as AnalysisId) ? { id: 'analysis', analysis: id as AnalysisId } : null
+}
 export function openAnalysis(key: Key): void {
   const [kind, id] = key.split(':')
   useUi.getState().set({ dialog: kind === 'data' ? { id: 'data-analysis', analysis: id as DataAnalysisId } : { id: 'analysis', analysis: id as AnalysisId } })

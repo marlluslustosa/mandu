@@ -74,7 +74,7 @@ export interface Curve { name: string; n: number; events: number; median: number
 export interface TwoOptions extends DataOptions { target: 'last' | 'first' }
 /** Como a regressão de Cox trata os empates no tempo. Ausente em projetos antigos: Efron. */
 export interface SurvivalOptions extends TwoOptions { ties?: 'efron' | 'breslow' }
-export interface Hazard { name: string; level?: string; reference?: string; b: number; se: number; ratio: number; low: number; high: number; p: number }
+export interface Hazard { name: string; level?: string; reference?: string; b: number; se: number; ratio: number; low: number; high: number; p: number; /** Do menor ao maior valor da variável, quando ela é um número. */ span?: number }
 export interface Survival {
   time: string; event: string; eventLevel: string; group?: string; n: number; excluded: number; events: number
   curves: Curve[]
@@ -220,7 +220,7 @@ export const survival = {
       for (let i = 0; i < t.length; i++) if (d[i]) for (let j = 0; j < t.length; j++) if (t[j] > t[i] || (t[j] === t[i] && !d[j])) { pairs++; good += line[i] > line[j] + 1e-12 ? 1 : Math.abs(line[i] - line[j]) <= 1e-12 ? 0.5 : 0 }
       const stat = 2 * (m.logLik - m.none)
       out.cox = {
-        terms: columns.map((c, j) => { const [b, se] = [m.b[j], Math.sqrt(m.V[j * q + j])]; return { name: c.name, ...(c.level ? { level: c.level, reference: c.reference } : {}), b, se, ratio: Math.exp(b), low: Math.exp(b - Z * se), high: Math.exp(b + Z * se), p: 2 * normalCdf(-Math.abs(b / se)) } }),
+        terms: columns.map((c, j) => { const [b, se] = [m.b[j], Math.sqrt(m.V[j * q + j])]; return { name: c.name, ...(c.level ? { level: c.level, reference: c.reference } : { span: Math.max(...c.x) - Math.min(...c.x) }), b, se, ratio: Math.exp(b), low: Math.exp(b - Z * se), high: Math.exp(b + Z * se), p: 2 * normalCdf(-Math.abs(b / se)) } }),
         stat, df: q, p: chiSquareUpper(stat, q), concordance: good / pairs, ties, deviance: -2 * m.logLik,
       }
     }

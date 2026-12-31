@@ -33,3 +33,22 @@ export const sizeOf = (v: number, [a, b, c]: [number, number, number], t: T): st
   const x = Math.abs(v)
   return x < a ? t('muito pequeno', 'very small') : x < b ? t('pequeno', 'small') : x < c ? t('médio', 'medium') : t('grande', 'large')
 }
+
+/**
+ * Efeito em porcentagem de uma variável medida em número. Quando uma unidade é
+ * pouco demais para aparecer (um ponto em 1.000), conta por 10, 100 ou mais,
+ * sem passar da distância entre o menor e o maior valor dos dados.
+ */
+export function perUnits(b: number, span?: number): { k: number; change: number } {
+  const change = (k: number) => Math.expm1(b * k)
+  if (Math.abs(change(1)) >= 0.01) return { k: 1, change: change(1) }
+  const steps = [10, 100, 1000, 10000, 100000].filter((k) => k <= (span ?? 100))
+  const k = steps.find((x) => Math.abs(change(x)) >= 0.05) ?? steps.at(-1) ?? 1
+  return { k, change: change(k) }
+}
+/** “35% a cada 100 unidades”; `k` é 1 quando uma unidade já basta. */
+export function share({ k, change }: { k: number; change: number }, t: T): string {
+  const size = Math.abs(change)
+  const much = size < 0.005 ? t('menos de 1%', 'less than 1%') : `${k > 1 ? t('cerca de ', 'about ') : ''}${percent(size, t)}`
+  return `${much} ${k > 1 ? t(`a cada ${num(k, t, 0)} unidades`, `per ${num(k, t, 0)} units`) : t('a cada unidade', 'per unit')}`
+}

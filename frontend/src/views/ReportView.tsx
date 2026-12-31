@@ -27,6 +27,7 @@ import { useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { IssueList, useIssues } from '../ui/CalculateButton.tsx'
 import { Name } from '../ui/Name.tsx'
+import { StaleNotice } from '../ui/StaleNotice.tsx'
 
 const groupName = (g: GroupId, t: T) =>
   ({ overview: '', final: t('Resultados finais', 'Final results'), quality: t('Critérios de qualidade', 'Quality criteria'), boot: 'Bootstrapping', predict: t('Predição', 'Prediction'), more: t('Mais análises', 'More analyses'), data: t('Outras análises', 'Other analyses'), config: t('Relato', 'Reporting') })[g]
@@ -120,7 +121,7 @@ function RunTools({ run }: { run: string }) {
       <button className="button" disabled={busy} onClick={() => set({ dialog: { id: 'data-analysis', analysis: id } })}><Plus />{t('Fazer outra', 'Do another')}</button>
       <button className="button" disabled={busy} onClick={() => {
         removeDataRun(run)
-        toast(t('Análise retirada do relatório.', 'Analysis removed from the report.'), 'ok', { label: t('Desfazer', 'Undo'), run: () => { saveDataRun(r); set({ section: `data:${run}` }) } })
+        toast(t('Análise retirada do relatório. Ctrl+Z traz de volta.', 'Analysis removed from the report. Ctrl+Z brings it back.'), 'ok', { label: t('Desfazer', 'Undo'), run: () => { saveDataRun(r); set({ view: 'report', section: `data:${run}` }) } })
       }}><Trash2 />{t('Excluir', 'Delete')}</button>
     </p>
   )
@@ -303,7 +304,7 @@ export function ReportView() {
           <button className="button" onClick={() => set({ dialog: { id: 'versions' } })}><GitCompareArrows />{t('Comparar versões', 'Compare versions')}</button>
         </div>
       </nav>
-      <div className="report-body" ref={body}>{dataset && zeroLost(dataset) ? <p className="notice warning">{zeroNotice(t)}</p> : null}{shown ? <SectionView key={shown.id} s={shown} /> : <MissingView m={gone!} />}</div>
+      <div className="report-body" ref={body}><StaleNotice least={2} />{dataset && zeroLost(dataset) ? <p className="notice warning">{zeroNotice(t)}</p> : null}{shown ? <SectionView key={shown.id} s={shown} /> : <MissingView m={gone!} />}</div>
     </main>
   )
 }

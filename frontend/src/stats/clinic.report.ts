@@ -2,7 +2,7 @@ import type { T } from '../i18n.ts'
 import type { Section } from '../report/types.ts'
 import type { Roc, Survival } from './clinic.ts'
 import { list2r, text2r, tick } from './columns.ts'
-import { cases, from, mark, named, num, percent, pvalue, range95 } from './text.ts'
+import { cases, from, mark, named, num, percent, perUnits, pvalue, range95, share } from './text.ts'
 
 export function rocSection(of: Roc, t: T): Section {
   const r = { ...of, positive: named(of.outcome, of.positive), negative: named(of.outcome, of.negative) }
@@ -71,7 +71,10 @@ export function survivalSection(r: Survival, t: T): Section {
     scatters: [{ title: t('Parte das pessoas sem o acontecimento, ao longo do tempo', 'Share of people without the event, over time'), x: r.time, y: t('Sem o acontecimento', 'Without the event'), points: [], distinct: true, lines: r.curves.slice(0, 6).map((c) => ({ name: c.name, points: [[0, 1] as [number, number], ...c.steps.flatMap((s, i): [number, number][] => [[s.time, i ? c.steps[i - 1].s : 1], [s.time, s.s]])] })), xRange: [0, last], yRange: [0, 1] }],
     advice: [
       ...(r.logrank ? [r.logrank.p < 0.05 ? t(`O tempo é diferente entre os grupos de ${r.group}.`, `The time is different between the groups of ${r.group}.`) : t(`Não há evidência de que o tempo mude entre os grupos de ${r.group}.`, `There is no evidence that the time changes between the groups of ${r.group}.`)] : []),
-      ...real.slice(0, 3).map((x) => t(`${label(x)}: ${x.ratio > 1 ? `aumenta o risco em ${percent(x.ratio - 1, t)}` : `reduz o risco em ${percent(1 - x.ratio, t)}`}${x.level ? '' : ' a cada unidade'}.`, `${label(x)}: ${x.ratio > 1 ? `raises the risk by ${percent(x.ratio - 1, t)}` : `lowers the risk by ${percent(1 - x.ratio, t)}`}${x.level ? '' : ' per unit'}.`)),
+      ...real.slice(0, 3).map((x) => {
+        const how = x.level ? percent(Math.abs(x.ratio - 1), t) : share(perUnits(x.b, x.span), t)
+        return `${label(x)}: ${x.ratio > 1 ? t(`aumenta o risco em ${how}`, `raises the risk by ${how}`) : t(`reduz o risco em ${how}`, `lowers the risk by ${how}`)}.`
+      }),
       ...(never.length ? [t('Em parte dos casos, menos da metade chegou ao acontecimento: compare a curva, e não o tempo mediano.', 'In some cases, fewer than half reached the event: compare the curve, not the median time.')] : []),
       ...(hazard && r.events < 10 * hazard.terms.length ? [t(`Só ${r.events} acontecimentos para ${hazard.terms.length} variáveis. Use menos variáveis: o usual é ter ao menos dez para cada uma.`, `Only ${r.events} events for ${hazard.terms.length} variables. Use fewer variables: at least ten for each is usual.`)] : []),
       ...(hazard ? [t('Se as curvas se cruzam no gráfico, a razão de risco muda com o tempo, e um número só não a resume.', 'If the curves cross in the chart, the hazard ratio changes over time, and a single number does not sum it up.')] : []),

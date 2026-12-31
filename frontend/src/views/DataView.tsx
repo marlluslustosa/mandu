@@ -11,6 +11,7 @@ import { useProject } from '../state/project.ts'
 import { answersOf } from '../stats/columns.ts'
 import { useUi } from '../state/ui.ts'
 import { Name } from '../ui/Name.tsx'
+import { StaleNotice } from '../ui/StaleNotice.tsx'
 
 /** Linhas por página: menos quando há centenas de colunas, para a tabela não travar a tela. */
 const pageSize = (columns: number) => Math.max(5, Math.min(50, Math.floor(15000 / columns)))
@@ -166,9 +167,16 @@ export function DataView() {
         <button className="button" data-tour="import" onClick={() => set({ dialog: { id: 'import' } })}><FileUp />{t('Substituir dados', 'Replace data')}</button>
         {dataset.matrix ? null : <button className="button" onClick={() => set({ dialog: { id: 'tidy' } })}><Sparkles />{t('Arrumar os dados', 'Tidy the data')}</button>}
         <button className="button" onClick={() => set({ dialog: { id: 'prepare' } })}><Wrench />{t('Preparar os dados', 'Prepare the data')}</button>
-        <button className="button" data-tour="data-more" onClick={() => set({ dialog: { id: 'data-more' } })}><ChartScatter />{t('Outras análises', 'Other analyses')}</button>
-        <button className="button primary" data-tour="to-model" onClick={() => set({ view: 'model' })}><Waypoints />{t('Ir para o modelo', 'Go to the model')}</button>
       </header>
+      <StaleNotice />
+      <nav className="ways" aria-label={t('O que fazer com estes dados', 'What to do with these data')}>
+        <button data-tour="data-more" onClick={() => set({ dialog: { id: 'data-more' } })}><ChartScatter aria-hidden="true" />
+          <span><b>{t('Fazer um teste', 'Run a test')}</b><small>{t('Outras análises, só com os dados: comparar grupos, relacionar colunas, prever um resultado.', 'Other analyses, data only: compare groups, relate columns, predict an outcome.')}</small></span>
+        </button>
+        <button data-tour="to-model" onClick={() => set({ view: 'model' })}><Waypoints aria-hidden="true" />
+          <span><b>{t('Desenhar um modelo', 'Draw a model')}</b><small>{t('Ligar conceitos com setas e ver o que explica o quê (PLS-SEM).', 'Link concepts with arrows and see what explains what (PLS-SEM).')}</small></span>
+        </button>
+      </nav>
       {dataset.matrix ? <p className="notice warning">{matrixNotice(t)}</p> : null}
       {zeroLost(dataset) ? <p className="notice warning">{zeroNotice(t)}</p> : null}
       {dataset.excluded ? (

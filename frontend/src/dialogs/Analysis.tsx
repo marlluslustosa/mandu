@@ -9,6 +9,7 @@ import { useT } from '../i18n.ts'
 import type { Fimix } from '../analyses/fimix.ts'
 import { currentResults, runAnalysis, useAnalysis, WEIGHTED } from '../state/analysis.ts'
 import { useModel, useProject } from '../state/project.ts'
+import { draftKey, useDraft } from '../state/drafts.ts'
 import { useUi } from '../state/ui.ts'
 import { Modal } from '../ui/Modal.tsx'
 import { NumberInput } from '../ui/NumberInput.tsx'
@@ -173,7 +174,15 @@ export function AnalysisDialog({ id }: { id: AnalysisId }) {
   const guide = useUi((s) => (s.guide?.key === `model:${id}` ? s.guide : null))
   // Na análise guiada com exemplo, quem escolhe é a pessoa; a receita serve de gabarito.
   const [answer] = useState<Options | null>(() => (guide?.recipe?.options ? prefill(`model:${id}`, useProject.getState().project) : null))
-  const [options, setOptions] = useState<Options>(() => ({
+  const [draft] = useState(() => (guide ? null : draftKey(`model:${id}`, useProject.getState().project!.activeModel)))
+  const groupsOf = useClusters()
+  /** O que foi escolhido antes ainda existe no modelo e nos dados. */
+  const holds = (o: Options): boolean =>
+    id === 'groups' || id === 'invariance' ? list.some((g) => g.column === o.column && [o.a, o.b].every((n) => g.groups.some((x) => x.name === n)))
+    : id === 'qca' ? outcomes.some((c) => c.id === o.outcome)
+    : id === 'redundancy' ? formative.constructs.some((c) => c.id === o.construct) && (!o.column || formative.columns.includes(String(o.column)))
+    : id === 'nested' ? !o.column || groupsOf.some((c) => c.column === o.column) : true
+  const [options, setOptions, restart] = useDraft<Options>(draft, (kept) => kept && holds(kept) ? { ...d.defaults, ...kept } : ({
     ...d.defaults,
     ...((id === 'groups' || id === 'invariance') && list[0] ? firstGroups(list[0]) : {}),
     ...(id === 'redundancy' ? { construct: formative.constructs[0]?.id ?? '' } : {}),
@@ -233,6 +242,7 @@ export function AnalysisDialog({ id }: { id: AnalysisId }) {
       title={d.name} lead={d.lead} form={form}
       footer={
         <>
+          {restart ? <button className="link restart" onClick={restart}>{t('Recomeçar as escolhas', 'Start the choices over')}</button> : null}
           <button className="button" onClick={() => set({ dialog: null })}>{t('Cancelar', 'Cancel')}</button>
           <button className="button primary" data-tour="start" disabled={!ready} onClick={() => void start()}>{t('Iniciar', 'Start')}</button>
         </>
@@ -269,7 +279,7 @@ export function MoreAnalyses() {
   return (
     <Catalog
       title={t('Mais análises', 'More analyses')} lead={t('O que você quer saber sobre o seu modelo?', 'What do you want to know about your model?')}
-      themes={modelTopics(t).map(({ title, ids }) => ({ title, items: ids.filter(fits).map((id) => ({ ...describe(`model:${id}`, t), id, open: () => set({ dialog: id === 'sample' ? { id } : { id: 'analysis', analysis: id } }) })) }))}
+      themes={modelTopics(t).map(({ title, ids }) => ({ title, items: ids.filter(fits).map((id) => ({ ...describe(`model:${id}`, t), id, key: `model:${id}` as const, open: () => set({ dialog: id === 'sample' ? { id } : { id: 'analysis', analysis: id } }) })) }))}
     />
   )
 }

@@ -28,7 +28,7 @@ test('CSV brasileiro com modelo montado por arraste dá os mesmos números', asy
   await expect(app.getByRole('columnheader', { name: 'região' })).toBeVisible()
   await app.getByRole('button', { name: 'Importar', exact: true }).click()
   await expect(app.getByRole('heading', { name: 'pesquisa' })).toBeVisible()
-  await app.getByRole('button', { name: 'Ir para o modelo' }).click()
+  await app.getByRole('button', { name: /^Desenhar um modelo/ }).click()
 
   for (const [name, items, x, y] of [
     ['COMP', seq('comp_', 3), 260, 160], ['LIKE', seq('like_', 3), 260, 460], ['CUSA', ['cusa'], 480, 300], ['CUSL', seq('cusl_', 3), 700, 300],
@@ -61,7 +61,7 @@ test('montar a partir dos dados, desfazer, refazer e recarregar', async ({ app }
   await app.getByRole('button', { name: /Usar meus dados/ }).click()
   await app.getByTestId('data-file').setInputFiles({ name: 'dados.csv', mimeType: 'text/csv', buffer: brazilianCsv() })
   await app.getByRole('button', { name: 'Importar', exact: true }).click()
-  await app.getByRole('button', { name: 'Ir para o modelo' }).click()
+  await app.getByRole('button', { name: /^Desenhar um modelo/ }).click()
   await app.getByRole('button', { name: 'Montar a partir dos dados' }).click()
   await app.getByRole('button', { name: /^Criar \d+ constructo/ }).click()
   const nodes = app.locator('.react-flow__node')

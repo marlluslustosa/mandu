@@ -17,7 +17,7 @@ export function GuideStart() {
   const open = useProject((s) => s.project?.dataset?.name)
   if (!key) return (
     <Modal wide title={t('Análise guiada', 'Guided analysis')} lead={t('O que você quer saber? Escolha a pergunta, e a ferramenta mostra onde clicar, passo a passo, até o relatório.', 'What do you want to know? Choose the question, and the tool shows where to click, step by step, up to the report.')}>
-      <CatalogList folded themes={allTopics(t).map((g) => ({ title: g.title, items: g.keys.map((k) => ({ ...describe(k, t), id: k, open: () => setKey(k) })) }))} />
+      <CatalogList folded themes={allTopics(t).map((g) => ({ title: g.title, items: g.keys.map((k) => ({ ...describe(k, t), id: k, key: k, open: () => setKey(k) })) }))} />
     </Modal>
   )
   const d = describe(key, t)

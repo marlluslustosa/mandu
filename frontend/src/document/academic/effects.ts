@@ -4,9 +4,15 @@ import type { Canonical, Discriminant } from '../../stats/discriminant.ts'
 import type { Coefficient, Process } from '../../stats/process.ts'
 import type { Regression, Term } from '../../stats/regression.ts'
 import type { Kit, Line, Value } from './kit.ts'
+import { perUnits } from '../../stats/text.ts'
 import { bayesText, cases, type Writer } from './writer.ts'
 
 const limits = (k: Kit): [string, string] => [k.t('IC 95% (limite inferior)', '95% CI (lower limit)'), k.t('IC 95% (limite superior)', '95% CI (upper limit)')]
+/** Razão que sairia como 1,00 por unidade: a frase a dá por 10, 100… unidades, e a tabela continua por unidade. */
+const unitOf = ({ t, n }: Kit, x: { b: number; p: number; level?: string; span?: number }): { k: number; text: string } => {
+  const by = x.level || x.p >= 0.05 ? 1 : perUnits(x.b, x.span).k
+  return { k: by, text: by > 1 ? t(` a cada ${n(by)} unidades`, ` per ${n(by)} units`) : '' }
+}
 const holds = (e: { low: number; high: number }) => e.low > 0 || e.high < 0
 
 // ------------------------------------------------------------------- regressão
@@ -41,7 +47,7 @@ export const regression: Writer<Regression> = (k, r, s) => {
   r.equations.forEach((e, i) => {
     const key = `${s.key}#e${i}`
     const slopes = e.terms.filter((x) => x.variable)
-    const each = (x: Term) => { const q = read(x); return linear ? `${name(x)} (B = ${f(x.b)}${x.beta === undefined || x.beta === null ? '' : `; β = ${f(x.beta)}`}; ${ci(q.low, q.high)}; ${pv(q.p)})` : `${name(x)} (${ratio} = ${f(Math.exp(x.b), 2)}; ${ci(Math.exp(x.low), Math.exp(x.high), 2)}; ${pv(x.p)})` }
+    const each = (x: Term) => { const [q, u] = [read(x), unitOf(k, x)]; return linear ? `${name(x)} (B = ${f(x.b)}${x.beta === undefined || x.beta === null ? '' : `; β = ${f(x.beta)}`}; ${ci(q.low, q.high)}; ${pv(q.p)})` : `${name(x)} (${ratio} = ${f(Math.exp(x.b * u.k), 2)}${u.text}; ${ci(Math.exp(x.low * u.k), Math.exp(x.high * u.k), 2)}; ${pv(x.p)})` }
     const [up, down, not] = [slopes.filter((x) => read(x).p < 0.05 && x.b > 0), slopes.filter((x) => read(x).p < 0.05 && x.b < 0), slopes.filter((x) => !(read(x).p < 0.05))]
     const lead = e.level ? t(`Na comparação de “${e.level}” com “${r.levels![0]}”, `, `In the comparison of “${e.level}” with “${r.levels![0]}”, `) : ''
     const what = linear ? t(`${r.outcome}`, `${r.outcome}`) : counts ? t(`a contagem média de ${r.outcome}`, `the mean count of ${r.outcome}`) : r.family === 'ordinal' ? t(`a chance de categorias mais altas de ${r.outcome}`, `the odds of higher categories of ${r.outcome}`) : t(`a chance de “${e.level ?? r.levels![1]}”`, `the odds of “${e.level ?? r.levels![1]}”`)
@@ -297,7 +303,7 @@ export const survival: Writer<Survival> = (k, r, s) => {
     r.logrank ? t(`O teste de log-rank ${r.logrank.p < 0.05 ? 'rejeitou' : 'não rejeitou'} a hipótese nula de igualdade entre as curvas (${stat.chi(r.logrank.stat, r.logrank.df, r.logrank.p)}).`, `The log-rank test ${r.logrank.p < 0.05 ? 'rejected' : 'did not reject'} the null hypothesis of equality between the curves (${stat.chi(r.logrank.stat, r.logrank.df, r.logrank.p)}).`) : '')
   if (r.cox) {
     const c = r.cox
-    const each = (h: Hazard) => `${name(h)} (HR = ${f(h.ratio, 2)}; ${ci(h.low, h.high, 2)}; ${pv(h.p)})`
+    const each = (h: Hazard) => { const u = unitOf(k, h); return `${name(h)} (HR = ${f(Math.exp(h.b * u.k), 2)}${u.text}; ${ci(Math.exp(Math.log(h.low) * u.k), Math.exp(Math.log(h.high) * u.k), 2)}; ${pv(h.p)})` }
     const [up, down, not] = [c.terms.filter((h) => h.p < 0.05 && h.b > 0), c.terms.filter((h) => h.p < 0.05 && h.b < 0), c.terms.filter((h) => h.p >= 0.05)]
     say(explain('hazard'), c.ties ? t(`Os empates no tempo foram tratados pelo método de ${c.ties === 'breslow' ? 'Breslow' : 'Efron'}.`, `Ties in time were handled by the ${c.ties === 'breslow' ? 'Breslow' : 'Efron'} method.`) : '', t(`O modelo ${c.p < 0.05 ? 'foi' : 'não foi'} estatisticamente significativo (${stat.chi(c.stat, c.df, c.p)}), com índice de concordância de ${f(c.concordance)} (0,50 corresponde ao acaso).`, `The model ${c.p < 0.05 ? 'was' : 'was not'} statistically significant (${stat.chi(c.stat, c.df, c.p)}), with a concordance index of ${f(c.concordance)} (0.50 corresponds to chance).`))
     say(

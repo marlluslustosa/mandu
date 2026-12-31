@@ -29,7 +29,7 @@ export const toolCards = {
   }),
   desfazer: card({
     name: ['Desfazer', 'Undo'], go: { act: 'undo' }, words: [['desfazer', 'desfaco', 'refazer', 'voltar atras', 'voltar uma acao', 'voltar o que eu fiz', 'apaguei sem querer', 'errei', 'ctrl z', 'recuperar o que apaguei'], ['undo', 'redo', 'go back a step', 'deleted by mistake', 'by accident', 'by mistake', 'ctrl z', 'accidentally']],
-    only: ['Ctrl+Z desfaz e Ctrl+Y refaz. Os dois também estão no menu Editar.', 'Ctrl+Z undoes and Ctrl+Y redoes. Both are also in the Edit menu.'], near: ['versoes', 'apagar'],
+    only: ['Ctrl+Z desfaz e Ctrl+Y refaz, inclusive a exclusão de uma análise. Os dois também estão no menu Editar. Para voltar à última tela ou janela, use as setas no alto.', 'Ctrl+Z undoes and Ctrl+Y redoes, including the deletion of an analysis. Both are also in the Edit menu. To go back to the last screen or window, use the arrows at the top.'], near: ['versoes', 'apagar'],
   }),
   renomear: card({
     name: ['Mudar o nome de um constructo', 'Rename a construct'], go: { view: 'model' }, words: [['renomear', 'mudar o nome', 'mudar nome', 'trocar o nome', 'trocar nome', 'alterar o nome', 'editar o nome', 'nome do constructo'], ['rename', 'change the name', 'change name', 'edit the name', 'name of the construct']],

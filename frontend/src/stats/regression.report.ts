@@ -1,7 +1,7 @@
 import type { T } from '../i18n.ts'
 import { screenCite, type RefKey } from '../report/references.ts'
 import type { Cell, Criterion, Section, Status, Table } from '../report/types.ts'
-import { bayesCell, bayesRule, coef } from './text.ts'
+import { bayesCell, bayesRule, coef, perUnits, share } from './text.ts'
 import { list2r, text2r, tick } from './columns.ts'
 import type { Regression, RegressionOptions, Term } from './regression.ts'
 
@@ -23,6 +23,12 @@ export function regressionSection(r: Regression, t: T): Section {
   const exp = (v: number): Cell => ({ v: Math.exp(v) })
   const boots = r.bootstrap ? [t('Bootstrap 2,5%', 'Bootstrap 2.5%'), t('Bootstrap 97,5%', 'Bootstrap 97.5%')] : []
   const boot = (x: Term, f: (v: number) => number = (v) => v): Cell[] => (r.bootstrap ? [{ v: x.boot ? f(x.boot.low) : null }, { v: x.boot ? f(x.boot.high) : null }] : [])
+  /** Um coeficiente por unidade tão pequeno que a razão sai como 1,00 também é lido por 10, 100… unidades. */
+  const small = (terms: Term[]) => terms.flatMap((x) => {
+    if (!x.variable || x.level || x.p >= 0.05) return []
+    const by = perUnits(x.b, x.span)
+    return by.k > 1 ? [` ${x.variable}: ${share(by, t)} ${x.b > 0 ? t('a mais', 'more') : t('a menos', 'less')}.`] : []
+  }).join('')
   const effects: Table[] = r.equations.map((e) => ({
     title: e.level ? t(`${e.level}, em comparação com ${r.levels![0]}`, `${e.level}, compared with ${r.levels![0]}`) : t('Efeito de cada variável', 'Effect of each variable'),
     corner: t('Variável', 'Variable'),
@@ -37,7 +43,7 @@ export function regressionSection(r: Regression, t: T): Section {
     })),
     note: linear
       ? t(`Coeficiente: quanto ${r.outcome} muda quando a variável sobe uma unidade, com as outras paradas. Padronizado: serve para comparar a força entre variáveis.${uneven ? ' Erros-padrão robustos (HC3).' : ''} Em negrito, valor-p abaixo de 0,05.`, `Coefficient: how much ${r.outcome} changes when the variable goes up one unit, with the others still. Standardized: used to compare strength between variables.${uneven ? ' Robust standard errors (HC3).' : ''} In bold, p-value below 0.05.`)
-      : t(`Acima de 1, a variável aumenta ${r.family === 'poisson' || r.family === 'negbin' ? 'a contagem' : r.family === 'ordinal' ? 'a chance de respostas mais altas' : 'a chance'}; abaixo de 1, diminui. Um valor de 1,20 quer dizer 20% a mais por unidade. Em negrito, valor-p abaixo de 0,05.`, `Above 1, the variable increases ${r.family === 'poisson' || r.family === 'negbin' ? 'the count' : r.family === 'ordinal' ? 'the odds of higher answers' : 'the odds'}; below 1, it decreases. A value of 1.20 means 20% more per unit. In bold, p-value below 0.05.`),
+      : t(`Acima de 1, a variável aumenta ${r.family === 'poisson' || r.family === 'negbin' ? 'a contagem' : r.family === 'ordinal' ? 'a chance de respostas mais altas' : 'a chance'}; abaixo de 1, diminui. Um valor de 1,20 quer dizer 20% a mais por unidade. Em negrito, valor-p abaixo de 0,05.`, `Above 1, the variable increases ${r.family === 'poisson' || r.family === 'negbin' ? 'the count' : r.family === 'ordinal' ? 'the odds of higher answers' : 'the odds'}; below 1, it decreases. A value of 1.20 means 20% more per unit. In bold, p-value below 0.05.`) + small(e.terms),
   }))
   const g = r.fit
   const line = (head: string, cell: Cell) => ({ head, cells: [cell] })

@@ -70,7 +70,7 @@ test('a análise explica por que uma coluna não aparece e sugere a conta certa'
   const dialog = app.getByRole('dialog')
   await dialog.locator('input[type=file]').setInputFiles({ name: 'Bruta.csv', mimeType: 'text/csv', buffer: Buffer.from(messy()) })
   await dialog.getByRole('button', { name: 'Importar', exact: true }).click()
-  await app.getByRole('button', { name: 'Outras análises' }).click()
+  await app.getByRole('button', { name: /^Fazer um teste/ }).click()
   const card = app.getByRole('button', { name: 'Quais colunas andam juntas?', includeHidden: true })
   await dialog.locator('details.fold', { has: card }).last().evaluate((e) => { (e as HTMLDetailsElement).open = true })
   await card.last().click()
@@ -83,7 +83,7 @@ test('a análise explica por que uma coluna não aparece e sugere a conta certa'
   await expect(dialog.getByRole('heading', { name: 'Arrumar os dados' })).toBeVisible()
   await dialog.getByRole('button', { name: 'Cancelar' }).click()
 
-  await app.getByRole('button', { name: 'Outras análises' }).click()
+  await app.getByRole('button', { name: /^Fazer um teste/ }).click()
   await app.locator('details.fold', { has: card }).last().evaluate((e) => { (e as HTMLDetailsElement).open = true })
   await card.last().click()
   await dialog.getByRole('checkbox', { name: 'Gosto' }).check()

@@ -13,6 +13,7 @@ import { startRecorder } from './audit/record.ts'
 import { labelPage, translator, useLangStore } from './i18n.ts'
 import { resumeJob, startAnalysis } from './state/analysis.ts'
 import { startPlace } from './state/screen.ts'
+import { reopenDialog, startTrail } from './state/trail.ts'
 import { restoreLast, startAutosave } from './state/storage.ts'
 import { keepOffline } from './ui/install.ts'
 import { useUi } from './state/ui.ts'
@@ -32,7 +33,9 @@ async function start() {
   // Um navegador sem armazenamento (modo privado) ainda deve abrir a ferramenta.
   await restoreLast().catch(() => {})
   // Só depois de restaurar: a primeira gravação trocaria o lugar guardado pelo padrão.
+  reopenDialog()
   startPlace()
+  startTrail()
   startRecorder()
   startAnalysis()
   void resumeJob()

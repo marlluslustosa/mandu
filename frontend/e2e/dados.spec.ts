@@ -7,7 +7,7 @@ const nav = 'Telas do projeto'
 const go = (p: Page, name: string) => p.getByRole('navigation', { name: nav }).getByRole('button', { name }).click()
 /** Outras análises: abre o tema em que está a pergunta e a escolhe. */
 async function ask(p: Page, question: RegExp) {
-  await p.getByRole('button', { name: 'Outras análises', exact: true }).click()
+  await p.getByRole('button', { name: /^Fazer um teste/ }).click()
   const card = p.getByRole('button', { name: question, includeHidden: true })
   const topic = p.locator('details.fold', { has: card }).filter({ hasNotText: 'Prontas para estes dados' })
   await topic.locator('summary').click()

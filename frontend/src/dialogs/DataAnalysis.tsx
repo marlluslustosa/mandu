@@ -1,10 +1,11 @@
 import { Lightbulb } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { prefill, readyFor } from '../data/prefill.ts'
 import { useT, type T } from '../i18n.ts'
 import type { Dataset } from '../model/types.ts'
 import { useModel, useProject } from '../state/project.ts'
 import { runData } from '../state/dataRuns.ts'
+import { draftKey, keepDraft, useDraft } from '../state/drafts.ts'
 import { useUi } from '../state/ui.ts'
 import { advise } from '../stats/advice.ts'
 import { levelsOf } from '../stats/columns.ts'
@@ -25,15 +26,34 @@ const noColumn = (t: T): string => t('Os dados abertos não têm coluna que sirv
 export function Checks({ role, columns, chosen, onChange, names }: { role: Role; columns: string[]; /** Nome de cada opção, quando ela é um código. */ names?: Record<string, string>; chosen: string[]; onChange(v: string[]): void }) {
   const { t } = useT()
   const [find, setFind] = useState('')
+  const last = useRef<string | null>(null)
   const shown = columns.filter((c) => c.toLowerCase().includes(find.trim().toLowerCase()))
+  const room = role.max - chosen.length
+  const free = shown.filter((c) => !chosen.includes(c))
+  const marked = shown.filter((c) => chosen.includes(c))
+  /** Com Shift, vale para todas entre o último clique e este. */
+  const toggle = (c: string, on: boolean, shift: boolean) => {
+    const [from, to] = [shift && last.current ? shown.indexOf(last.current) : -1, shown.indexOf(c)]
+    const range = from < 0 ? [c] : shown.slice(Math.min(from, to), Math.max(from, to) + 1)
+    last.current = c
+    onChange(on ? [...chosen, ...range.filter((x) => !chosen.includes(x)).slice(0, room)] : chosen.filter((x) => !range.includes(x)))
+  }
   return (
     <fieldset className="field" data-field={role.key}>
       <legend>{role.label}{chosen.length ? ` (${chosen.length})` : ''}</legend>
       {role.hint ? <span className="hint">{role.hint}</span> : null}
       {columns.length > 12 ? <input type="search" value={find} placeholder={t('Buscar coluna', 'Find column')} aria-label={t(`Buscar em ${role.label}`, `Find in ${role.label}`)} onChange={(e) => setFind(e.target.value)} /> : null}
+      {columns.length > 3 && shown.length > 1 ? (
+        <span className="check-all">
+          {free.length && room >= free.length ? <button type="button" className="link" onClick={() => onChange([...chosen, ...free])}>{find.trim() ? t(`Marcar as ${shown.length} que aparecem`, `Check the ${shown.length} shown`) : t(`Marcar todas (${shown.length})`, `Check all (${shown.length})`)}</button> : null}
+          {marked.length ? <button type="button" className="link" onClick={() => onChange(chosen.filter((c) => !shown.includes(c)))}>{find.trim() ? t(`Desmarcar as que aparecem (${marked.length})`, `Uncheck the ones shown (${marked.length})`) : t('Desmarcar todas', 'Uncheck all')}</button> : null}
+          <span className="hint">{t('Com Shift, o clique marca de uma até a outra.', 'With Shift, the click checks from one to the other.')}</span>
+        </span>
+      ) : null}
       <div className="checks">
         {shown.map((c) => (
-          <label key={c}><input type="checkbox" checked={chosen.includes(c)} disabled={!chosen.includes(c) && chosen.length >= role.max} onChange={(e) => onChange(e.target.checked ? [...chosen, c] : chosen.filter((x) => x !== c))} />{names?.[c] ? `${c} (${names[c]})` : c}</label>
+          // Sem isto, Shift+clique também selecionaria o texto da página.
+          <label key={c} onMouseDown={(e) => { if (e.shiftKey) e.preventDefault() }}><input type="checkbox" checked={chosen.includes(c)} disabled={!chosen.includes(c) && chosen.length >= role.max} onChange={(e) => toggle(c, e.target.checked, (e.nativeEvent as MouseEvent).shiftKey === true)} />{names?.[c] ? `${c} (${names[c]})` : c}</label>
         ))}
         {shown.length ? null : <span className="hint">{columns.length ? t('Nenhuma coluna encontrada.', 'No column found.') : noColumn(t)}</span>}
       </div>
@@ -59,8 +79,10 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
   // Na análise guiada com exemplo, quem preenche é a pessoa; a receita serve de gabarito.
   const [answer] = useState(() => (guide?.recipe ? (prefill(`data:${id}`, useProject.getState().project).roles as DataOptions['roles'] | undefined) : undefined))
   const columns = useColumns(dataset)
-  const [o, setO] = useState<DataOptions>(() => {
-    const start = before?.options ?? { ...d.defaults, roles: d.start?.(items) ?? d.defaults.roles, ...prefill(`data:${id}`, useProject.getState().project), ...(answer ? { roles: d.defaults.roles } : {}) }
+  // Na análise guiada, a janela começa sempre do ponto em que o passo a passo a espera.
+  const [draft] = useState(() => (guide ? null : draftKey(`data:${id}`, run)))
+  const [o, setO, restart] = useDraft<DataOptions>(draft, (kept) => {
+    const start = kept ? { ...d.defaults, ...kept } : before?.options ?? { ...d.defaults, roles: d.start?.(items) ?? d.defaults.roles, ...prefill(`data:${id}`, useProject.getState().project), ...(answer ? { roles: d.defaults.roles } : {}) }
     // Uma coluna pode ter saído dos dados, ou deixado de servir, desde a última vez.
     return { ...start, roles: Object.fromEntries(d.roles.map((r) => [r.key, (start.roles[r.key] ?? []).filter((n) => columns.some(({ c, levels }) => c.name === n && fits(r, c, levels)))])) }
   })
@@ -126,6 +148,8 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
     set({ dialog: null })
     const numbers = Object.fromEntries(d.fields.map((f) => [f.key, Math.min(f.max, Math.max(f.min, Math.round(Number(o[f.key]) || f.min)))]))
     const clean = { ...o, ...numbers, ...(categorical ? { categorical: categorical.filter((c) => codes.includes(c)) } : {}) }
+    // A análise refeita passa a ser a referência: não sobra rascunho dela.
+    if (run && draft) keepDraft(draft, undefined)
     const at = await runData(id, { ...clean, ...(blocks ? { blocks } : {}) }, run)
     if (at) {
       set({ view: 'report', section: runSection(at) })
@@ -137,6 +161,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
       title={d.name} lead={d.lead} form={form}
       footer={
         <>
+          {restart ? <button className="link restart" onClick={restart}>{t('Recomeçar as escolhas', 'Start the choices over')}</button> : null}
           <button className="button" onClick={() => set({ dialog: null })}>{t('Cancelar', 'Cancel')}</button>
           <button className="button primary" data-tour="start" disabled={!ready} onClick={() => void start()}>{t('Iniciar', 'Start')}</button>
         </>
@@ -187,7 +212,7 @@ export function OtherAnalyses() {
   return (
     <Catalog
       folded title={t('Outras análises', 'Other analyses')} lead={t('Só com as colunas dos seus dados, sem desenhar um modelo. O que você quer saber?', 'With the columns of your data only, without drawing a model. What do you want to know?')}
-      themes={[{ title: t('Prontas para estes dados', 'Ready for these data'), open: true, items: ready.map(({ key, recipe }) => { const d = describe(key, t); return { id: key, question: x(recipe.ask), lead: d.question, name: d.name, open: () => goTo(key) } }) }, ...dataTopics(t).map(({ title, ids }) => ({ title, items: ids.map((id) => ({ id, ...describe(`data:${id}`, t), open: () => set({ dialog: { id: 'data-analysis', analysis: id } }) })) }))]}
+      themes={[{ title: t('Prontas para estes dados', 'Ready for these data'), open: true, items: ready.map(({ key, recipe }) => { const d = describe(key, t); return { id: key, key, question: x(recipe.ask), lead: d.question, name: d.name, open: () => goTo(key) } }) }, ...dataTopics(t).map(({ title, ids }) => ({ title, items: ids.map((id) => ({ id, key: `data:${id}` as const, ...describe(`data:${id}`, t), open: () => set({ dialog: { id: 'data-analysis', analysis: id } }) })) }))]}
     />
   )
 }

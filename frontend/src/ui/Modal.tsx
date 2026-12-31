@@ -3,6 +3,7 @@ import { Dialog } from 'radix-ui'
 import type { ReactNode } from 'react'
 import { useT } from '../i18n.ts'
 import { useUi } from '../state/ui.ts'
+import { TrailButtons } from './TrailButtons.tsx'
 import { GuidePanel } from '../guide/Guide.tsx'
 import type { GuideForm } from '../guide/steps.ts'
 
@@ -31,6 +32,7 @@ export function Modal({
         <Dialog.Overlay className="overlay" />
         <Dialog.Content className={`modal ${wide ? 'wide' : ''} ${wide === 'full' ? 'full' : ''}`} {...(lead ? {} : { 'aria-describedby': undefined })}>
           <header>
+            <TrailButtons />
             <Dialog.Title>{title}</Dialog.Title>
             <Dialog.Close className="tool icon" aria-label={t('Fechar', 'Close')}><X /></Dialog.Close>
           </header>

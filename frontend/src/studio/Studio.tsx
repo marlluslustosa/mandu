@@ -5,6 +5,7 @@ import { rModelSchema } from '../model/fromR.ts'
 import { useT } from '../i18n.ts'
 import { useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
+import { TrailButtons } from '../ui/TrailButtons.tsx'
 import { download } from '../ui/files.ts'
 import { Editor, type Hand } from './Editor.tsx'
 import { placesIn, readCommand, withoutPlaces } from './code.ts'
@@ -265,7 +266,8 @@ export function Studio() {
   const [area, setArea] = useState<string | null>(null)
   const showSteps = (on: boolean) => { setSteps(on); keepSteps(on) }
   const open = useProject((s) => !!s.project)
-  useEffect(() => { void openStudio() }, [])
+  // O Voltar também sai daqui: os scripts são gravados do mesmo jeito.
+  useEffect(() => { void openStudio(); return () => void save() }, [])
   const leave = () => { void save(); useUi.getState().set({ studio: false }) }
   const home = () => { leave(); useProject.getState().close(); useUi.getState().set({ dialog: null, selection: [], tutorial: null, guide: null }) }
   const drag = (axis: 'x' | 'y') => (e: PointerEvent) => {
@@ -283,6 +285,7 @@ export function Studio() {
       onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setOver(true) } }} onDragLeave={(e) => { if (e.target === root.current) setOver(false) }}
       onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); void upload([...e.dataTransfer.files]) } setOver(false) }}>
       <header className="st-top">
+        <TrailButtons />
         <button className="button small" onClick={leave}><ArrowLeft />{t('Voltar ao Mandu', 'Back to Mandu')}</button>
         {open ? <button className="button small" onClick={home}><Home />{t('Início', 'Home')}</button> : null}
         <h1>RStudio-like</h1>

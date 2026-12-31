@@ -13,6 +13,7 @@ import { useUi } from '../state/ui.ts'
 import { openAnalysis, useCommands, type Command, type CommandId } from './commands.ts'
 import { describeLook, frameOf, lookIds, looksNotice, useLook, type Look } from './look.ts'
 import { analysisLabel, menusOf, type Entry } from './menus.ts'
+import { TrailButtons } from './TrailButtons.tsx'
 import { Transfer } from './Transfer.tsx'
 import { ViewTabs } from './ViewTabs.tsx'
 
@@ -110,6 +111,7 @@ export function MenuBar() {
       <div className="topbar-start">
         {/* Com o projeto aberto, as abas pedem espaço: fica só o desenho. */}
         <button className="brand" onClick={() => set({ dialog: { id: 'about' } })} title={t('Sobre o Mandu', 'About Mandu')} aria-label={TOOL.name}><img src="icon.svg" alt="" width="28" height="28" />{has && look === 'mandu' ? null : TOOL.name}</button>
+        <TrailButtons />
         <Menubar.Root className="menubar" aria-label={t('Menu principal', 'Main menu')}>
           {menusOf(look, t, has).map((m, i) => (
             <Menubar.Menu key={m.label}>

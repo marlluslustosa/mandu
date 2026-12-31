@@ -7,6 +7,7 @@ import type { EngineId } from '../engines/types.ts'
 import { useT, type T } from '../i18n.ts'
 import { engines, runBootstrap, runPredict, useAnalysis, type PredictOptions } from '../state/analysis.ts'
 import { useProject } from '../state/project.ts'
+import { draftKey, useDraft } from '../state/drafts.ts'
 import { useUi } from '../state/ui.ts'
 import type { Interval } from '../core/bootstrap.ts'
 import type { BootstrapOptions } from '../core/summary.ts'
@@ -81,11 +82,12 @@ export function BootstrapDialog() {
   const set = useUi((s) => s.set)
   const engine = useAnalysis((s) => s.engine)
   const [author] = useState(() => prefill('model:bootstrap', useProject.getState().project) as Partial<BootstrapOptions>)
-  const [samples, setSamples] = useState(author.samples ?? (engine === 'webr' ? 100 : 10000))
-  const [seed, setSeed] = useState(author.seed ?? 123)
-  const [alpha, setAlpha] = useState(author.alpha ?? 0.05)
-  const [tails, setTails] = useState<1 | 2>(author.tails ?? 2)
-  const [interval, setInterval] = useState<Interval>(author.interval ?? 'percentile')
+  const [draft] = useState(() => draftKey('model:bootstrap'))
+  const [samples, setSamples] = useDraft<number>(draft && `${draft}samples`, (kept) => kept ?? author.samples ?? (engine === 'webr' ? 100 : 10000))
+  const [seed, setSeed] = useDraft<number>(draft && `${draft}seed`, (kept) => kept ?? author.seed ?? 123)
+  const [alpha, setAlpha] = useDraft<number>(draft && `${draft}alpha`, (kept) => kept ?? author.alpha ?? 0.05)
+  const [tails, setTails] = useDraft<1 | 2>(draft && `${draft}tails`, (kept) => kept ?? author.tails ?? 2)
+  const [interval, setInterval] = useDraft<Interval>(draft && `${draft}interval`, (kept) => kept ?? author.interval ?? 'percentile')
   const start = async () => {
     set({ dialog: null })
     if (await runBootstrap({ samples: int(String(samples), 20, 50000), seed: int(String(seed), 1, 2e9), alpha, tails, interval })) {
@@ -147,10 +149,11 @@ export function PredictDialog() {
   const engine = useAnalysis((s) => s.engine)
   const n = useProject((s) => s.project?.dataset?.rows ?? 0)
   const [author] = useState(() => prefill('model:predict', useProject.getState().project) as Partial<PredictOptions>)
-  const [folds, setFolds] = useState(author.folds ?? 10)
-  const [reps, setReps] = useState(author.reps ?? (engine === 'core' ? 10 : 1))
-  const [seed, setSeed] = useState(author.seed ?? 123)
-  const [technique, setTechnique] = useState<Technique>(author.technique ?? 'direct')
+  const [draft] = useState(() => draftKey('model:predict'))
+  const [folds, setFolds] = useDraft<number>(draft && `${draft}folds`, (kept) => kept ?? author.folds ?? 10)
+  const [reps, setReps] = useDraft<number>(draft && `${draft}reps`, (kept) => kept ?? author.reps ?? (engine === 'core' ? 10 : 1))
+  const [seed, setSeed] = useDraft<number>(draft && `${draft}seed`, (kept) => kept ?? author.seed ?? 123)
+  const [technique, setTechnique] = useDraft<Technique>(draft && `${draft}technique`, (kept) => kept ?? author.technique ?? 'direct')
   const start = async () => {
     set({ dialog: null })
     if (await runPredict({ folds: int(String(folds), 2, 20), reps: int(String(reps), 1, 50), seed: int(String(seed), 1, 2e9), technique })) {

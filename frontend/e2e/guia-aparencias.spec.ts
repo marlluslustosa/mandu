@@ -76,8 +76,8 @@ test('trocar de aparência no meio da análise guiada muda o destaque e o texto,
   await expect(card(app)).toContainText('No alto, clique em Calcular e escolha Outras análises, só com os dados.')
   await expect(lit(app)).toHaveText('Calcular')
   await wear('Mandu')
-  await expect(title(app)).toHaveText('Abra Outras análises')
-  await expect(lit(app)).toHaveText('Outras análises')
+  await expect(title(app)).toHaveText('Clique em Fazer um teste')
+  await expect(lit(app)).toContainText('Fazer um teste')
   // O exemplo seguinte abre na aparência em uso, e na planilha já pelos valores.
   await wear('SPSS-like')
   await app.reload()

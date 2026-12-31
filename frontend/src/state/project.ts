@@ -11,7 +11,7 @@ import {
 } from '../model/types.ts'
 import type { DataRun } from '../stats/compute.ts'
 import { replicaSchema, type ReplicaStep } from '../replica/study.ts'
-import { screenSchema } from './ui.ts'
+import { screenSchema, useUi } from './ui.ts'
 
 const stat = z.object({
   original: z.number(), mean: z.number(), sd: z.number(), t: z.number().nullable(), p: z.number().nullable(),
@@ -360,10 +360,10 @@ export const useProject = create<ProjectState>()(
     },
     {
       limit: 300,
-      // O desenho e as correções de células entram no histórico; resultados, troca
-      // de modelo e importação de outro arquivo, não.
-      partialize: (s): Step => ({ models: s.project?.models, dataset: s.project?.dataset }),
-      equality: (a, b) => a.models === b.models && (a.dataset === b.dataset || !sameOrigin(a.dataset, b.dataset)),
+      // O desenho, as correções de células e a exclusão de uma análise entram no
+      // histórico; resultados novos, troca de modelo e importação de outro arquivo, não.
+      partialize: (s): Step => ({ models: s.project?.models, dataset: s.project?.dataset, dataRuns: s.project?.dataRuns }),
+      equality: (a, b) => a.models === b.models && (a.dataset === b.dataset || !sameOrigin(a.dataset, b.dataset)) && !lostRuns(a, b.dataRuns).length,
       handleSet: undefined,
     },
   ),
@@ -373,7 +373,12 @@ export const useProject = create<ProjectState>()(
 export interface Step {
   models?: Model[]
   dataset?: Dataset | null
+  dataRuns?: Project['dataRuns']
+  /** Só em Refazer: as análises que Desfazer trouxe de volta e que saem de novo. */
+  gone?: string[]
 }
+/** As análises que estavam neste passo e não estão mais no projeto. */
+const lostRuns = (step: Step, runs: Project['dataRuns']) => (step.dataRuns === runs ? [] : (step.dataRuns ?? []).filter((r) => !runs?.some((x) => x.uid === r.uid)))
 /** Diz a quem observa o projeto que a mudança veio de Desfazer, de Refazer ou de outra aba. */
 export const travelling: { via?: 'undo' | 'redo' | 'tab' } = {}
 
@@ -388,20 +393,31 @@ function travel(direction: 'undo' | 'redo') {
   const step = list[list.length - 1] as Step | undefined
   if (!project || !step?.models) return
   const others = list.slice(0, -1)
-  const now: Step = { models: project.models, dataset: project.dataset }
+  const back = direction === 'undo' ? lostRuns(step, project.dataRuns) : []
+  const now: Step = { models: project.models, dataset: project.dataset, dataRuns: project.dataRuns, ...(back.length ? { gone: back.map((r) => r.uid) } : {}) }
+  // Cada análise volta ao lugar que tinha na lista; as feitas depois continuam no fim.
+  const runs = back.length ? [...step.dataRuns!.map((r) => project.dataRuns?.find((x) => x.uid === r.uid) ?? r), ...(project.dataRuns ?? []).filter((r) => !step.dataRuns!.some((x) => x.uid === r.uid))]
+    : step.gone && direction === 'redo' ? project.dataRuns?.filter((r) => !step.gone!.includes(r.uid)) : project.dataRuns
   t.pause()
   const activeModel = step.models.some((m) => m.id === project.activeModel) ? project.activeModel : step.models[0].id
   // Dados de outra importação ficam como estão.
   const dataset = sameOrigin(step.dataset, project.dataset) ? step.dataset! : project.dataset
-  travelling.via = direction
-  useProject.setState({ project: { ...project, models: step.models, dataset, activeModel, updatedAt: Date.now() } })
-  travelling.via = undefined
+  // Uma análise que já voltou pelo aviso deixa um passo sem efeito: passa direto por ele.
+  const idle = step.models === project.models && dataset === project.dataset && runs?.length === project.dataRuns?.length
+  if (!idle) {
+    travelling.via = direction
+    useProject.setState({ project: { ...project, models: step.models, dataset, activeModel, ...(runs ? { dataRuns: runs } : {}), updatedAt: Date.now() } })
+    travelling.via = undefined
+    // Quem desfaz vê o que voltou.
+    if (back.length) useUi.getState().set({ view: 'report', section: `data:${back[0].uid}` })
+  }
   useProject.temporal.setState(
     direction === 'undo'
-      ? { pastStates: others, futureStates: [...t.futureStates, now] }
-      : { futureStates: others, pastStates: [...t.pastStates, now] },
+      ? { pastStates: others, futureStates: idle ? t.futureStates : [...t.futureStates, now] }
+      : { futureStates: others, pastStates: idle ? t.pastStates : [...t.pastStates, now] },
   )
   t.resume()
+  if (idle) travel(direction)
 }
 export const undo = () => travel('undo')
 export const redo = () => travel('redo')

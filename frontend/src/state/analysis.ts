@@ -277,7 +277,12 @@ export async function run<R>(task: Task, f: (e: Engine, input: EngineInput, sign
   }
 }
 
-export const cancelJob = () => abort?.abort()
+/** Quantas vezes o usuário cancelou, para uma fila de cálculos saber que deve parar. */
+export const cancels = { count: 0 }
+export const cancelJob = () => {
+  cancels.count++
+  abort?.abort()
+}
 
 function recordEstimate() {
   const r = currentResults()

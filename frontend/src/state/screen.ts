@@ -1,7 +1,7 @@
 import { localStore, sessionStore } from './browserStore.ts'
 import { keepGuide, keptGuideSchema, type KeptGuide } from '../guide/keep.ts'
 import { useProject } from './project.ts'
-import { currentScreen, screenSchema, useUi, type Screen } from './ui.ts'
+import { currentScreen, screenSchema, useUi, type DialogId, type Screen } from './ui.ts'
 
 /**
  * Onde o usuário parou: projeto aberto e tela. Fica na aba (`sessionStorage`),
@@ -16,12 +16,15 @@ interface Place {
   guide?: KeptGuide
   /** Tela RStudio-like aberta. */
   studio?: boolean
+  /** Janela aberta. Só ao recarregar: quem volta outro dia começa pela tela. */
+  dialog?: DialogId
 }
 
 export function readPlace(): Place | null {
   try {
-    const raw = JSON.parse(sessionStore.get(KEY) ?? localStore.get(KEY) ?? 'null') as Place | null
-    if (raw) return { project: raw.project ?? null, screen: screenSchema.parse(raw.screen), guide: keptGuideSchema.optional().catch(undefined).parse(raw.guide), studio: raw.studio === true }
+    const own = sessionStore.get(KEY)
+    const raw = JSON.parse(own ?? localStore.get(KEY) ?? 'null') as Place | null
+    if (raw) return { ...(own && raw.dialog ? { dialog: raw.dialog } : {}), project: raw.project ?? null, screen: screenSchema.parse(raw.screen), guide: keptGuideSchema.optional().catch(undefined).parse(raw.guide), studio: raw.studio === true }
   } catch {
     // De outra versão: abre como na primeira vez.
   }
@@ -33,8 +36,8 @@ export function startPlace(): void {
   let last = ''
   const save = () => {
     const { project } = useProject.getState()
-    const { guide, studio } = useUi.getState()
-    const text = JSON.stringify({ project: project?.id ?? null, screen: currentScreen(), ...(guide ? { guide: keepGuide(guide, project) } : {}), ...(studio ? { studio } : {}) } satisfies Place)
+    const { guide, studio, dialog } = useUi.getState()
+    const text = JSON.stringify({ project: project?.id ?? null, screen: currentScreen(), ...(guide ? { guide: keepGuide(guide, project) } : {}), ...(studio ? { studio } : {}), ...(dialog ? { dialog } : {}) } satisfies Place)
     if (text === last) return
     last = text
     sessionStore.set(KEY, text)

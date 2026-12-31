@@ -90,7 +90,7 @@ test('modelo feito do zero: o registro guarda cada ação, na ordem', async ({ a
   await S('Digita texto inválido em aut_2 caso 1', async () => { await p.getByRole('button', { name: /^aut_2, caso 1:/ }).click(); await p.locator('td.cell input').fill('abc'); await p.locator('td.cell input').press('Enter'); await p.locator('td.cell input').press('Escape') }, { kind: 'rejected', value: 'abc', reason: 'number' })
   await S('Esvazia sup_1 caso 2 e desfaz', async () => { await cell('sup_1', 2, ''); await p.keyboard.press('Control+z') }, { kind: 'cell', column: 'sup_1', row: 2, after: null }, { kind: 'cell', column: 'sup_1', row: 2, via: 'undo' })
   await S('Refaz', () => p.keyboard.press('Control+y'), { kind: 'cell', column: 'sup_1', via: 'redo' })
-  await S('Vai para o modelo', () => btn('Ir para o modelo').click(), click('Ir para o modelo'))
+  await S('Vai para o modelo', () => p.getByRole('button', { name: /^Desenhar um modelo/ }).click(), click('Desenhar um modelo'))
   // ------------------------------------------------------------ desenho
   await S('Renomeia o projeto (duplo clique)', async () => { await p.locator('.tree h2').dblclick(); await p.locator('.tree input').fill('Permanência no teletrabalho'); await p.keyboard.press('Enter') }, { kind: 'project-name', after: 'Permanência no teletrabalho' })
   await S('Renomeia o modelo', async () => { await btn('Renomear modelo').click(); await p.locator('.tree input').fill('Modelo teórico'); await p.keyboard.press('Enter') }, { kind: 'model-name', after: 'Modelo teórico' })

@@ -49,7 +49,7 @@ test('exemplo pronto só com os dados: busca, abre, inicia e mostra o resultado'
   await expect(app.getByText(/A mais forte é Solidão – Tristeza/)).toBeVisible({ timeout: 40_000 })
   // Com os dados abertos, o que já está pronto para eles vem primeiro.
   await app.getByRole('tab', { name: 'Dados' }).or(app.getByRole('button', { name: 'Dados', exact: true })).first().click()
-  await app.getByRole('button', { name: 'Outras análises' }).click()
+  await app.getByRole('button', { name: /^Fazer um teste/ }).click()
   await expect(app.getByRole('dialog').locator('details[open]')).toContainText('Que sintomas de depressão puxam os outros?')
 })
 

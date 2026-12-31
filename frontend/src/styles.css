@@ -224,8 +224,10 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 .overlay { position: fixed; inset: 0; background: rgb(28 43 51 / 0.38); z-index: 40; }
 .modal { position: fixed; z-index: 45; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); display: flex; flex-direction: column; background: var(--paper); border-radius: 8px; box-shadow: var(--shadow); outline: 0; }
 .modal.wide { width: min(820px, calc(100vw - 32px)); }
-.modal > header { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 0 22px; }
-.modal > header h2 { font-size: 18px; font-weight: 600; }
+.modal > header { display: flex; align-items: center; gap: 6px; padding: 14px 14px 0 22px; }
+.modal > header h2 { flex: 1; min-width: 0; font-size: 18px; font-weight: 600; }
+.modal > header .trail { margin-left: -8px; }
+.modal > footer .restart { margin-right: auto; background: none; border: 0; padding: 0; }
 .modal-lead { padding: 4px 22px 0; color: var(--muted); }
 .modal-body { padding: 16px 22px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
 /* Sem isto, as tabelas com rolagem encolhem em vez de a janela rolar. */
@@ -374,6 +376,9 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 .topbar-start { display: flex; align-items: center; gap: 14px; }
 .brand { display: flex; align-items: center; gap: 8px; flex: none; margin-left: 6px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; white-space: nowrap; font: 700 19px/1 var(--display); letter-spacing: -0.02em; }
 .portrait { justify-self: center; align-self: center; display: block; width: 150px; height: 150px; margin: 4px auto 8px; }
+.trail { display: flex; gap: 0; flex: none; }
+.trail .tool:disabled { opacity: 0.35; }
+.topbar-start > .trail { margin-inline: -8px; }
 .topbar.is-home { background: #eef5f5; border-color: transparent; }
 .start { flex: 1; overflow-y: auto; background: var(--paper); }
 /* O começo da próxima parte aparece embaixo, para se saber que há mais. */
@@ -539,6 +544,20 @@ body:has(.modal) .toasts { right: auto; left: 16px; }
 @media (max-width: 1240px) {
   .topbar-end .videos span { display: none; }
 }
+@media (max-width: 1180px) {
+  .topbar-end .ask span { display: none; }
+}
+@media (max-width: 1060px) {
+  .topbar { gap: 4px; }
+  .topbar-start { gap: 8px; }
+  .topbar .menubar-trigger { padding-inline: 5px; }
+  .topbar .views button { padding-inline: 12px; }
+}
+/* Os vídeos continuam no menu Ajuda. */
+@media (min-width: 761px) and (max-width: 880px) {
+  .topbar:not(.is-home) .videos, .topbar:not(.is-home) .topbar-end > .tool:last-child span { display: none; }
+  .topbar .views button { padding-inline: 8px; }
+}
 @media (max-width: 1100px) {
   .workspace { grid-template-columns: 200px 1fr 250px; }
   .toolbar .tool span { display: none; }
@@ -547,7 +566,11 @@ body:has(.modal) .toasts { right: auto; left: 16px; }
 }
 @media (max-width: 760px) {
   .app { height: auto; min-height: 100dvh; overflow: visible; }
-  .topbar { grid-template-columns: 1fr; height: auto; padding: 6px; }
+  .topbar { grid-template-columns: minmax(0, 1fr); height: auto; padding: 6px; }
+  .topbar-start { gap: 8px; }
+  .topbar-start > .trail { margin-inline: -4px; }
+  .topbar-start > .menubar { flex: 1; min-width: 0; }
+  .topbar .menubar-trigger { padding-inline: 5px; }
   .menubar { flex-wrap: wrap; }
   .views button { padding: 8px 14px; }
   .workspace { grid-template-columns: 1fr; }
@@ -561,8 +584,12 @@ body:has(.modal) .toasts { right: auto; left: 16px; }
   .topbar.is-home { display: flex; justify-content: space-between; }
   .topbar.is-home .videos { display: none; }
   .topbar.is-home .topbar-start { gap: 0; }
-  .topbar.is-home { padding-inline: 6px; }
   .topbar.is-home .brand { margin-left: 0; gap: 6px; font-size: 18px; }
+  /* Sem ter para onde voltar, os botões não ocupam lugar; com eles, o nome cede o seu. */
+  .topbar.is-home .trail.is-idle { display: none; }
+  .topbar.is-home .brand:has(+ .trail:not(.is-idle)) { font-size: 0; gap: 0; }
+  .topbar.is-home .trail { margin-inline: 0; }
+  .topbar.is-home { padding-inline: 6px; }
   .topbar.is-home .menubar-trigger { padding-inline: 8px; }
   .topbar.is-home .topbar-end { gap: 0; }
   /* O nome continua lido em voz alta; na tela, bastam os ícones. */
@@ -578,6 +605,9 @@ body:has(.modal) .toasts { right: auto; left: 16px; }
   .plan > div { flex-basis: calc(100% - 50px); }
   .plan > .icon { order: -1; align-self: flex-start; margin-left: auto; }
   .plan p { display: none; }
+}
+@media (max-width: 440px), (min-width: 761px) and (max-width: 1060px) {
+  .topbar-end .button { font-size: 0; gap: 4px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero-main, .hero-link { transition: background 0.3s, background-size 0.3s; }
@@ -598,6 +628,18 @@ body:has(.modal) .toasts { right: auto; left: 16px; }
 .sample-size b { font-size: 1.7em; }
 
 /* Lista de colunas para marcar, com rolagem própria. */
+.check-all { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font-weight: 400; }
+.check-all .link { background: none; border: 0; padding: 0; font-size: 13px; }
+@media (hover: none) { .check-all .hint { display: none; } }
+.stale { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.stale > span { flex: 1; min-width: 220px; }
+/* Os dois caminhos a partir dos dados: nenhum é o principal. */
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 4px 0 16px; }
+.ways button { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; text-align: left; background: var(--accent-soft); border: 1px solid var(--line-strong); border-radius: 8px; cursor: pointer; }
+.ways button:hover { border-color: var(--accent); }
+.ways svg { flex: none; width: 22px; height: 22px; margin-top: 1px; color: var(--accent); }
+.ways b { display: block; font-size: 15px; }
+.ways small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
 .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 2px 12px; max-height: 190px; overflow: auto; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; }
 .checks label { display: flex; align-items: center; gap: 7px; min-height: 26px; overflow-wrap: anywhere; }
 

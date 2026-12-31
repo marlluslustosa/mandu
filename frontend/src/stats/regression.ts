@@ -29,6 +29,8 @@ export interface Term extends Interval {
   /** Categoria que a linha representa, e com qual ela é comparada. */
   level?: string
   reference?: string
+  /** Do menor ao maior valor, quando a variável é um número. */
+  span?: number
   b: number
   beta?: number
   vif?: number | null
@@ -79,7 +81,7 @@ interface Design {
   family: Family
   X: Float64Array[]
   y: Float64Array
-  terms: Pick<Term, 'variable' | 'level' | 'reference'>[]
+  terms: Pick<Term, 'variable' | 'level' | 'reference' | 'span'>[]
   /** Quantas colunas são da constante e dos controles. */
   base: number
   k: number
@@ -126,7 +128,7 @@ function design(data: EngineData, o: Asked<RegressionOptions>): Design {
       terms.push({ variable: v.name, level: v.levels[c], reference: v.levels[seen[0]] })
     } else {
       X.push(x)
-      terms.push({ variable: v.name })
+      terms.push({ variable: v.name, span: seen.at(-1)! - seen[0] })
     }
     if (v.role === 'controls') base = X.length
   }

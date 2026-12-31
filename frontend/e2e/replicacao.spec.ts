@@ -61,7 +61,7 @@ test('o autor salva o arquivo de replicação; quem o abre refaz guiado, depois 
 test('executar tudo de uma vez refaz análises do modelo e dos dados e mostra a conferência', async ({ app }) => {
   await example(app, 'empresas (simples)')
   await app.getByRole('navigation', { name: 'Telas do projeto' }).getByRole('button', { name: 'Dados' }).click()
-  await app.getByRole('button', { name: 'Outras análises', exact: true }).click()
+  await app.getByRole('button', { name: /^Fazer um teste/ }).click()
   const card = app.getByRole('button', { name: /Alguém respondeu sem ler/, includeHidden: true })
   await app.locator('details.fold', { has: card }).filter({ hasNotText: 'Prontas para estes dados' }).locator('summary').click()
   await card.click()

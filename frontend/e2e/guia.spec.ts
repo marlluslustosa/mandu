@@ -37,7 +37,7 @@ test('análise guiada só com os dados: o destaque leva do exemplo ao relatório
   await expect(title(app)).toHaveText('Grupos')
   // Fechar a janela volta ao passo de abri-la, sem perder o guia.
   await app.getByRole('button', { name: 'Cancelar' }).click()
-  await expect(title(app)).toHaveText('Abra Outras análises')
+  await expect(title(app)).toHaveText('Clique em Fazer um teste')
   await lit(app); await lit(app); await lit(app)
   await expect(title(app)).toHaveText('O que comparar')
   await card(app).getByRole('button', { name: 'Marcar por mim' }).click()
@@ -178,7 +178,7 @@ test('análise guiada com o meu modelo: desenhar e saber o que falta', async ({ 
   await app.locator('input[type=file]').first().setInputFiles(csv(['comp_1', 'comp_2', 'comp_3', 'like_1', 'like_2', 'like_3', 'cusl_1', 'cusl_2', 'cusl_3']))
   await lit(app)
   await next(app)
-  await expect(title(app)).toHaveText('Vá para o modelo')
+  await expect(title(app)).toHaveText('Clique em Desenhar um modelo')
   await lit(app)
   await expect(title(app)).toHaveText('Crie os conceitos')
   await lit(app)
@@ -209,9 +209,9 @@ test('recarregar a página no meio da análise guiada continua de onde parou', a
   await expect(title(app)).toHaveText('Escolha “Os grupos são diferentes?”')
   await app.waitForTimeout(700)
   await app.reload()
-  // A janela fecha ao recarregar: o guia mostra de novo onde ela fica.
-  await expect(title(app)).toHaveText('Abra Outras análises')
-  await lit(app); await lit(app); await lit(app)
+  // A janela continua aberta depois de recarregar, e o guia, no mesmo passo.
+  await expect(title(app)).toHaveText('Escolha “Os grupos são diferentes?”')
+  await lit(app); await lit(app)
   await expect(title(app)).toHaveText('O que comparar')
   await card(app).getByRole('button', { name: 'Marcar por mim' }).click()
   await expect(title(app)).toHaveText('Grupos')

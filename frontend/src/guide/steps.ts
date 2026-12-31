@@ -174,7 +174,7 @@ export function guideSteps(g: Guide, s: Scene, t: T, form?: GuideForm): GuideSte
     const list = own ? null : inMenu('dataMore')
     if (own) add({ id: 'open', target: 'menu', path: own, done: at?.id === 'data-more' || under, title: called(own), text: t(`${way(own)}. Responde à pergunta “${d.question}”`, `${way(own)}. It answers the question “${d.question}”`) })
     else if (list) add({ id: 'open', target: 'menu', path: list, done: at?.id === 'data-more' || under, title: t('Abra Outras análises', 'Open Other analyses'), text: t(`${way(list)}. É ali que estão todas as análises que só precisam das colunas.`, `${way(list)}. All the analyses that only need the columns are there.`) })
-    else add({ id: 'open', target: 'other', done: at?.id === 'data-more' || under, title: t('Abra Outras análises', 'Open Other analyses'), text: t('Fica no alto da aba Dados. É ali que estão todas as análises que só precisam das colunas.', 'It is at the top of the Data tab. All the analyses that only need the columns are there.') })
+    else add({ id: 'open', target: 'other', done: at?.id === 'data-more' || under, title: t('Clique em Fazer um teste', 'Click Run a test'), text: t('Fica no alto da aba Dados. É ali que estão todas as análises que só precisam das colunas.', 'It is at the top of the Data tab. All the analyses that only need the columns are there.') })
     // Quem abriu a lista pelo botão escolhe nela.
     if (!own || at?.id === 'data-more') add({ id: 'pick', target: 'card', on: id, done: under, title: t(`Escolha “${d.question}”`, `Choose “${d.question}”`), text: t(`Abra o tema em destaque e clique na pergunta. O nome técnico é ${d.name}.`, `Open the highlighted topic and click the question. The technical name is ${d.name}.`) })
     for (const r of guidedRoles(g, t)) {
@@ -201,7 +201,7 @@ export function guideSteps(g: Guide, s: Scene, t: T, form?: GuideForm): GuideSte
     })
     else {
       const [some, many] = [s.model?.constructs.filter((x) => x.items.length || x.dimensions?.length).length ?? 0, s.model?.paths.length ?? 0]
-      add({ id: 'to-model', target: 'model', done: s.view !== 'data' || some > 1 || under, title: t('Vá para o modelo', 'Go to the model'), text: t('Esta análise parte de um desenho: conceitos ligados por setas.', 'This analysis starts from a drawing: concepts linked by arrows.') })
+      add({ id: 'to-model', target: 'model', done: s.view !== 'data' || some > 1 || under, title: t('Clique em Desenhar um modelo', 'Click Draw a model'), text: t('Esta análise parte de um desenho: conceitos ligados por setas.', 'This analysis starts from a drawing: concepts linked by arrows.') })
       add({ id: 'build', target: 'build', done: some > 1 || under, title: t('Crie os conceitos', 'Create the concepts'), text: t('Clique em Montar a partir dos dados: a ferramenta junta as colunas de mesmo começo, como sat_1 e sat_2. Você também pode arrastar as perguntas da lista para a tela.', 'Click Build from the data: the tool joins the columns that begin alike, such as sat_1 and sat_2. You can also drag the questions from the list to the canvas.') })
       add({ id: 'arrow', target: 'arrow', done: many > 0 || under, title: t('Ligue com setas', 'Link with arrows'), text: t('Clique em Conectar e arraste do conceito que explica até o que é explicado. Faça uma seta para cada hipótese.', 'Click Connect and drag from the concept that explains to the one being explained. Draw one arrow for each hypothesis.') })
     }

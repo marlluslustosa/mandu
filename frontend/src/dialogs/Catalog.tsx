@@ -1,10 +1,15 @@
 import { useState } from 'react'
+import type { Key } from '../data/recipes.ts'
 import { useT } from '../i18n.ts'
+import { stillOpens } from '../state/trail.ts'
+import { useUi } from '../state/ui.ts'
+import { dialogOf } from '../ui/commands.ts'
 import { Modal } from '../ui/Modal.tsx'
+import { allTopics, describe } from './topics.ts'
+import { useSearch } from './useSearch.ts'
 
-export interface CatalogItem { id: string; question: string; lead: string; name: string; open(): void }
+export interface CatalogItem { id: string; key: Key; question: string; lead: string; name: string; open(): void }
 export interface CatalogTheme { title: string; items: CatalogItem[]; /** Aparece já aberto. */ open?: boolean }
-export const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 function Cards({ items }: { items: CatalogItem[] }) {
   return (
@@ -19,14 +24,35 @@ function Cards({ items }: { items: CatalogItem[] }) {
 export function CatalogList({ themes, folded }: { themes: CatalogTheme[]; folded?: boolean }) {
   const { t } = useT()
   const [find, setFind] = useState('')
-  const words = plain(find).split(/\s+/).filter(Boolean)
+  const search = useSearch()
+  const set = useUi((s) => s.set)
+  const toast = useUi((s) => s.toast)
+  const words = find.trim()
   const shown = themes.filter((x) => x.items.length)
   // As que já estão prontas repetem as dos temas, e a busca mostra cada análise uma vez.
-  const found = shown.filter((x) => !x.open).flatMap((x) => x.items.filter((i) => words.every((w) => plain(`${x.title} ${i.question} ${i.lead} ${i.name}`).includes(w))))
+  const inside = shown.filter((x) => !x.open).flatMap((x) => x.items.map((i) => ({ ...i, text: `${x.title} ${i.question} ${i.lead} ${i.name}` })))
+  const found = words ? search(find, inside) : []
+  // O que a pessoa procura pode morar na outra lista: a do modelo ou a dos dados.
+  const others = words && !found.length ? search(find, allTopics(t).flatMap((g) => g.keys.filter((k) => !inside.some((i) => i.key === k)).map((key) => { const d = describe(key, t); return { ...d, key, text: `${g.title} ${d.question} ${d.lead} ${d.name}` } }))) : []
+  const open = (key: Key) => {
+    const dialog = dialogOf(key)
+    if (dialog && stillOpens(dialog)) return set({ dialog })
+    set({ view: 'model', dialog: null })
+    if (dialog) toast(t('Esta análise parte do modelo: complete o desenho primeiro.', 'This analysis starts from the model: complete the drawing first.'))
+  }
   return (
     <>
-      <input type="search" className="find" value={find} placeholder={t('Buscar: média, grupo, tempo…', 'Search: mean, group, time…')} aria-label={t('Buscar análise', 'Search analysis')} onChange={(e) => setFind(e.target.value)} />
-      {words.length ? found.length ? <Cards items={found} /> : <p className="notice">{t('Nada encontrado. Tente outra palavra ou apague a busca para ver os temas.', 'Nothing found. Try another word or clear the search to see the topics.')}</p>
+      <input type="search" className="find" value={find} placeholder={t('Buscar: média, qui-quadrado, Cronbach…', 'Search: mean, chi-square, Cronbach…')} aria-label={t('Buscar análise', 'Search analysis')} onChange={(e) => setFind(e.target.value)} />
+      {words ? found.length ? <Cards items={found} /> : others.length ? (
+        <>
+          <p className="notice">{t('Não está nesta lista, mas a ferramenta tem:', 'It is not in this list, but the tool has it:')}</p>
+          <Cards items={others.map((o) => ({ ...o, id: o.key, open: () => open(o.key) }))} />
+        </>
+      ) : (
+        <p className="notice">{t('Nada encontrado. Tente outra palavra ou apague a busca para ver os temas.', 'Nothing found. Try another word or clear the search to see the topics.')}{' '}
+          <button className="link" onClick={() => set({ dialog: null, chat: true })}>{t('Perguntar ao Mandu', 'Ask Mandu')}</button>
+        </p>
+      )
         : shown.map((x) => (folded ? (
           <details key={x.title} className="fold" open={x.open}>
             <summary><b>{x.title}</b><span>{x.items.map((i) => i.name).join(' · ')}</span></summary>
