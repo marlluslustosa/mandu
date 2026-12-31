@@ -7,7 +7,7 @@ import { RRandom } from '../core/rng.ts'
 import { bayesR2 } from './bayes.ts'
 import { dominance } from './importance.ts'
 import { dot, fit, inference, leastSquares, without, type Family } from './fit.ts'
-import { complete, type Asked, type DataCompute, type DataOptions } from './types.ts'
+import { complete, shownAs, type Asked, type DataCompute, type DataOptions } from './types.ts'
 
 export interface RegressionOptions extends DataOptions {
   /** `auto` decide pelo resultado: números, duas categorias ou várias. */
@@ -110,7 +110,7 @@ function design(data: EngineData, o: Asked<RegressionOptions>): Design {
   let y = raw
   if (family === 'logistic' || family === 'ordinal' || family === 'multinomial') {
     if (distinct.length > MAX_LEVELS) throw new ModelError('levels', o.variables[at].name)
-    levels = distinct.map((v) => o.variables[at].levels?.[v] ?? String(v))
+    levels = distinct.map((v) => shownAs(o.variables[at], v))
     y = raw.map((v) => distinct.indexOf(v))
   } else if (family === 'poisson' && raw.some((v) => v < 0 || !Number.isInteger(v))) throw new ModelError('counts', o.variables[at].name)
   const X = [new Float64Array(rows.length).fill(1)]

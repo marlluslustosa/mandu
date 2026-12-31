@@ -427,3 +427,16 @@ test('descritivas: por grupo, com raincloud e histograma, e imagem salva', async
   await expect(app.locator('.paper')).toContainText('Não foram testadas relações entre variáveis de interesse')
   await expect(app.locator('.paper')).not.toContainText('Os resultados expressam associações estatísticas')
 })
+
+test('arquivo do SPSS: ausente só na própria coluna, nomes das respostas e aviso de peso', async ({ app }) => {
+  await app.getByRole('button', { name: /Usar meus dados/ }).click()
+  await app.getByTestId('data-file').setInputFiles('tests/files/rotulos.sav')
+  const dialog = app.getByRole('dialog')
+  await expect(dialog).toContainText('renda: 9 (Não respondeu), 2 casos')
+  await expect(dialog).toContainText('pondera os casos por peso')
+  await dialog.getByRole('button', { name: 'Importar', exact: true }).click()
+  await expect(app.getByRole('row', { name: /^sexo/ })).toContainText('1 = Masculino · 2 = Feminino')
+  await expect(app.getByRole('row', { name: /^filhos/ }).getByRole('cell').nth(1)).toHaveText('12')
+  await app.getByRole('tab', { name: 'Casos' }).click()
+  await expect(app.getByRole('button', { name: 'sexo, caso 1: 1, Masculino' })).toBeVisible()
+})

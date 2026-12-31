@@ -22,7 +22,7 @@ import { guidedRoles, type GuideForm } from '../guide/steps.ts'
 const noColumn = (t: T): string => t('Os dados abertos não têm coluna que sirva aqui.', 'The open data have no column that suits this place.')
 
 /** Escolha de várias colunas, com busca quando a lista é longa. */
-export function Checks({ role, columns, chosen, onChange }: { role: Role; columns: string[]; chosen: string[]; onChange(v: string[]): void }) {
+export function Checks({ role, columns, chosen, onChange, names }: { role: Role; columns: string[]; /** Nome de cada opção, quando ela é um código. */ names?: Record<string, string>; chosen: string[]; onChange(v: string[]): void }) {
   const { t } = useT()
   const [find, setFind] = useState('')
   const shown = columns.filter((c) => c.toLowerCase().includes(find.trim().toLowerCase()))
@@ -33,7 +33,7 @@ export function Checks({ role, columns, chosen, onChange }: { role: Role; column
       {columns.length > 12 ? <input type="search" value={find} placeholder={t('Buscar coluna', 'Find column')} aria-label={t(`Buscar em ${role.label}`, `Find in ${role.label}`)} onChange={(e) => setFind(e.target.value)} /> : null}
       <div className="checks">
         {shown.map((c) => (
-          <label key={c}><input type="checkbox" checked={chosen.includes(c)} disabled={!chosen.includes(c) && chosen.length >= role.max} onChange={(e) => onChange(e.target.checked ? [...chosen, c] : chosen.filter((x) => x !== c))} />{c}</label>
+          <label key={c}><input type="checkbox" checked={chosen.includes(c)} disabled={!chosen.includes(c) && chosen.length >= role.max} onChange={(e) => onChange(e.target.checked ? [...chosen, c] : chosen.filter((x) => x !== c))} />{names?.[c] ? `${c} (${names[c]})` : c}</label>
         ))}
         {shown.length ? null : <span className="hint">{columns.length ? t('Nenhuma coluna encontrada.', 'No column found.') : noColumn(t)}</span>}
       </div>

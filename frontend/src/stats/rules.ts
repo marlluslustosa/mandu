@@ -1,7 +1,7 @@
 import type { EngineData } from '../contract/engine.ts'
 import { ModelError } from '../core/model.ts'
 import { RRandom } from '../core/rng.ts'
-import { complete, type Asked, type DataCompute, type DataOptions, type Variable } from './types.ts'
+import { complete, shownAs, type Asked, type DataCompute, type DataOptions, type Variable } from './types.ts'
 
 export interface RulesOptions extends DataOptions {
   /** Menor número de casos em uma ponta. */
@@ -45,7 +45,7 @@ export function target(v: Variable, y: number[]): { levels: string[]; y: number[
   const seen = [...new Set(y)].sort((a, b) => a - b)
   if (!v.levels && seen.length > 2) return null
   const at = new Map(seen.map((s, i) => [s, i]))
-  return { levels: seen.map((s) => v.levels?.[s] ?? String(s)), y: y.map((s) => at.get(s)!) }
+  return { levels: seen.map((s) => shownAs(v, s)), y: y.map((s) => at.get(s)!) }
 }
 interface Node { rows: number[]; risk: number; value: number; counts?: number[]; sd?: number; split?: Split; kids?: [Node, Node] }
 interface Sheet { x: number[][]; levels: (string[] | null)[]; y: number[]; k: number }

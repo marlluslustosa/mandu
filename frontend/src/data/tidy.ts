@@ -358,7 +358,9 @@ export function tidy(columns: Column[], findings: Finding[]): Tidied {
     for (const name of names) {
       const c = next.get(name)!
       const values = (c.values as (string | number | null)[]).map((v) => { if (v === null) return null; const x = to(v); if (x !== v) n++; return x })
-      next.set(name, { ...c, kind, values } as Column)
+      // Com os valores trocados, os nomes das respostas não valem mais.
+      const { answers: _old, ...rest } = c
+      next.set(name, { ...rest, kind, values } as Column)
     }
     return n
   }

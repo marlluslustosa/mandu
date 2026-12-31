@@ -15,7 +15,7 @@ import { currentResults, unweighted } from '../state/analysis.ts'
 import { currentModel, useProject, type Project } from '../state/project.ts'
 import { gather } from '../stats/columns.ts'
 import type { DataAnalysisId } from '../stats/compute.ts'
-import { allName, dataDefinition } from '../stats/index.ts'
+import { allName, dataDefinition, runScript } from '../stats/index.ts'
 import type { DataOptions } from '../stats/types.ts'
 
 /** No navegador, o R faz uma reamostra por vez: 10.000 levariam tempo demais. */
@@ -73,7 +73,7 @@ export async function readyScript(key: Key | null): Promise<{ name: string; text
     const some = Number((o as { samples?: number }).samples)
     const value = (await analyze(id as DataAnalysisId, bare(variables.map((v) => v.name)), data, { ...o, ...(some > FEW ? { samples: FEW } : {}), variables }, quiet, signal)) as object
     const whole = some > FEW && 'samples' in value ? { ...value, samples: some } : value
-    const text = def.script(whole as never, o as never, object).trim()
+    const text = runScript(id as DataAnalysisId, whole, o, dataset, t).trim()
     return { name: file(d.name), text: `${[head, ...absent(text)].join('\n')}\n\n${read}\n\n${text}\n` }
   }
   const { input } = currentResults()

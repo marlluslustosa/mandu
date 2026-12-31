@@ -43,7 +43,9 @@ export const change = {
       stat += (counts[i][j] - counts[j][i]) ** 2 / s
     }
     const n = rows.length
-    const base = { before: o.variables[a].name, after: o.variables[b].name, levels, n, excluded: data[a].length - n, counts, moved, stat, df, p: df ? chiSquareUpper(stat, df) : 1 }
+    // A conta usa os códigos; o nome da resposta entra só no resultado.
+    const names = { ...o.variables[a].names, ...o.variables[b].names }
+    const base = { before: o.variables[a].name, after: o.variables[b].name, levels: levels.map((l) => names[l] ?? l), n, excluded: data[a].length - n, counts, moved, stat, df, p: df ? chiSquareUpper(stat, df) : 1 }
     if (k > 2) return base
     const [gain, loss] = [counts[0][1], counts[1][0]]
     const [p1, p2] = [(counts[1][0] + counts[1][1]) / n, (counts[0][1] + counts[1][1]) / n]

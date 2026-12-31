@@ -1,7 +1,7 @@
 import { chiSquareUpper } from '../core/distributions.ts'
 import { magnitude, mixed, type Mixed } from '../core/mixed.ts'
 import { ModelError } from '../core/model.ts'
-import { complete, type Asked, type DataCompute, type DataOptions } from './types.ts'
+import { complete, shownAs, type Asked, type DataCompute, type DataOptions } from './types.ts'
 
 export interface MultilevelOptions extends DataOptions {
   /** Separa cada explicação numérica na média do grupo e na diferença até ela. */
@@ -140,7 +140,7 @@ export const multilevel = {
     const plain = ordinary(X, y)
     const cluster = clustering(y, at, count)
     if (!m || !plain || !cluster) throw new ModelError('singular', '')
-    const name = (k: number) => v[g0].levels?.[values[k]] ?? String(values[k])
+    const name = (k: number) => shownAs(v[g0], values[k])
     return {
       outcome: v[y0].name, group: v[g0].name, n, excluded: data[0].length - n, cluster,
       terms: terms.map((t, i) => ({ ...t, b: m.b[i], se: m.se[i], df: m.df[i], p: m.p[i], low: m.low[i], high: m.high[i] })), plain: plain.se,

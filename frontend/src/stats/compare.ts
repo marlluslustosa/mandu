@@ -6,7 +6,7 @@ import { RRandom } from '../core/rng.ts'
 import { bayesAnova, bayesT } from './bayes.ts'
 import { leastSquares } from './fit.ts'
 import { friedman, holm, kruskal, mannWhitney, signedRank } from './ranks.ts'
-import { complete, type Asked, type DataCompute, type DataOptions } from './types.ts'
+import { complete, shownAs, type Asked, type DataCompute, type DataOptions } from './types.ts'
 
 export interface CompareOptions extends DataOptions {
   /** Ordem que se esperava antes de ver os dados: médias crescentes ou decrescentes, na ordem dos grupos. */
@@ -169,7 +169,7 @@ export const compare = {
     const rows = complete(data)
     const factor = (i: number) => {
       const seen = [...new Set(rows.map((r) => data[i][r]!))].sort((a, b) => a - b)
-      return { names: seen.map((v) => o.variables[i].levels?.[v] ?? String(v)), codes: rows.map((r) => seen.indexOf(data[i][r]!)) }
+      return { names: seen.map((v) => shownAs(o.variables[i], v)), codes: rows.map((r) => seen.indexOf(data[i][r]!)) }
     }
     const G = factor(g)
     const k = G.names.length
@@ -321,7 +321,7 @@ export const repeated = {
     }
     return {
       n, excluded: data[0].length - n, measures: names.map((name, i) => describe(name, Y.map((y) => y[i]))),
-      ...(q > 1 ? { group: { name: o.variables[g].name, levels: seen.map((v) => o.variables[g].levels?.[v] ?? String(v)), sizes: size, means: seen.map((_, j) => names.map((_n, i) => avg(Y.filter((_y, r) => code[r] === j).map((y) => y[i])))) } } : {}),
+      ...(q > 1 ? { group: { name: o.variables[g].name, levels: seen.map((v) => shownAs(o.variables[g], v)), sizes: size, means: seen.map((_, j) => names.map((_n, i) => avg(Y.filter((_y, r) => code[r] === j).map((y) => y[i])))) } } : {}),
       tests, epsilon, ranks: k === 2 ? signedRank(Y.map((y) => y[1] - y[0])) : friedman(Y), pairs: raw.map((x, i) => ({ ...x, holm: adjusted[i] })),
       ...(k === 2 && q === 1 ? { bayes: bayesT(raw[0].stat, n, n - 1) } : {}),
     }

@@ -1,7 +1,7 @@
 import { fUpperTail, studentCritical, studentTwoTailed } from '../core/distributions.ts'
 import { ModelError } from '../core/model.ts'
 import { fit, leastSquares } from './fit.ts'
-import { complete, type Asked, type DataCompute, type DataOptions, type Variable } from './types.ts'
+import { complete, shownAs, type Asked, type DataCompute, type DataOptions, type Variable } from './types.ts'
 
 export interface Effect { b: number; se: number; df: number; p: number; low: number; high: number }
 const effect = (b: number, se: number, df: number): Effect => { const c = studentCritical(0.05, df); return { b, se, df, p: studentTwoTailed(b / se, df), low: b - c * se, high: b + c * se } }
@@ -94,7 +94,7 @@ export const causal = {
     if (seen.length !== 2) throw new ModelError('smallGroup', v[t0].name)
     if (y.every((k) => k === y[0])) throw new ModelError('zeroVariance', v[y0].name)
     const pick = o.target === 'first' ? 0 : 1
-    const label = (k: number) => v[t0].levels?.[k] ?? String(k)
+    const label = (k: number) => shownAs(v[t0], k)
     const d = raw.map((k) => (k === seen[pick] ? 1 : 0))
     const treated = Uint8Array.from(d)
     const n = rows.length
@@ -210,7 +210,7 @@ export const did = {
       const w = quad(V, pre.map((s) => s.f.b[1]))
       if (w !== null) { const stat = w / pre.length; parallel = { stat, df1: pre.length, df2: df, p: fUpperTail(stat, pre.length, df) } }
     }
-    const label = (k: number) => g.v.levels?.[k] ?? String(k)
+    const label = (k: number) => shownAs(g.v, k)
     const flat: Effect = { b: 0, se: 0, df, p: 1, low: 0, high: 0 }
     return {
       treatment: g.v.name, treated: label(seen[at]), control: label(seen[1 - at]), n: [n1, n - n1], excluded: data[0].length - n,

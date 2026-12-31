@@ -1,6 +1,6 @@
 import { chiSquareUpper } from '../core/distributions.ts'
 import { ModelError } from '../core/model.ts'
-import { complete, type Asked, type DataCompute, type DataOptions } from './types.ts'
+import { complete, shownAs, type Asked, type DataCompute, type DataOptions } from './types.ts'
 
 export interface LoglinearOptions extends DataOptions {
   /** `search` tira do modelo completo o que não faz falta; `pairs` fica com todas as ligações de dois em dois. */
@@ -112,7 +112,7 @@ export const loglinear = {
     const links = every.filter((s) => s.length > 1 && terms.some((m) => inside(s, m))).sort((a, b) => b.length - a.length || a[0] - b[0] || a[1] - b[1]).map((term) => tests.find((x) => same(x.term, term)) ?? { term })
     const pairs = every.filter((s) => s.length === 2 && dims[s[0]] === 2 && dims[s[1]] === 2 && terms.some((m) => same(m, s)))
     return {
-      names: o.variables.map((v) => v.name), levels: seen.map((s, i) => s.map((v) => o.variables[i].levels?.[v] ?? String(v))), n: rows.length, excluded: data[0].length - rows.length, search: o.model === 'search',
+      names: o.variables.map((v) => v.name), levels: seen.map((s, i) => s.map((v) => shownAs(o.variables[i], v))), n: rows.length, excluded: data[0].length - rows.length, search: o.model === 'search',
       orders, removed, final, links,
       odds: pairs.map(([a, b]) => {
         const cell = (x: number, y: number) => { for (const other of [0, 1]) { const v = dims.map((_, i) => (i === a ? x : i === b ? y : Math.min(other, dims[i] - 1))); const e = E[v.reduce((s, k, i) => s * dims[i] + k, 0)]; if (e > 0) return e } return 0 }

@@ -34,9 +34,9 @@ export function Import() {
   const [busy, setBusy] = useState(false)
   const [over, setOver] = useState(false)
 
-  const accept = (tb: Table, known: number[] = []) => {
+  const accept = (tb: Table) => {
     const matrix = readMatrix(tb)
-    const absent = [...new Set([...known, ...guessMissingCodes(tb.columns)])]
+    const absent = guessMissingCodes(tb.columns)
     setTable(tb)
     work.reset(matrix ? [] : inspect(tb.columns, absent, tb.thousands))
     setTurn(turn + 1)
@@ -65,7 +65,7 @@ export function Import() {
       if ('sheets' in r) {
         setSheets(r.sheets)
         pick(r.sheets, dataSheet(r.sheets))
-      } else accept(r.table, r.codes)
+      } else accept(r.table)
     } catch (e) {
       const code = e instanceof Error ? e.message : ''
       setError(
@@ -96,6 +96,11 @@ export function Import() {
   const own = new Set(table?.columns.map((c) => c.name))
   const numeric = columns.filter((c) => c.kind === 'number' && own.has(c.name)).length
 
+  const withNames = table?.columns.filter((c) => c.answers) ?? []
+  const named = withNames.length
+  const [code, first] = Object.entries(withNames[0]?.answers ?? {})[0] ?? ['', '']
+  const example = `${code} = ${first}`
+  const declared = (list: NonNullable<Table['absent']>) => list.slice(0, 8).map((x) => `${x.column}: ${x.codes}, ${x.count} ${x.count === 1 ? t('caso', 'case') : t('casos', 'cases')}`).join('; ') + (list.length > 8 ? '…' : '')
   const aside = [
     ...(table?.frame?.above ?? []).filter(Boolean).map((x) => brief(x, 60)),
     ...(table?.frame?.labels ? [t('texto das perguntas, que virou o rótulo das colunas', 'text of the questions, which became the label of the columns')] : []),
@@ -130,6 +135,7 @@ export function Import() {
     }
     const base: Dataset = matrix ? { revision: uid('d'), name, rows: size, columns: casesFrom(matrix, size), missingCodes: [], matrix: true } : tidyNew({ revision: uid('d'), name, rows: table.rows, columns: table.columns, missingCodes: missing }, findings)
     if (!matrix && table.frame) base.prepared = [{ id: uid('p'), kind: 'frame', made: [], count: aside.length, from: [], how: aside.join('; ') }, ...(base.prepared ?? [])]
+    if (!matrix && table.absent?.length) base.prepared = [{ id: uid('p'), kind: 'absent', made: [], count: table.absent.reduce((s, x) => s + x.count, 0), from: table.absent.map((x) => x.column), how: declared(table.absent) }, ...(base.prepared ?? [])]
     setDataset(base)
     set({ dialog: null, view: 'data', ...(useLook.getState().look === 'rstudio' ? { studio: true } : {}) })
     toast(matrix ? t(`Matriz de ${matrix.names.length} variáveis importada.`, `Matrix of ${matrix.names.length} variables imported.`) : t(`${base.rows} casos e ${base.columns.length} colunas importados.`, `${base.rows} cases and ${base.columns.length} columns imported.`), 'ok')
@@ -174,6 +180,9 @@ export function Import() {
             {table.delimiter ? t(`Separador: ${sep[table.delimiter] ?? table.delimiter}. Codificação: ${table.encoding}.`, `Delimiter: ${sep[table.delimiter] ?? table.delimiter}. Encoding: ${table.encoding}.`) : null}
             {table.decimalComma ? ` ${t('Vírgula decimal reconhecida.', 'Decimal comma recognized.')}` : null}
           </p>}
+          {table.absent?.length && !matrix ? <p className="notice">{t(`O arquivo declara códigos de “sem resposta”. Eles ficaram em branco, cada um só na sua coluna: ${declared(table.absent)}.`, `The file declares “no answer” codes. They were left blank, each one only in its own column: ${declared(table.absent)}.`)}</p> : null}
+          {named && !matrix ? <p className="notice">{t(`${named === 1 ? 'Uma coluna tem' : `${named} colunas têm`} nome para as respostas, como “${example}”. Os nomes aparecem nas tabelas e nos gráficos.`, `${named === 1 ? 'One column has' : `${named} columns have`} names for the answers, such as “${example}”. The names appear in the tables and charts.`)}</p> : null}
+          {table.weight && !matrix ? <p className="notice warning">{t(`No SPSS, este arquivo pondera os casos por ${table.weight}. Em Outras análises, o Mandu conta cada caso uma vez, e os resultados vão diferir dos do SPSS. O peso só pode ser usado no modelo, em Opções do algoritmo.`, `In SPSS, this file weights the cases by ${table.weight}. In Other analyses, Mandu counts each case once, and the results will differ from those of SPSS. The weight can only be used in the model, in Algorithm options.`)}</p> : null}
           {table.generatedHeader ? <p className="notice warning">{t('A primeira linha tem só números, então as colunas foram chamadas de V1, V2… Se havia cabeçalho, confira o arquivo.', 'The first row contains only numbers, so columns were named V1, V2… If there was a header, check the file.')}</p> : null}
           {table.renamed.length ? <p className="notice warning">{t(`Colunas repetidas renomeadas: ${table.renamed.join(', ')}.`, `Repeated columns renamed: ${table.renamed.join(', ')}.`)}</p> : null}
           {table.frame && !matrix ? <p className="notice">{t('Estas linhas não são respostas e ficaram de fora:', 'These rows are not answers and were left out:')} {aside.map((x) => `“${x}”`).join(', ')}. <button className="link" onClick={() => accept(toTable(table.source!.raw, table.source!.meta, true))}>{t('Usar todas as linhas', 'Use all rows')}</button></p> : null}

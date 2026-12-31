@@ -7,7 +7,7 @@ import { useT, type T } from '../i18n.ts'
 import { useModel, useProject } from '../state/project.ts'
 import { currentResults } from '../state/analysis.ts'
 import { useUi } from '../state/ui.ts'
-import { levelsOf } from '../stats/columns.ts'
+import { answersOf, levelsOf } from '../stats/columns.ts'
 import { Modal } from '../ui/Modal.tsx'
 import { Name } from '../ui/Name.tsx'
 import { Checks } from './DataAnalysis.tsx'
@@ -88,6 +88,7 @@ function Form({ task }: { task: Task }) {
   const [busy, setBusy] = useState(false)
 
   const levels = info.find((x) => x.c.name === column)?.levels ?? []
+  const names = useMemo(() => { const c = d.columns.find((x) => x.name === column); return (c && answersOf(c)) ?? {} }, [d, column])
   const few = levels.length <= 12 || info.find((x) => x.c.name === column)?.c.kind === 'text'
   // A escala é a da pergunta, e não a do que as pessoas marcaram: 1 a 5 mesmo que ninguém tenha marcado 1.
   const ends = useMemo((): [string, string] => {
@@ -220,7 +221,7 @@ function Form({ task }: { task: Task }) {
             {column && few ? (
               <>
                 <table className="recode"><thead><tr><th>{t('Valor atual', 'Current value')}</th><th>{t('Passa a ser', 'Becomes')}</th></tr></thead>
-                  <tbody>{levels.map((l) => <tr key={l}><th scope="row">{l}</th><td><input aria-label={t(`Novo valor de ${l}`, `New value of ${l}`)} value={map[l] ?? l} onChange={(e) => setMap({ ...map, [l]: e.target.value })} /></td></tr>)}</tbody>
+                  <tbody>{levels.map((l) => <tr key={l}><th scope="row">{l}{names[l] ? <small className="question">{names[l]}</small> : null}</th><td><input aria-label={t(`Novo valor de ${l}`, `New value of ${l}`)} value={map[l] ?? l} onChange={(e) => setMap({ ...map, [l]: e.target.value })} /></td></tr>)}</tbody>
                 </table>
                 <span className="hint">{t('Repita o mesmo texto para juntar valores. Vazio vira resposta em branco.', 'Repeat the same text to merge values. Empty becomes a blank answer.')}</span>
               </>
@@ -245,7 +246,7 @@ function Form({ task }: { task: Task }) {
                 <span className="hint">{t('Os números são os da aba Casos.', 'The numbers are those of the Cases tab.')}</span>
               </label>
             )}
-            {by === 'column' && column && few ? <Checks role={{ key: 'k', label: t('Manter quem respondeu', 'Keep who answered'), hint: '', kind: 'any', min: 1, max: 99 }} columns={levels} chosen={keep} onChange={setKeep} /> : null}
+            {by === 'column' && column && few ? <Checks role={{ key: 'k', label: t('Manter quem respondeu', 'Keep who answered'), hint: '', kind: 'any', min: 1, max: 99 }} columns={levels} names={names} chosen={keep} onChange={setKeep} /> : null}
             {by === 'column' && column && !few ? (
               <fieldset className="field"><legend>{t('Manter os valores de', 'Keep the values from')}</legend>
                 <span className="pair">

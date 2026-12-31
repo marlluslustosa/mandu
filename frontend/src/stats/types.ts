@@ -5,7 +5,11 @@ export interface Variable {
   name: string
   role: string
   levels?: string[]
+  /** Nome de cada código, quando o arquivo traz. Em `levels` eles já estão. */
+  names?: Record<string, string>
 }
+/** Como mostrar um valor: a categoria, o nome da resposta ou o próprio número. */
+export const shownAs = (v: Variable, x: number): string => v.levels?.[x] ?? v.names?.[String(x)] ?? String(x)
 /** O que a janela decide e fica guardado com o resultado. */
 export interface DataOptions {
   /** Colunas de cada papel, na ordem escolhida. */

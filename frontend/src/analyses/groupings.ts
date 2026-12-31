@@ -1,4 +1,5 @@
 import { isMissing, type Column, type Dataset } from '../model/types.ts'
+import { answersOf } from '../stats/columns.ts'
 import type { GroupsOptions } from './groups.ts'
 import type { Descriptor } from './scores.ts'
 
@@ -13,6 +14,8 @@ const valueOf = (c: Column, r: number, codes: number[]): string | number | null 
   const v = c.values[r]
   return c.kind === 'number' ? (isMissing(v as number | null, codes) ? null : v) : ((v as string | null)?.trim() || null)
 }
+/** Nome do grupo de cada valor: o da resposta, quando o arquivo traz, ou o próprio valor. */
+const groupName = (c: Column) => { const names = answersOf(c); return (v: string | number) => names?.[String(v)] ?? String(v) }
 /** Nomes dos lados de uma divisão na mediana, iguais nos dois idiomas. */
 const sides = (cut: number) => [`≤ ${cut}`, `> ${cut}`]
 
@@ -29,7 +32,7 @@ export function groupings(d: Dataset, used: Set<string>): Grouping[] {
     }
     if (count.size < 2) continue
     if (count.size <= 10) {
-      const groups = [...count].sort(([a], [b]) => (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b)))).map(([v, n]) => ({ name: String(v), n }))
+      const groups = [...count].sort(([a], [b]) => (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b)))).map(([v, n]) => ({ name: groupName(c)(v), n }))
       if (groups.filter((g) => g.n >= 10).length >= 2) out.push({ column: c.name, groups, rank: c.kind === 'text' ? 0 : count.size })
     } else if (c.kind === 'number') {
       const all = [...count].flatMap(([v, n]) => Array<number>(n).fill(v as number)).sort((a, b) => a - b)
@@ -61,11 +64,12 @@ export function clusterOf(d: Dataset, column: string): (number | null)[] {
 /** Grupo de cada linha: 1, 2 ou 0, para quem fica de fora. */
 export function membership(d: Dataset, o: GroupsOptions): number[] {
   const c = d.columns.find((x) => x.name === o.column)
+  const name = c ? groupName(c) : String
   return Array.from({ length: d.rows }, (_, r) => {
     const v = c ? valueOf(c, r, d.missingCodes) : null
     if (v === null) return 0
     if (o.cut !== undefined) return (v as number) <= o.cut ? 1 : 2
-    return String(v) === o.a ? 1 : String(v) === o.b ? 2 : 0
+    return name(v) === o.a ? 1 : name(v) === o.b ? 2 : 0
   })
 }
 
@@ -73,12 +77,13 @@ export function membership(d: Dataset, o: GroupsOptions): number[] {
 export const descriptors = (d: Dataset, used: Set<string>): Descriptor[] =>
   groupings(d, used).map((g) => {
     const c = d.columns.find((x) => x.name === g.column)!
+    const name = groupName(c)
     const at = new Map(g.groups.map((x, i) => [x.name, i + 1]))
     return {
       column: g.column, names: g.groups.map((x) => x.name),
       member: Array.from({ length: d.rows }, (_, r) => {
         const v = valueOf(c, r, d.missingCodes)
-        return v === null ? 0 : g.cut !== undefined ? ((v as number) <= g.cut ? 1 : 2) : (at.get(String(v)) ?? 0)
+        return v === null ? 0 : g.cut !== undefined ? ((v as number) <= g.cut ? 1 : 2) : (at.get(name(v)) ?? 0)
       }),
     }
   })

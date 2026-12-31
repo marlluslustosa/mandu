@@ -2,7 +2,7 @@ import { chiSquareUpper } from '../core/distributions.ts'
 import { choleskyInverse } from '../core/covariance.ts'
 import { ModelError } from '../core/model.ts'
 import { RRandom } from '../core/rng.ts'
-import { complete, type DataCompute, type DataOptions } from './types.ts'
+import { complete, shownAs, type DataCompute, type DataOptions } from './types.ts'
 
 export interface CarelessOptions extends DataOptions {
   /** Consistência abaixo deste valor é um indício, em centésimos. */
@@ -230,7 +230,7 @@ export const careless = {
         accuracyOf('twins', twins, truth, -1), accuracyOf('run', people.map((x) => x.run), truth, 1), accuracyOf('spread', people.map((x) => x.spread), truth, -1),
       ]
       out.known = {
-        level: o.variables[at].levels?.[levels[bad]] ?? String(levels[bad]), careless: size[bad], attentive: size[1 - bad],
+        level: shownAs(o.variables[at], levels[bad]), careless: size[bad], attentive: size[1 - bad],
         hits: signs.filter((s, i) => s && truth[i]).length, alarms: signs.filter((s, i) => s && truth[i] === false).length, accuracy: list.filter((x) => x !== null),
       }
     }

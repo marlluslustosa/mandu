@@ -5,7 +5,7 @@ import { ModelError } from '../core/model.ts'
 import { drawSem, moments, withMeans } from '../core/sem.ts'
 import { fit } from './fit.ts'
 import { holm } from './ranks.ts'
-import { complete, type Asked, type DataCompute, type DataOptions } from './types.ts'
+import { complete, shownAs, type Asked, type DataCompute, type DataOptions } from './types.ts'
 
 export type DifOptions = DataOptions
 export interface DifItem {
@@ -149,7 +149,7 @@ export const dif = {
       }
     }
     return {
-      group: o.variables[at].name, groups: present.map((g, i) => ({ name: o.variables[at].levels?.[g] ?? String(g), n: n[i] })), n: N, excluded: data[0].length - N, removed: [...out].map((j) => names[j]),
+      group: o.variables[at].name, groups: present.map((g, i) => ({ name: shownAs(o.variables[at], g), n: n[i] })), n: N, excluded: data[0].length - N, removed: [...out].map((j) => names[j]),
       items: results.flatMap((r, j) => (r ? [{ name: names[j], ...r, holm: corrected[j], flagged: corrected[j] < 0.05 && r.effect >= DIF_CUT }] : [])),
       failed: names.filter((_, j) => !results[j]), ...(aligned ? { aligned } : {}),
     }

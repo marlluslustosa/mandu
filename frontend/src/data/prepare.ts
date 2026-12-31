@@ -106,8 +106,10 @@ export function prepareData(d: Dataset, r: Recipe): { dataset: Dataset; made: st
   switch (r.kind) {
     case 'reverse':
       for (const name of r.columns) {
-        const label = full.columns.find((c) => c.name === name)?.label
+        const { label, answers } = full.columns.find((c) => c.name === name)!
         add(`${name}_inv`, get(name).map((v) => (v === null ? null : r.min + r.max - (v as number))), label)
+        // O nome acompanha a resposta: o 1 “discordo” passa a ser o 5 “discordo”.
+        if (answers) made[made.length - 1].answers = Object.fromEntries(Object.entries(answers).map(([code, text]) => [String(r.min + r.max - Number(code)), text]))
       }
       break
     case 'combine': {
@@ -240,6 +242,7 @@ export function preparedText(p: Prepared, t: T): string {
     case 'fix': return t(`Grafias da mesma resposta reunidas em ${from} (${shown})`, `Spellings of the same answer merged in ${from} (${shown})`)
     case 'split': return t(`${from}, com várias respostas na mesma célula, separada em 0 e 1: ${made}`, `${from}, with several answers in the same cell, split into 0 and 1: ${made}`)
     case 'left': return t(`${p.count === 1 ? 'Coluna deixada' : 'Colunas deixadas'} de fora: ${from}`, `${p.count === 1 ? 'Column' : 'Columns'} left out: ${from}`)
+    case 'absent': return t(`Respostas que o arquivo declara como ausentes, deixadas em branco: ${how}`, `Answers that the file declares as missing, left blank: ${how}`)
     case 'frame': return t(`Linhas do arquivo que não são respostas, deixadas de fora: ${how}`, `Rows of the file that are not answers, left out: ${how}`)
     default: return p.kind
   }

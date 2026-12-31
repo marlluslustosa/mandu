@@ -3,7 +3,7 @@ import type { NumberField } from '../analyses/index.ts'
 import { matrixNotice } from '../data/matrix.ts'
 import type { Column, Dataset } from '../model/types.ts'
 import type { Missing, Section } from '../report/types.ts'
-import { dataKey, levelsOf } from './columns.ts'
+import { dataKey, levelsOf, namedInR } from './columns.ts'
 import { isDataAnalysis, type DataAnalysisId, type DataOptionsOf, type DataResultOf, type DataRun } from './compute.ts'
 import { describeScript, describeSection } from './describe.report.ts'
 import { general } from './general.ts'
@@ -245,10 +245,21 @@ export function dataReport(runs: DataRun[], d: Dataset | null, t: T): { sections
   return { sections, missing }
 }
 export const allName = (t: T) => ({ object: t('todos', 'alldata'), file: t('dados_completos.csv', 'all_data.csv') })
+/** Script de uma análise, com o nome das respostas no lugar dos códigos quando o arquivo os traz. */
+export function runScript(id: DataAnalysisId, value: unknown, o: DataOptions, d: Dataset, t: T): string {
+  const definition = dataDefinition(id, t)
+  const { object } = allName(t)
+  const kinds = new Map(definition.roles.map((r) => [r.key, r.kind]))
+  const category = (role: string) => ['category', 'cluster'].includes(kinds.get(role)!)
+    || (role === 'outcome' && !!(value as { levels?: unknown }).levels) || (role === 'raters' && o.scale !== 'number')
+  const own = t('nomeados', 'named')
+  const names = namedInR(d, o, category, object, own)
+  return `${names && `# ${t('Nome das respostas, como no arquivo original', 'Names of the answers, as in the original file')}\n${names}`}${definition.script(value, o, names ? own : object)}`
+}
 /** Script R de todas as análises só com os dados. */
 export function dataScript(runs: DataRun[], d: Dataset, t: T): string {
   const { object, file } = allName(t)
-  const parts = runs.filter((r) => isDataAnalysis(r.id) && r.key === dataKey(d, r.id, r.options)).map((r) => dataDefinition(r.id as DataAnalysisId, t).script(r.value, r.options, object))
+  const parts = runs.filter((r) => isDataAnalysis(r.id) && r.key === dataKey(d, r.id, r.options)).map((r) => runScript(r.id as DataAnalysisId, r.value, r.options, d, t))
   return parts.length ? `# ${t('Análises só com os dados. Deixe o arquivo na mesma pasta deste script.', 'Analyses with the data only. Keep the file in the same folder as this script.')}
 ${object} <- read.csv("${file}", check.names = FALSE, na.strings = "")
 

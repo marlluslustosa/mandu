@@ -6,7 +6,7 @@ import { itemsScript, itemsSection, typesScript, typesSection } from './latent.r
 import { causalScript, causalSection, didScript, didSection } from './causal.report.ts'
 import { rocScript, rocSection, survivalScript, survivalSection } from './clinic.report.ts'
 import { num } from './text.ts'
-import { levelsOf, valuesOf } from './columns.ts'
+import { answersOf, levelsOf, valuesOf } from './columns.ts'
 import { compareScript, compareSections, repeatedScript, repeatedSection } from './compare.report.ts'
 import type { DataAnalysisId, DataOptionsOf, DataResultOf } from './compute.ts'
 import { canonicalScript, canonicalSection, discriminantScript, discriminantSection } from './discriminant.report.ts'
@@ -38,6 +38,8 @@ const whole = (d: Dataset, names: string[], only?: { name: string; value: string
   return n
 }
 const levels = (d: Dataset, name?: string) => { const c = d.columns.find((x) => x.name === name); return c ? levelsOf(d, c) : [] }
+/** O nome de uma resposta, para as frases da janela. */
+const naming = (d: Dataset, name?: string) => { const c = d.columns.find((x) => x.name === name); const names = c && answersOf(c); return (l: string) => names?.[l] ?? l }
 const isText = (d: Dataset, name: string) => d.columns.find((x) => x.name === name)?.kind === 'text'
 /** Primeiro bloco de perguntas do modelo, pelo começo do nome. */
 const block = (items: string[]) => { const stem = items[0]?.replace(/[_.\- ]?\d+$/, ''); return items.filter((i) => i.replace(/[_.\- ]?\d+$/, '') === stem) }
@@ -55,7 +57,7 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
     if (!name) return null
     const l = levels(d, name)
     if (l.length !== 2) return { text: t(`${name} tem ${l.length} respostas diferentes, e aqui precisa ter duas. Junte as categorias em Preparar os dados.`, `${name} has ${l.length} different answers, and here it needs two. Merge the categories in Prepare the data.`), blocked: true }
-    return { text: t(`Será procurado “${o.target === 'first' ? l[0] : l[1]}” em ${name}.`, `“${o.target === 'first' ? l[0] : l[1]}” in ${name} will be looked for.`) }
+    return { text: t(`Será procurado “${naming(d, name)(o.target === 'first' ? l[0] : l[1])}” em ${name}.`, `“${naming(d, name)(o.target === 'first' ? l[0] : l[1])}” in ${name} will be looked for.`) }
   }
   const joined: Choice = {
     key: 'target', label: t('Qual das duas respostas é a de quem participou', 'Which of the two answers is that of those who participated'),
@@ -69,7 +71,8 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
     if (l.length !== 2) return { text: t(`${g} tem ${l.length} respostas diferentes, e aqui precisa ter duas. Junte as categorias em Preparar os dados.`, `${g} has ${l.length} different answers, and here it needs two. Merge the categories in Prepare the data.`), blocked: true }
     const [yes, no] = o.target === 'first' ? l : [l[1], l[0]]
     const n = [yes, no].map((value) => whole(d, names, { name: g, value }))
-    return { text: t(`Participou: “${yes}” (${n[0]} pessoas). Comparação: “${no}” (${n[1]}).${Math.min(...n) < least ? ` São precisas pelo menos ${least} de cada lado.` : ''}`, `Participated: “${yes}” (${n[0]} people). Comparison: “${no}” (${n[1]}).${Math.min(...n) < least ? ` At least ${least} are needed on each side.` : ''}`), blocked: Math.min(...n) < least }
+    const say = naming(d, g)
+    return { text: t(`Participou: “${say(yes)}” (${n[0]} pessoas). Comparação: “${say(no)}” (${n[1]}).${Math.min(...n) < least ? ` São precisas pelo menos ${least} de cada lado.` : ''}`, `Participated: “${say(yes)}” (${n[0]} people). Comparison: “${say(no)}” (${n[1]}).${Math.min(...n) < least ? ` At least ${least} are needed on each side.` : ''}`), blocked: Math.min(...n) < least }
   }
   const netChoices: Choice[] = [
     { key: 'search', label: t('Quais ligações desenhar', 'Which links to draw'), options: [{ value: 'usual', label: t('As usuais (recomendado)', 'The usual ones (recommended)') }, { value: 'strict', label: t('Só as mais seguras', 'Only the safest ones') }, { value: 'explore', label: t('Também as fracas, para explorar', 'Also the weak ones, to explore') }] },
@@ -141,7 +144,7 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
         if (!g || !o.roles.outcomes?.length) return null
         const k = levels(d, g).length
         if (h || o.roles.covariates?.length) return { text: t(`Será usada a análise de variância${h ? ' com dois fatores' : ''}${o.roles.covariates?.length ? ' e controles (ANCOVA)' : ''}.`, `The analysis of variance${h ? ' with two factors' : ''}${o.roles.covariates?.length ? ' and controls (ANCOVA)' : ''} will be used.`) }
-        if (k > 2 && (o.order === 'up' || o.order === 'down')) { const chain = (o.order === 'up' ? levels(d, g) : levels(d, g).reverse()).join(' ≤ '); return { text: t(`São ${k} grupos: será usada a análise de variância (ANOVA). Ordem esperada, da menor média para a maior: ${chain}.`, `There are ${k} groups: the analysis of variance (ANOVA) will be used. Expected order, from the lowest mean to the highest: ${chain}.`) } }
+        if (k > 2 && (o.order === 'up' || o.order === 'down')) { const chain = (o.order === 'up' ? levels(d, g) : levels(d, g).reverse()).map(naming(d, g)).join(' ≤ '); return { text: t(`São ${k} grupos: será usada a análise de variância (ANOVA). Ordem esperada, da menor média para a maior: ${chain}.`, `There are ${k} groups: the analysis of variance (ANOVA) will be used. Expected order, from the lowest mean to the highest: ${chain}.`) } }
         return { text: k === 2 ? t('São dois grupos: será usado o teste t.', 'There are two groups: the t-test will be used.') : t(`São ${k} grupos: será usada a análise de variância (ANOVA).`, `There are ${k} groups: the analysis of variance (ANOVA) will be used.`) }
       },
       title: (o) => t(`Comparar médias: ${count(o.roles.outcomes, columns, columns)} por ${o.roles.group?.[0] ?? ''}`, `Compare means: ${count(o.roles.outcomes, columns, columns)} by ${o.roles.group?.[0] ?? ''}`),
@@ -223,7 +226,7 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
         const many = names.filter((n) => levels(d, n).length > 10)
         if (many.length) return { text: t(`${many.join(', ')}: há mais de 10 respostas diferentes. Junte respostas em Preparar os dados ou tire a coluna.`, `${many.join(', ')}: there are more than 10 different answers. Merge answers in Prepare the data or remove the column.`), blocked: true }
         const n = l.map((value) => whole(d, names, { name: g, value }))
-        const text = `${l.map((v, i) => `${v}: ${n[i]}`).join('; ')}.`
+        const text = `${l.map(naming(d, g)).map((v, i) => `${v}: ${n[i]}`).join('; ')}.`
         return Math.min(...n) < 30 ? { text: `${text} ${t('São precisas pelo menos 30 pessoas em cada grupo.', 'At least 30 people are needed in each group.')}`, blocked: true } : { text }
       },
       title: (o) => t(`Perguntas iguais para todos: ${o.roles.group?.[0] ?? ''}`, `Questions equal for everyone: ${o.roles.group?.[0] ?? ''}`),
@@ -539,7 +542,7 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
         if (l.length !== 2) return { text: t(`${g} tem ${l.length} grupos, e aqui são comparados dois. Junte ou retire grupos em Preparar os dados.`, `${g} has ${l.length} groups, and two are compared here. Merge or remove groups in Prepare the data.`), blocked: true }
         const n = l.map((v) => whole(d, items, { name: g, value: v }))
         if (Math.min(...n) < items.length + 10) return { text: t(`Um dos grupos tem só ${Math.min(...n)} casos completos: é pouco para ${items.length} perguntas.`, `One of the groups has only ${Math.min(...n)} complete cases: that is too few for ${items.length} questions.`), blocked: true }
-        return crowded(o, d, items) ?? { text: `${l[0]}: ${n[0]}; ${l[1]}: ${n[1]}.` }
+        return crowded(o, d, items) ?? { text: l.map(naming(d, g)).map((v, i) => `${v}: ${n[i]}`).join('; ') + '.' }
       },
       title: (o) => t(`Duas redes: ${o.roles.group?.[0] ?? ''}`, `Two networks: ${o.roles.group?.[0] ?? ''}`),
       sections: (r) => [networksSection(r, t)], script: (r, _o, all) => networksScript(r, t, all),

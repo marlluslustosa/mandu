@@ -9,7 +9,7 @@ const bytes = (n: string) => readFileSync(new URL(`./files/${n}`, import.meta.ur
 const expected = JSON.parse(bytes('esperado.json').toString()) as Record<string, (string | number | null)[]>
 const load = async (n: string) => {
   const r = await readFile(new File([bytes(n)], n))
-  return 'sheets' in r ? { columns: toTable(r.sheets[0].rows, { encoding: '', delimiter: '' }).columns, codes: [], sheets: r.sheets } : { columns: r.table.columns, codes: r.codes ?? [], sheets: [] }
+  return 'sheets' in r ? { columns: toTable(r.sheets[0].rows, { encoding: '', delimiter: '' }).columns, absent: [], sheets: r.sheets } : { columns: r.table.columns, absent: r.table.absent ?? [], sheets: [] }
 }
 const same = (columns: Column[], names: string[], change: (n: string, v: string | number | null) => string | number | null = (_n, v) => v) => {
   expect(columns.map((c) => c.name)).toEqual(names)
@@ -25,14 +25,38 @@ const same = (columns: Column[], names: string[], change: (n: string, v: string 
 describe('arquivos de outros programas, gravados pelo haven e pelo LibreOffice', () => {
   const all = Object.keys(expected)
   it.each(['b.sav', 'n.sav', 'z.zsav'])('SPSS: %s', async (f) => {
-    const { columns, codes } = await load(f)
+    const { columns, absent } = await load(f)
     // O intervalo de −3 a 0 foi declarado ausente no arquivo.
-    same(columns, all, (n, v) => (n.startsWith('um_nome') && (v as number) <= 0 ? null : v))
-    expect(codes).toEqual([99])
+    same(columns, all, (n, v) => (n.startsWith('um_nome') && (v as number) <= 0 ? null : n === 'item_1' && v === 99 ? null : v))
+    expect(absent.find((x) => x.column === 'item_1')?.codes).toMatch(/^99/)
   })
   it.each(['v8.dta', 'v12.dta', 'v13.dta', 'v14.dta', 'v15.dta'])('Stata: %s', async (f) => {
     const { columns } = await load(f)
     same(columns.map((c) => (c.kind === 'text' ? { ...c, values: c.values.map((v) => v?.trimEnd() ?? null) } : c)), /v8|v12/.test(f) ? all.filter((n) => n !== 'longo') : all)
+  })
+  it('SPSS: o código de ausente vale só na coluna que o declara, e os nomes das respostas vêm junto', async () => {
+    const r = await readFile(new File([bytes('rotulos.sav')], 'rotulos.sav'))
+    if (!('table' in r)) throw new Error('tabela')
+    const c = Object.fromEntries(r.table.columns.map((x) => [x.name, x]))
+    expect(c.renda.values).toEqual([1, 2, null, 3, null, 1, 2, 3, 1, 2, 3, 1])
+    // O 9 é resposta de verdade em filhos.
+    expect(c.filhos.values.filter((v) => v === 9)).toHaveLength(3)
+    expect(c.nota.values).toEqual([null, 10, 20, null, 30, 40, 50, 60, 70, 80, 97, null])
+    expect(c.uf.values.filter((v) => v === null)).toHaveLength(2)
+    expect(c.sexo).toMatchObject({ label: 'Sexo da pessoa', answers: { 1: 'Masculino', 2: 'Feminino' } })
+    expect(c.renda).toMatchObject({ label: 'Renda da família em salários', answers: { 1: 'Até 1', 2: 'De 1 a 3', 3: 'Mais de 3' } })
+    expect(c.renda.answers).not.toHaveProperty('9')
+    expect(c.uf.answers).toEqual({ CE: 'Ceará', PI: 'Piauí' })
+    expect(c.filhos).not.toHaveProperty('label')
+    expect(r.table.absent).toEqual([{ column: 'renda', codes: '9 (Não respondeu)', count: 2 }, { column: 'nota', codes: '-5, -1, 98', count: 3 }, { column: 'uf', codes: 'XX', count: 2 }])
+    expect(r.table.weight).toBe('peso')
+  })
+  it.each([8, 12, 13, 15])('Stata %i: nomes das respostas e texto das perguntas', async (v) => {
+    const { columns } = await load(`rotulos-v${v}.dta`)
+    const c = Object.fromEntries(columns.map((x) => [x.name, x]))
+    expect(c.sexo).toMatchObject({ label: 'Sexo da pessoa', answers: { 1: 'Masculino', 2: 'Feminino' } })
+    expect(c.renda.answers).toEqual({ 1: 'Até 1', 2: 'De 1 a 3', 3: 'Mais de 3', 9: 'Não respondeu' })
+    expect(c.filhos).not.toHaveProperty('answers')
   })
   it.each(['p.xls', 'p.ods'])('planilha: %s', async (f) => {
     const { columns, sheets } = await load(f)
@@ -43,7 +67,7 @@ describe('arquivos de outros programas, gravados pelo haven e pelo LibreOffice',
     for (const n of ['a.sav', 'a.dta', 'a.ods']) await expect(readFile(new File([new Uint8Array(900).fill(7)], n))).rejects.toThrow()
   })
   // Cada byte trocado ou cortado precisa virar leitura ou erro, sem gastar a memória do navegador nem ficar em laço.
-  it.each(['b.sav', 'n.sav', 'z.zsav', 'v8.dta', 'v12.dta', 'v15.dta', 'p.xls', 'p.ods'])('%s danificado não trava', async (n) => {
+  it.each(['b.sav', 'n.sav', 'z.zsav', 'rotulos.sav', 'v8.dta', 'v12.dta', 'v15.dta', 'rotulos-v8.dta', 'rotulos-v15.dta', 'p.xls', 'p.ods'])('%s danificado não trava', async (n) => {
     const [good, draw] = [bytes(n), new RRandom(7)]
     const u = () => draw.uniform()
     for (let k = 0; k < 60; k++) {

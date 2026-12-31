@@ -2,7 +2,7 @@ import { chiSquareUpper, fUpperTail } from '../core/distributions.ts'
 import { inverse } from '../core/linalg.ts'
 import { ModelError } from '../core/model.ts'
 import { correlations, eigenSorted } from './factor.ts'
-import { complete, type Asked, type DataCompute, type DataOptions } from './types.ts'
+import { complete, shownAs, type Asked, type DataCompute, type DataOptions } from './types.ts'
 
 /** Raiz inversa de uma matriz simétrica positiva; `null` se houver colunas repetidas. */
 function inverseRoot(S: Float64Array, p: number): number[][] | null {
@@ -82,7 +82,7 @@ export const discriminant = {
       hits[own][scores.indexOf(Math.max(...scores))]++
     })
     return {
-      group: o.variables[g].name, levels: seen.map((v) => o.variables[g].levels?.[v] ?? String(v)), sizes: size, variables: xs.map((i) => o.variables[i].name), n, excluded: data[0].length - n,
+      group: o.variables[g].name, levels: seen.map((v) => shownAs(o.variables[g], v)), sizes: size, variables: xs.map((i) => o.variables[i].name), n, excluded: data[0].length - n,
       functions: functions.map(({ raw: _raw, ...f }) => f), hits, correct: hits.reduce((s, h, i) => s + h[i], 0) / n, chance: Math.max(...size) / n,
       ...(q > 1 ? { plot: X.slice(0, 1500).map((x, r) => { const at = (f: number) => functions[f].raw.reduce((s, v, i) => s + v * (x[i] - grand[i]), 0); return { group: code[r], x: at(0), y: at(1) } }) } : {}),
     }

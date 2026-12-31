@@ -1,7 +1,7 @@
 import { studentCritical } from '../core/distributions.ts'
 import { ModelError } from '../core/model.ts'
 import { quantile } from './network.ts'
-import type { DataCompute, DataOptions } from './types.ts'
+import { shownAs, type DataCompute, type DataOptions } from './types.ts'
 
 export type DescribeOptions = DataOptions
 export interface Summary {
@@ -112,7 +112,7 @@ export const describeColumns = {
     if (!own.length) throw new ModelError('variables', 'faltam variáveis')
     const g = at < 0 ? null : data[at]
     const values = g ? [...new Set(g.filter((x): x is number => x !== null))].sort((a, b) => a - b) : []
-    const levels = values.map((v) => o.variables[at].levels?.[v] ?? String(v))
+    const levels = values.map((v) => shownAs(o.variables[at], v))
     const rows = values.map((v) => g!.flatMap((x, r) => (x === v ? [r] : [])))
     const columns = own.map(({ v, x }): Described => {
       const take = (list?: number[]) => (list ? list.map((r) => x[r]) : x).filter((a): a is number => a !== null).sort((a, b) => a - b)
@@ -130,7 +130,7 @@ export const describeColumns = {
       }
       return {
         name: v.name, as, missing: n - all.length, whole: part(all), parts: rows.map((r) => part(take(r))),
-        ...(answers ? { levels: answers.map((a) => v.levels?.[a] ?? String(a)) } : {}), ...(bins ? { bins: { from: bins.from, width: bins.width } } : {}),
+        ...(answers ? { levels: answers.map((a) => shownAs(v, a)) } : {}), ...(bins ? { bins: { from: bins.from, width: bins.width } } : {}),
       }
     })
     return { n, ...(g ? { group: { name: o.variables[at].name, levels, sizes: rows.map((r) => r.length) } } : {}), columns }

@@ -41,9 +41,11 @@ export const modelSchema = z.object({
 })
 export type Model = z.infer<typeof modelSchema>
 
+/** Nome de cada resposta, como { 1: 'Masculino' }, trazido do SPSS ou do Stata. */
+const answersSchema = z.record(z.string(), z.string()).optional()
 export const columnSchema = z.union([
-  z.object({ name: z.string(), kind: z.literal('number'), values: z.array(z.number().nullable()), /** Texto da pergunta (desde a 2.1). */ label: z.string().optional() }),
-  z.object({ name: z.string(), kind: z.literal('text'), values: z.array(z.string().nullable()), label: z.string().optional() }),
+  z.object({ name: z.string(), kind: z.literal('number'), values: z.array(z.number().nullable()), /** Texto da pergunta (desde a 2.1). */ label: z.string().optional(), answers: answersSchema }),
+  z.object({ name: z.string(), kind: z.literal('text'), values: z.array(z.string().nullable()), label: z.string().optional(), answers: answersSchema }),
 ])
 export type Column = z.infer<typeof columnSchema>
 

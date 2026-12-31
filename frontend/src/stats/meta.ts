@@ -1,7 +1,7 @@
 import { chiSquareUpper, studentCritical, studentTwoTailed } from '../core/distributions.ts'
 import { ModelError } from '../core/model.ts'
 import { leastSquares } from './fit.ts'
-import { complete, type Asked, type DataCompute, type DataOptions } from './types.ts'
+import { complete, shownAs, type Asked, type DataCompute, type DataOptions } from './types.ts'
 
 export interface MetaOptions extends DataOptions { kind: 'effect' | 'r' }
 export interface Study { name: string; y: number; se: number; low: number; high: number; weight: number }
@@ -67,7 +67,7 @@ export const meta = {
     const mu = sum(w.map((x, i) => x * y[i])) / W
     const q = sum(w.map((x, i) => x * (y[i] - mu) ** 2))
     const typical = ((k - 1) * W) / (W * W - sum(w.map((x) => x * x)))
-    const names = rows.map((i) => (name < 0 ? String(i + 1) : data[name][i] === null ? String(i + 1) : (o.variables[name].levels?.[data[name][i]!] ?? String(data[name][i]))))
+    const names = rows.map((i) => (name < 0 ? String(i + 1) : data[name][i] === null ? String(i + 1) : shownAs(o.variables[name], data[name][i]!)))
     const se = v.map(Math.sqrt)
     const back = (x: number) => (r ? Math.tanh(x) : x)
     const show = (p: Pooled): Pooled => ({ ...p, value: back(p.value), low: back(p.low), high: back(p.high) })

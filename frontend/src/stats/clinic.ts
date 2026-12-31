@@ -2,7 +2,7 @@ import { chiSquareUpper, normalCdf } from '../core/distributions.ts'
 import { inverse } from '../core/linalg.ts'
 import { ModelError } from '../core/model.ts'
 import { ranks } from './ranks.ts'
-import { complete, type Asked, type DataCompute, type DataOptions } from './types.ts'
+import { complete, shownAs, type Asked, type DataCompute, type DataOptions } from './types.ts'
 
 const Z = 1.959963984540054
 // ------------------------------------------------------------------ curva ROC
@@ -50,7 +50,7 @@ export const roc = {
       const [tp, fp] = [tpr * m, fpr * n]
       return { name: o.variables[c].name, auc, se, low: Math.max(0, auc - Z * se), high: Math.min(1, auc + Z * se), p: se ? 2 * normalCdf(-Math.abs(auc - 0.5) / se) : 0, inverted, points, cut: { value: inverted ? -value : value, sensitivity: tpr, specificity: 1 - fpr, ppv: tp / (tp + fp), npv: (n - fp) / (n - fp + m - tp || 1) } }
     })
-    const label = (v: number) => o.variables[at].levels?.[v] ?? String(v)
+    const label = (v: number) => shownAs(o.variables[at], v)
     const out: Roc = { outcome: o.variables[at].name, positive: label(seen[1]), negative: label(seen[0]), sizes: [m, n], excluded: data[0].length - rows.length, curves }
     // O DeLong só compara curvas lidas no mesmo sentido.
     if (curves.length === 2 && curves[0].inverted === curves[1].inverted) {
@@ -169,7 +169,7 @@ export const survival = {
     if (o.target === 'first') seen.reverse()
     const t = rows.map((r) => data[ti][r]!)
     const d = rows.map((r) => (data[ev][r] === seen[1] ? 1 : 0))
-    const label = (i: number, v: number) => o.variables[i].levels?.[v] ?? String(v)
+    const label = (i: number, v: number) => shownAs(o.variables[i], v)
     const levels = (i: number) => [...new Set(rows.map((r) => data[i][r]!))].sort((a, b) => a - b)
     const out: Survival = { time: o.variables[ti].name, event: o.variables[ev].name, eventLevel: label(ev, seen[1]), n: rows.length, excluded: data[0].length - rows.length, events: d.reduce<number>((a, b) => a + b, 0), curves: [] }
     const columns: { name: string; level?: string; reference?: string; x: number[] }[] = []

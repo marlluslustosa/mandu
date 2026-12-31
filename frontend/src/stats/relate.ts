@@ -4,7 +4,7 @@ import { RRandom } from '../core/rng.ts'
 import { bayesR } from './bayes.ts'
 import { leastSquares } from './fit.ts'
 import { holm, kendall, ranks } from './ranks.ts'
-import { complete, type Asked, type DataCompute, type DataOptions } from './types.ts'
+import { complete, shownAs, type Asked, type DataCompute, type DataOptions } from './types.ts'
 
 export interface RelateOptions extends DataOptions { method: 'pearson' | 'spearman' | 'kendall' }
 export interface Link { a: string; b: string; r: number; n: number; p: number; holm: number; low?: number; high?: number; bayes?: number }
@@ -91,7 +91,7 @@ export const crosstab = {
     const used = complete(data, [0, 1])
     const factor = (i: number) => {
       const seen = [...new Set(used.map((r) => data[i][r]!))].sort((a, b) => a - b)
-      return { names: seen.map((v) => o.variables[i].levels?.[v] ?? String(v)), codes: used.map((r) => seen.indexOf(data[i][r]!)) }
+      return { names: seen.map((v) => shownAs(o.variables[i], v)), codes: used.map((r) => seen.indexOf(data[i][r]!)) }
     }
     const [A, B] = [factor(0), factor(1)]
     const [k, m, n] = [A.names.length, B.names.length, used.length]
@@ -200,6 +200,9 @@ export const agreement = {
     const Y = rows.map((r) => data.map((_, c) => label(c, r)))
     const names = [...new Set(Y.flat())]
     const levels = names.every((v) => Number.isFinite(Number(v))) ? names.sort((a, b) => Number(a) - Number(b)) : names.sort((a, b) => a.localeCompare(b))
+    // A conta segue a ordem dos códigos; o nome da resposta entra só no resultado.
+    const answers = Object.assign({}, ...o.variables.map((v) => v.names)) as Record<string, string>
+    const shown = levels.map((l) => answers[l] ?? l)
     const m = levels.length
     if (m < 2) throw new ModelError('zeroVariance', '')
     if (k === 2) {
@@ -214,7 +217,7 @@ export const agreement = {
       const [wa, wb] = [levels.map((_, i) => levels.reduce((s, _v, j) => s + w(i, j) * b[j], 0)), levels.map((_, j) => levels.reduce((s, _v, i) => s + w(i, j) * a[i], 0))]
       const se = Math.sqrt(Math.max(0, sum((i, j) => P[i][j] * (w(i, j) - (wa[i] + wb[j]) * (1 - value)) ** 2) - (value - pe * (1 - value)) ** 2) / n) / (1 - pe)
       const zero = Math.sqrt(Math.max(0, sum((i, j) => a[i] * b[j] * (w(i, j) - (wa[i] + wb[j])) ** 2) - pe * pe) / n) / (1 - pe)
-      out.kappa = { value, low: value - 1.959963984540054 * se, high: Math.min(1, value + 1.959963984540054 * se), p: chiSquareUpper((value / zero) ** 2, 1), weighted, fleiss: false, observed: levels.reduce((s, _, i) => s + P[i][i], 0), levels, table: T }
+      out.kappa = { value, low: value - 1.959963984540054 * se, high: Math.min(1, value + 1.959963984540054 * se), p: chiSquareUpper((value / zero) ** 2, 1), weighted, fleiss: false, observed: levels.reduce((s, _, i) => s + P[i][i], 0), levels: shown, table: T }
     } else {
       const N = Y.map((y) => levels.map((l) => y.filter((v) => v === l).length))
       const p = levels.map((_, j) => N.reduce((s, x) => s + x[j], 0) / (n * k))
@@ -223,7 +226,7 @@ export const agreement = {
       const value = (po - pe) / (1 - pe)
       const q = p.reduce((s, v) => s + v * (1 - v), 0)
       const se = Math.sqrt((2 / (q * q * n * k * (k - 1))) * (q * q - p.reduce((s, v) => s + v * (1 - v) * (1 - 2 * v), 0)))
-      out.kappa = { value, low: value - 1.959963984540054 * se, high: Math.min(1, value + 1.959963984540054 * se), p: chiSquareUpper((value / se) ** 2, 1), weighted: false, fleiss: true, observed: po, levels }
+      out.kappa = { value, low: value - 1.959963984540054 * se, high: Math.min(1, value + 1.959963984540054 * se), p: chiSquareUpper((value / se) ** 2, 1), weighted: false, fleiss: true, observed: po, levels: shown }
     }
     return out
   },

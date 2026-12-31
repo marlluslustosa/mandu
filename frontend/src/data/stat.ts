@@ -2,13 +2,27 @@ import { unzlibSync } from 'fflate'
 import type { Column } from '../model/types.ts'
 import { isoDay } from './import.ts'
 
-/** Base lida de um programa estatístico, já com os ausentes que o arquivo declara. */
+/** Respostas de uma coluna que o arquivo declara como ausentes. */
+export interface Absent {
+  column: string
+  /** Os códigos, com o nome quando há: “9 (Não respondeu)”. */
+  codes: string
+  count: number
+}
+/** Base lida de um programa estatístico. Os ausentes que o arquivo declara já estão em branco, cada um só na sua coluna. */
 export interface StatFile {
   columns: Column[]
   rows: number
-  /** Códigos de ausente definidos pelo usuário no programa de origem. */
-  codes: number[]
+  absent: Absent[]
+  /** Coluna que pondera os casos no SPSS. */
+  weight?: string
   encoding: string
+}
+
+/** Texto da pergunta e nomes das respostas, só quando existem. */
+function described(c: Column, label: string, answers: Record<string, string>): Column {
+  const text = label.trim()
+  return { ...c, ...(text && text !== c.name ? { label: text } : {}), ...(Object.keys(answers).length ? { answers } : {}) }
 }
 
 const trim = (s: string) => s.replace(/[\0 ]+$/, '')
@@ -40,9 +54,12 @@ export function readSav(bytes: Uint8Array): StatFile {
   const real = (p: number) => view.getFloat64(p, little)
   const compression = int(72)
   const bias = real(84)
+  const weightAt = int(76)
   let latin = 'windows-1252'
   let pos = 176
-  const raw: { at: number; width: number; slot: number; date: boolean; missing: number[]; range: [number, number] | null }[] = []
+  const raw: { at: number; width: number; slot: number; date: boolean; missing: number[]; words: Uint8Array[]; range: [number, number] | null; label: Uint8Array | null }[] = []
+  /** Nomes das respostas: o código em 8 bytes, o texto e as posições das variáveis que usam a lista. */
+  const lists: { pairs: [number, Uint8Array][]; slots: number[] }[] = []
   let slots = 0
   const names = new Map<string, string>()
   const long = new Map<string, number>()
@@ -56,22 +73,32 @@ export function readSav(bytes: Uint8Array): StatFile {
       if (Math.abs(missing) > 3) throw new Error('format')
       const at = pos + 24
       pos += 32
+      const told = label ? bytes.subarray(pos + 4, pos + 4 + int(pos)) : null
       if (label) pos += 4 + Math.ceil(int(pos) / 4) * 4
       const values = Array.from({ length: Math.abs(missing) }, (_, i) => (width === 0 ? real(pos + i * 8) : NaN))
+      const words = width > 0 ? Array.from({ length: Math.abs(missing) }, (_, i) => bytes.subarray(pos + i * 8, pos + i * 8 + 8)) : []
       pos += Math.abs(missing) * 8
       // Formatos 20 a 39, menos os de dólar e afins, guardam datas em segundos desde 1582.
       const format = (print >> 16) & 255
       if (width >= 0)
         raw.push({
           at, width, slot: slots, date: [20, 22, 23, 24, 28, 29, 30, 38, 39, 41].includes(format),
-          missing: missing > 0 ? values : missing === -3 ? [values[2]] : [], range: missing < 0 ? [values[0], values[1]] : null,
+          missing: missing > 0 ? values : missing === -3 ? [values[2]] : [], words, range: missing < 0 ? [values[0], values[1]] : null, label: told,
         })
       slots++
     } else if (type === 3) {
       const n = int(pos + 4)
       pos += 8
-      for (let i = 0; i < n && pos < bytes.length; i++) pos += 8 + Math.ceil((bytes[pos + 8] + 1) / 8) * 8
-      if (int(pos) === 4) pos += 8 + int(pos + 4) * 4
+      const pairs: [number, Uint8Array][] = []
+      for (let i = 0; i < n && pos < bytes.length; i++) {
+        pairs.push([pos, bytes.subarray(pos + 9, pos + 9 + bytes[pos + 8])])
+        pos += 8 + Math.ceil((bytes[pos + 8] + 1) / 8) * 8
+      }
+      if (int(pos) === 4) {
+        const many = Math.min(int(pos + 4), (bytes.length - pos) / 4 - 2)
+        lists.push({ pairs, slots: Array.from({ length: Math.max(0, many) }, (_, i) => int(pos + 8 + i * 4) - 1) })
+        pos += 8 + int(pos + 4) * 4
+      }
     } else if (type === 6) pos += 8 + int(pos + 4) * 80
     else if (type === 7) {
       const [kind, size, count] = [int(pos + 4), int(pos + 8), int(pos + 12)]
@@ -93,8 +120,8 @@ export function readSav(bytes: Uint8Array): StatFile {
   if (extra) for (const [k, v] of pairs(extra)) names.set(k.toUpperCase(), v)
   if (lengths) for (const [k, v] of pairs(lengths)) long.set(k.replace(/\0/g, '').toUpperCase(), parseInt(v))
   const variables: SavVariable[] = []
-  const codes = new Set<number>()
-  const rules: { missing: number[]; range: [number, number] | null }[] = []
+  const rules: typeof raw = []
+  const listOf = new Map(lists.flatMap((l) => l.slots.map((s) => [s, l.pairs] as const)))
   for (let i = 0; i < raw.length; i++) {
     const r = raw[i]
     const short = trim(text.decode(bytes.subarray(r.at, r.at + 8)))
@@ -104,7 +131,6 @@ export function readSav(bytes: Uint8Array): StatFile {
     const end = raw[i + pieces]?.slot ?? slots
     variables.push({ name: names.get(short.toUpperCase()) ?? short, width, slot: r.slot, slots: end - r.slot, date: r.date })
     rules.push(r)
-    r.missing.forEach((v) => codes.add(v))
     i += pieces - 1
   }
 
@@ -139,9 +165,26 @@ export function readSav(bytes: Uint8Array): StatFile {
     // O menor número possível é o ausente do sistema.
     return v === -Number.MAX_VALUE ? NaN : v
   }
+  const absent: Absent[] = []
   const columns = variables.map((v, k): Column => {
+    const { range, missing, words, label } = rules[k]
+    const pairs = (listOf.get(v.slot) ?? []).map(([p, b]): [string, string] => [v.width > 0 ? trim(text.decode(bytes.subarray(p, p + 8))) : String(real(p)), trim(text.decode(b)).trim()])
+    const told = new Map(pairs.filter(([code, name]) => code && name))
+    const lostWords = new Set(words.map((b) => trim(text.decode(b))))
+    const isOut = (x: number) => missing.includes(x) || (!!range && x >= range[0] && x <= range[1])
+    const out = (code: string) => (v.width > 0 ? lostWords.has(code) : isOut(Number(code)))
+    // O código de ausente vale só para esta coluna: 9 em renda não apaga quem tem 9 filhos.
+    const gone = new Map<string, number>()
+    const drop = (code: string): null => { gone.set(code, (gone.get(code) ?? 0) + 1); return null }
+    const done = (c: Column): Column => {
+      const count = [...gone.values()].reduce((a, b) => a + b, 0)
+      const by = [...gone.keys()].sort((a, b) => Number(a) - Number(b)).slice(0, 6).map((x) => (told.has(x) ? `${x} (${told.get(x)})` : x))
+      if (count) absent.push({ column: v.name, codes: by.join(', ') + (gone.size > 6 ? '…' : ''), count })
+      const kept = v.date ? [] : [...told].filter(([code]) => !out(code))
+      return described(c, label ? trim(text.decode(label)) : '', Object.fromEntries(kept))
+    }
     if (v.width > 0)
-      return {
+      return done({
         name: v.name, kind: 'text',
         values: Array.from({ length: rows }, (_, r) => {
           const b = new Uint8Array(v.slots * 8)
@@ -149,19 +192,20 @@ export function readSav(bytes: Uint8Array): StatFile {
             const c = cells[r * slots + v.slot + s]
             if (typeof c !== 'number') b.set(c, s * 8)
           }
-          return trim(text.decode(v.width > 255 ? joinPieces(b) : b)) || null
+          const word = trim(text.decode(v.width > 255 ? joinPieces(b) : b))
+          return !word ? null : lostWords.has(word) ? drop(word) : word
         }),
-      }
-    const { range } = rules[k]
+      })
     const values = Array.from({ length: rows }, (_, r) => {
       const x = number(cells[r * slots + v.slot])
-      return !Number.isFinite(x) || (range && x >= range[0] && x <= range[1]) ? null : x
+      return !Number.isFinite(x) ? null : isOut(x) ? drop(String(x)) : x
     })
-    return v.date
+    return done(v.date
       ? { name: v.name, kind: 'text', values: values.map((x) => (x === null ? null : isoDay((x - 12219379200) * 1000))) }
-      : { name: v.name, kind: 'number', values }
+      : { name: v.name, kind: 'number', values })
   })
-  return { columns, rows, codes: [...codes].filter(Number.isFinite), encoding: 'SPSS' }
+  const weight = weightAt > 0 ? variables.find((v) => v.slot === weightAt - 1)?.name : undefined
+  return { columns, rows, absent, ...(weight ? { weight } : {}), encoding: 'SPSS' }
 }
 /** Cada pedaço de um texto longo ocupa 256 bytes e guarda 255; o último byte é só alinhamento. */
 function joinPieces(b: Uint8Array): Uint8Array {
@@ -217,7 +261,11 @@ export function readDta(bytes: Uint8Array): StatFile {
   const types: number[] = []
   const names: string[] = []
   const formats: string[] = []
+  /** Nome da lista de respostas e texto da pergunta de cada coluna. */
+  const listNames: string[] = []
+  const told: string[] = []
   let strls = 0
+  let lists = 0
   if (modern) {
     little = new TextDecoder('ascii').decode(bytes.subarray(52, 55)) === 'LSF'
     let p = 70
@@ -228,14 +276,18 @@ export function readDta(bytes: Uint8Array): StatFile {
     const map = find(bytes, '<map>', p) + 5
     const offset = (k: number) => Number(view.getBigUint64(map + k * 8, little))
     const [t, n, f] = [offset(2) + 16, offset(3) + 10, offset(5) + 9]
-    const [nameSize, formatSize] = release >= 118 ? [129, 57] : [33, 49]
+    const [nameSize, formatSize, labelSize] = release >= 118 ? [129, 57, 321] : [33, 49, 81]
+    const [ln, vl] = [offset(6) + 19, offset(7) + 17]
     for (let i = 0; i < vars; i++) {
       types.push(view.getUint16(t + i * 2, little))
       names.push(string(n + i * nameSize, nameSize))
       formats.push(string(f + i * formatSize, formatSize))
+      listNames.push(string(ln + i * nameSize, nameSize))
+      told.push(string(vl + i * labelSize, labelSize))
     }
     data = offset(9) + 6
     strls = offset(10) + 7
+    lists = offset(11) + 14
   } else {
     little = bytes[1] === 2
     vars = view.getUint16(4, little)
@@ -250,7 +302,11 @@ export function readDta(bytes: Uint8Array): StatFile {
     p += vars * 33 + 2 * (vars + 1)
     const formatSize = release === 113 ? 12 : 49
     for (let i = 0; i < vars; i++) formats.push(string(p + i * formatSize, formatSize))
-    p += vars * (formatSize + 33 + 81)
+    p += vars * formatSize
+    for (let i = 0; i < vars; i++) listNames.push(string(p + i * 33, 33))
+    p += vars * 33
+    for (let i = 0; i < vars; i++) told.push(string(p + i * 81, 81))
+    p += vars * 81
     for (;;) {
       const [kind, size] = [bytes[p], view.getInt32(p + 1, little)]
       if (size < 0) throw new Error('format')
@@ -262,6 +318,8 @@ export function readDta(bytes: Uint8Array): StatFile {
   const size = (t: number) => (t <= 2045 ? t : { 65530: 1, 65529: 2, 65528: 4, 65527: 4, 65526: 8, 32768: 8 }[t]!)
   const width = types.reduce((s, t) => s + size(t), 0)
   if (!(rows >= 0 && data + rows * width <= bytes.length)) throw new Error('format')
+  if (!modern) lists = data + rows * width
+  const answers = readLists(bytes, view, lists, little, modern, release >= 118 ? 129 : 33, string)
   // Acima destes valores ficam os 27 ausentes do Stata (. e .a até .z).
   const read = (t: number, p: number): number | null => {
     if (t === 65530) return view.getInt8(p) > 100 ? null : view.getInt8(p)
@@ -278,6 +336,11 @@ export function readDta(bytes: Uint8Array): StatFile {
   const blobs = strls ? readStrls(bytes, view, strls, little, release, text) : new Map<string, string>()
   let start = data
   const columns = names.map((name, j): Column => {
+    const c = column(name, j)
+    return described(c, told[j], (c.kind === 'number' && answers.get(listNames[j])) || {})
+  })
+  return { columns, rows, absent: [], encoding: 'Stata' }
+  function column(name: string, j: number): Column {
     const t = types[j]
     const at = start
     start += size(t)
@@ -292,8 +355,34 @@ export function readDta(bytes: Uint8Array): StatFile {
     // Datas contam dias (%td) ou milissegundos (%tc) desde 1960.
     const day = /^%-?t?d/.test(formats[j]) ? 86400000 : /^%-?t[cC]/.test(formats[j]) ? 1 : 0
     return day ? { name, kind: 'text', values: values.map((x) => (x === null ? null : isoDay(x * day - 315619200000))) } : { name, kind: 'number', values }
-  })
-  return { columns, rows, codes: [], encoding: 'Stata' }
+  }
+}
+/** As listas de nomes das respostas, guardadas no fim do arquivo. Uma lista danificada só deixa a base sem os nomes. */
+function readLists(bytes: Uint8Array, view: DataView, start: number, little: boolean, modern: boolean, nameSize: number, string: (p: number, n: number) => string): Map<string, Record<string, string>> {
+  const out = new Map<string, Record<string, string>>()
+  const int = (p: number) => view.getInt32(p, little)
+  let p = start
+  while (p + 4 + nameSize + 11 <= bytes.length && (!modern || (bytes[p] === 0x3c && bytes[p + 1] === 0x6c))) {
+    if (modern) p += 5
+    const size = int(p)
+    const name = string(p + 4, nameSize)
+    const at = p + 4 + nameSize + 3
+    const [n, length] = [int(at), int(at + 4)]
+    if (n < 0 || length < 0 || size !== 8 + n * 8 + length || at + size > bytes.length) break
+    const words = at + 8 + n * 8
+    const list: Record<string, string> = {}
+    for (let i = 0; i < n; i++) {
+      const code = int(at + 8 + n * 4 + i * 4)
+      const from = int(at + 8 + i * 4)
+      if (from < 0 || from >= length) continue
+      const word = string(words + from, length - from).trim()
+      // Acima deste valor ficam os ausentes, de .a a .z.
+      if (word && code <= 2147483620) list[String(code)] = word
+    }
+    out.set(name, list)
+    p = at + size + (modern ? 6 : 0)
+  }
+  return out
 }
 function find(bytes: Uint8Array, tag: string, from: number): number {
   const t = new TextEncoder().encode(tag)

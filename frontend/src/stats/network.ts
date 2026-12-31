@@ -5,7 +5,7 @@ import { polychoricMatrix } from '../core/polychoric.ts'
 import { RRandom } from '../core/rng.ts'
 import { correlations } from './factor.ts'
 import { ranks } from './ranks.ts'
-import { complete, type Asked, type DataCompute, type DataOptions } from './types.ts'
+import { complete, shownAs, type Asked, type DataCompute, type DataOptions } from './types.ts'
 
 export interface NetworkOptions extends DataOptions {
   method: 'pearson' | 'spearman' | 'polychoric'
@@ -281,7 +281,7 @@ export const networks = {
     let k = 0
     for (let i = 0; i < p; i++) for (let j = i + 1; j < p; j++, k++) { const c = k; edges.push({ a: i, b: j, first: ea[c], second: eb[c], p: share(Math.abs(ea[c] - eb[c]), (q) => Math.abs(rows[q + 1 + c])) }) }
     const g = o.variables[p]
-    const name = (v: number) => g.levels?.[v] ?? String(v)
+    const name = (v: number) => shownAs(g, v)
     const both = a.net.map((v, i) => (Math.abs(v) + Math.abs(b.net[i])) / 2)
     return {
       items, group: g.name, levels: [name(seen[0]), name(seen[1])], sizes: [sides[0].length, sides[1].length], excluded: data[0].length - at.length, kind, search: o.search, samples: o.samples, failed: o.samples - good.length,

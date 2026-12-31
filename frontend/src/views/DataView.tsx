@@ -8,6 +8,7 @@ import { matrixNotice } from '../data/matrix.ts'
 import { formatNumber, useT } from '../i18n.ts'
 import { isMissing, type Column, type Dataset } from '../model/types.ts'
 import { useProject } from '../state/project.ts'
+import { answersOf } from '../stats/columns.ts'
 import { useUi } from '../state/ui.ts'
 import { Name } from '../ui/Name.tsx'
 
@@ -22,6 +23,7 @@ function Rows({ dataset, from, to, show }: { dataset: Dataset; from: number; to:
   const body = useRef<HTMLTableSectionElement>(null)
   const [edit, setEdit] = useState<{ column: string; row: number; text: string; bad: boolean } | null>(null)
   const { columns } = dataset
+  const answers = useMemo(() => new Map(columns.map((c) => [c.name, answersOf(c)])), [columns])
   const entries = useProject((s) => s.project!.audit.entries)
   /** Valor importado de cada célula já corrigida. */
   const imported = useMemo(() => {
@@ -66,12 +68,13 @@ function Rows({ dataset, from, to, show }: { dataset: Dataset; from: number; to:
             {columns.map((c) => {
               const v = c.values[r]
               const lost = v === null || (typeof v === 'number' && isMissing(v, dataset.missingCodes))
+              const named = v === null ? undefined : answers.get(c.name)?.[String(v)]
               const name = t(`${c.name}, caso ${r + 1}`, `${c.name}, case ${r + 1}`)
               const old = imported.get(`${r + 1}|${c.name}`)
               const edited = old !== undefined && old !== v
               return (
                 <td key={c.name} className={`cell ${c.kind === 'number' ? 'num' : ''} ${lost ? 'is-missing' : ''} ${edited ? 'is-edited' : ''}`}
-                  title={edited ? t(`Corrigido. Valor importado: ${shown(old, lang)}`, `Corrected. Imported value: ${shown(old, lang)}`) : undefined}
+                  title={edited ? t(`Corrigido. Valor importado: ${shown(old, lang)}`, `Corrected. Imported value: ${shown(old, lang)}`) : named}
                 >
                   {edit?.column === c.name && edit.row === r ? (
                     <input
@@ -93,7 +96,7 @@ function Rows({ dataset, from, to, show }: { dataset: Dataset; from: number; to:
                         }
                       }}
                     />
-                  ) : <button aria-label={`${name}: ${raw(c, r) || t('ausente', 'missing')}`} onClick={() => start(c, r)}>{v === null ? '' : typeof v === 'number' ? show(v) : v}</button>}
+                  ) : <button aria-label={`${name}: ${raw(c, r) || t('ausente', 'missing')}${named ? `, ${named}` : ''}`} onClick={() => start(c, r)}>{v === null ? '' : typeof v === 'number' ? show(v) : v}</button>}
                 </td>
               )
             })}
@@ -135,6 +138,8 @@ export function DataView() {
     setCodes(null)
   }
   const labels = new Map(dataset.columns.map((c) => [c.name, c.label]))
+  /** Os nomes das respostas, sob o texto da pergunta: “1 = Masculino · 2 = Feminino”. */
+  const answers = new Map(dataset.columns.map((c) => { const all = Object.entries(c.answers ?? {}).sort(([a], [b]) => Number(a) - Number(b)); return [c.name, all.slice(0, 8).map(([code, name]) => `${code} = ${name}`).join(' · ') + (all.length > 8 ? ' …' : '')] as const }))
   const missing = stats.reduce((s, c) => s + c.missing, 0)
   const cells = dataset.rows * dataset.columns.length
   const size = pageSize(dataset.columns.length)
@@ -190,7 +195,7 @@ export function DataView() {
             <tbody>
               {stats.map((c) => (
                 <tr key={c.name}>
-                  <th scope="row"><Name text={c.name} />{labels.get(c.name) ? <small className="question">{labels.get(c.name)}</small> : null}</th>
+                  <th scope="row"><Name text={c.name} />{labels.get(c.name) ? <small className="question">{labels.get(c.name)}</small> : null}{answers.get(c.name) ? <small className="question">{answers.get(c.name)}</small> : null}</th>
                   <td>{scale(c)}</td>
                   <td className="num">{c.valid}</td>
                   <td className={`num ${c.missing > dataset.rows * 0.05 ? 'is-warn' : ''}`}>{c.missing}</td>

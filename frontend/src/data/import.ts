@@ -1,6 +1,7 @@
 import Papa from 'papaparse'
 import type { T } from '../i18n.ts'
 import type { Column } from '../model/types.ts'
+import type { Absent } from './stat.ts'
 
 export interface Table {
   columns: Column[]
@@ -15,6 +16,10 @@ export interface Table {
   frame?: Frame
   /** Colunas com “1.200”, que pode ser mil e duzentos ou um vírgula dois. */
   thousands?: string[]
+  /** O que o SPSS declara como ausente, já em branco em cada coluna. */
+  absent?: Absent[]
+  /** Coluna que pondera os casos no SPSS. */
+  weight?: string
   /** As linhas como vieram, para ler de novo com outra moldura. */
   source?: { raw: Cell[][]; meta: { encoding: string; delimiter: string } }
 }
@@ -188,13 +193,13 @@ const htmlTables = (html: string): Sheet[] =>
     rows: [...x.rows].map((r) => [...r.cells].flatMap((c) => [c.textContent ?? '', ...Array<string>(Math.min(c.colSpan, 100) - 1).fill('')])),
   }))
 
-export async function readFile(file: File): Promise<{ sheets: Sheet[] } | { table: Table; codes?: number[] }> {
+export async function readFile(file: File): Promise<{ sheets: Sheet[] } | { table: Table }> {
   const bytes = new Uint8Array(await file.arrayBuffer())
   if (/\.(sav|zsav|dta)$/i.test(file.name)) {
     const { readSav, readDta } = await import('./stat.ts')
-    const { codes, ...f } = (/\.dta$/i.test(file.name) ? readDta : readSav)(bytes)
+    const f = (/\.dta$/i.test(file.name) ? readDta : readSav)(bytes)
     if (!f.rows || !f.columns.length) throw new Error('empty')
-    return { table: { ...f, delimiter: '', decimalComma: false, generatedHeader: false, renamed: [] }, codes }
+    return { table: { ...f, delimiter: '', decimalComma: false, generatedHeader: false, renamed: [] } }
   }
   // O nome nem sempre diz o formato: há XLSX chamados de .xls, planilhas antigas chamadas de .xlsx e texto com os dois.
   if (/\.(xls[xm]?|ods)$/i.test(file.name)) {
