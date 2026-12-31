@@ -256,6 +256,8 @@ function Packages() {
   )
 }
 const HELP = '<style>body{font:14px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:#1c2b33;margin:0 2px}h3{font-size:14px;margin:14px 0 4px}pre{background:#eef3f4;padding:8px 10px;border-radius:5px;overflow-x:auto}code,pre{font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace}td{vertical-align:top;padding:2px 10px 2px 0}p{margin:4px 0}</style>'
+/** Sem os programas e as imagens que a página do R traz: aqui eles não são servidos. */
+const still = (html: string) => { const d = new DOMParser().parseFromString(html, 'text/html'); d.querySelectorAll('script, link, img').forEach((e) => e.remove()); return d.body.innerHTML }
 /** A ajuda do R, lida dos pacotes instalados. */
 function Manual({ topic }: { topic: string }) {
   const { t } = useT()
@@ -266,7 +268,7 @@ function Manual({ topic }: { topic: string }) {
   useEffect(() => {
     if (!idle || shown?.from) return
     let off = false
-    void manual(topic).catch(() => ({ from: '', html: '' })).then((x) => { if (!off) setPage({ topic, ...x }) })
+    void manual(topic).catch(() => ({ from: '', html: '' })).then((x) => { if (!off) setPage({ topic, from: x.from, html: still(x.html) }) })
     return () => { off = true }
     // Um pacote novo pode trazer a ajuda que faltava.
   }, [topic, idle, packages.length, shown?.from])

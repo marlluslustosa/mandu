@@ -54,9 +54,12 @@ test('RStudio-like: arquivos da pessoa, endereço do computador e R reiniciado',
   await app.getByLabel('Digite um comando do R').fill('repeat {}')
   await app.getByLabel('Digite um comando do R').press('Enter')
   await app.getByRole('button', { name: 'Parar' }).click()
-  await expect(app.getByRole('log')).toContainText('O R foi reiniciado')
+  await expect(app.getByRole('log')).toContainText('A conta foi parada')
   await expect(app.getByText(ready)).toBeVisible({ timeout: 60_000 })
   await expect(app.getByText('dados.csv').first()).toBeVisible()
+  await expect(app.locator('.st-environment')).toContainText('dados')
+  await app.getByRole('button', { name: 'Reiniciar o R' }).click()
+  await expect(app.getByRole('log')).toContainText('O R foi reiniciado')
 })
 
 test('RStudio-like: dados do projeto e modelo do seminr levado para o desenho', async ({ app }) => {
@@ -93,10 +96,16 @@ test('RStudio-like: completa o código, monta um documento, abre a ajuda e devol
   await expect(editor).toHaveText('lm(massa)')
   // Documento
   await app.getByRole('button', { name: /Novo documento/ }).first().click()
+  await editor.click()
+  await app.keyboard.press('Control+End')
+  await app.keyboard.insertText('\n```{r}\n')
+  await app.keyboard.type('6 * 7', { delay: 20 })
+  await app.keyboard.insertText('\n```\n')
   await app.getByRole('button', { name: 'Montar documento' }).click()
   const page = app.frameLocator('iframe[title="Documento montado"]')
   await expect(page.locator('body')).toContainText('A tabela tem 9 linhas')
   await expect(page.locator('img')).toHaveCount(1)
+  await expect(page.locator('body')).toContainText('[1] 42')
   const [file] = await Promise.all([app.waitForEvent('download'), app.getByRole('button', { name: 'Baixar em Word' }).click()])
   expect(file.suggestedFilename()).toBe('documento1.docx')
   // Ajuda, com as ligações de dentro dela

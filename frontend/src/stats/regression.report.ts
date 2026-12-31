@@ -45,9 +45,10 @@ export function regressionSection(r: Regression, t: T): Section {
         ? [{ ...coef(x.b), strong: !!x.variable && sig(x) }, { v: x.beta ?? null }, coef(read(x).se), { v: read(x).p, p: true }, coef(read(x).low), coef(read(x).high), ...boot(x)]
         : [{ ...exp(x.b), strong: !!x.variable && sig(x) }, exp(x.low), exp(x.high), { v: x.p, p: true }, { v: x.b }, { v: x.se }, ...boot(x, Math.exp)]).concat(main && pooled ? [{ v: percent(x.lost ?? 0, t) }] : []),
     })),
-    note: linear
+    note: (linear
       ? t(`Coeficiente: quanto ${r.outcome} muda quando a variável sobe uma unidade, com as outras paradas. Padronizado: serve para comparar a força entre variáveis.${uneven ? ' Erros-padrão robustos (HC3).' : ''} Em negrito, valor-p abaixo de 0,05.`, `Coefficient: how much ${r.outcome} changes when the variable goes up one unit, with the others still. Standardized: used to compare strength between variables.${uneven ? ' Robust standard errors (HC3).' : ''} In bold, p-value below 0.05.`)
-      : t(`Acima de 1, a variável aumenta ${r.family === 'poisson' || r.family === 'negbin' ? 'a contagem' : r.family === 'ordinal' ? 'a chance de respostas mais altas' : 'a chance'}; abaixo de 1, diminui. Um valor de 1,20 quer dizer 20% a mais por unidade. Em negrito, valor-p abaixo de 0,05.`, `Above 1, the variable increases ${r.family === 'poisson' || r.family === 'negbin' ? 'the count' : r.family === 'ordinal' ? 'the odds of higher answers' : 'the odds'}; below 1, it decreases. A value of 1.20 means 20% more per unit. In bold, p-value below 0.05.`) + small(e.terms),
+      : t(`Acima de 1, a variável aumenta ${r.family === 'poisson' || r.family === 'negbin' ? 'a contagem' : r.family === 'ordinal' ? 'a chance de respostas mais altas' : 'a chance'}; abaixo de 1, diminui. Um valor de 1,20 quer dizer 20% a mais por unidade. Em negrito, valor-p abaixo de 0,05.`, `Above 1, the variable increases ${r.family === 'poisson' || r.family === 'negbin' ? 'the count' : r.family === 'ordinal' ? 'the odds of higher answers' : 'the odds'}; below 1, it decreases. A value of 1.20 means 20% more per unit. In bold, p-value below 0.05.`) + small(e.terms))
+      + (main && pooled ? t(' Informação perdida: quanto da precisão se foi com as respostas em branco.', ' Information lost: how much of the precision was lost with the blank answers.') : ''),
   }))
   const effects = pooled ? effectsOf(pooled.equations, true) : effectsOf(r.equations, true)
   const g = r.fit

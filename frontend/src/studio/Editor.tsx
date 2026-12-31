@@ -27,7 +27,7 @@ const colors = HighlightStyle.define([
 const mixed: StreamParser<{ r: unknown; end: string; head: boolean }> = {
   name: 'rmarkdown',
   startState: () => ({ r: null, end: '', head: false }),
-  copyState: (s) => ({ ...s, r: s.r ? structuredClone(s.r) : null }),
+  copyState: (s) => ({ ...s, r: s.r ? { ...s.r } : null }),
   token(stream, s) {
     if (stream.sol()) {
       const l = stream.string.trim()

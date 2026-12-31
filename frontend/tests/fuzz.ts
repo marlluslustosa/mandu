@@ -98,7 +98,11 @@ export function drawOptions(id: DataAnalysisId, data: Dataset, d: Dice): DataOpt
     for (const n of roles[role.key]) left.delete(n)
   }
   const o: DataOptions = { ...def.defaults, roles }
-  for (const c of def.choices ?? []) if (d.yes(0.7)) o[c.key] = d.one(c.options).value
+  for (const c of def.choices ?? []) {
+    // Algumas escolhas saem das respostas da coluna escolhida, e podem não ter nenhuma.
+    const values = c.list?.(o, data) ?? c.options
+    if (values.length && d.yes(0.7)) o[c.key] = d.one(values).value
+  }
   for (const f of def.fields) {
     if (f.key === 'seed') { o.seed = d.int(1, 2e9); continue }
     if (f.key === 'samples') { o.samples = d.one([f.min, Math.min(f.max, Math.max(f.min, 60)), Math.min(f.max, Math.max(f.min, 101))]); continue }
