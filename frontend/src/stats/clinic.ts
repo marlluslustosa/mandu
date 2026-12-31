@@ -1,6 +1,7 @@
 import { chiSquareUpper, normalCdf } from '../core/distributions.ts'
 import { inverse } from '../core/linalg.ts'
 import { ModelError } from '../core/model.ts'
+import { fineGray, gray, incidence, proportional, type Share } from './competing.ts'
 import { ranks } from './ranks.ts'
 import { complete, shownAs, type Asked, type DataCompute, type DataOptions } from './types.ts'
 
@@ -69,17 +70,34 @@ function covary(a: number[], b: number[]): number {
 }
 
 // ------------------------------------------------------------------ tempo até um acontecimento
-export interface Curve { name: string; n: number; events: number; median: number | null; low: number | null; high: number | null; steps: { time: number; risk: number; events: number; s: number; low: number; high: number }[] }
+export interface Curve { name: string; n: number; events: number; median: number | null; low: number | null; high: number | null; /** Área sob a curva, até o último tempo observado. */ mean?: { value: number; low: number; high: number; until: number | null }; steps: { time: number; risk: number; events: number; s: number; low: number; high: number }[] }
 /** Qual das duas respostas é o caso procurado: a última em ordem, ou a primeira. */
 export interface TwoOptions extends DataOptions { target: 'last' | 'first' }
 /** Como a regressão de Cox trata os empates no tempo. Ausente em projetos antigos: Efron. */
-export interface SurvivalOptions extends TwoOptions { ties?: 'efron' | 'breslow' }
+export interface SurvivalOptions extends TwoOptions {
+  ties?: 'efron' | 'breslow'
+  /** Com três respostas ou mais: a que é o acontecimento, e a de quem ainda não chegou a nada (`-` quando não há). Vazias, valem as mais prováveis. */
+  level?: string
+  none?: string
+}
+const WAITING = /^(0|n[ãa]o|no|nenhum[a]?|none)$|cursando|matriculad|em andamento|em curso|ativ[oa]|em observa|ainda|censur|cens(or)?|vivo|viva|alive|active|enrolled|ongoing|still|sem evento|no event/i
+/** Que resposta é o acontecimento, qual é a de quem ainda está em observação e quais o impedem. */
+export function endings(levels: string[], o: { level?: string; none?: string }): { event: string; none: string | null; others: string[] } {
+  const guess = levels.find((l) => l !== o.level && WAITING.test(l.trim())) ?? levels.find((l) => l !== o.level)!
+  const none = o.none === '-' ? null : o.none && o.none !== o.level && levels.includes(o.none) ? o.none : guess
+  const event = o.level && levels.includes(o.level) ? o.level : levels.find((l) => l !== none)!
+  return { event, none, others: levels.filter((l) => l !== event && l !== none) }
+}
 export interface Hazard { name: string; level?: string; reference?: string; b: number; se: number; ratio: number; low: number; high: number; p: number; /** Do menor ao maior valor da variável, quando ela é um número. */ span?: number }
 export interface Survival {
   time: string; event: string; eventLevel: string; group?: string; n: number; excluded: number; events: number
   curves: Curve[]
+  /** Outros acontecimentos que impedem este. */
+  competing?: { others: { name: string; n: number }[]; none: string | null; curves: { name: string; n: number; events: number; steps: Share[] }[]; gray?: { stat: number; df: number; p: number }; model?: { terms: Hazard[]; stat: number; df: number; p: number } }
   logrank?: { stat: number; df: number; p: number }
-  cox?: { terms: Hazard[]; stat: number; df: number; p: number; concordance: number; /** Só nos cálculos feitos depois que a escolha passou a existir. */ ties?: 'efron' | 'breslow'; /** −2 log da verossimilhança. */ deviance?: number }
+  /** Os mesmos grupos, com mais peso para os primeiros tempos, como no SPSS. */
+  early?: { name: 'breslow' | 'tarone'; stat: number; df: number; p: number }[]
+  cox?: { terms: Hazard[]; stat: number; df: number; p: number; concordance: number; /** A razão de risco muda com o tempo? */ steady?: { each: { name: string; stat: number; df: number; p: number }[]; all: { stat: number; df: number; p: number } }; /** Só nos cálculos feitos depois que a escolha passou a existir. */ ties?: 'efron' | 'breslow'; /** −2 log da verossimilhança. */ deviance?: number }
 }
 function kaplan(name: string, t: number[], d: number[]): Curve {
   const steps: Curve['steps'] = []
@@ -99,7 +117,15 @@ function kaplan(name: string, t: number[], d: number[]): Curve {
     // Quando a curva para bem em 50%, vale o meio do patamar.
     return Math.abs(f(steps[i]) - 0.5) < 1e-12 && steps[i + 1] ? (steps[i].time + (steps.slice(i + 1).find((x) => x.events)?.time ?? steps[i].time)) / 2 : steps[i].time
   }
-  return { name, n: t.length, events: d.reduce((a, b) => a + b, 0), median: cross((x) => x.s), low: cross((x) => x.low), high: cross((x) => x.high), steps: steps.map((x) => ({ ...x, low: x.low || 0, high: x.high || 0 })) }
+  let [area, spread] = [0, 0]
+  for (let i = steps.length - 1; i >= 0; i--) {
+    const x = steps[i]
+    if (x.events && x.risk > x.events) spread += (area * area * x.events) / (x.risk * (x.risk - x.events))
+    area += (i ? steps[i - 1].s : 1) * (x.time - (i ? steps[i - 1].time : 0))
+  }
+  const e = Z * Math.sqrt(spread)
+  const mean = { value: area, low: area - e, high: area + e, until: steps.at(-1)!.s > 0 ? steps.at(-1)!.time : null }
+  return { name, n: t.length, events: d.reduce((a, b) => a + b, 0), mean, median: cross((x) => x.s), low: cross((x) => x.low), high: cross((x) => x.high), steps: steps.map((x) => ({ ...x, low: x.low || 0, high: x.high || 0 })) }
 }
 /** Regressão de Cox. Nos empates, Efron desconta aos poucos quem passou pelo acontecimento; Breslow, o método do SPSS, não desconta. */
 export function cox(X: number[][], t: number[], d: number[], ties: 'efron' | 'breslow' = 'efron'): { b: number[]; V: Float64Array; logLik: number; none: number } | null {
@@ -167,13 +193,17 @@ export const survival = {
     const rows = complete(data).filter((r) => data[ti][r]! >= 0)
     if (rows.length < 5) throw new ModelError('tooFewRows', '')
     const seen = [...new Set(rows.map((r) => data[ev][r]!))].sort((a, b) => a - b)
-    if (seen.length !== 2) throw new ModelError('levels', o.variables[ev].name)
+    if (seen.length < 2 || seen.length > 12) throw new ModelError('levels', o.variables[ev].name)
+    const ends = seen.length > 2 ? endings(seen.map((v) => shownAs(o.variables[ev], v)), o) : null
     if (o.target === 'first') seen.reverse()
     const t = rows.map((r) => data[ti][r]!)
-    const d = rows.map((r) => (data[ev][r] === seen[1] ? 1 : 0))
     const label = (i: number, v: number) => shownAs(o.variables[i], v)
+    const eventLevel = ends?.event ?? label(ev, seen[1])
+    const end = rows.map((r) => { const l = label(ev, data[ev][r]!); return l === eventLevel ? 1 : ends?.others.includes(l) ? 2 : 0 })
+    const d = end.map((v) => (v === 1 ? 1 : 0))
+    if (!d.some((v) => v)) throw new ModelError('levels', o.variables[ev].name)
     const levels = (i: number) => [...new Set(rows.map((r) => data[i][r]!))].sort((a, b) => a - b)
-    const out: Survival = { time: o.variables[ti].name, event: o.variables[ev].name, eventLevel: label(ev, seen[1]), n: rows.length, excluded: data[0].length - rows.length, events: d.reduce<number>((a, b) => a + b, 0), curves: [] }
+    const out: Survival = { time: o.variables[ti].name, event: o.variables[ev].name, eventLevel, n: rows.length, excluded: data[0].length - rows.length, events: d.reduce<number>((a, b) => a + b, 0), curves: [] }
     const columns: { name: string; level?: string; reference?: string; x: number[] }[] = []
     if (gr === undefined) out.curves = [kaplan('', t, d)]
     else {
@@ -186,13 +216,21 @@ export const survival = {
       const k = own.length
       const [O, E] = [new Float64Array(k), new Float64Array(k)]
       const V = new Float64Array((k - 1) ** 2)
+      // Breslow e Tarone-Ware: o mesmo teste, com peso pelo número de pessoas em cada tempo.
+      const early = ([['breslow', (n: number) => n], ['tarone', Math.sqrt]] as const).map(([name, weight]) => ({ name, weight, U: new Float64Array(k - 1), V: new Float64Array((k - 1) ** 2) }))
       for (const time of [...new Set(t.filter((_, i) => d[i]))]) {
         const N = own.map((_, j) => t.filter((x, i) => x >= time && code[i] === j).length)
         const D = own.map((_, j) => t.filter((x, i) => x === time && d[i] && code[i] === j).length)
         const [nn, dd] = [N.reduce((a, b) => a + b, 0), D.reduce((a, b) => a + b, 0)]
         for (let a = 0; a < k; a++) {
           O[a] += D[a]; E[a] += (dd * N[a]) / nn
-          if (a < k - 1 && nn > 1) for (let b = 0; b < k - 1; b++) V[a * (k - 1) + b] += ((dd * (nn - dd)) / (nn - 1)) * (N[a] / nn) * ((a === b ? 1 : 0) - N[b] / nn)
+          if (a === k - 1) continue
+          for (const x of early) x.U[a] += x.weight(nn) * (D[a] - (dd * N[a]) / nn)
+          if (nn > 1) for (let b = 0; b < k - 1; b++) {
+            const v = ((dd * (nn - dd)) / (nn - 1)) * (N[a] / nn) * ((a === b ? 1 : 0) - N[b] / nn)
+            V[a * (k - 1) + b] += v
+            for (const x of early) x.V[a * (k - 1) + b] += x.weight(nn) ** 2 * v
+          }
         }
       }
       const W = inverse(V, k - 1)
@@ -200,8 +238,25 @@ export const survival = {
         let stat = 0
         for (let a = 0; a < k - 1; a++) for (let b = 0; b < k - 1; b++) stat += (O[a] - E[a]) * W[a * (k - 1) + b] * (O[b] - E[b])
         out.logrank = { stat, df: k - 1, p: chiSquareUpper(stat, k - 1) }
+        out.early = early.flatMap((x) => {
+          const M = inverse(x.V, k - 1)
+          if (!M) return []
+          const own = x.U.reduce((sum, u, a) => sum + x.U.reduce((z, v, b) => z + u * M[a * (k - 1) + b] * v, 0), 0)
+          return [{ name: x.name, stat: own, df: k - 1, p: chiSquareUpper(own, k - 1) }]
+        })
       }
       own.slice(1).forEach((v, j) => columns.push({ name: o.variables[gr].name, level: label(gr, v), reference: label(gr, own[0]), x: code.map((c) => (c === j + 1 ? 1 : 0)) }))
+    }
+    if (ends) {
+      const own: (number | null)[] = gr === undefined ? [null] : levels(gr)
+      const parts = own.map((v) => rows.flatMap((r, i) => (v === null || data[gr][r] === v ? [i] : [])))
+      const g = rows.map((r) => (gr === undefined ? 0 : own.indexOf(data[gr][r]!)))
+      const test = own.length > 1 ? gray(t, end, g, own.length) : null
+      out.competing = {
+        others: ends.others.map((name) => ({ name, n: rows.filter((r) => label(ev, data[ev][r]!) === name).length })), none: ends.none,
+        curves: parts.map((at, j) => ({ name: own[j] === null ? '' : label(gr, own[j]), n: at.length, events: at.filter((i) => d[i]).length, steps: incidence(at.map((i) => t[i]), at.map((i) => end[i])) })),
+        ...(test ? { gray: test } : {}),
+      }
     }
     for (const c of cov) {
       const own = levels(c)
@@ -218,10 +273,21 @@ export const survival = {
       const line = X.map((x) => x.reduce((s, v, j) => s + v * m.b[j], 0))
       let [good, pairs] = [0, 0]
       for (let i = 0; i < t.length; i++) if (d[i]) for (let j = 0; j < t.length; j++) if (t[j] > t[i] || (t[j] === t[i] && !d[j])) { pairs++; good += line[i] > line[j] + 1e-12 ? 1 : Math.abs(line[i] - line[j]) <= 1e-12 ? 0.5 : 0 }
+      const list = (m: { b: number[]; V: Float64Array }) => columns.map((c, j) => { const [b, se] = [m.b[j], Math.sqrt(m.V[j * q + j])]; return { name: c.name, ...(c.level ? { level: c.level, reference: c.reference } : { span: Math.max(...c.x) - Math.min(...c.x) }), b, se, ratio: Math.exp(b), low: Math.exp(b - Z * se), high: Math.exp(b + Z * se), p: 2 * normalCdf(-Math.abs(b / se)) } })
+      const names = [...new Set(columns.map((c) => c.name))]
+      const steady = proportional(X, t, d, m.b, ties, columns.map((c) => names.indexOf(c.name)))
       const stat = 2 * (m.logLik - m.none)
       out.cox = {
-        terms: columns.map((c, j) => { const [b, se] = [m.b[j], Math.sqrt(m.V[j * q + j])]; return { name: c.name, ...(c.level ? { level: c.level, reference: c.reference } : { span: Math.max(...c.x) - Math.min(...c.x) }), b, se, ratio: Math.exp(b), low: Math.exp(b - Z * se), high: Math.exp(b + Z * se), p: 2 * normalCdf(-Math.abs(b / se)) } }),
+        terms: list(m),
         stat, df: q, p: chiSquareUpper(stat, q), concordance: good / pairs, ties, deviance: -2 * m.logLik,
+        ...(steady ? { steady: { each: steady.each.map((x, i) => ({ name: names[i], ...x })), all: steady.all } } : {}),
+      }
+      const f = out.competing && fineGray(X, t, end)
+      if (f) {
+        // Teste de Wald do modelo inteiro: a verossimilhança com pesos não segue o qui-quadrado.
+        const W = inverse(f.V, q)
+        const own = W ? f.b.reduce((sum, u, a) => sum + f.b.reduce((z, v, c) => z + u * W[a * q + c] * v, 0), 0) : NaN
+        out.competing!.model = { terms: list(f), stat: own, df: q, p: chiSquareUpper(own, q) }
       }
     }
     return out

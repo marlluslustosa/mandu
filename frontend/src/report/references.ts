@@ -443,6 +443,21 @@ const list = {
     full: 'COX, D. R. Regression models and life-tables. **Journal of the Royal Statistical Society: Series B**, v. 34, n. 2, p. 187-202, 1972. DOI: 10.1111/j.2517-6161.1972.tb00899.x.',
     link: 'https://doi.org/10.1111/j.2517-6161.1972.tb00899.x',
   },
+  gray1988: {
+    names: ['Gray'], year: 1988,
+    full: 'GRAY, Robert J. A class of K-sample tests for comparing the cumulative incidence of a competing risk. **The Annals of Statistics**, v. 16, n. 3, p. 1141-1154, 1988. DOI: 10.1214/aos/1176350951.',
+    link: 'https://doi.org/10.1214/aos/1176350951',
+  },
+  fine1999: {
+    names: ['Fine', 'Gray'], year: 1999,
+    full: 'FINE, Jason P.; GRAY, Robert J. A proportional hazards model for the subdistribution of a competing risk. **Journal of the American Statistical Association**, v. 94, n. 446, p. 496-509, 1999. DOI: 10.1080/01621459.1999.10474144.',
+    link: 'https://doi.org/10.1080/01621459.1999.10474144',
+  },
+  grambsch1994: {
+    names: ['Grambsch', 'Therneau'], year: 1994,
+    full: 'GRAMBSCH, Patricia M.; THERNEAU, Terry M. Proportional hazards tests and diagnostics based on weighted residuals. **Biometrika**, v. 81, n. 3, p. 515-526, 1994. DOI: 10.1093/biomet/81.3.515.',
+    link: 'https://doi.org/10.1093/biomet/81.3.515',
+  },
   fisher1936: {
     names: ['Fisher'], year: 1936,
     full: 'FISHER, R. A. The use of multiple measurements in taxonomic problems. **Annals of Eugenics**, v. 7, n. 2, p. 179-188, 1936. DOI: 10.1111/j.1469-1809.1936.tb02137.x.',

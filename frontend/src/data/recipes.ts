@@ -290,6 +290,7 @@ export const recipes: Record<Key, Recipe[]> = {
   'data:survival': [
     r('release', 'A ajuda financeira adia a volta à prisão?', 'Does financial aid delay the return to prison?', { time: ['week'], event: ['arrest'], group: ['fin'], covariates: ['age', 'prio'] }),
     r('lung', 'Homens e mulheres sobrevivem o mesmo tempo?', 'Do men and women survive for the same time?', { time: ['time'], event: ['status'], group: ['sex'], covariates: ['age', 'ecog'] }),
+    r('plasma', 'Quantos chegam a ter câncer, se muitos morrem antes?', 'How many come to have cancer, if many die before?', { time: ['months'], event: ['outcome'], group: ['sex'], covariates: ['age', 'mspike'] }, { options: { level: 'cancer', none: 'alive' } }),
   ],
   'data:items': [
     r('verbal', 'Que situações de raiva mais dizem sobre a pessoa?', 'Which anger situations tell the most about the person?', { items: ['S1WantCurse', 'S1WantScold', 'S1WantShout', 'S2WantCurse', 'S2WantScold', 'S2WantShout', 'S3WantCurse', 'S3WantScold', 'S3WantShout', 'S4WantCurse', 'S4WantScold', 'S4WantShout'] }),

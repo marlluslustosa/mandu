@@ -472,6 +472,14 @@ export const statsCards = {
     fazer: ['Tenha duas colunas: o tempo e se aconteceu (1) ou não (0). Abra Calcular, Outras análises, só com os dados…, “Quanto tempo leva até acontecer?”.', 'Have two columns: the time and whether it happened (1) or not (0). Open Calculate, Other analyses, data only…, “How long does it take to happen?”.'],
     by: ['kaplan1958'], limit: [['kaplan1958']], near: ['cox'],
   }),
+  competitivos: card({
+    name: ['Riscos competitivos (Fine-Gray)', 'Competing risks (Fine-Gray)'], run: 'data:survival', words: [['riscos competitivos', 'risco competitivo', 'riscos concorrentes', 'fine gray', 'fine e gray', 'teste de gray', 'incidencia acumulada', 'mais de um desfecho'], ['competing risks', 'competing risk', 'fine gray', 'fine and gray', 'gray test', 'cumulative incidence', 'more than one outcome']],
+    oque: ['Há riscos competitivos quando um desfecho impede o outro: quem se formou não pode mais evadir. A incidência acumulada mostra a parte das pessoas que chega ao acontecimento, já descontando quem foi impedido.', 'There are competing risks when one outcome prevents the other: those who graduated can no longer drop out. The cumulative incidence shows the share of people who reach the event, already discounting those who were prevented.'],
+    corte: ['Entre grupos, valor-p do teste de Gray abaixo de 0,05: a parte que chega lá é diferente. Na regressão de Fine e Gray, o ponto neutro é 1.', 'Between groups, Gray’s test p value below 0.05: the share that gets there is different. In the Fine and Gray regression, the neutral point is 1.'],
+    ler: ['A curva começa em 0% e sobe a cada acontecimento; onde ela termina está a parte que chegou lá. Tratar quem se formou como quem ainda pode evadir faria a evasão parecer maior.', 'The curve starts at 0% and goes up with each event; where it ends is the share that got there. Treating those who graduated as people who can still drop out would make dropout look larger.'],
+    fazer: ['Tenha uma coluna com três respostas ou mais, como evadiu, formou-se e ainda cursa. Abra Calcular, Outras análises, só com os dados…, “Quanto tempo leva até acontecer?” e diga qual desfecho interessa.', 'Have a column with three or more answers, such as dropped out, graduated and still enrolled. Open Calculate, Other analyses, data only…, “How long does it take to happen?” and tell which outcome matters.'],
+    by: ['gray1988', 'fine1999'], limit: [['gray1988']], near: ['sobrevivencia', 'cox'],
+  }),
   cox: card({
     name: ['Regressão de Cox', 'Cox regression'], run: 'data:survival', words: [['cox', 'regressao de cox', 'hazard ratio', 'hazard', 'razao de risco', 'riscos proporcionais'], ['cox', 'cox regression', 'hazard ratio', 'hazard', 'proportional hazards']],
     oque: ['A regressão de Cox mostra o que acelera ou atrasa um acontecimento, descontadas as outras variáveis.', 'Cox regression shows what speeds up or delays an event, discounting the other variables.'],

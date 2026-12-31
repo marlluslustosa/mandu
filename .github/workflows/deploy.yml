@@ -27,7 +27,7 @@ jobs:
         use-public-rspm: true
 
     - name: Install R packages
-      run: Rscript -e 'install.packages(c("lmtest", "sandwich")); library(lmtest); library(sandwich)'
+      run: Rscript -e 'install.packages(c("lmtest", "sandwich", "cmprsk")); library(lmtest); library(sandwich)'
 
     - name: Install dependencies
       working-directory: ./frontend

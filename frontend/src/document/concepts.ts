@@ -286,6 +286,15 @@ export const concepts = {
   survival: [
     'O estimador de [kaplan1958] fornece a probabilidade de não ocorrência do evento até cada instante e incorpora as observações censuradas, isto é, os casos em que o evento não havia ocorrido até o fim do acompanhamento.',
     'The estimator of [kaplan1958] provides the probability that the event has not occurred up to each time and incorporates censored observations, that is, cases in which the event had not occurred by the end of follow-up.'],
+  competing: [
+    'Na presença de riscos competitivos, eventos que impedem a ocorrência do evento de interesse, o complemento da curva de Kaplan-Meier superestima a proporção de casos que chegam ao evento. Por isso, estimou-se a incidência acumulada, comparada entre grupos pelo teste de [gray1988].',
+    'In the presence of competing risks, events that prevent the event of interest from occurring, the complement of the Kaplan-Meier curve overestimates the proportion of cases that reach the event. The cumulative incidence was therefore estimated and compared between groups by the test of [gray1988].'],
+  subhazard: [
+    'O modelo de [fine1999] associa as covariáveis à incidência acumulada do evento, mantendo no conjunto em risco, com peso decrescente, os casos que passaram por um evento competitivo.',
+    'The model of [fine1999] relates the covariates to the cumulative incidence of the event, keeping in the risk set, with decreasing weight, the cases that went through a competing event.'],
+  steady: [
+    'O pressuposto de riscos proporcionais foi avaliado pelo teste de [grambsch1994].',
+    'The proportional hazards assumption was evaluated by the test of [grambsch1994].'],
   hazard: [
     'O modelo de riscos proporcionais de [cox1972] estima a associação entre as covariáveis e o risco instantâneo do evento, sem especificar a forma do risco de base. A razão de riscos (HR) é suposta constante ao longo do tempo.',
     'The proportional hazards model of [cox1972] estimates the association between the covariates and the instantaneous risk of the event without specifying the form of the baseline hazard. The hazard ratio (HR) is assumed to be constant over time.'],

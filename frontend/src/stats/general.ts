@@ -6,7 +6,8 @@ import { itemsScript, itemsSection, typesScript, typesSection } from './latent.r
 import { causalScript, causalSection, didScript, didSection } from './causal.report.ts'
 import { rocScript, rocSection, survivalScript, survivalSection } from './clinic.report.ts'
 import { num } from './text.ts'
-import { answersOf, levelsOf, valuesOf } from './columns.ts'
+import { answersOf, levelsOf, shownLevels, valuesOf } from './columns.ts'
+import { endings, type SurvivalOptions } from './clinic.ts'
 import { compareScript, compareSections, repeatedScript, repeatedSection } from './compare.report.ts'
 import type { DataAnalysisId, DataOptionsOf, DataResultOf } from './compute.ts'
 import { canonicalScript, canonicalSection, discriminantScript, discriminantSection } from './discriminant.report.ts'
@@ -60,6 +61,9 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
     if (l.length !== 2) return { text: t(`${name} tem ${l.length} respostas diferentes, e aqui precisa ter duas. Junte as categorias em Preparar os dados.`, `${name} has ${l.length} different answers, and here it needs two. Merge the categories in Prepare the data.`), blocked: true }
     return { text: t(`Será procurado “${naming(d, name)(o.target === 'first' ? l[0] : l[1])}” em ${name}.`, `“${naming(d, name)(o.target === 'first' ? l[0] : l[1])}” in ${name} will be looked for.`) }
   }
+  /** As respostas da coluna do acontecimento, quando são três ou mais. */
+  const ends = (o: DataOptions, d: Dataset) => { const c = d.columns.find((x) => x.name === o.roles.event?.[0]); const l = c ? shownLevels(d, c) : []; return l.length > 2 && l.length <= 12 ? l : null }
+  const picked = (o: DataOptions, d: Dataset) => endings(ends(o, d)!, o as SurvivalOptions)
   const joined: Choice = {
     key: 'target', label: t('Qual das duas respostas é a de quem participou', 'Which of the two answers is that of those who participated'),
     options: [{ value: 'last', label: t('A última, em ordem (1 em 0 e 1; “sim” em “não” e “sim”)', 'The last one, in order (1 in 0 and 1; “yes” in “no” and “yes”)') }, { value: 'first', label: t('A primeira, em ordem', 'The first one, in order') }],
@@ -659,19 +663,29 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
       lead: t('Exemplo: meses até o cliente cancelar. Conta também quem ainda não cancelou. É a análise de sobrevivência.', 'Example: months until the customer cancels. Also counts those who have not cancelled yet. It is survival analysis.'),
       roles: [
         { key: 'time', label: t('Tempo observado', 'Observed time'), hint: t('Quanto tempo cada pessoa foi acompanhada.', 'How long each person was followed.'), kind: 'number', min: 1, max: 1 },
-        { key: 'event', label: t('Aconteceu? (duas respostas)', 'Did it happen? (two answers)'), hint: '', kind: 'category', min: 1, max: 1 },
+        { key: 'event', label: t('Como terminou para cada pessoa', 'How it ended for each person'), hint: t('Exemplo: cancelou ou não. Também pode ter mais respostas, como evadiu, formou-se e ainda cursa.', 'Example: canceled or not. It can also have more answers, such as dropped out, graduated and still enrolled.'), kind: 'category', min: 1, max: 1 },
         { key: 'group', label: t('Comparar grupos', 'Compare groups'), hint: t('Deixe em branco se não houver.', 'Leave blank if there is none.'), kind: 'category', min: 0, max: 1 },
         { key: 'covariates', label: t('O que mais pode apressar ou atrasar', 'What else may speed it up or delay it'), hint: t('Entram na regressão de Cox.', 'They enter the Cox regression.'), kind: 'any', min: 0, max: 20, more: true },
       ],
       defaults: { roles: {}, target: 'last', ties: 'efron' }, fields: [], categories: ['covariates'],
-      choices: [target, {
+      choices: [{
+        key: 'level', label: t('O acontecimento que interessa', 'The event of interest'), options: [], when: (o, d) => !!ends(o, d),
+        list: (o, d) => (ends(o, d) ?? []).map((value) => ({ value, label: value })), value: (o, d) => picked(o, d).event,
+      }, {
+        key: 'none', label: t('Quem ainda não chegou a nada', 'Those who have not reached anything yet'), options: [], when: (o, d) => !!ends(o, d),
+        hint: t('A resposta de quem só parou de ser acompanhado. As outras contam como algo que impede o acontecimento.', 'The answer of those who simply stopped being followed. The others count as something that prevents the event.'),
+        list: (o, d) => [...(ends(o, d) ?? []).filter((v) => v !== picked(o, d).event).map((value) => ({ value, label: value })), { value: '-', label: t('Ninguém: todos chegaram a algum desfecho', 'Nobody: everyone reached some outcome') }], value: (o, d) => picked(o, d).none ?? '-',
+      }, { ...target, hidden: (o, d) => !!ends(o, d) }, {
         key: 'ties', label: t('Empates no tempo, na regressão de Cox', 'Ties in time, in the Cox regression'), hint: t('Quando várias pessoas passam pelo acontecimento no mesmo tempo.', 'When several people go through the event at the same time.'),
         options: [{ value: 'efron', label: t('Efron, mais preciso (recomendado)', 'Efron, more precise (recommended)') }, { value: 'breslow', label: t('Breslow, igual ao SPSS', 'Breslow, same as SPSS') }],
       }],
       plan(o, d) {
         const time = d.columns.find((c) => c.name === o.roles.time?.[0])
         if (time && valuesOf(d, time).some((v) => typeof v === 'number' && v < 0)) return { text: t('Há tempos negativos nesta coluna. Corrija-os antes.', 'There are negative times in this column. Correct them first.'), blocked: true }
-        return two(o, d, o.roles.event?.[0])
+        if (!ends(o, d)) return two(o, d, o.roles.event?.[0])
+        const e = picked(o, d)
+        const quote = (v: string) => `“${v}”`
+        return { text: t(`Será medido o tempo até ${quote(e.event)}. ${e.none ? `Quem está em ${quote(e.none)} conta até onde foi acompanhado. ` : ''}Quem chega a ${e.others.map(quote).join(' ou ')} não pode mais chegar a ${quote(e.event)}, e a conta leva isso em consideração.`, `The time until ${quote(e.event)} will be measured. ${e.none ? `Those in ${quote(e.none)} count for as long as they were followed. ` : ''}Those who reach ${e.others.map(quote).join(' or ')} can no longer reach ${quote(e.event)}, and the calculation takes this into account.`) }
       },
       title: (o) => t(`Tempo até acontecer: ${o.roles.event?.[0] ?? ''}`, `Time until it happens: ${o.roles.event?.[0] ?? ''}`),
       sections: (r) => [survivalSection(r, t)], script: (r, _o, all) => survivalScript(r, t, all),

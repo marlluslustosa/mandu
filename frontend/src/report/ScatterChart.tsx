@@ -77,24 +77,39 @@ export function Scatter({ plot, lang }: { plot: ScatterPlot; lang: Lang }) {
       {plot.cross && plot.zone ? <text x={W - M.right - 6} y={H - M.bottom - 8} textAnchor="end" fontSize="11" fill="#9a5b13">{plot.zone}</text> : null}
       {plot.points.map((q, i) => <circle key={i} cx={px(q.x)} cy={py(q.y)} r={many ? 2.6 : 5} fill={reflective.stroke} fillOpacity={many ? 0.45 : 1}>{q.name ? <title>{`${q.name}: ${formatNumber(q.x, lang, 3)}; ${formatNumber(q.y, lang, 1)}`}</title> : null}</circle>)}
       {plot.lines?.map((l, i) => <polyline key={i} points={l.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="none" stroke={styleOf(plot, i).color} strokeWidth="2" strokeDasharray={styleOf(plot, i).dash} />)}
+      {plot.lines?.flatMap((l, i) => (l.marks ?? []).map(([x, y], k) => <line key={`${i} ${k}`} x1={px(x)} x2={px(x)} y1={py(y) - 4} y2={py(y) + 4} stroke={styleOf(plot, i).color} strokeWidth="1.2" />))}
       {labels.map(({ q, at }, i) => (Math.abs(at.d) > 15 ? <line key={i} x1={px(q.x)} y1={py(q.y) + Math.sign(at.d) * 6} x2={at.x} y2={at.y - Math.sign(at.d) * 7} stroke={muted} strokeWidth="0.8" /> : null))}
       {labels.map(({ q, at }, i) => <text key={i} x={at.x} y={at.y + 4} textAnchor={at.anchor} fontSize="11.5" fill={ink} stroke="#fff" strokeWidth="3" paintOrder="stroke">{tag(q)}</text>)}
+      {plot.under ? (
+        <g>
+          <text x={6} y={H + 14} fontSize="11" fill={ink}>{plot.under.title}</text>
+          {plot.under.rows.map((r, i) => (
+            <g key={r.name} transform={`translate(0 ${H + 14 + (r.name ? 34 * i + 18 : ROW)})`}>
+              {r.name ? <><line x1={6} x2={28} y1={-4} y2={-4} stroke={styleOf(plot, i).color} strokeWidth="2" strokeDasharray={styleOf(plot, i).dash} /><text x={34} fontSize="11" fill={muted}>{brief(r.name, 60)}</text></> : null}
+              {r.values.map((v, k) => <text key={k} x={px(tx[k])} y={r.name ? ROW : 0} textAnchor="middle" fontSize="11" fill={ink}>{formatNumber(v, lang, 0)}</text>)}
+            </g>
+          ))}
+        </g>
+      ) : null}
     </>
   )
 }
+/** Altura do desenho, com os números que vão por baixo. */
+const ROW = 15
+const tall = (plot: ScatterPlot) => H + (plot.under ? (plot.under.rows[0]?.name ? 34 * plot.under.rows.length + 10 : 38) : 0)
 
 export function ScatterChart({ plot }: { plot: ScatterPlot }) {
   const { lang } = useT()
   return (
     <ChartFrame
-      title={plot.title} size={[W, H]} picture={() => scatterSvg(plot, lang)}
+      title={plot.title} size={[W, tall(plot)]} picture={() => scatterSvg(plot, lang)}
       legend={plot.lines ? (
         <div className="legend">
           {plot.lines.map((l, i) => l.name && <span key={l.name}><svg width="26" height="8" aria-hidden="true"><line x1="1" x2="25" y1="4" y2="4" stroke={styleOf(plot, i).color} strokeWidth="2" strokeDasharray={styleOf(plot, i).dash} /></svg>{l.name}</span>)}
         </div>
       ) : null}
     >
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={plot.title} fontFamily={sans}><Scatter plot={plot} lang={lang} /></svg>
+      <svg viewBox={`0 0 ${W} ${tall(plot)}`} role="img" aria-label={plot.title} fontFamily={sans}><Scatter plot={plot} lang={lang} /></svg>
     </ChartFrame>
   )
 }
@@ -102,7 +117,7 @@ export function ScatterChart({ plot }: { plot: ScatterPlot }) {
 export function scatterSvg(plot: ScatterPlot, lang: Lang): { svg: string; width: number; height: number } {
   const names = (plot.lines ?? []).flatMap((l, i) => (l.name ? [{ name: l.name, style: styleOf(plot, i) }] : []))
   const top = names.length * 17
-  const height = H + top
+  const height = tall(plot) + top
   const svg = renderToStaticMarkup(
     <svg xmlns="http://www.w3.org/2000/svg" width={W} height={height} viewBox={`0 0 ${W} ${height}`} fontFamily={sans}>
       <rect width={W} height={height} fill="#ffffff" />

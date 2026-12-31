@@ -37,7 +37,7 @@ const dataset: Dataset = {
     ...[1, 2, 3, 4].flatMap((k) => [number(`onda ${[1, 2, 4, 7][k - 1]}`, long.painel_dados[`x${k}`].slice(0, 180)), number(`par ${[1, 2, 4, 7][k - 1]}`, long.painel_dados[`y${k}`].slice(0, 180))]),
     number('ar', two.air.x), number('r', two.metar.r), number('pessoas', two.metar.n), text('estudo', two.metar.r.map((_: number, i: number) => `Estudo ${i + 1}`)),
     number('efeito', two.meta.y), number('erro', two.meta.v.map(Math.sqrt)),
-    number('tempo', two.surv.data.time), number('status', two.surv.data.status), number('genero', two.surv.data.sex), number('idade', two.surv.data.age),
+    number('tempo', two.surv.data.time), number('status', two.surv.data.status), text('fim "x"', two.surv.data.status.map((v: number, i: number) => (v !== Math.max(...two.surv.data.status) ? 'ainda' : i % 3 ? 'saiu' : 'mudou'))), number('genero', two.surv.data.sex), number('idade', two.surv.data.age),
     text('nota A', d.comp_1.map((v) => (v === null ? null : Number(v) > 5 ? 'alta' : 'baixa'))), text('nota B', d.comp_2.map((v) => (v === null ? null : Number(v) > 5 ? 'alta' : 'baixa'))),
   ],
 }
@@ -78,6 +78,7 @@ const cases: [DataAnalysisId, Record<string, string[]>, object?][] = [
   ['roc', { outcome: ['sexo'], tests: ['cusa', 'comp_1'] }], ['roc', { outcome: ['nota A'], tests: ['cusa'] }, { target: 'first' }],
   ['chart', { x: ['comp_1'], y: ['cusa'], group: ['sexo'] }], ['chart', { x: ['cusa'], y: [], group: [] }, { type: 'rain', palette: 'gray' }], ['chart', { x: ['sexo'], y: ['cusa'], group: [] }],
   ['survival', { time: ['tempo'], event: ['status'], group: ['genero'], covariates: ['idade'] }], ['survival', { time: ['tempo'], event: ['status'], group: [], covariates: [] }],
+  ['survival', { time: ['tempo'], event: ['fim "x"'], group: ['genero'], covariates: ['idade'] }],
   ['survival', { time: ['tempo'], event: ['status'], group: ['cidade "A"'], covariates: [] }],
   ['series', { value: ['ar'] }, { period: 12 }], ['series', { value: ['efeito'] }],
   ['meta', { effect: ['efeito'], precision: ['erro'], study: [] }], ['meta', { effect: ['r'], precision: ['pessoas'], study: ['estudo'] }, { kind: 'r' }],

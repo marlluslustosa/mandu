@@ -14,12 +14,13 @@ export function spssNotes(id: string, value: unknown, t: T): string[] {
     case 'survival': {
       const r = value as Survival
       return [
+        ...(r.competing ? [t('Para comparar a regressão de Cox daqui com a do SPSS, trate lá os outros desfechos como quem ainda está em observação e use o mesmo método de empates.', 'To compare the Cox regression here with the SPSS one, treat the other outcomes there as still under observation and use the same method for ties.')] : []),
         ...(r.cox ? [
           r.cox.ties === 'breslow' ? t('A regressão de Cox usou Breslow para os empates no tempo, o método do SPSS.', 'The Cox regression used Breslow for ties in time, the SPSS method.')
             : t('Quando várias pessoas passam pelo acontecimento no mesmo tempo, a regressão de Cox usa aqui o ajuste de Efron, mais preciso, e o SPSS usa o de Breslow. Para comparar, escolha Breslow em Mudar as escolhas, Mais opções.', 'When several people go through the event at the same time, the Cox regression here uses the Efron adjustment, which is more precise, and SPSS uses Breslow. To compare, choose Breslow under Change the choices, More options.'),
           ...reference(r.cox.terms, 'razão de risco', 'hazard ratio'),
         ] : []),
-        t('A faixa de 95% do tempo mediano sai da curva; o SPSS a calcula pelo erro-padrão da mediana. O tempo mediano é o mesmo, mas a faixa muda.', 'The 95% range of the median time comes from the curve; SPSS calculates it from the standard error of the median. The median time is the same, but the range changes.'),
+        ...(r.competing ? [] : [t('A faixa de 95% do tempo mediano sai da curva; o SPSS a calcula pelo erro-padrão da mediana. O tempo mediano é o mesmo, mas a faixa muda.', 'The 95% range of the median time comes from the curve; SPSS calculates it from the standard error of the median. The median time is the same, but the range changes.')]),
       ]
     }
     case 'regression': {

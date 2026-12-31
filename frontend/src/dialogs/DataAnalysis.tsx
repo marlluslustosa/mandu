@@ -156,8 +156,8 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
   } : undefined
   const choice = (c: Choice) => (
     <label key={c.key} className="field">{c.label}
-      <select value={!c.allowed || c.allowed(o, dataset).includes(String(o[c.key])) ? String(o[c.key]) : 'auto'} onChange={(e) => setO({ ...o, [c.key]: e.target.value })}>
-        {c.options.filter((x) => !c.allowed || c.allowed(o, dataset).includes(x.value)).map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
+      <select value={c.value ? c.value(o, dataset) : !c.allowed || c.allowed(o, dataset).includes(String(o[c.key])) ? String(o[c.key]) : 'auto'} onChange={(e) => setO({ ...o, [c.key]: e.target.value })}>
+        {(c.list?.(o, dataset) ?? c.options).filter((x) => !c.allowed || c.allowed(o, dataset).includes(x.value)).map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
       </select>
       {c.hint ? <span className="hint">{c.hint}</span> : null}
     </label>
@@ -224,8 +224,8 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
             </span>
           </p>
         ))}
-        {d.fields.some((f) => !f.always) || d.choices?.some((c) => !c.when) || codes.length || splits.length || d.roles.some((r) => r.more) ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>
-          {d.choices?.filter((c) => !c.when).map(choice)}
+        {d.fields.some((f) => !f.always) || d.choices?.some((c) => !c.when && !c.hidden?.(o, dataset)) || codes.length || splits.length || d.roles.some((r) => r.more) ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>
+          {d.choices?.filter((c) => !c.when && !c.hidden?.(o, dataset)).map(choice)}
           {d.roles.filter((r) => r.more).map(field)}
           {codes.length ? (
             <Checks

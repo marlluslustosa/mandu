@@ -420,7 +420,8 @@ export const help: Record<string, HelpTopic> = {
     title: { pt: 'Medir quanto tempo leva até acontecer', en: 'Measure how long it takes to happen' },
     intro: { pt: 'A análise de sobrevivência aproveita também quem ainda não passou pelo acontecimento.', en: 'Survival analysis also uses those who have not yet gone through the event.' },
     steps: [
-      { pt: 'Tenha uma coluna com o tempo e outra que diga se aconteceu.', en: 'Have one column with the time and another that says whether it happened.' },
+      { pt: 'Tenha uma coluna com o tempo e outra que diga como terminou para cada pessoa.', en: 'Have one column with the time and another that says how it ended for each person.' },
+      { pt: 'Se houver mais de um desfecho, como evadir ou se formar, diga na janela qual interessa e qual é a resposta de quem ainda está em observação.', en: 'If there is more than one outcome, such as dropping out or graduating, tell in the window which one matters and what the answer is of those still under observation.' },
       { pt: 'Em Dados, clique em Fazer um teste e escolha “Quanto tempo leva até acontecer?”.', en: 'In Data, click Run a test and choose “How long does it take to happen?”.' },
       { pt: 'Compare as curvas dos grupos. Na razão de risco, acima de 1 quer dizer que acontece mais cedo.', en: 'Compare the curves of the groups. In the hazard ratio, above 1 means that it happens sooner.' },
     ],

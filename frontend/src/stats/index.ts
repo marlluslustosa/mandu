@@ -44,6 +44,11 @@ export interface Choice {
   when?(o: DataOptions, d: Dataset): boolean
   /** Só estas opções cabem nas colunas escolhidas. */
   allowed?(o: DataOptions, d: Dataset): string[]
+  /** As opções vêm das respostas de uma coluna; `value` diz qual vale quando ninguém escolheu. */
+  list?(o: DataOptions, d: Dataset): { value: string; label: string }[]
+  value?(o: DataOptions, d: Dataset): string
+  /** Não se aplica às colunas escolhidas. */
+  hidden?(o: DataOptions, d: Dataset): boolean
 }
 /** Agrupa as perguntas na janela Outras análises. */
 export type Theme = 'prepare' | 'groups' | 'relations' | 'network' | 'time' | 'measure'

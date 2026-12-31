@@ -59,5 +59,10 @@ export function prefill(key: Key, project: Project | null): Record<string, unkno
     const values = new Set(project.dataset.columns.find((c) => c.name === out.column)!.values.map(String))
     for (const k of ['a', 'b']) out[k] = faces(e, String(out[k])).find((n) => values.has(n)) ?? out[k]
   }
+  if (out.level !== undefined) {
+    const event = (out.roles as Record<string, string[]>).event[0]
+    const values = new Set(project.dataset.columns.find((c) => c.name === event)!.values.map(String))
+    for (const k of ['level', 'none']) out[k] = faces(e, String(out[k])).find((n) => values.has(n)) ?? out[k]
+  }
   return out
 }
