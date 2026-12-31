@@ -9,20 +9,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Mandu: PLS-SEM, bootstrapping, redes psicológicas, teste t, ANOVA, regressão e outras análises no navegador. Privacidade em primeiro lugar: os dados não saem do seu computador." />
     <title>Mandu</title>
-    <script type="module" crossorigin src="./assets/index-_ddxAjlH.js"></script>
+    <style>
+      /* Tela de abertura: já vem na página, sem esperar arquivo nenhum. O pequeno atraso evita que ela pisque quando tudo já está guardado no navegador. */
+      #abertura { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; background: #f3f6f6; color: #0d2f34; font-family: 'Bricolage Grotesque Variable', 'Segoe UI', Arial, sans-serif; animation: abertura-surge .3s .15s both; }
+      #abertura b { font-size: 34px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+      #abertura i { position: relative; overflow: hidden; width: 220px; height: 5px; border-radius: 3px; background: #d3e2e4; }
+      #abertura i::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; border-radius: 3px; background: linear-gradient(90deg, #1f5c66, #e6a552); animation: abertura-anda 1.3s ease-in-out infinite; }
+      #abertura p { max-width: 440px; min-height: 3em; font: 14px/1.5 'Segoe UI', Arial, sans-serif; color: #55646c; text-align: center; }
+      #abertura.parou i { visibility: hidden; }
+      @keyframes abertura-surge { from { opacity: 0 } }
+      @keyframes abertura-anda { from { transform: translateX(-100%) } to { transform: translateX(250%) } }
+      @media (prefers-reduced-motion: reduce) { #abertura { animation: none } #abertura i::before { width: 100%; animation: abertura-pulsa 2s ease-in-out infinite alternate } @keyframes abertura-pulsa { from { opacity: .35 } } }
+    </style>
+    <script type="module" crossorigin src="./assets/index-CjLiiTOz.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BjtGz5C8.css">
   </head>
   <body>
-    <div id="root"><p id="abrindo"></p></div>
+    <div id="root"><div id="abertura"><svg width="64" height="64" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#1f5c66"/><ellipse cx="9" cy="16" rx="5.5" ry="4" fill="#fff"/><path d="M15 16h7M19 12.5l4 3.5-4 3.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="26" cy="16" r="2.4" fill="#e6a552"/></svg><b>Mandu</b><i></i><p id="abrindo" role="status"></p></div></div>
     <noscript><p>A ferramenta precisa do JavaScript, que está desligado neste navegador. The tool needs JavaScript, which is turned off in this browser.</p></noscript>
-    <script>
+    <script data-cfasync="false">
       // Em conexão lenta, navegador antigo ou arquivo que não chega, a página explica em vez de ficar em branco. A ferramenta apaga este texto ao abrir.
       (function () {
-        var p = document.getElementById('abrindo'), pt = /^pt/i.test(navigator.language || '')
+        var p = document.getElementById('abrindo'), caixa = document.getElementById('abertura'), pt = /^pt/i.test(navigator.language || '')
         function say(a, b) { p.textContent = pt ? a : b }
-        var wait = setTimeout(function () { say('Abrindo a ferramenta…', 'Opening the tool…') }, 1500)
+        var wait = setTimeout(function () { say('A internet parece lenta. Só mais um pouco…', 'The connection seems slow. Just a little longer…') }, 6000)
         addEventListener('error', function (e) {
           clearTimeout(wait)
+          if (caixa) caixa.className = 'parou'
           if (e.target && e.target.tagName) say('A ferramenta não terminou de carregar. Confira a internet e recarregue a página.', 'The tool did not finish loading. Check the internet and reload the page.')
           else say('Este navegador não conseguiu abrir a ferramenta. Se ele for antigo, atualize-o ou use uma versão recente do Chrome, Edge, Firefox ou Safari.', 'This browser could not open the tool. If it is old, update it or use a recent version of Chrome, Edge, Firefox or Safari.')
         }, true)
