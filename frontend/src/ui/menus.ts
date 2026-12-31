@@ -31,14 +31,14 @@ const sheet = (t: T): Menu[] => [
   { label: t('Editar', 'Edit'), entries: ['undo', 'redo', '-', 'copy', 'paste', 'selectAll', 'remove'] },
   { label: t('Exibir', 'View'), entries: ['viewRows', 'viewColumns', 'viewModel', 'viewReport', '-', { choice: 'look' }, '-', { choice: 'language' }] },
   { label: t('Dados', 'Data'), entries: ['tidy', '-', 'labels', 'cases', '-', 'prepare'] },
-  { label: t('Transformar', 'Transform'), entries: ['combine', 'values', 'reverse', '-', 'fill', 'scores'] },
+  { label: t('Transformar', 'Transform'), entries: ['formula', 'combine', 'values', 'reverse', '-', 'fill', 'scores'] },
   {
     label: t('Analisar', 'Analyze'),
     entries: [
       { label: t('Análise de poder', 'Power analysis'), entries: ['sample', 'model:simulation'] },
       { label: t('Meta-análise', 'Meta-analysis'), entries: ['data:meta'] },
       { label: t('Estatísticas descritivas', 'Descriptive statistics'), entries: ['data:describe', 'data:inspect', 'data:crosstab'] },
-      { label: t('Comparar médias', 'Compare means'), entries: ['data:compare', 'data:repeated', 'data:did'] },
+      { label: t('Comparar médias', 'Compare means'), entries: ['data:compare', 'data:reference', 'data:repeated', 'data:did'] },
       {
         label: t('Modelo linear geral', 'General linear model'),
         entries: [

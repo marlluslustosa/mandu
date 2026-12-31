@@ -313,6 +313,26 @@ const list = {
     full: 'DELACRE, Marie; LAKENS, Daniël; LEYS, Christophe. Why psychologists should by default use Welch’s t-test instead of Student’s t-test. **International Review of Social Psychology**, v. 30, n. 1, p. 92-101, 2017. DOI: 10.5334/irsp.82.',
     link: 'https://doi.org/10.5334/irsp.82',
   },
+  tukey1949: {
+    names: ['Tukey'], year: 1949,
+    full: 'TUKEY, John W. Comparing individual means in the analysis of variance. **Biometrics**, v. 5, n. 2, p. 99-114, 1949. DOI: 10.2307/3001913.',
+    link: 'https://doi.org/10.2307/3001913',
+  },
+  games1976: {
+    names: ['Games', 'Howell'], year: 1976,
+    full: 'GAMES, Paul A.; HOWELL, John F. Pairwise multiple comparison procedures with unequal n’s and/or variances: a Monte Carlo study. **Journal of Educational Statistics**, v. 1, n. 2, p. 113-125, 1976. DOI: 10.3102/10769986001002113.',
+    link: 'https://doi.org/10.3102/10769986001002113',
+  },
+  dunn1961: {
+    names: ['Dunn'], year: 1961,
+    full: 'DUNN, Olive Jean. Multiple comparisons among means. **Journal of the American Statistical Association**, v. 56, n. 293, p. 52-64, 1961. DOI: 10.1080/01621459.1961.10482090.',
+    link: 'https://doi.org/10.1080/01621459.1961.10482090',
+  },
+  clopper1934: {
+    names: ['Clopper', 'Pearson'], year: 1934,
+    full: 'CLOPPER, C. J.; PEARSON, E. S. The use of confidence or fiducial limits illustrated in the case of the binomial. **Biometrika**, v. 26, n. 4, p. 404-413, 1934. DOI: 10.1093/biomet/26.4.404.',
+    link: 'https://doi.org/10.1093/biomet/26.4.404',
+  },
   welch1951: {
     names: ['Welch'], year: 1951,
     full: 'WELCH, B. L. On the comparison of several mean values: an alternative approach. **Biometrika**, v. 38, n. 3-4, p. 330-336, 1951. DOI: 10.1093/biomet/38.3-4.330.',

@@ -30,9 +30,12 @@ export function spssNotes(id: string, value: unknown, t: T): string[] {
       const r = value as Compare
       if (r.second || r.covariates.length) return []
       const two = r.outcomes[0]?.groups.length === 2
-      return [two
-        ? t('O teste t daqui é o de Welch. No SPSS, ele está na linha “Variâncias iguais não assumidas”.', 'The t-test here is Welch’s. In SPSS, it is in the row “Equal variances not assumed”.')
-        : t('A ANOVA daqui é a de Welch, que aceita grupos com variações diferentes. A tabela principal do SPSS supõe variações iguais. Para comparar, marque Welch nas opções da ANOVA de um fator do SPSS.', 'The ANOVA here is Welch’s, which accepts groups with different variances. The main SPSS table assumes equal variances. To compare, check Welch in the options of the SPSS one-way ANOVA.'),
+      const classic = !!r.outcomes[0]?.main?.classic
+      const post = r.outcomes[0]?.post
+      return [...(classic ? [] : [two
+        ? t('O teste t daqui é o de Welch. No SPSS, ele está na linha “Variâncias iguais não assumidas”. O de Student, da outra linha do SPSS, também está na tabela.', 'The t-test here is Welch’s. In SPSS, it is in the row “Equal variances not assumed”. Student’s, from the other SPSS row, is also in the table.')
+        : t('A ANOVA daqui é a de Welch, que aceita grupos com variações diferentes. A tabela principal do SPSS supõe variações iguais: ela está aqui em “ANOVA tradicional, com a soma dos quadrados”. Para que ela seja o teste principal, escolha Tradicional em Mudar as escolhas, Mais opções.', 'The ANOVA here is Welch’s, which accepts groups with different variances. The main SPSS table assumes equal variances: here it is under “Traditional ANOVA, with the sums of squares”. To make it the main test, choose Traditional under Change the choices, More options.')]),
+      ...(!two && !post ? [t('As comparações entre pares daqui usam Holm com a variação de cada par, um ajuste que o SPSS não oferece. Para comparar, escolha Tukey, Games-Howell ou Bonferroni em Mais opções.', 'The pairwise comparisons here use Holm with the spread of each pair, an adjustment SPSS does not offer. To compare, choose Tukey, Games-Howell or Bonferroni in More options.')] : []),
       ...(two ? [t('O Mann-Whitney daqui tem a correção de continuidade, e o do SPSS não: o valor-p muda pouco.', 'The Mann-Whitney test here has the continuity correction, and the SPSS one does not: the p-value changes little.')] : [])]
     }
     case 'describe':

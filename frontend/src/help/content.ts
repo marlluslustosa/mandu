@@ -306,6 +306,15 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Se há um grupo de comparação, escolha-o. A linha “Um grupo mudou mais que o outro?” é a que responde se algo funcionou.', en: 'If there is a comparison group, choose it. The row “Did one group change more than the other?” is the one that answers whether something worked.' },
     ],
   },
+  reference: {
+    title: { pt: 'Comparar com um valor de referência', en: 'Compare with a reference value' },
+    intro: { pt: 'Para saber se uma média ou uma parte das pessoas é diferente de um número que você já tem, como uma meta ou a média nacional.', en: 'To find out whether a mean or a share of people differs from a number you already have, such as a target or the national mean.' },
+    steps: [
+      { pt: 'Em Dados, clique em Fazer um teste e escolha “A média ou a proporção é diferente de um valor conhecido?”.', en: 'In Data, click Run a test and choose “Is the mean or the proportion different from a known value?”.' },
+      { pt: 'Marque as colunas, escolha média ou proporção e escreva o valor de referência. Na proporção, em porcentagem.', en: 'Check the columns, choose mean or proportion and write the reference value. For the proportion, in percent.' },
+      { pt: 'Veja se o valor de referência fica fora da faixa de 95%: aí a diferença dificilmente é acaso.', en: 'See whether the reference value falls outside the 95% range: then the difference is hardly chance.' },
+    ],
+  },
   crosstab: {
     title: { pt: 'Cruzar duas colunas de categorias', en: 'Cross two columns of categories' },
     intro: { pt: 'Para saber se as respostas de uma pergunta mudam conforme o grupo.', en: 'To find out whether the answers to a question change with the group.' },

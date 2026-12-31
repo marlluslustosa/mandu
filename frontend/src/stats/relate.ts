@@ -5,16 +5,17 @@ import { bayesR } from './bayes.ts'
 import { leastSquares } from './fit.ts'
 import { holm, kendall, ranks } from './ranks.ts'
 import { complete, shownAs, type Asked, type DataCompute, type DataOptions } from './types.ts'
+import { average, total, weighing, type Weights } from './weights.ts'
 
 export interface RelateOptions extends DataOptions { method: 'pearson' | 'spearman' | 'kendall' }
 export interface Link { a: string; b: string; r: number; n: number; p: number; holm: number; low?: number; high?: number; bayes?: number }
 export interface Relate { method: RelateOptions['method']; variables: string[]; controls: string[]; links: Link[]; n: number }
 
-export function pearson(x: ArrayLike<number>, y: ArrayLike<number>): number {
+export function pearson(x: ArrayLike<number>, y: ArrayLike<number>, w?: Weights): number {
   const n = x.length
-  let [mx, my, a, b, c] = [0, 0, 0, 0, 0]
-  for (let i = 0; i < n; i++) { mx += x[i] / n; my += y[i] / n }
-  for (let i = 0; i < n; i++) { a += (x[i] - mx) * (y[i] - my); b += (x[i] - mx) ** 2; c += (y[i] - my) ** 2 }
+  const [mx, my] = [average(x, w), average(y, w)]
+  let [a, b, c] = [0, 0, 0]
+  for (let i = 0; i < n; i++) { const h = w ? w[i] : 1; a += h * (x[i] - mx) * (y[i] - my); b += h * (x[i] - mx) ** 2; c += h * (y[i] - my) ** 2 }
   return a / Math.sqrt(b * c)
 }
 export const relate = {
@@ -28,22 +29,23 @@ export const relate = {
     for (let i = 1; i < xs.length; i++) for (let j = 0; j < i; j++) {
       // Cada par usa todos os casos que o responderam.
       const rows = complete(data, [xs[i], xs[j], ...zs])
-      const n = rows.length
-      const own = (c: number) => { const v = Float64Array.from(rows, (r) => data[c][r]!); return o.method === 'spearman' ? ranks(v).r : v }
+      const w = weighing(o, rows)
+      const n = total(w, rows.length)
+      const own = (c: number) => { const v = Float64Array.from(rows, (r) => data[c][r]!); return o.method === 'spearman' ? ranks(v, w).r : v }
       let [x, y] = [own(xs[j]), own(xs[i])]
       const names = { a: o.variables[xs[j]].name, b: o.variables[xs[i]].name, n }
-      if (n < 4 + zs.length) throw new ModelError('tooFewRows', '')
+      if (rows.length < 4 + zs.length || n < 4 + zs.length) throw new ModelError('tooFewRows', '')
       if ([x, y].some((v) => v.every((q) => q === v[0]))) throw new ModelError('zeroVariance', '')
-      if (o.method === 'kendall') { const k = kendall(x, y); links.push({ ...names, r: k.tau, p: k.p }); continue }
+      if (o.method === 'kendall') { const k = kendall(x, y, w); links.push({ ...names, r: k.tau, p: k.p }); continue }
       if (zs.length) {
-        const Z = [new Float64Array(n).fill(1), ...zs.map(own)]
-        const [a, b] = [leastSquares(Z, x), leastSquares(Z, y)]
+        const Z = [new Float64Array(rows.length).fill(1), ...zs.map(own)]
+        const [a, b] = [leastSquares(Z, x, w), leastSquares(Z, y, w)]
         // Sem os controles não sobra nada de uma coluna que é cópia ou soma deles.
-        const empty = (v: Float64Array, rss: number) => { const m = v.reduce((s, k) => s + k, 0) / n; return rss < 1e-14 * v.reduce((s, k) => s + (k - m) ** 2, 0) }
+        const empty = (v: Float64Array, rss: number) => { const m = average(v); return rss < 1e-14 * v.reduce((s, k) => s + (k - m) ** 2, 0) }
         if (!a || !b || empty(x, a.rss) || empty(y, b.rss)) throw new ModelError('singular', '')
         ;[x, y] = [a.e, b.e]
       }
-      const near = pearson(x, y)
+      const near = pearson(x, y, w)
       // Colunas iguais: o arredondamento não deve parecer uma relação quase perfeita.
       const r = Math.abs(near) > 1 - 1e-12 ? Math.sign(near) : near
       const free = n - 2 - zs.length
@@ -52,7 +54,7 @@ export const relate = {
       links.push({ ...names, r, p: Math.abs(r) === 1 ? 0 : studentTwoTailed(r * Math.sqrt(free / (1 - r * r)), free), low: Math.tanh(z - se), high: Math.tanh(z + se), ...(o.method === 'pearson' && !zs.length && Math.abs(r) < 1 ? { bayes: bayesR(r, n) } : {}) })
     }
     const adjusted = holm(links.map((l) => l.p))
-    return { method: o.method, variables: xs.map((i) => o.variables[i].name), controls: zs.map((i) => o.variables[i].name), links: links.map((l, i) => ({ ...l, holm: adjusted[i] })), n: data[0].length }
+    return { method: o.method, variables: xs.map((i) => o.variables[i].name), controls: zs.map((i) => o.variables[i].name), links: links.map((l, i) => ({ ...l, holm: adjusted[i] })), n: total(weighing(o, data[0].map((_, r) => r)), data[0].length) }
   },
 } satisfies DataCompute<RelateOptions, Relate>
 
@@ -94,9 +96,10 @@ export const crosstab = {
       return { names: seen.map((v) => shownAs(o.variables[i], v)), codes: used.map((r) => seen.indexOf(data[i][r]!)) }
     }
     const [A, B] = [factor(0), factor(1)]
-    const [k, m, n] = [A.names.length, B.names.length, used.length]
+    const w = weighing(o, used)
+    const [k, m, n] = [A.names.length, B.names.length, total(w, used.length)]
     if (k < 2 || m < 2) throw new ModelError('zeroVariance', '')
-    const tally = (b: ArrayLike<number>) => { const N = Array.from({ length: k }, () => new Array<number>(m).fill(0)); A.codes.forEach((a, i) => { N[a][b[i]]++ }); return N }
+    const tally = (b: ArrayLike<number>) => { const N = Array.from({ length: k }, () => new Array<number>(m).fill(0)); A.codes.forEach((a, i) => { N[a][b[i]] += w ? w[i] : 1 }); return N }
     const N = tally(B.codes)
     const R = N.map((x) => x.reduce((s, v) => s + v, 0))
     const C = B.names.map((_, j) => N.reduce((s, x) => s + x[j], 0))
@@ -104,17 +107,18 @@ export const crosstab = {
     const df = (k - 1) * (m - 1)
     const small = N.reduce((s, _, i) => s + C.filter((c) => (R[i] * c) / n < 5).length, 0) / (k * m)
     const out: Crosstab = {
-      row: o.variables[0].name, column: o.variables[1].name, rows: A.names, columns: B.names, counts: N, n, excluded: data[0].length - n, stat, df, p: chiSquareUpper(stat, df), small,
+      row: o.variables[0].name, column: o.variables[1].name, rows: A.names, columns: B.names, counts: N, n, excluded: data[0].length - used.length, stat, df, p: chiSquareUpper(stat, df), small,
       residuals: N.map((x, i) => x.map((v, j) => { const e = (R[i] * C[j]) / n; return (v - e) / Math.sqrt(e * (1 - R[i] / n) * (1 - C[j] / n)) })),
       v: Math.sqrt(stat / (n * (Math.min(k, m) - 1))),
     }
     if (k === 2 && m === 2) {
-      out.exact = { p: fisher(N), simulated: 0 }
+      // O teste exato conta pessoas inteiras.
+      if (N.flat().every(Number.isInteger)) out.exact = { p: fisher(N), simulated: 0 }
       const h = N.flat().some((v) => !v) ? 0.5 : 0
       const [a, b, c, d] = N.flat().map((v) => v + h)
       const [value, se] = [(a * d) / (b * c), 1.959963984540054 * Math.sqrt(1 / a + 1 / b + 1 / c + 1 / d)]
       out.odds = { value, low: value * Math.exp(-se), high: value * Math.exp(se) }
-    } else if (small > 0.2) {
+    } else if (small > 0.2 && !w) {
       // Embaralha uma coluna: mostra o que o acaso faria com os mesmos totais.
       const [random, times] = [new RRandom(o.seed), 10000]
       let hits = 0

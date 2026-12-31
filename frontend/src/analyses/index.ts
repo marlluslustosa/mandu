@@ -27,6 +27,10 @@ export interface NumberField {
   step?: number
   /** Raro: fica em Mais opções. */
   more?: boolean
+  /** Aceita casas decimais. */
+  decimal?: boolean
+  /** Fica à vista, fora de Mais opções. */
+  always?: boolean
 }
 /** Como uma análise aparece: nome, janela de opções e parte do relatório. */
 interface Definition<O, R> {

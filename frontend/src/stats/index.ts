@@ -1,5 +1,6 @@
 import type { T } from '../i18n.ts'
 import type { NumberField } from '../analyses/index.ts'
+export type { NumberField }
 import { matrixNotice } from '../data/matrix.ts'
 import type { Column, Dataset } from '../model/types.ts'
 import type { Missing, Section } from '../report/types.ts'

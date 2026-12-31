@@ -1,4 +1,5 @@
 import type { EngineData, EngineSpec } from '../contract/engine.ts'
+import type { Weighing } from './weights.ts'
 
 /** Uma coluna escolhida. Com `levels`, os dados trazem a posição da categoria. */
 export interface Variable {
@@ -19,7 +20,7 @@ export interface DataOptions {
   [option: string]: unknown
 }
 /** O mesmo, com o que só viaja para o cálculo. */
-export type Asked<O extends DataOptions = DataOptions> = O & { variables: Variable[] }
+export type Asked<O extends DataOptions = DataOptions> = O & Weighing & { variables: Variable[]; /** Linha de cada caso nos dados, contada de 1, quando nem todas entram. */ at?: number[] }
 
 /** Como `Compute`, sem modelo: `data` traz só as colunas escolhidas, na ordem de `variables`. */
 export interface DataCompute<O extends DataOptions, R> {

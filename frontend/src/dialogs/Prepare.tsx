@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { scoredRows } from '../analyses/scores.ts'
 import { constructScores } from '../core/estimate.ts'
-import { freeName, prepareData, scaleEnds, type Recipe } from '../data/prepare.ts'
+import { calculated, freeName, prepareData, scaleEnds, type Recipe } from '../data/prepare.ts'
+import { FormulaError } from '../data/formula.ts'
 import { parseNumber } from '../data/import.ts'
 import { useT, type T } from '../i18n.ts'
 import { useModel, useProject } from '../state/project.ts'
@@ -10,15 +11,17 @@ import { useUi } from '../state/ui.ts'
 import { answersOf, levelsOf } from '../stats/columns.ts'
 import { Modal } from '../ui/Modal.tsx'
 import { Name } from '../ui/Name.tsx'
+import { Calculation, type Sum } from './Calculation.tsx'
 import { Checks } from './DataAnalysis.tsx'
 
-type Task = 'reverse' | 'combine' | 'values' | 'fill' | 'cases' | 'labels' | 'scores'
+type Task = 'reverse' | 'combine' | 'formula' | 'values' | 'fill' | 'cases' | 'labels' | 'scores'
 const tasks = (t: T): { id: Task; question: string; lead: string; name: string }[] => [
   { id: 'reverse', question: t('Uma pergunta foi escrita ao contrário?', 'Is a question worded in reverse?'), lead: t('Em “não gosto do serviço”, concordar é ruim. Inverta a escala para ela apontar para o mesmo lado das outras.', 'In “I do not like the service”, agreeing is bad. Reverse the scale so that it points the same way as the others.'), name: t('Inverter a escala', 'Reverse the scale') },
   { id: 'fill', question: t('Há respostas em branco?', 'Are there blank answers?'), lead: t('Preenche cada uma com o valor previsto pelas outras respostas da mesma pessoa.', 'Fills each one with the value predicted from the other answers of the same person.'), name: t('Preencher respostas em branco', 'Fill blank answers') },
   { id: 'cases', question: t('Quer usar só parte das pessoas?', 'Do you want to use only some of the people?'), lead: t('Deixa casos de fora do cálculo, sem apagar. Eles podem voltar quando quiser.', 'Leaves cases out of the calculation, without deleting. They can come back whenever you want.'), name: t('Escolher os casos', 'Choose the cases') },
   { id: 'values', question: t('Quer juntar respostas ou criar faixas?', 'Do you want to merge answers or create ranges?'), lead: t('Junta categorias, troca códigos por nomes ou divide a idade e a renda em faixas.', 'Merges categories, changes codes to names or splits age and income into ranges.'), name: t('Trocar valores', 'Change values') },
   { id: 'combine', question: t('Quer um número só para várias perguntas?', 'Do you want one number for several questions?'), lead: t('Cria uma coluna com a média ou a soma de outras.', 'Creates a column with the mean or the sum of others.'), name: t('Média ou soma de colunas', 'Mean or sum of columns') },
+  { id: 'formula', question: t('Precisa de uma conta entre colunas?', 'Do you need a calculation between columns?'), lead: t('O tempo entre duas datas, uma subtração, o escore z, um logaritmo ou a sua própria fórmula.', 'The time between two dates, a subtraction, the z score, a logarithm or your own formula.'), name: t('Calcular com fórmula', 'Calculate with a formula') },
   { id: 'labels', question: t('Os nomes das colunas dizem pouco?', 'Do the column names say little?'), lead: t('Escreva o texto da pergunta de cada coluna. Ele aparece ao lado do nome.', 'Write the question text of each column. It appears next to the name.'), name: t('Escrever as perguntas', 'Write the questions') },
   { id: 'scores', question: t('Quer usar o resultado do modelo em outra análise?', 'Do you want to use the model result in another analysis?'), lead: t('Guarda a nota de cada pessoa em cada constructo como colunas novas.', 'Stores the score of each person on each construct as new columns.'), name: t('Guardar os escores', 'Store the scores') },
 ]
@@ -63,7 +66,7 @@ export function Prepare({ task }: { task?: Task }) {
 }
 
 function Form({ task }: { task: Task }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const set = useUi((s) => s.set)
   const toast = useUi((s) => s.toast)
   const d = useProject((s) => s.project!.dataset!)
@@ -77,6 +80,7 @@ function Form({ task }: { task: Task }) {
   const [column, setColumn] = useState('')
   const [scale, setScale] = useState<[string, string] | null>(null)
   const [how, setHow] = useState<'mean' | 'sum'>('mean')
+  const [sum, setSum] = useState<Sum>({ text: '', name: '' })
   const [fill, setFill] = useState<'em' | 'mean'>('em')
   const [by, setBy] = useState<'column' | 'row'>('column')
   const [name, setName] = useState('')
@@ -101,6 +105,7 @@ function Form({ task }: { task: Task }) {
     switch (task) {
       case 'reverse': return chosen.length && low !== null && high !== null && low < high && Number(ends[0]) >= low && Number(ends[1]) <= high ? { kind: 'reverse', columns: chosen, min: low, max: high } : null
       case 'combine': return chosen.length > 1 ? { kind: 'combine', columns: chosen, how, name: name.trim() || (how === 'mean' ? t('Média', 'Mean') : t('Soma', 'Sum')) } : null
+      case 'formula': return sum.text.trim() && !(calculated(d, { text: sum.text, lang }) instanceof FormulaError) ? { kind: 'formula', text: sum.text, lang, name: name.trim() || sum.name || t('Conta', 'Calculation') } : null
       case 'fill': return chosen.length > (fill === 'em' ? 1 : 0) ? { kind: 'fill', columns: chosen, how: fill } : null
       case 'values':
         if (!column) return null
@@ -131,7 +136,8 @@ function Form({ task }: { task: Task }) {
     if (typeof out === 'string') {
       setBusy(false)
       return toast(
-        out === 'none' ? t('Nada a mudar com essa escolha.', 'Nothing to change with this choice.')
+        out === 'formula' ? t('Reveja a fórmula.', 'Review the formula.')
+        : out === 'none' ? t('Nada a mudar com essa escolha.', 'Nothing to change with this choice.')
         : out === 'all' ? t('Sobrariam menos de três casos. Reveja a escolha.', 'Fewer than three cases would remain. Review the choice.')
         : out === 'empty' ? t('Uma das colunas não tem nenhuma resposta. Tire-a da lista.', 'One of the columns has no answers. Remove it from the list.')
         : t('Duas colunas repetem a mesma informação, e a previsão não sai. Tire uma delas ou escolha a média em Mais opções.', 'Two columns repeat the same information, and the prediction cannot be made. Remove one of them or choose the mean in More options.'), 'error')
@@ -202,6 +208,12 @@ function Form({ task }: { task: Task }) {
             </label>
             {nameField(how === 'mean' ? t('Média', 'Mean') : t('Soma', 'Sum'))}
             <p className="notice">{t('Para o PLS-SEM, não precisa: o constructo já junta as perguntas, com o peso de cada uma.', 'Not needed for PLS-SEM: the construct already combines the questions, with the weight of each one.')}</p>
+          </>
+        ) : null}
+        {task === 'formula' ? (
+          <>
+            <Calculation dataset={d} value={sum} onChange={setSum} />
+            {nameField(sum.name || t('Conta', 'Calculation'))}
           </>
         ) : null}
         {task === 'fill' ? blank.size ? (

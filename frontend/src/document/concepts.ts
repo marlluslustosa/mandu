@@ -94,6 +94,18 @@ export const concepts = {
   ttest: [
     'O teste t, derivado do trabalho de [student1908], avalia a hipótese nula de igualdade entre as médias de dois grupos. Adotou-se a versão de [welch1947], que não pressupõe homogeneidade das variâncias.',
     'The t-test, derived from the work of [student1908], evaluates the null hypothesis of equal means in two groups. The version by [welch1947] was adopted, which does not assume homogeneity of variances.'],
+  student: [
+    'O teste t de [student1908] avalia a hipótese nula de igualdade entre as médias de dois grupos. Adotou-se a versão original, que pressupõe homogeneidade das variâncias.',
+    'The t-test by [student1908] evaluates the null hypothesis of equal means in two groups. The original version was adopted, which assumes homogeneity of variances.'],
+  onesample: [
+    'O teste t de uma amostra, derivado do trabalho de [student1908], avalia a hipótese nula de que a média populacional é igual ao valor de referência.',
+    'The one-sample t-test, derived from the work of [student1908], evaluates the null hypothesis that the population mean equals the reference value.'],
+  binomial: [
+    'O teste binomial exato avalia a hipótese nula de que a proporção populacional é igual ao valor de referência. O intervalo de confiança é o de [clopper1934], também exato.',
+    'The exact binomial test evaluates the null hypothesis that the population proportion equals the reference value. The confidence interval is that of [clopper1934], also exact.'],
+  homogeneous: [
+    'Adotou-se a versão tradicional, que pressupõe homogeneidade das variâncias.',
+    'The traditional version was adopted, which assumes homogeneity of variances.'],
   anova: [
     'A análise de variância (ANOVA), difundida por [fisher1925], avalia a hipótese nula de igualdade entre as médias de três ou mais grupos, pela razão entre a variabilidade entre os grupos e a variabilidade dentro deles. O teste global evita a inflação do erro do tipo I que resultaria de múltiplas comparações sem correção.',
     'Analysis of variance (ANOVA), popularized by [fisher1925], evaluates the null hypothesis of equal means in three or more groups through the ratio of the variability between groups to the variability within them. The omnibus test avoids the inflation of the type I error that would result from multiple uncorrected comparisons.'],

@@ -38,6 +38,10 @@ export const guide: Record<DataAnalysisId | AnalysisId, Guide> = {
     ask: ['A comparação de médias avalia a hipótese nula de que as médias populacionais dos grupos são iguais.', 'The comparison of means evaluates the null hypothesis that the population means of the groups are equal.'],
     limit: ['Na ausência de alocação aleatória, as diferenças entre os grupos não podem ser atribuídas exclusivamente à variável de agrupamento.', 'In the absence of random allocation, the differences between the groups cannot be attributed exclusively to the grouping variable.'],
   },
+  reference: {
+    ask: ['O teste avalia a hipótese nula de que a média ou a proporção populacional é igual a um valor de referência conhecido.', 'The test evaluates the null hypothesis that the population mean or proportion equals a known reference value.'],
+    limit: ['O valor de referência é tratado como exato. Se ele provém de outra amostra, a sua incerteza não está incluída no resultado.', 'The reference value is treated as exact. If it comes from another sample, its uncertainty is not included in the result.'],
+  },
   crosstab: {
     ask: ['A análise da tabela de contingência avalia a associação entre duas variáveis categóricas.', 'The analysis of the contingency table evaluates the association between two categorical variables.'],
     limit: ['A associação entre variáveis categóricas não indica direção de influência nem exclui o efeito de terceiras variáveis.', 'The association between categorical variables does not indicate the direction of influence, nor does it rule out the effect of third variables.'],

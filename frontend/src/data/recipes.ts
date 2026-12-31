@@ -174,6 +174,10 @@ export const recipes: Record<Key, Recipe[]> = {
     r('protest', 'Protestar muda a simpatia pela advogada?', 'Does protesting change the liking of the lawyer?', { outcomes: ['liking'], group: ['protest'], second: [], covariates: [] }),
     r('musicians', 'Quem sofre mais com a ansiedade de palco: orquestra, estudante, autônomo ou amador?', 'Who suffers most from stage anxiety: orchestra, student, freelance or amateur?', { outcomes: ['anxiety'], group: ['work'], second: [], covariates: [] }),
   ],
+  'data:reference': [
+    r('sat', 'A nota de vocabulário está acima da média nacional de 500?', 'Is the vocabulary score above the national mean of 500?', { columns: ['verbal'] }, { options: { value: 500 } }),
+    r('approval', 'Mais da metade aprovava o governo?', 'Did more than half approve of the government?', { columns: ['first'] }, { options: { measure: 'share', value: 50 } }),
+  ],
   'data:crosstab': [
     r('titanic', 'A classe da passagem mudou a chance de sobreviver?', 'Did the ticket class change the chance of surviving?', { row: ['class'], column: ['survived'] }),
     r('release', 'Quem recebeu ajuda voltou menos à prisão?', 'Did those who received aid return to prison less?', { row: ['fin'], column: ['arrest'] }),

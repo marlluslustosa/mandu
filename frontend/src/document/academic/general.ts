@@ -1,4 +1,5 @@
 import type { Describe } from '../../stats/describe.ts'
+import type { Reference } from '../../stats/reference.ts'
 import type { Compare, Compared, Pair, Repeated } from '../../stats/compare.ts'
 import type { Factor, Reliability } from '../../stats/factor.ts'
 import type { Inspect } from '../../stats/inspect.ts'
@@ -190,14 +191,16 @@ export const factor: Writer<Factor> = (k, r, s) => {
 
 // ------------------------------------------------------------- comparação de médias
 const pairRows = (k: Kit, pairs: Pair[]): Line[] => pairs.map((x) => [`${x.a} − ${x.b}`, { v: x.diff, strong: x.holm < 0.05 }, x.low, x.high, `${k.deg(x.df)}`, { v: x.stat, digits: 2 }, { p: x.p }, { p: x.holm }, { v: x.effect, digits: 2 }])
-const pairTable = (k: Kit, key: string, title: string, pairs: Pair[]) =>
+const POST = { tukey: ['tukey1949', 'Tukey'], games: ['games1976', 'Games-Howell'], bonferroni: ['dunn1961', 'Bonferroni'] } as const
+const pairTable = (k: Kit, key: string, title: string, pairs: Pair[], post?: keyof typeof POST) =>
   k.tab(key, title, k.t('Comparação', 'Comparison'), [k.t('Diferença', 'Difference'), ...limits(k), k.t('gl', 'df'), 't', k.t('Valor-p', 'p-value'), k.t('Valor-p ajustado', 'Adjusted p-value'), 'd'], pairRows(k, pairs),
-    k.t('Valores-p ajustados pelo procedimento de Holm; intervalos de confiança sem ajuste. Em negrito, as diferenças significativas após o ajuste. gl: graus de liberdade; d: d de Cohen.', 'p-values adjusted by the Holm procedure; unadjusted confidence intervals. In bold, the differences that are significant after the adjustment. df: degrees of freedom; d: Cohen’s d.'))
-const pairText = (k: Kit, pairs: Pair[]): string[] => {
+    post ? k.t(`Valores-p e intervalos de confiança ajustados pelo procedimento de ${POST[post][1]}. Em negrito, as diferenças significativas após o ajuste. gl: graus de liberdade; d: d de Cohen.`, `p-values and confidence intervals adjusted by the ${POST[post][1]} procedure. In bold, the differences that are significant after the adjustment. df: degrees of freedom; d: Cohen’s d.`) : k.t('Valores-p ajustados pelo procedimento de Holm; intervalos de confiança sem ajuste. Em negrito, as diferenças significativas após o ajuste. gl: graus de liberdade; d: d de Cohen.', 'p-values adjusted by the Holm procedure; unadjusted confidence intervals. In bold, the differences that are significant after the adjustment. df: degrees of freedom; d: Cohen’s d.'))
+const pairText = (k: Kit, pairs: Pair[], post?: keyof typeof POST): string[] => {
   const { t, f, pv, ci } = k
+  const by = post ? { pt: `Após o ajuste de ${POST[post][1]} ${k.ref(POST[post][0])}`, en: `After the ${POST[post][1]} adjustment ${k.ref(POST[post][0])}` } : { pt: `Após o ajuste de ${k.inline('holm1979')}`, en: `After the adjustment of ${k.inline('holm1979')}` }
   const [real, not] = [pairs.filter((x) => x.holm < 0.05), pairs.filter((x) => x.holm >= 0.05)]
   return [
-    real.length ? t(`Após o ajuste de ${k.inline('holm1979')}, foram significativas as diferenças entre ${real.map((x) => `${x.a} e ${x.b} (Δ = ${f(x.diff, 2)}; ${ci(x.low, x.high, 2)}; ${pv(x.holm)}; d = ${f(x.effect, 2)})`).join('; ')}.`, `After the adjustment of ${k.inline('holm1979')}, the differences between the following were significant: ${real.map((x) => `${x.a} and ${x.b} (Δ = ${f(x.diff, 2)}; ${ci(x.low, x.high, 2)}; ${pv(x.holm)}; d = ${f(x.effect, 2)})`).join('; ')}.`) : t(`Após o ajuste de ${k.inline('holm1979')}, nenhuma comparação entre pares foi significativa.`, `After the adjustment of ${k.inline('holm1979')}, no pairwise comparison was significant.`),
+    real.length ? t(`${by.pt}, foram significativas as diferenças entre ${real.map((x) => `${x.a} e ${x.b} (Δ = ${f(x.diff, 2)}; ${ci(x.low, x.high, 2)}; ${pv(x.holm)}; d = ${f(x.effect, 2)})`).join('; ')}.`, `${by.en}, the differences between the following were significant: ${real.map((x) => `${x.a} and ${x.b} (Δ = ${f(x.diff, 2)}; ${ci(x.low, x.high, 2)}; ${pv(x.holm)}; d = ${f(x.effect, 2)})`).join('; ')}.`) : t(`${by.pt}, nenhuma comparação entre pares foi significativa.`, `${by.en}, no pairwise comparison was significant.`),
     real.length && not.length ? t(`Não foram significativas as demais: ${not.map((x) => `${x.a} e ${x.b} (${pv(x.holm)})`).join('; ')}.`, `The others were not significant: ${not.map((x) => `${x.a} and ${x.b} (${pv(x.holm)})`).join('; ')}.`) : '',
   ]
 }
@@ -208,7 +211,7 @@ const one = (k: Kit, r: Compare, x: Compared, key: string) => {
   const means = x.groups.map((g) => t(`${g.name} (M = ${f(g.mean, 2)}; DP = ${f(g.sd, 2)}; n = ${n(g.n)})`, `${g.name} (M = ${f(g.mean, 2)}; SD = ${f(g.sd, 2)}; n = ${n(g.n)})`))
   say(t(`Em ${x.outcome}, as médias observadas foram: ${means.join('; ')} (${see(`${key}#1`)}).`, `In ${x.outcome}, the observed means were: ${means.join('; ')} (${see(`${key}#1`)}).`))
   if (m) {
-    say(explain(two ? 'ttest' : 'anova', ...(two || m.pooled ? [] : ['welch' as const])))
+    say(explain(two ? (m.classic ? 'student' : 'ttest') : 'anova', ...(two || m.pooled ? [] : [m.classic ? 'homogeneous' as const : 'welch' as const])))
     const sig = m.p < 0.05
     const test = two ? stat.t(m.stat, m.df2, m.p) : stat.F(m.stat, m.df1, m.df2, m.p)
     if (two) {
@@ -224,7 +227,7 @@ const one = (k: Kit, r: Compare, x: Compared, key: string) => {
       say(sig ? t(`Houve diferença estatisticamente significativa entre as médias (${test}).`, `There was a statistically significant difference between the means (${test}).`) : t(`Não houve diferença estatisticamente significativa entre as médias (${test}).`, `There was no statistically significant difference between the means (${test}).`),
         m.pooled ? t('Como ao menos um grupo não apresentou variação, usou-se a ANOVA clássica.', 'As at least one group showed no variation, classic ANOVA was used.') : '',
         t(`O tamanho do efeito, pelo ômega ao quadrado, foi de ${f(m.effect)}, magnitude ${magnitude(k, m.effect, ETA)} ${ref('cohen1988')}.`, `The effect size, by omega squared, was ${f(m.effect)}, a ${magnitude(k, m.effect, ETA)} magnitude ${ref('cohen1988')}.`))
-      if (sig) say(...pairText(k, x.pairs))
+      if (sig) say(...pairText(k, x.pairs, x.post))
       else say(t('Como o teste global não foi significativo, as comparações entre pares são apresentadas na tabela apenas para referência.', 'As the omnibus test was not significant, the pairwise comparisons are presented in the table for reference only.'))
     }
     say(explain(two ? 'mann' : 'kruskal'), (() => {
@@ -248,7 +251,7 @@ const one = (k: Kit, r: Compare, x: Compared, key: string) => {
     )
     say(t(`As médias ajustadas${r.covariates.length ? ` para o valor médio de ${list(r.covariates)}` : ''} foram: ${x.groups.map((g) => `${g.name}, ${f(g.adjusted, 2)}`).join('; ')}.`, `The adjusted means${r.covariates.length ? ` at the mean value of ${list(r.covariates)}` : ''} were: ${x.groups.map((g) => `${g.name}, ${f(g.adjusted, 2)}`).join('; ')}.`))
   }
-  if (x.spread) say(x.spread.p < 0.05 ? t(`O teste de Levene rejeitou a homogeneidade das variâncias (${stat.F(x.spread.stat, x.spread.df1, x.spread.df2, x.spread.p)})${m && !m.pooled ? ', condição que não afeta a validade do teste de Welch' : ', e os valores-p próximos do nível de significância devem ser interpretados com cautela'} ${m && !m.pooled ? ref('delacre2017') : ''}`.trim() + '.', `Levene’s test rejected homogeneity of variances (${stat.F(x.spread.stat, x.spread.df1, x.spread.df2, x.spread.p)})${m && !m.pooled ? ', a condition that does not affect the validity of the Welch test' : ', and p-values close to the significance level should be interpreted with caution'} ${m && !m.pooled ? ref('delacre2017') : ''}`.trim() + '.')
+  if (x.spread) say(x.spread.p < 0.05 ? t(`O teste de Levene rejeitou a homogeneidade das variâncias (${stat.F(x.spread.stat, x.spread.df1, x.spread.df2, x.spread.p)})${m && !m.pooled && !m.classic ? ', condição que não afeta a validade do teste de Welch' : ', e os valores-p próximos do nível de significância devem ser interpretados com cautela'} ${m && !m.pooled && !m.classic ? ref('delacre2017') : ''}`.trim() + '.', `Levene’s test rejected homogeneity of variances (${stat.F(x.spread.stat, x.spread.df1, x.spread.df2, x.spread.p)})${m && !m.pooled && !m.classic ? ', a condition that does not affect the validity of the Welch test' : ', and p-values close to the significance level should be interpreted with caution'} ${m && !m.pooled && !m.classic ? ref('delacre2017') : ''}`.trim() + '.')
     : t(`O teste de Levene não rejeitou a homogeneidade das variâncias (${stat.F(x.spread.stat, x.spread.df1, x.spread.df2, x.spread.p)}).`, `Levene’s test did not reject homogeneity of variances (${stat.F(x.spread.stat, x.spread.df1, x.spread.df2, x.spread.p)}).`))
   if (x.ordered) {
     const chain = (x.ordered.order === 'up' ? x.groups : [...x.groups].reverse()).map((g) => g.name).join(' ≤ ')
@@ -261,7 +264,12 @@ const one = (k: Kit, r: Compare, x: Compared, key: string) => {
   tab(`${key}#1`, t(`Estatísticas de ${x.outcome} por ${r.group}`, `Statistics of ${x.outcome} by ${r.group}`), r.group, ['n', t('Média', 'Mean'), ...(x.terms ? [t('Média ajustada', 'Adjusted mean')] : []), t('DP', 'SD'), t('Mediana', 'Median'), ...limits(k)],
     x.groups.map((g): Line => [g.name, { v: g.n, digits: 0 }, { v: g.mean, digits: 2 }, ...(x.terms ? [{ v: g.adjusted ?? null, digits: 2 }] : []), { v: g.sd, digits: 2 }, { v: g.median, digits: 2 }, { v: g.low, digits: 2 }, { v: g.high, digits: 2 }]), t('Intervalos de confiança da média observada. DP: desvio-padrão.', 'Confidence intervals of the observed mean. SD: standard deviation.'))
   if (x.terms) tab(`${key}#2`, t(`Análise de variância de ${x.outcome}`, `Analysis of variance of ${x.outcome}`), t('Fonte', 'Source'), ['F', t('gl do efeito', 'Effect df'), t('gl do erro', 'Error df'), t('Valor-p', 'p-value'), t('η² parcial', 'Partial η²')], x.terms.map((e): Line => [e.name, { v: e.stat, digits: 2 }, { v: e.df1, digits: 0 }, { v: e.df2, digits: 0 }, { p: e.p }, e.effect]), t('Somas de quadrados do tipo II. gl: graus de liberdade.', 'Type II sums of squares. df: degrees of freedom.'))
-  if (m && !two) pairTable(k, `${key}#3`, t(`Comparações entre pares em ${x.outcome}`, `Pairwise comparisons in ${x.outcome}`), x.pairs)
+  if (m?.classic && x.anova) tab(`${key}#4`, t(`Análise de variância de ${x.outcome}`, `Analysis of variance of ${x.outcome}`), t('Fonte', 'Source'), [t('Soma dos quadrados', 'Sum of squares'), t('gl', 'df'), t('Quadrado médio', 'Mean square'), 'F', t('Valor-p', 'p-value')], [
+    [t('Entre grupos', 'Between groups'), x.anova.between, { v: x.anova.df1, digits: 0 }, x.anova.between / x.anova.df1, { v: x.anova.stat, digits: 2 }, { p: x.anova.p }],
+    [t('Dentro dos grupos', 'Within groups'), x.anova.within, { v: x.anova.df2, digits: 0 }, x.anova.within / x.anova.df2, null, null],
+    [t('Total', 'Total'), x.anova.between + x.anova.within, { v: x.anova.df1 + x.anova.df2, digits: 0 }, null, null, null],
+  ], t('gl: graus de liberdade.', 'df: degrees of freedom.'))
+  if (m && !two) pairTable(k, `${key}#3`, t(`Comparações entre pares em ${x.outcome}`, `Pairwise comparisons in ${x.outcome}`), x.pairs, x.post)
 }
 export const compare: Writer<Compare> = (k, r, s) => {
   const { t, f, say, stat, list } = k
@@ -269,6 +277,28 @@ export const compare: Writer<Compare> = (k, r, s) => {
   if (r.manova) say(t(`Com ${r.outcomes.length} variáveis dependentes, realizou-se primeiro a análise multivariada de variância (MANOVA). O traço de Pillai foi de ${f(r.manova.stat)} (${stat.F(r.manova.f, r.manova.df1, r.manova.df2, r.manova.p)}), ${r.manova.p < 0.05 ? 'o que indica diferença entre os grupos no conjunto das variáveis' : 'sem evidência de diferença entre os grupos no conjunto das variáveis'}.`, `With ${r.outcomes.length} dependent variables, a multivariate analysis of variance (MANOVA) was performed first. Pillai’s trace was ${f(r.manova.stat)} (${stat.F(r.manova.f, r.manova.df1, r.manova.df2, r.manova.p)}), ${r.manova.p < 0.05 ? 'which indicates a difference between the groups in the set of variables' : 'with no evidence of a difference between the groups in the set of variables'}.`))
   r.outcomes.forEach((x, i) => one(k, r, x, `${s.key}.${i}`))
   if (r.outcomes.length > 1) say(t('Os testes foram realizados separadamente para cada variável dependente, sem ajuste entre elas.', 'The tests were performed separately for each dependent variable, with no adjustment across them.'))
+}
+
+// ------------------------------------------------------- valor de referência
+export const reference: Writer<Reference> = (k, r, s) => {
+  const { t, n, f, say, see, tab, stat, ci, pv, pct, ref, explain } = k
+  const goal = `${f(r.value, Math.min(6, (String(r.value).split('.')[1] ?? '').length))}${r.shares ? '%' : ''}`
+  if (r.means) {
+    say(explain('onesample'))
+    for (const x of r.means) say(t(`A média de ${x.name} foi de ${f(x.mean, 2)} (DP = ${f(x.sd, 2)}; n = ${n(x.n)}) e ${x.p < 0.05 ? 'diferiu' : 'não diferiu'} de forma estatisticamente significativa do valor de referência, ${goal} (diferença de ${f(x.diff, 2)}; ${ci(x.low, x.high, 2)}; ${stat.t(x.stat, x.df, x.p)}). O d de Cohen foi de ${f(x.effect, 2)}, magnitude ${magnitude(k, x.effect, D)} ${ref('cohen1988')}.`, `The mean of ${x.name} was ${f(x.mean, 2)} (SD = ${f(x.sd, 2)}; n = ${n(x.n)}) and ${x.p < 0.05 ? 'differed' : 'did not differ'} in a statistically significant way from the reference value, ${goal} (difference of ${f(x.diff, 2)}; ${ci(x.low, x.high, 2)}; ${stat.t(x.stat, x.df, x.p)}). Cohen’s d was ${f(x.effect, 2)}, a ${magnitude(k, x.effect, D)} magnitude ${ref('cohen1988')}.`))
+    const odd = r.means.filter((x) => x.p < 0.05 !== x.ranks.p < 0.05)
+    say(explain('wilcoxon'), odd.length ? t(`O teste de Wilcoxon levou a conclusão diferente em ${k.list(odd.map((x) => `${x.name} (${pv(x.ranks.p)})`))}, o que recomenda o exame de valores atípicos antes da conclusão.`, `The Wilcoxon test led to a different conclusion in ${k.list(odd.map((x) => `${x.name} (${pv(x.ranks.p)})`))}, which recommends examining outliers before drawing a conclusion.`) : t('O teste de Wilcoxon levou à mesma conclusão.', 'The Wilcoxon test led to the same conclusion.'))
+    if (r.means.length === 1 && Number.isFinite(r.means[0].bayes)) say(explain('bayes'), bayesText(k, r.means[0].bayes))
+  } else {
+    say(explain('binomial'))
+    for (const x of r.shares!) say(t(`Em ${x.name}, ${n(x.count)} de ${n(x.n)} participantes (${pct(x.share)}; ${ci(100 * x.low, 100 * x.high, 1)}) responderam “${x.level}”, proporção que ${x.p < 0.05 ? 'diferiu' : 'não diferiu'} de forma estatisticamente significativa do valor de referência, ${goal} (${pv(x.p)}). O h de Cohen foi de ${f(x.effect, 2)}, magnitude ${magnitude(k, x.effect, D)} ${ref('cohen1988')}.`, `In ${x.name}, ${n(x.count)} of ${n(x.n)} participants (${pct(x.share)}; ${ci(100 * x.low, 100 * x.high, 1)}) answered “${x.level}”, a proportion that ${x.p < 0.05 ? 'differed' : 'did not differ'} in a statistically significant way from the reference value, ${goal} (${pv(x.p)}). Cohen’s h was ${f(x.effect, 2)}, a ${magnitude(k, x.effect, D)} magnitude ${ref('cohen1988')}.`))
+  }
+  const list = r.means ?? r.shares!
+  if (list.length > 1) say(t(`Os resultados constam na ${see(`${s.key}#1`)}. Os testes foram realizados separadamente para cada variável, sem ajuste entre elas.`, `The results are in ${see(`${s.key}#1`)}. The tests were performed separately for each variable, with no adjustment across them.`))
+  if (r.means) tab(`${s.key}#1`, t(`Comparação das médias com o valor de referência (${goal})`, `Comparison of the means with the reference value (${goal})`), t('Variável', 'Variable'), ['n', t('Média', 'Mean'), t('DP', 'SD'), t('Diferença', 'Difference'), ...limits(k), 't', t('gl', 'df'), t('Valor-p', 'p-value'), 'd'],
+    r.means.map((x): Line => [x.name, { v: x.n, digits: 0 }, { v: x.mean, digits: 2 }, { v: x.sd, digits: 2 }, { v: x.diff, digits: 2 }, { v: x.low, digits: 2 }, { v: x.high, digits: 2 }, { v: x.stat, digits: 2 }, { v: x.df, digits: 0 }, { p: x.p }, { v: x.effect, digits: 2 }]), t('Intervalos de confiança da diferença. DP: desvio-padrão; gl: graus de liberdade; d: d de Cohen.', 'Confidence intervals of the difference. SD: standard deviation; df: degrees of freedom; d: Cohen’s d.'))
+  else tab(`${s.key}#1`, t(`Comparação das proporções com o valor de referência (${goal})`, `Comparison of the proportions with the reference value (${goal})`), t('Resposta', 'Answer'), [t('Casos', 'Cases'), 'n', '%', ...limits(k), t('Valor-p', 'p-value'), 'h'],
+    r.shares!.map((x): Line => [`${x.name}: ${x.level}`, { v: x.count, digits: 0 }, { v: x.n, digits: 0 }, { v: 100 * x.share, digits: 1 }, { v: 100 * x.low, digits: 1 }, { v: 100 * x.high, digits: 1 }, { p: x.p }, { v: x.effect, digits: 2 }]), t('Intervalos de confiança da proporção, em porcentagem. h: h de Cohen.', 'Confidence intervals of the proportion, in percent. h: Cohen’s h.'))
 }
 export const repeated: Writer<Repeated> = (k, r, s) => {
   const { t, n, f, say, see, tab, stat, ci, ref, explain } = k

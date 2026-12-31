@@ -2,12 +2,14 @@ import { emMoments, predictMissing } from '../core/em.ts'
 import { formatNumber, type Lang, type T } from '../i18n.ts'
 import { dataOrigin, uid, type Column, type Dataset, type Prepared } from '../model/types.ts'
 import { valuesOf } from '../stats/columns.ts'
+import { calculate, FormulaError } from './formula.ts'
 import { inspect, tidy, type Finding } from './tidy.ts'
 
 /** O que o usuário pediu para fazer com as colunas. */
 export type Recipe =
   | { kind: 'reverse'; columns: string[]; min: number; max: number }
   | { kind: 'combine'; columns: string[]; how: 'mean' | 'sum'; name: string }
+  | { kind: 'formula'; text: string; name: string; lang: Lang }
   | { kind: 'recode'; column: string; name: string; map: [string, string][] }
   | { kind: 'cut'; column: string; name: string; limits: number[] }
   | { kind: 'fill'; columns: string[]; how: 'em' | 'mean' }
@@ -17,7 +19,7 @@ export type Recipe =
   | { kind: 'labels'; labels: Record<string, string> }
   | { kind: 'scores'; columns: { name: string; values: (number | null)[] }[] }
 
-export type PrepareError = 'none' | 'empty' | 'all' | 'singular'
+export type PrepareError = 'formula' | 'none' | 'empty' | 'all' | 'singular'
 type Values = (number | string | null)[]
 
 const typed = (name: string, values: Values): Column =>
@@ -93,8 +95,21 @@ export function scaleEnds(d: Dataset, names: string[]): [number, number] | null 
   return min <= max ? [min, max] : null
 }
 
+/** O resultado de uma fórmula, com os casos de fora também, ou o que há de errado nela. */
+export function calculated(d: Dataset, r: { text: string; lang: Lang }): ReturnType<typeof calculate> | FormulaError {
+  const { d: full, out } = whole(d)
+  try {
+    return calculate(r.text, full.columns, (c) => valuesOf(full, c), full.rows, r.lang, out)
+  } catch (e) {
+    if (e instanceof FormulaError) return e
+    throw e
+  }
+}
+
 /** Refaz a base com o pedido. Colunas novas não mudam os resultados do modelo; trocar valores ou casos, sim. */
 export function prepareData(d: Dataset, r: Recipe): { dataset: Dataset; made: string[]; count: number } | PrepareError {
+  const used = (r.kind === 'formula' && calculated(d, r)) || null
+  if (used instanceof FormulaError) return 'formula'
   const { d: full, out } = whole(d)
   const get = (name: string) => valuesOf(full, full.columns.find((c) => c.name === name)!)
   const made: Column[] = []
@@ -123,6 +138,9 @@ export function prepareData(d: Dataset, r: Recipe): { dataset: Dataset; made: st
       }))
       break
     }
+    case 'formula':
+      add(r.name, (used as { values: Values }).values)
+      break
     case 'recode': {
       const to = new Map(r.map)
       const values = get(r.column).map((v) => (v === null ? null : (to.get(String(v))?.trim() ?? String(v)) || null))
@@ -199,7 +217,7 @@ export function prepareData(d: Dataset, r: Recipe): { dataset: Dataset; made: st
   const changes = count > 0 && r.kind !== 'labels'
   const done = split(next, away)
   const names = made.map((c) => c.name)
-  const entry: Prepared = { id: uid('p'), kind: r.kind, made: names, count, ...detail(r) }
+  const entry: Prepared = { id: uid('p'), kind: r.kind, made: names, count, ...detail(r), ...(used ? { from: (used as { from: string[] }).from } : {}) }
   return { dataset: { ...done, ...(changes ? { revision: `${dataOrigin(d)}~${uid('')}` } : {}), prepared: [...(d.prepared ?? []), entry] }, made: names, count }
 }
 
@@ -208,6 +226,7 @@ function detail(r: Recipe): Pick<Prepared, 'from' | 'how'> {
   switch (r.kind) {
     case 'reverse': return { from: r.columns, how: `${r.min};${r.max}` }
     case 'combine': case 'fill': return { from: r.columns, how: r.how }
+    case 'formula': return { how: r.text.replace(/\s+/g, ' ').trim() }
     case 'recode': return { from: [r.column], how: r.map.filter(([a, b]) => a !== b.trim()).map(([a, b]) => `${a} → ${b.trim()}`).join('; ') }
     case 'cut': return { from: [r.column], how: r.limits.join('; ') }
     case 'keep': return { from: [r.column], how: r.values ? r.values.join('; ') : `${r.range![0] ?? ''} … ${r.range![1] ?? ''}`.trim() }
@@ -227,6 +246,7 @@ export function preparedText(p: Prepared, t: T): string {
   switch (p.kind) {
     case 'reverse': return t(`Escala invertida: ${from} (${p.made.length === 1 ? 'nova coluna' : 'novas colunas'} ${made}; escala de ${how.replace(';', ' a ')})`, `Reversed scale: ${from} (${p.made.length === 1 ? 'new column' : 'new columns'} ${made}; scale from ${how.replace(';', ' to ')})`)
     case 'combine': return how === 'sum' ? t(`${made}: soma de ${from}`, `${made}: sum of ${from}`) : t(`${made}: média de ${from}, com até metade das respostas em branco`, `${made}: mean of ${from}, with up to half of the answers blank`)
+    case 'formula': return `${made} = ${how}`
     case 'recode': return t(`${made}: ${from} com valores trocados (${how})`, `${made}: ${from} with changed values (${how})`)
     case 'cut': return t(`${made}: ${from} dividida em faixas nos limites ${how}`, `${made}: ${from} split into ranges at ${how}`)
     case 'fill': return how === 'mean' ? t(`${n} respostas em branco preenchidas com a média da coluna, em ${from}`, `${n} blank answers filled with the column mean, in ${from}`) : t(`${n} respostas em branco preenchidas com o valor previsto pelas outras respostas do mesmo caso, em ${from}`, `${n} blank answers filled with the value predicted from the other answers of the same case, in ${from}`)

@@ -1,6 +1,7 @@
 import { analysisIds, computeOf, type AnalysisId, type Compute } from '../analyses/compute.ts'
 import { change } from './change.ts'
 import { clusters } from './clusters.ts'
+import { reference } from './reference.ts'
 import { loglinear } from './loglinear.ts'
 import { neural } from './neural.ts'
 import { rules } from './rules.ts'
@@ -27,7 +28,7 @@ import type { DataCompute, DataOptions } from './types.ts'
 
 /** Análises que usam só os dados, sem modelo desenhado. Ficam à parte: quem percorre `computes` supõe um modelo. */
 export const dataComputes = {
-  describe: describeColumns, inspect, careless, reliability, factor, items: itemsModel, dif, compare, crosstab, change, loglinear, discriminant, types, clusters, rules, neural, causal, multilevel, network, networks, relate, regression, process, canonical, surface, dyads, repeated, did, growth, panel, stability, series, survival, agreement, roc, meta,
+  describe: describeColumns, inspect, careless, reliability, factor, items: itemsModel, dif, compare, reference, crosstab, change, loglinear, discriminant, types, clusters, rules, neural, causal, multilevel, network, networks, relate, regression, process, canonical, surface, dyads, repeated, did, growth, panel, stability, series, survival, agreement, roc, meta,
 } satisfies Record<string, DataCompute<never, unknown>>
 export type DataAnalysisId = keyof typeof dataComputes
 export type DataOptionsOf<K extends DataAnalysisId> = Omit<Parameters<(typeof dataComputes)[K]['total']>[0], 'variables'>

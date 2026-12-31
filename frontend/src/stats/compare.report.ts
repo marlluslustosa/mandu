@@ -1,17 +1,20 @@
 import type { T } from '../i18n.ts'
 import type { Section, Table } from '../report/types.ts'
 import { list2r, text2r, tick } from './columns.ts'
-import type { Compare, Compared, Pair, Repeated } from './compare.ts'
+import type { Compare, Compared, Pair, Post, Repeated } from './compare.ts'
 import { bayesCell, bayesRule, bayesSays, cases, freedom, from, known, named, num, pvalue, range95, sizeOf } from './text.ts'
 
-const pairsTable = (pairs: Pair[], t: T, title: string): Table => ({
+/** O nome do ajuste dos pares, como nos programas. */
+export const postName = { holm: 'Holm', tukey: 'Tukey', games: 'Games-Howell', bonferroni: 'Bonferroni' }
+const pairsTable = (pairs: Pair[], t: T, title: string, post: Post = 'holm'): Table => ({
   title, corner: t('Par', 'Pair'), columns: [t('Diferença', 'Difference'), ...range95(t), t('Valor-p ajustado', 'Adjusted p-value'), t('d de Cohen', "Cohen's d")],
   rows: pairs.map((x) => ({ head: t(`${x.a} menos ${x.b}`, `${x.a} minus ${x.b}`), cells: [{ v: x.diff, strong: x.holm < 0.05 }, { v: x.low }, { v: x.high }, { v: known(x.holm), p: true }, { v: known(x.effect), digits: 2 }] })),
-  note: t('Em negrito, os pares que diferem de verdade. O valor-p já desconta o número de comparações (Holm); a faixa de 95% é a de cada par sozinho.', 'In bold, the pairs that really differ. The p-value already discounts the number of comparisons (Holm); the 95% range is that of each pair on its own.'),
+  note: post !== 'holm' ? t(`Em negrito, os pares que diferem de verdade. O valor-p e a faixa de 95% já descontam o número de comparações (${postName[post]}).${post === 'games' ? '' : ' Este ajuste supõe variação parecida nos grupos.'}`, `In bold, the pairs that really differ. The p-value and the 95% range already discount the number of comparisons (${postName[post]}).${post === 'games' ? '' : ' This adjustment assumes similar spread in the groups.'}`) : t('Em negrito, os pares que diferem de verdade. O valor-p já desconta o número de comparações (Holm); a faixa de 95% é a de cada par sozinho.', 'In bold, the pairs that really differ. The p-value already discounts the number of comparisons (Holm); the 95% range is that of each pair on its own.'),
 })
 
 const chain = (x: Compared) => (x.ordered!.order === 'up' ? x.groups : [...x.groups].reverse()).map((g) => g.name).join(' ≤ ')
 function one(r: Compare, x: Compared, t: T): Section {
+  const degrees = (v: { df1: number; df2: number }) => { const b = num(v.df2, t, Number.isInteger(v.df2) ? 0 : 1); return two ? b : `${v.df1}; ${b}` }
   const two = x.groups.length === 2
   const effectName = (n: string) => (n === `${r.group} × ${r.second}` ? t(`${n} (a diferença muda de um para outro?)`, `${n} (does the difference change from one to another?)`) : n)
   const effects = x.terms
@@ -23,6 +26,7 @@ function one(r: Compare, x: Compared, t: T): Section {
   const small = x.groups.filter((g) => g.n < 30)
   const p = m?.p ?? own!.p
   const size = m ? (two ? sizeOf(m.effect, [0.2, 0.5, 0.8], t) : sizeOf(m.effect, [0.01, 0.06, 0.14], t)) : sizeOf(own!.effect, [0.01, 0.06, 0.14], t)
+  const unequal = !!x.spread && x.spread.p < 0.05
   const disagree = !!m && !!x.ranks && m.p < 0.05 !== x.ranks.p < 0.05
   return {
     id: 'compare', group: 'data', title: t(`Comparar médias: ${x.outcome}`, `Compare means: ${x.outcome}`),
@@ -30,7 +34,7 @@ function one(r: Compare, x: Compared, t: T): Section {
       ...(r.covariates.length ? [t(`Com o efeito de ${r.covariates.join(', ')} descontado.`, `With the effect of ${r.covariates.join(', ')} discounted.`)] : [])].join(' '),
     criteria: [
       { text: t('Valor-p abaixo de 0,05: dificilmente a diferença é só acaso.', 'P-value below 0.05: the difference is hardly just chance.'), source: '' },
-      ...(m ? [from('delacre2017', t('Foi usado o teste de Welch, que não exige a mesma variação em todos os grupos.', "Welch's test was used, which does not require the same spread in all groups."))] : []),
+      ...(m?.classic ? [{ text: t('Foi usado o teste tradicional, que supõe variação parecida nos grupos. O de Welch, que não exige isso, está na linha de baixo.', 'The traditional test was used, which assumes similar spread in the groups. Welch’s, which does not require it, is in the row below.'), source: '' }] : m ? [from('delacre2017', t('Foi usado o teste de Welch, que não exige a mesma variação em todos os grupos.', "Welch's test was used, which does not require the same spread in all groups."))] : []),
       from('cohen1988', two && m ? t('Tamanho do efeito (d): 0,2 é pequeno, 0,5 é médio e 0,8 é grande.', 'Effect size (d): 0.2 is small, 0.5 is medium and 0.8 is large.') : t('Tamanho do efeito (parte da variação explicada): 0,01 é pequeno, 0,06 é médio e 0,14 é grande.', 'Effect size (share of variation explained): 0.01 is small, 0.06 is medium and 0.14 is large.')),
       ...(x.ordered ? [from('vanbrabant2015', t('Ordem esperada: precisa passar nas duas perguntas. A primeira com valor-p abaixo de 0,05; a segunda, não.', 'Expected order: it must pass both questions. The first with a p-value below 0.05; the second, not.'))] : []),
       ...(m ? [bayesRule(t)] : []),
@@ -45,14 +49,25 @@ function one(r: Compare, x: Compared, t: T): Section {
       ...(m ? [{
         title: t('Os grupos são diferentes?', 'Are the groups different?'), corner: t('Teste', 'Test'), columns: [t('Estatística', 'Statistic'), t('Graus de liberdade', 'Degrees of freedom'), pvalue(t), t('Tamanho do efeito', 'Effect size')],
         rows: [
-          { head: two ? t('Teste t de Welch', "Welch's t-test") : m.pooled ? t('ANOVA clássica (um grupo não varia)', 'Classic ANOVA (one group does not vary)') : t('ANOVA de Welch', "Welch's ANOVA"), cells: [{ v: m.stat, digits: 2 }, { v: two ? num(m.df2, t, 1) : `${m.df1}; ${num(m.df2, t, 1)}` }, { v: m.p, p: true, strong: m.p < 0.05 }, { v: m.effect, digits: 2, strong: true }] },
+          { head: m.classic ? (two ? t('Teste t de Student', 'Student’s t-test') : t('ANOVA tradicional', 'Traditional ANOVA')) : two ? t('Teste t de Welch', "Welch's t-test") : m.pooled ? t('ANOVA clássica (um grupo não varia)', 'Classic ANOVA (one group does not vary)') : t('ANOVA de Welch', "Welch's ANOVA"), cells: [{ v: m.stat, digits: 2 }, { v: degrees(m) }, { v: m.p, p: true, strong: m.p < 0.05 }, { v: m.effect, digits: 2, strong: true }] },
+          ...(x.other ? [{ head: m.classic ? (two ? t('Teste t de Welch', "Welch's t-test") : t('ANOVA de Welch', "Welch's ANOVA")) : two ? t('Teste t de Student (supõe variação parecida)', 'Student’s t-test (assumes similar spread)') : t('ANOVA tradicional (supõe variação parecida)', 'Traditional ANOVA (assumes similar spread)'), cells: [{ v: x.other.stat, digits: 2 }, { v: degrees(x.other) }, { v: x.other.p, p: true }, { v: null }] }] : []),
           { head: two ? t('Mann-Whitney (só a ordem)', 'Mann-Whitney (order only)') : t('Kruskal-Wallis (só a ordem)', 'Kruskal-Wallis (order only)'), cells: [{ v: x.ranks!.stat, digits: 2 }, { v: x.ranks!.df ?? null, digits: 0 }, { v: x.ranks!.p, p: true }, { v: x.ranks!.effect, digits: 2 }] },
           { head: t('Fator de Bayes', 'Bayes factor'), cells: [bayesCell(m.bayes, t), { v: null }, { v: null }, { v: null }] },
         ],
-        note: two ? t(`Tamanho do efeito: g de Hedges, com faixa de 95% de ${num(m.effectLow!, t)} a ${num(m.effectHigh!, t)}. Na segunda linha, correlação bisserial de postos.`, `Effect size: Hedges' g, with a 95% range from ${num(m.effectLow!, t)} to ${num(m.effectHigh!, t)}. In the second row, rank-biserial correlation.`) : t('Tamanho do efeito: ômega ao quadrado e, na segunda linha, épsilon ao quadrado.', 'Effect size: omega squared and, in the second row, epsilon squared.'),
-      }] : [{
-        title: t('O que faz diferença?', 'What makes a difference?'), corner: t('Fonte', 'Source'), columns: ['F', t('Graus de liberdade', 'Degrees of freedom'), pvalue(t), t('Tamanho do efeito', 'Effect size')],
-        rows: effects!.map((e) => ({ head: effectName(e.name), cells: [{ v: e.stat, digits: 2 }, { v: `${e.df1}; ${e.df2}` }, { v: e.p, p: true, strong: e.p < 0.05 }, { v: e.effect }] })),
+        note: two ? t(`Tamanho do efeito: g de Hedges, com faixa de 95% de ${num(m.effectLow!, t)} a ${num(m.effectHigh!, t)}. Na linha do Mann-Whitney, correlação bisserial de postos.`, `Effect size: Hedges' g, with a 95% range from ${num(m.effectLow!, t)} to ${num(m.effectHigh!, t)}. In the Mann-Whitney row, rank-biserial correlation.`) : t('Tamanho do efeito: ômega ao quadrado e, na linha do Kruskal-Wallis, épsilon ao quadrado.', 'Effect size: omega squared and, in the Kruskal-Wallis row, epsilon squared.'),
+      }, ...(x.anova ? [{
+        title: t('ANOVA tradicional, com a soma dos quadrados', 'Traditional ANOVA, with the sums of squares'), corner: t('Fonte', 'Source'), columns: [t('Soma dos quadrados', 'Sum of squares'), t('Graus de liberdade', 'Degrees of freedom'), t('Quadrado médio', 'Mean square'), 'F', pvalue(t)],
+        rows: [
+          { head: t('Entre os grupos', 'Between groups'), cells: [{ v: x.anova.between }, { v: x.anova.df1, digits: 0 }, { v: x.anova.between / x.anova.df1 }, { v: x.anova.stat, digits: 2 }, { v: x.anova.p, p: true }] },
+          { head: t('Dentro dos grupos', 'Within groups'), cells: [{ v: x.anova.within }, { v: x.anova.df2, digits: 0 }, { v: x.anova.within / x.anova.df2 }, { v: null }, { v: null }] },
+          { head: t('Total', 'Total'), cells: [{ v: x.anova.between + x.anova.within }, { v: x.anova.df1 + x.anova.df2, digits: 0 }, { v: null }, { v: null }, { v: null }] },
+        ],
+        detail: !m.classic,
+        note: t('É a tabela da ANOVA de um fator do SPSS. Supõe variação parecida nos grupos: confira o Levene.', 'It is the table of the SPSS one-way ANOVA. It assumes similar spread in the groups: check Levene.'),
+      }] : [])] : [{
+        title: t('O que faz diferença?', 'What makes a difference?'), corner: t('Fonte', 'Source'), columns: [...(x.error ? [t('Soma dos quadrados', 'Sum of squares')] : []), 'F', t('Graus de liberdade', 'Degrees of freedom'), pvalue(t), t('Tamanho do efeito', 'Effect size')],
+        rows: [...effects!.map((e) => ({ head: effectName(e.name), cells: [...(x.error ? [{ v: e.ss ?? null }] : []), { v: e.stat, digits: 2 }, { v: `${e.df1}; ${e.df2}` }, { v: e.p, p: true, strong: e.p < 0.05 }, { v: e.effect }] })),
+          ...(x.error ? [{ head: t('Erro', 'Error'), cells: [{ v: x.error.ss }, { v: null }, { v: x.error.df, digits: 0 }, { v: null }, { v: null }] }] : [])],
         note: t(`Cada linha desconta o efeito das outras (soma de quadrados do tipo II). Tamanho do efeito: eta ao quadrado parcial. R² do conjunto: ${num(x.r2!, t, 3)}.`, `Each row discounts the effect of the others (type II sums of squares). Effect size: partial eta squared. R² of the whole: ${num(x.r2!, t, 3)}.`),
       }]),
       ...(x.ordered ? [{
@@ -63,15 +78,15 @@ function one(r: Compare, x: Compared, t: T): Section {
         ],
         note: t(`Ordem testada, da menor para a maior: ${chain(x)}. Teste F-barra. A ordem só vale se foi decidida antes de ver os dados.`, `Order tested, from lowest to highest: ${chain(x)}. F-bar test. The order only counts if it was decided before seeing the data.`),
       }] : []),
-      ...(m && !two ? [pairsTable(x.pairs, t, t('Quais grupos diferem entre si?', 'Which groups differ from each other?'))] : []),
+      ...(m && !two ? [pairsTable(x.pairs, t, t('Quais grupos diferem entre si?', 'Which groups differ from each other?'), x.post)] : []),
       ...(m && two ? [{ title: t('Diferença entre as médias', 'Difference between the means'), corner: t('Par', 'Pair'), columns: [t('Diferença', 'Difference'), ...range95(t)], rows: x.pairs.map((k) => ({ head: t(`${k.a} menos ${k.b}`, `${k.a} minus ${k.b}`), cells: [{ v: k.diff, strong: k.p < 0.05 }, { v: k.low }, { v: k.high }] })) }] : []),
       {
         title: t('Conferência', 'Check'), corner: t('O que se confere', 'What is checked'), columns: ['F', pvalue(t)], detail: true,
         rows: [
           { head: t('Variação parecida nos grupos (Levene)', 'Similar spread in the groups (Levene)'), cells: [{ v: x.spread?.stat ?? null, digits: 2 }, { v: x.spread?.p ?? null, p: true }] },
-          ...(x.classic ? [{ head: t('ANOVA clássica, para comparar', 'Classic ANOVA, for comparison'), cells: [{ v: x.classic.stat, digits: 2 }, { v: x.classic.p, p: true }] }] : []),
+          ...(x.classic && !x.other && !x.anova ? [{ head: t('ANOVA clássica, para comparar', 'Classic ANOVA, for comparison'), cells: [{ v: x.classic.stat, digits: 2 }, { v: x.classic.p, p: true }] }] : []),
         ],
-        note: m ? t('O teste de Welch vale com ou sem variação parecida.', "Welch's test holds with or without similar spread.") : t('Com variação muito desigual e grupos de tamanhos diferentes, leia os valores-p próximos de 0,05 com cautela.', 'With very unequal spread and groups of different sizes, read p-values close to 0.05 with caution.'),
+        note: m && !m.classic ? t('O teste de Welch vale com ou sem variação parecida.', "Welch's test holds with or without similar spread.") : t('Com variação muito desigual e grupos de tamanhos diferentes, leia os valores-p próximos de 0,05 com cautela.', 'With very unequal spread and groups of different sizes, read p-values close to 0.05 with caution.'),
       },
     ],
     bars: [{ title: x.terms ? t('Médias ajustadas', 'Adjusted means') : t('Médias, com faixa de 95%', 'Means, with 95% range'), rows: x.groups.map((g) => ({ name: g.name, v: g.adjusted ?? g.mean, ...(x.terms || !Number.isFinite(g.low) ? {} : { low: g.low, high: g.high }) })) }],
@@ -80,6 +95,8 @@ function one(r: Compare, x: Compared, t: T): Section {
       ...(m && !two && m.p < 0.05 ? [apart.length ? t(`Diferem entre si: ${apart.map((k) => `${k.a} e ${k.b}`).join('; ')}.`, `They differ from each other: ${apart.map((k) => `${k.a} and ${k.b}`).join('; ')}.`) : t('O conjunto difere, mas nenhum par se destaca sozinho.', 'The whole differs, but no pair stands out alone.')] : []),
       ...(cross && cross.p < 0.05 ? [t(`A diferença entre os grupos de ${r.group} muda conforme ${r.second}. Compare os grupos dentro de cada ${r.second}.`, `The difference between the groups of ${r.group} changes with ${r.second}. Compare the groups within each ${r.second}.`)] : []),
       ...(x.ordered ? [x.ordered.b.p < 0.05 ? t('Os dados contrariam a ordem que você esperava.', 'The data contradict the order you expected.') : x.ordered.a.p < 0.05 ? t('As médias seguem a ordem que você esperava, e nada nos dados a contraria.', 'The means follow the order you expected, and nothing in the data contradicts it.') : t('Não há evidência de que as médias subam na ordem que você esperava.', 'There is no evidence that the means rise in the order you expected.')] : []),
+      ...(m?.classic && unequal ? [t('A variação dos grupos é diferente (Levene), e o teste tradicional supõe que ela seja parecida. Prefira o resultado de Welch.', 'The spread of the groups is different (Levene), and the traditional test assumes it is similar. Prefer the Welch result.')] : []),
+      ...(!two && unequal && (x.post === 'tukey' || x.post === 'bonferroni') ? [t(`${postName[x.post]} supõe variação parecida nos grupos, e o Levene mostra que ela é diferente. Games-Howell ou Holm são mais seguros aqui.`, `${postName[x.post]} assumes similar spread in the groups, and Levene shows that it is different. Games-Howell or Holm are safer here.`)] : []),
       ...(m ? bayesSays(m.bayes, m.p, t) : []),
       ...(disagree ? [t('O teste pela média e o teste pela ordem não concordam. Veja se há valores muito distantes antes de concluir.', 'The test by the mean and the test by the order do not agree. See whether there are very distant values before concluding.')] : []),
       ...(small.length ? [t(`Grupo pequeno: ${small.map((g) => `${g.name} (${g.n})`).join(', ')}. Só diferenças grandes aparecem com tão poucos casos.`, `Small group: ${small.map((g) => `${g.name} (${g.n})`).join(', ')}. Only large differences show with so few cases.`)] : []),
@@ -106,11 +123,11 @@ export function compareScript(r: Compare, t: T, all: string): string {
   return `# ${t('Comparar médias', 'Compare means')}: ${r.group.replace(/\s+/g, ' ')}
 d <- na.omit(${all}[${list2r([...r.outcomes.map((x) => x.outcome), ...factors, ...r.covariates])}])
 for (v in ${list2r(factors)}) d[[v]] <- factor(d[[v]])
-${r.outcomes.map(({ outcome, groups, ordered }) => plain
+${r.outcomes.map(({ outcome, groups, ordered, post }) => plain
     ? `f <- ${tick(outcome)} ~ ${tick(r.group)}
 print(aggregate(f, d, function(v) c(media = mean(v), dp = sd(v), n = length(v))))
-print(oneway.test(f, d)); print(${groups.length === 2 ? 'wilcox.test(f, d, exact = FALSE)' : 'kruskal.test(f, d)'})
-${groups.length > 2 ? `print(pairwise.t.test(d[[${text2r(outcome)}]], d[[${text2r(r.group)}]], p.adjust.method = "holm", pool.sd = FALSE))\n` : ''}${ordered ? `# ${t('Ordem esperada; requer', 'Expected order; requires')} install.packages("restriktor")
+print(oneway.test(f, d)); ${groups.length === 2 ? 'print(t.test(f, d, var.equal = TRUE))' : 'print(summary(m <- aov(f, d)))'}; print(${groups.length === 2 ? 'wilcox.test(f, d, exact = FALSE)' : 'kruskal.test(f, d)'})
+${groups.length < 3 ? '' : post === 'tukey' ? 'print(TukeyHSD(m))\n' : post === 'games' ? `# ${t('Games-Howell; requer', 'Games-Howell; requires')} install.packages("rstatix")\nif (requireNamespace("rstatix", quietly = TRUE)) print(rstatix::games_howell_test(d, f))\n` : `print(pairwise.t.test(d[[${text2r(outcome)}]], d[[${text2r(r.group)}]], p.adjust.method = "${post ?? 'holm'}", pool.sd = ${post ? 'TRUE' : 'FALSE'}))\n`}${ordered ? `# ${t('Ordem esperada; requer', 'Expected order; requires')} install.packages("restriktor")
 if (requireNamespace("restriktor", quietly = TRUE)) {
   o <- data.frame(y = d[[${text2r(outcome)}]], g = factor(as.integer(d[[${text2r(r.group)}]]))); m <- lm(y ~ 0 + g, o)
   h <- ${text2r(Array.from({ length: groups.length - 1 }, (_, i) => `g${i + 1} ${ordered.order === 'up' ? '<' : '>'} g${i + 2}`).join('; '))}

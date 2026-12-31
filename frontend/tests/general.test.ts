@@ -46,6 +46,8 @@ const cases: [DataAnalysisId, Record<string, string[]>, object?][] = [
   ['reliability', { items: ['qual_1', 'qual_2', 'qual_3'] }], ['reliability', { items: ['qual_1', 'qual_2'] }],
   ['factor', { items: ['qual_1', 'qual_2', 'qual_3', 'csor_1', 'csor_2', 'csor_3', 'attr_1', 'attr_2'] }, { factors: 2, samples: 20 }], ['factor', { items: ['qual_1', 'qual_2', 'qual_3'] }, { samples: 20 }],
   ['compare', { outcomes: ['cusa', 'like_1'], group: ['sexo'] }], ['compare', { outcomes: ['cusa'], group: ['cidade "A"'], second: [], covariates: [] }], ['compare', { outcomes: ['cusa'], group: ['cidade "A"'], second: ['sexo'], covariates: ['comp_1'] }],
+  ['compare', { outcomes: ['cusa'], group: ['sexo'] }, { test: 'classic' }], ['compare', { outcomes: ['cusa'], group: ['cidade "A"'] }, { test: 'classic', post: 'tukey' }], ['compare', { outcomes: ['like_1'], group: ['trio'] }, { post: 'games' }], ['compare', { outcomes: ['like_1'], group: ['trio'] }, { post: 'bonferroni' }],
+  ['reference', { columns: ['cusa'] }, { value: 6.5 }], ['reference', { columns: ['cusa', 'comp_1', 'like_1'] }, { value: 5 }], ['reference', { columns: ['sexo'] }, { measure: 'share', value: 50 }], ['reference', { columns: ['sexo', 'nota A'] }, { measure: 'share', value: 33.3, target: 'first' }],
   ['repeated', { measures: ['comp_1', 'comp_2'], group: [] }], ['repeated', { measures: ['comp_1', 'comp_2', 'comp_3'], group: ['sexo'] }],
   ['crosstab', { row: ['cidade "A"'], column: ['sexo'] }], ['crosstab', { row: ['sexo'], column: ['nota A'] }], ['crosstab', { row: ['cidade "A"'], column: ['cusa'] }],
   ['change', { before: ['nota A'], after: ['nota B'] }], ['change', { before: ['par 1 r'], after: ['par 2 r'] }], ['change', { before: ['sim 1'], after: ['sim 1b'] }],

@@ -10,7 +10,7 @@ import { useUi } from '../state/ui.ts'
 import { advise } from '../stats/advice.ts'
 import { levelsOf } from '../stats/columns.ts'
 import type { DataAnalysisId } from '../stats/compute.ts'
-import { dataDefinition, fits, runSection, type Choice, type Role } from '../stats/index.ts'
+import { dataDefinition, fits, runSection, type Choice, type NumberField, type Role } from '../stats/index.ts'
 import type { DataOptions } from '../stats/types.ts'
 import { Modal } from '../ui/Modal.tsx'
 import { NumberInput } from '../ui/NumberInput.tsx'
@@ -144,9 +144,15 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
       {c.hint ? <span className="hint">{c.hint}</span> : null}
     </label>
   )
+  const number = (f: NumberField) => (
+    <label key={f.key} className="field">{f.label}
+      <NumberInput value={Number(o[f.key])} min={f.min} max={f.max} step={f.decimal ? 'any' : f.step} decimal={f.decimal} onChange={(v) => setO((x) => ({ ...x, [f.key]: v }))} />
+      <span className="hint">{f.hint}</span>
+    </label>
+  )
   const start = async () => {
     set({ dialog: null })
-    const numbers = Object.fromEntries(d.fields.map((f) => [f.key, Math.min(f.max, Math.max(f.min, Math.round(Number(o[f.key]) || f.min)))]))
+    const numbers = Object.fromEntries(d.fields.map((f) => [f.key, Math.min(f.max, Math.max(f.min, f.decimal ? Number(o[f.key]) || 0 : Math.round(Number(o[f.key]) || f.min)))]))
     const clean = { ...o, ...numbers, ...(categorical ? { categorical: categorical.filter((c) => codes.includes(c)) } : {}) }
     // A análise refeita passa a ser a referência: não sobra rascunho dela.
     if (run && draft) keepDraft(draft, undefined)
@@ -170,6 +176,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
       <div className="fields">
         {d.roles.filter((r) => !r.more).map(field)}
         {d.choices?.filter((c) => c.when?.(o)).map(choice)}
+        {d.fields.filter((f) => f.always).map(number)}
         {plan ? <p className="notice" aria-live="polite">{plan.text}</p> : null}
         {advise(id, d.roles, o, dataset, t).map((a) => (
           <p key={a.id} className="advice-type" aria-live="polite"><Lightbulb />
@@ -179,7 +186,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
             </span>
           </p>
         ))}
-        {d.fields.length || d.choices?.some((c) => !c.when) || codes.length || d.roles.some((r) => r.more) ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>
+        {d.fields.some((f) => !f.always) || d.choices?.some((c) => !c.when) || codes.length || d.roles.some((r) => r.more) ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>
           {d.choices?.filter((c) => !c.when).map(choice)}
           {d.roles.filter((r) => r.more).map(field)}
           {codes.length ? (
@@ -188,12 +195,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
               columns={codes} chosen={(categorical ?? []).filter((c) => codes.includes(c))} onChange={(categorical) => setO({ ...o, categorical })}
             />
           ) : null}
-          {d.fields.map((f) => (
-            <label key={f.key} className="field">{f.label}
-              <NumberInput value={Number(o[f.key])} min={f.min} max={f.max} step={f.step} onChange={(v) => setO((x) => ({ ...x, [f.key]: v }))} />
-              <span className="hint">{f.hint}</span>
-            </label>
-          ))}
+          {d.fields.filter((f) => !f.always).map(number)}
         </details> : null}
       </div>
     </Modal>

@@ -648,6 +648,10 @@ body:has(.modal) .toasts { right: auto; left: 16px; }
 /* Preparar os dados */
 .pair { display: flex; align-items: center; gap: 8px; }
 .pair input { width: 110px; }
+.formula { font-family: var(--mono, ui-monospace, monospace); font-size: 13.5px; resize: vertical; min-height: 56px; }
+.insert { flex-wrap: wrap; }
+.insert select { flex: 1 1 180px; min-width: 0; }
+.notice p + p { margin-top: 4px; }
 .recode { border-collapse: collapse; width: 100%; }
 .recode th, .recode td { padding: 3px 10px 3px 0; text-align: left; font-weight: 500; overflow-wrap: anywhere; }
 .recode thead th { color: var(--muted); font-size: 12.5px; }

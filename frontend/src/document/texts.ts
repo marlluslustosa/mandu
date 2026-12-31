@@ -76,12 +76,12 @@ export function dataIntro(id: DataAnalysisId, lang: Lang, c: Cite): Intro {
     compare: () => intro(lang, () => [
       'Comparação de médias',
       R`Este passo verifica se a média de um resultado muda de um grupo para outro.`,
-      R`Sem controles, foi usado o teste de Welch, que não exige variações iguais ${c(['welch1951', 'delacre2017'])}, acompanhado do teste pela ordem dos valores ${c(['kruskal1952'])} e do fator de Bayes ${c(['rouder2009', 'rouder2012'])}. Com controles ou dois fatores, foi usada a análise de variância com somas de quadrados do tipo II. O tamanho do efeito segue os cortes usuais ${c(['cohen1988'])}.`,
+      R`Sem controles, o teste de Welch não exige variações iguais ${c(['welch1951', 'delacre2017'])}, e vem acompanhado do teste tradicional, que exige, do teste pela ordem dos valores ${c(['kruskal1952'])} e do fator de Bayes ${c(['rouder2009', 'rouder2012'])}. Com controles ou dois fatores, foi usada a análise de variância com somas de quadrados do tipo II. O tamanho do efeito segue os cortes usuais ${c(['cohen1988'])}.`,
       R`No trabalho, responde se os grupos diferem, quanto e quais deles.`,
     ], () => [
       'Comparison of means',
       R`This step checks whether the mean of an outcome changes from one group to another.`,
-      R`Without controls, Welch's test was used, which does not require equal spreads ${c(['welch1951', 'delacre2017'])}, together with the test by the order of the values ${c(['kruskal1952'])} and the Bayes factor ${c(['rouder2009', 'rouder2012'])}. With controls or two factors, the analysis of variance with type II sums of squares was used. The effect size follows the usual cut-offs ${c(['cohen1988'])}.`,
+      R`Without controls, Welch's test does not require equal spreads ${c(['welch1951', 'delacre2017'])}, and comes with the traditional test, which does, the test by the order of the values ${c(['kruskal1952'])} and the Bayes factor ${c(['rouder2009', 'rouder2012'])}. With controls or two factors, the analysis of variance with type II sums of squares was used. The effect size follows the usual cut-offs ${c(['cohen1988'])}.`,
       R`In the paper, it answers whether the groups differ, by how much and which of them.`,
     ]),
     repeated: () => intro(lang, () => [
@@ -94,6 +94,17 @@ export function dataIntro(id: DataAnalysisId, lang: Lang, c: Cite): Intro {
       R`This step compares the same people at different moments.`,
       R`Each person is compared with themselves, which removes the differences between people. With three or more moments, the p-values carry the Greenhouse-Geisser correction ${c(['greenhouse1959'])}. The effect size follows the usual cut-offs ${c(['cohen1988'])}.`,
       R`In the paper, it answers whether there was a change and, with a comparison group, whether it is due to what was done.`,
+    ]),
+    reference: () => intro(lang, () => [
+      'Comparação com um valor de referência',
+      R`Este passo verifica se uma média ou uma proporção é diferente de um valor que já se conhecia.`,
+      R`A média é comparada pelo teste t de uma amostra ${c(['student1908'])}; a proporção, pelo teste binomial exato, com a faixa de 95% de Clopper e Pearson ${c(['clopper1934'])}. O tamanho do efeito segue os cortes usuais ${c(['cohen1988'])}.`,
+      R`No trabalho, responde se a amostra está acima ou abaixo de uma meta, de uma norma ou do meio da escala.`,
+    ], () => [
+      'Comparison with a reference value',
+      R`This step checks whether a mean or a proportion is different from a value that was already known.`,
+      R`The mean is compared with the one-sample t-test ${c(['student1908'])}; the proportion, with the exact binomial test and the 95% range by Clopper and Pearson ${c(['clopper1934'])}. The effect size follows the usual cut-offs ${c(['cohen1988'])}.`,
+      R`In the paper, it answers whether the sample is above or below a target, a norm or the middle of the scale.`,
     ]),
     crosstab: () => intro(lang, () => [
       'Tabela cruzada',

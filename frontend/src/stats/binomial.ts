@@ -1,5 +1,7 @@
 import { logGamma } from '../core/distributions.ts'
 
+/** P(X = k), com X binomial. */
+export const binomialMass = (k: number, n: number, p: number): number => (k < 0 || k > n ? 0 : Math.exp(logGamma(n + 1) - logGamma(k + 1) - logGamma(n - k + 1) + k * Math.log(p) + (n - k) * Math.log1p(-p)))
 /** P(X ≤ k), com X binomial. Soma os termos: exata também nas caudas. */
 export function binomialTail(k: number, n: number, p = 0.5): number {
   if (k >= n) return 1

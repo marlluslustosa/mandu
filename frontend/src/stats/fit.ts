@@ -1,5 +1,6 @@
 import { digamma, logGamma, normalCdf, studentCritical, studentTwoTailed, trigamma } from '../core/distributions.ts'
 import { inverse, solve } from '../core/linalg.ts'
+import { average, total, type Weights } from './weights.ts'
 
 export type Family = 'linear' | 'logistic' | 'ordinal' | 'multinomial' | 'poisson' | 'negbin'
 
@@ -41,18 +42,21 @@ function newton(b: Float64Array, f: (b: Float64Array) => { value: number; g: Flo
 }
 
 /** Mínimos quadrados. `X` por colunas, a primeira sendo a constante. */
-export function leastSquares(X: Float64Array[], y: Float64Array): (Fitted & { rss: number; e: Float64Array; XX: Float64Array }) | null {
-  const [q, n] = [X.length, y.length]
-  if (n <= q) return null
+export function leastSquares(X: Float64Array[], y: Float64Array, w?: Weights): (Fitted & { rss: number; e: Float64Array; XX: Float64Array }) | null {
+  const [q, rows, n] = [X.length, y.length, total(w, y.length)]
+  if (rows <= q || n <= q) return null
   // Em torno da média: anos, datas e códigos altos quase repetem a constante e fariam a conta perder as casas.
-  const at = X.map((x, i) => { if (!i) return 0; let s = 0; for (let r = 0; r < n; r++) s += x[r]; return s / n })
-  const f = squares(X.map((x, i) => (i ? x.map((v) => v - at[i]) : x)), X, y)
+  const at = X.map((x, i) => { if (!i) return 0; return average(x, w) })
+  // Com pesos, cada linha é multiplicada pela raiz do peso, e os resíduos voltam à escala do resultado.
+  const root = w && Float64Array.from(w, Math.sqrt)
+  const lift = (x: Float64Array) => (root ? x.map((v, r) => v * root[r]) : x)
+  const f = squares(X.map((x, i) => lift(i ? x.map((v) => v - at[i]) : x)), root ? X.map(lift) : X, lift(y))
   if (!f) return null
   const b = Float64Array.from(f.b)
   const XX = Float64Array.from(f.XX)
   for (let j = 1; j < q; j++) { b[0] -= at[j] * f.b[j]; for (let i = 1; i < q; i++) XX[0] += at[i] * at[j] * f.XX[i * q + j]; XX[0] -= 2 * at[j] * f.XX[j] }
   for (let j = 1; j < q; j++) { let v = f.XX[j]; for (let i = 1; i < q; i++) v -= at[i] * f.XX[i * q + j]; XX[j] = XX[j * q] = v }
-  return { b, e: f.e, rss: f.rss, XX, V: XX.map((v) => (v * f.rss) / (n - q)), logLik: (-n / 2) * (Math.log((2 * Math.PI * f.rss) / n) + 1) }
+  return { b, e: root ? f.e.map((v, r) => v / root[r]) : f.e, rss: f.rss, XX, V: XX.map((v) => (v * f.rss) / (n - q)), logLik: (-n / 2) * (Math.log((2 * Math.PI * f.rss) / n) + 1) }
 }
 function squares(X: Float64Array[], whole: Float64Array[], y: Float64Array): { b: Float64Array; e: Float64Array; rss: number; XX: Float64Array } | null {
   const [q, n] = [X.length, y.length]
@@ -133,7 +137,7 @@ function restore(T: Float64Array, z: Float64Array, H: Float64Array, q: number): 
 const expit = (v: number) => (v >= 0 ? 1 / (1 + Math.exp(-v)) : Math.exp(v) / (1 + Math.exp(v)))
 
 /** Categorias sem ordem, comparadas com a primeira. Com duas, é a regressão logística. */
-function multinomial(X: Float64Array[], y: Float64Array, k: number): Fitted | null {
+function multinomial(X: Float64Array[], y: Float64Array, k: number, w?: Weights): Fitted | null {
   const s = standardize(X)
   if (!s) return null
   const [q, n, m] = [X.length, y.length, k - 1]
@@ -144,6 +148,7 @@ function multinomial(X: Float64Array[], y: Float64Array, k: number): Fitted | nu
     const eta = new Float64Array(m)
     let value = 0
     for (let r = 0; r < n; r++) {
+      const h = w ? w[r] : 1
       let top = 0
       for (let c = 0; c < m; c++) {
         eta[c] = 0
@@ -152,13 +157,13 @@ function multinomial(X: Float64Array[], y: Float64Array, k: number): Fitted | nu
       }
       let sum = Math.exp(-top)
       for (let c = 0; c < m; c++) sum += Math.exp(eta[c] - top)
-      value += (y[r] ? eta[y[r] - 1] : 0) - top - Math.log(sum)
+      value += h * ((y[r] ? eta[y[r] - 1] : 0) - top - Math.log(sum))
       for (let c = 0; c < m; c++) {
         const p = Math.exp(eta[c] - top) / sum
-        for (let i = 0; i < q; i++) g[c * q + i] += ((y[r] === c + 1 ? 1 : 0) - p) * s.Z[i][r]
+        for (let i = 0; i < q; i++) g[c * q + i] += h * ((y[r] === c + 1 ? 1 : 0) - p) * s.Z[i][r]
         for (let d = 0; d <= c; d++) {
-          const w = p * ((c === d ? 1 : 0) - Math.exp(eta[d] - top) / sum)
-          for (let i = 0; i < q; i++) for (let j = 0; j < q; j++) H[(c * q + i) * Q + d * q + j] += w * s.Z[i][r] * s.Z[j][r]
+          const v = h * p * ((c === d ? 1 : 0) - Math.exp(eta[d] - top) / sum)
+          for (let i = 0; i < q; i++) for (let j = 0; j < q; j++) H[(c * q + i) * Q + d * q + j] += v * s.Z[i][r] * s.Z[j][r]
         }
       }
     }
@@ -177,14 +182,14 @@ function multinomial(X: Float64Array[], y: Float64Array, k: number): Fitted | nu
 }
 
 /** Categorias em ordem: logit de P(Y ≤ k) = corte − xb, como no `polr`. Primeiro os coeficientes, depois os cortes. */
-function ordinal(X: Float64Array[], y: Float64Array, k: number): Fitted | null {
+function ordinal(X: Float64Array[], y: Float64Array, k: number, w?: Weights): Fitted | null {
   const s = standardize(X)
   if (!s) return null
   const [p, n] = [X.length - 1, y.length]
   const Q = p + k - 1
   const start = new Float64Array(Q)
   for (let c = 1; c < k; c++) {
-    const share = y.reduce((a, v) => a + (v < c ? 1 : 0), 0) / n
+    const share = average(y.map((v) => (v < c ? 1 : 0)), w)
     start[p + c - 1] = Math.log(share / (1 - share))
   }
   const sol = newton(start, (b) => {
@@ -198,7 +203,8 @@ function ordinal(X: Float64Array[], y: Float64Array, k: number): Fitted | null {
       const [U, L] = [y[r] < k - 1 ? expit(b[p + y[r]] - eta) : 1, y[r] > 0 ? expit(b[p + y[r] - 1] - eta) : 0]
       const P = U - L
       if (!(P > 0)) return null
-      value += Math.log(P)
+      const h = w ? w[r] : 1
+      value += h * Math.log(P)
       const [fu, fl] = [U * (1 - U), L * (1 - L)]
       const [du, dl] = [fu / P, -fl / P]
       const [uu, ll, ul] = [(fu * (1 - 2 * U)) / P - du * du, (-fl * (1 - 2 * L)) / P - dl * dl, -du * dl]
@@ -207,8 +213,8 @@ function ordinal(X: Float64Array[], y: Float64Array, k: number): Fitted | null {
       const parts = at.map((i): [number, number] => (i < p ? [-s.Z[i + 1][r], -s.Z[i + 1][r]] : i === p + y[r] ? [1, 0] : [0, 1]))
       at.forEach((i, a) => {
         const [u, l] = parts[a]
-        g[i] += du * u + dl * l
-        at.forEach((j, c) => (H[i * Q + j] -= uu * u * parts[c][0] + ll * l * parts[c][1] + ul * (u * parts[c][1] + l * parts[c][0])))
+        g[i] += h * (du * u + dl * l)
+        at.forEach((j, c) => (H[i * Q + j] -= h * (uu * u * parts[c][0] + ll * l * parts[c][1] + ul * (u * parts[c][1] + l * parts[c][0]))))
       })
     }
     return { value, g, H }
@@ -225,29 +231,30 @@ function ordinal(X: Float64Array[], y: Float64Array, k: number): Fitted | null {
 }
 
 /** Contagens, com ligação logarítmica. `theta` infinito é a Poisson. */
-function counts(X: Float64Array[], y: Float64Array, theta: number, from?: Float64Array): (Fitted & { mu: Float64Array; z: Float64Array }) | null {
+function counts(X: Float64Array[], y: Float64Array, theta: number, from?: Float64Array, w?: Weights): (Fitted & { mu: Float64Array; z: Float64Array }) | null {
   const s = standardize(X)
   if (!s) return null
   const [q, n] = [X.length, y.length]
-  const mean = y.reduce((a, v) => a + v, 0) / n
+  const mean = average(y, w)
   const mu = new Float64Array(n)
   const sol = newton(from ?? Float64Array.from({ length: q }, (_, i) => (i ? 0 : Math.log(mean))), (b) => {
     const g = new Float64Array(q)
     const H = new Float64Array(q * q)
     let value = 0
     for (let r = 0; r < n; r++) {
+      const h = w ? w[r] : 1
       let eta = 0
       for (let i = 0; i < q; i++) eta += b[i] * s.Z[i][r]
       if (eta > 700) return null
       const m = (mu[r] = Math.exp(eta))
       const shrink = Number.isFinite(theta) ? 1 / (1 + m / theta) : 1
-      value += Number.isFinite(theta)
+      value += h * (Number.isFinite(theta)
         ? logGamma(y[r] + theta) - logGamma(theta) - logGamma(y[r] + 1) + theta * Math.log(theta) + y[r] * eta - (theta + y[r]) * Math.log(theta + m)
-        : y[r] * eta - m - logGamma(y[r] + 1)
+        : y[r] * eta - m - logGamma(y[r] + 1))
       for (let i = 0; i < q; i++) {
-        g[i] += (y[r] - m) * shrink * s.Z[i][r]
+        g[i] += h * (y[r] - m) * shrink * s.Z[i][r]
         // Informação esperada, como no `glm`.
-        for (let j = 0; j < q; j++) H[i * q + j] += m * shrink * s.Z[i][r] * s.Z[j][r]
+        for (let j = 0; j < q; j++) H[i * q + j] += h * m * shrink * s.Z[i][r] * s.Z[j][r]
       }
     }
     return { value, g, H }
@@ -262,25 +269,26 @@ function counts(X: Float64Array[], y: Float64Array, theta: number, from?: Float6
   return r && { ...r, logLik: sol.value, mu, z: sol.b }
 }
 /** Binomial negativa: alterna os coeficientes e a dispersão até as duas pararem, como o `glm.nb`. */
-function negativeBinomial(X: Float64Array[], y: Float64Array): Fitted | null {
-  let fit = counts(X, y, Infinity)
+function negativeBinomial(X: Float64Array[], y: Float64Array, w?: Weights): Fitted | null {
+  let fit = counts(X, y, Infinity, undefined, w)
   if (!fit) return null
-  let theta = 1 / Math.max(1e-6, y.reduce((s, v, r) => s + (v / fit!.mu[r] - 1) ** 2, 0) / y.length)
+  let theta = 1 / Math.max(1e-6, average(y.map((v, r) => (v / fit!.mu[r] - 1) ** 2), w))
   for (let k = 0; k < 200; k++) {
     const before = theta
     for (let j = 0; j < 50; j++) {
       let [g, h] = [0, 0]
       for (let r = 0; r < y.length; r++) {
         const m = fit.mu[r]
-        g += digamma(theta + y[r]) - digamma(theta) + Math.log(theta) + 1 - Math.log(theta + m) - (y[r] + theta) / (m + theta)
-        h += -trigamma(theta + y[r]) + trigamma(theta) - 1 / theta + 2 / (m + theta) - (y[r] + theta) / (m + theta) ** 2
+        const u = w ? w[r] : 1
+        g += u * (digamma(theta + y[r]) - digamma(theta) + Math.log(theta) + 1 - Math.log(theta + m) - (y[r] + theta) / (m + theta))
+        h += u * (-trigamma(theta + y[r]) + trigamma(theta) - 1 / theta + 2 / (m + theta) - (y[r] + theta) / (m + theta) ** 2)
       }
       const step = g / h
       theta = h > 0 && theta + step > 0 ? theta + step : g > 0 ? theta * 2 : theta / 2
       if (theta > 1e7) return null
       if (Math.abs(step) < 1e-10 * theta) break
     }
-    fit = counts(X, y, theta, fit.z)
+    fit = counts(X, y, theta, fit.z, w)
     if (!fit) return null
     if (Math.abs(theta - before) < 1e-9 * theta) return { ...fit, theta }
   }
@@ -288,13 +296,13 @@ function negativeBinomial(X: Float64Array[], y: Float64Array): Fitted | null {
 }
 
 /** Ajusta um tipo de regressão. `k` é o número de categorias do resultado. */
-export function fit(family: Family, X: Float64Array[], y: Float64Array, k = 2): Fitted | null {
-  if (family === 'linear') return leastSquares(X, y)
+export function fit(family: Family, X: Float64Array[], y: Float64Array, k = 2, w?: Weights): Fitted | null {
+  if (family === 'linear') return leastSquares(X, y, w)
   if (y.length <= X.length) return null
-  if (family === 'ordinal') return ordinal(X, y, k)
-  if (family === 'poisson') return counts(X, y, Infinity)
-  if (family === 'negbin') return negativeBinomial(X, y)
-  return multinomial(X, y, family === 'logistic' ? 2 : k)
+  if (family === 'ordinal') return ordinal(X, y, k, w)
+  if (family === 'poisson') return counts(X, y, Infinity, undefined, w)
+  if (family === 'negbin') return negativeBinomial(X, y, w)
+  return multinomial(X, y, family === 'logistic' ? 2 : k, w)
 }
 
 /** Teste e intervalo de 95% de um coeficiente: t na linear, normal nas demais. */

@@ -16,6 +16,7 @@ import { clustersScript, clustersSection } from './clusters.report.ts'
 import { MAX_TREE } from './clusters.ts'
 import { loglinearScript, loglinearSection } from './loglinear.report.ts'
 import { neuralScript, neuralSection } from './neural.report.ts'
+import { referenceScript, referenceSection, asWritten } from './reference.report.ts'
 import { rulesScript, rulesSection } from './rules.report.ts'
 import { MAX_LEVELS } from './regression.ts'
 import type { Choice, Definition, Role } from './index.ts'
@@ -134,8 +135,14 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
         { key: 'second', label: t('Segundo agrupamento', 'Second grouping'), hint: t('Para ver se a diferença muda conforme outra característica.', 'To see whether the difference changes with another characteristic.'), kind: 'category', min: 0, max: 1, more: true },
         { key: 'covariates', label: t('Descontar o efeito de', 'Discount the effect of'), hint: t('Exemplo: idade e renda.', 'Example: age and income.'), kind: 'any', min: 0, max: 20, more: true },
       ],
-      defaults: { roles: {}, order: 'none' }, fields: [], categories: ['covariates'],
+      defaults: { roles: {}, order: 'none', test: 'welch', post: 'holm' }, fields: [], categories: ['covariates'],
       choices: [{
+        key: 'test', label: t('Teste principal (sem controles nem segundo agrupamento)', 'Main test (without controls or second grouping)'), hint: t('Os dois aparecem no relatório. O Welch vale com ou sem variação parecida nos grupos; o tradicional é o da tabela principal do SPSS e supõe variação parecida.', 'Both appear in the report. Welch holds with or without similar spread in the groups; the traditional one is in the main SPSS table and assumes similar spread.'),
+        options: [{ value: 'welch', label: t('Welch (recomendado)', 'Welch (recommended)') }, { value: 'classic', label: t('Tradicional: t de Student ou ANOVA', 'Traditional: Student’s t or ANOVA') }],
+      }, {
+        key: 'post', label: t('Como comparar os grupos dois a dois (três grupos ou mais)', 'How to compare the groups two by two (three groups or more)'), hint: t('Holm e Games-Howell aceitam grupos com variação diferente. Tukey e Bonferroni supõem variação parecida, como no SPSS.', 'Holm and Games-Howell accept groups with different spread. Tukey and Bonferroni assume similar spread, as in SPSS.'),
+        options: [{ value: 'holm', label: 'Holm' }, { value: 'tukey', label: 'Tukey (HSD)' }, { value: 'games', label: 'Games-Howell' }, { value: 'bonferroni', label: 'Bonferroni' }],
+      }, {
         key: 'order', label: t('Você já esperava uma ordem entre os grupos? (três grupos ou mais)', 'Did you already expect an order between the groups? (three groups or more)'), hint: t('Decida antes de ver as médias. Vale a ordem numérica ou alfabética dos grupos.', 'Decide before seeing the means. The numeric or alphabetical order of the groups is used.'),
         options: [{ value: 'none', label: t('Não', 'No') }, { value: 'up', label: t('Sim: a média sobe do primeiro ao último grupo', 'Yes: the mean rises from the first to the last group') }, { value: 'down', label: t('Sim: a média desce do primeiro ao último grupo', 'Yes: the mean falls from the first to the last group') }],
       }],
@@ -149,6 +156,35 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
       },
       title: (o) => t(`Comparar médias: ${count(o.roles.outcomes, columns, columns)} por ${o.roles.group?.[0] ?? ''}`, `Compare means: ${count(o.roles.outcomes, columns, columns)} by ${o.roles.group?.[0] ?? ''}`),
       sections: (r) => compareSections(r, t), script: (r, _o, all) => compareScript(r, t, all),
+    },
+    reference: {
+      theme: 'groups', name: t('Comparar com um valor de referência', 'Compare with a reference value'),
+      question: t('A média ou a proporção é diferente de um valor conhecido?', 'Is the mean or the proportion different from a known value?'),
+      lead: t('Compara uma média ou uma parte das pessoas com um número que você já tem: a meta, a média nacional ou o meio da escala.', 'Compares a mean or a share of people with a number you already have: the target, the national mean or the middle of the scale.'),
+      roles: [{ key: 'columns', label: t('O que comparar', 'What to compare'), hint: t('Para a média, colunas de números. Para a proporção, colunas com duas respostas.', 'For the mean, columns of numbers. For the proportion, columns with two answers.'), kind: 'any', min: 1, max: 20 }],
+      defaults: { roles: {}, measure: 'mean', value: 0, target: 'last' },
+      fields: [{ key: 'value', label: t('Valor de referência', 'Reference value'), min: -1e12, max: 1e12, decimal: true, always: true, hint: t('Na proporção, em porcentagem: 50 quer dizer metade das pessoas.', 'For the proportion, in percent: 50 means half of the people.') }],
+      choices: [
+        { key: 'measure', label: t('Comparar', 'Compare'), when: () => true, options: [{ value: 'mean', label: t('A média', 'The mean') }, { value: 'share', label: t('A proporção (parte das pessoas)', 'The proportion (share of people)') }] },
+        { key: 'target', label: t('De qual das duas respostas é a proporção', 'Which of the two answers the proportion is of'), when: (o) => o.measure === 'share', options: target.options },
+      ],
+      plan(o, d) {
+        const names = o.roles.columns ?? []
+        if (!names.length) return null
+        const v = Number(o.value)
+        if (o.measure !== 'share') {
+          const words = names.filter((n) => isText(d, n))
+          if (words.length) return { text: t(`${words.join(', ')} ${words.length > 1 ? 'têm' : 'tem'} palavras, e a média precisa de números. Escolha outra coluna ou compare a proporção.`, `${words.join(', ')} ${words.length > 1 ? 'have' : 'has'} words, and the mean needs numbers. Choose another column or compare the proportion.`), blocked: true }
+          return { text: t(`A média ${names.length > 1 ? 'de cada coluna' : `de ${names[0]}`} será comparada com ${asWritten(v, t)}: teste t de uma amostra.`, `The mean of ${names.length > 1 ? 'each column' : names[0]} will be compared with ${asWritten(v, t)}: one-sample t-test.`) }
+        }
+        const odd = names.filter((n) => levels(d, n).length !== 2)
+        if (odd.length) return { text: t(`${odd.join(', ')} ${odd.length > 1 ? 'não têm' : 'não tem'} duas respostas. Junte as respostas em Preparar os dados.`, `${odd.join(', ')} ${odd.length > 1 ? 'do' : 'does'} not have two answers. Merge the answers in Prepare the data.`), blocked: true }
+        if (!(v > 0 && v < 100)) return { text: t('Escreva o valor de referência em porcentagem, maior que 0 e menor que 100.', 'Write the reference value in percent, above 0 and below 100.'), blocked: true }
+        const wanted = [...new Set(names.map((n) => naming(d, n)(levels(d, n)[o.target === 'first' ? 0 : 1])))]
+        return { text: t(`A parte que respondeu ${wanted.map((x) => `“${x}”`).join(', ')} será comparada com ${asWritten(v, t)}%: teste binomial exato.`, `The share who answered ${wanted.map((x) => `“${x}”`).join(', ')} will be compared with ${asWritten(v, t)}%: exact binomial test.`) }
+      },
+      title: (o) => t(`Comparar com ${asWritten(Number(o.value), t)}${o.measure === 'share' ? '%' : ''}: ${count(o.roles.columns, columns, columns)}`, `Compare with ${asWritten(Number(o.value), t)}${o.measure === 'share' ? '%' : ''}: ${count(o.roles.columns, columns, columns)}`),
+      sections: (r) => [referenceSection(r, t)], script: (r, _o, all) => referenceScript(r, t, all),
     },
     repeated: {
       theme: 'time', name: t('Antes e depois', 'Before and after'),
