@@ -372,7 +372,8 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 
 /* Início */
 .topbar-start { display: flex; align-items: center; gap: 14px; }
-.brand { white-space: nowrap; padding-left: 8px; font: 650 16px var(--display); letter-spacing: -0.01em; }
+.brand { display: flex; align-items: center; gap: 8px; flex: none; margin-left: 6px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; white-space: nowrap; font: 700 19px/1 var(--display); letter-spacing: -0.02em; }
+.portrait { justify-self: center; align-self: center; display: block; width: 150px; height: 150px; margin: 4px auto 8px; }
 .topbar.is-home { background: #eef5f5; border-color: transparent; }
 .start { flex: 1; overflow-y: auto; background: var(--paper); }
 /* O começo da próxima parte aparece embaixo, para se saber que há mais. */
@@ -559,7 +560,13 @@ body:has(.modal) .toasts { right: auto; left: 16px; }
   .report-body { padding: 0; }
   .topbar.is-home { display: flex; justify-content: space-between; }
   .topbar.is-home .videos { display: none; }
-  .topbar.is-home .topbar-start { gap: 4px; }
+  .topbar.is-home .topbar-start { gap: 0; }
+  .topbar.is-home { padding-inline: 6px; }
+  .topbar.is-home .brand { margin-left: 0; gap: 6px; font-size: 18px; }
+  .topbar.is-home .menubar-trigger { padding-inline: 8px; }
+  .topbar.is-home .topbar-end { gap: 0; }
+  /* O nome continua lido em voz alta; na tela, bastam os ícones. */
+  .topbar.is-home .topbar-end .button { font-size: 0; gap: 4px; }
   .hero { min-height: calc(100dvh - 46px); padding-top: min(36vh, 290px); }
   .hero h1 { font-size: 32px; }
   .hero p { margin: 14px 0 20px; font-size: 17px; }

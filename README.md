@@ -1,3 +1,5 @@
+<img src="frontend/public/mandu.svg" alt="" width="140">
+
 # Mandu
 
 Até a versão 3.0, a ferramenta se chamava PLS-SEM Web. O nome homenageia Mandu Ladino, líder da resistência indígena no Piauí, no Maranhão e no Ceará no início do século XVIII; o menu **Ajuda, Quem foi Mandu Ladino** conta a história, com as fontes.

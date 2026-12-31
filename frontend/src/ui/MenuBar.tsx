@@ -108,7 +108,8 @@ export function MenuBar() {
   return (
     <header className={`topbar ${has ? '' : 'is-home'}`}>
       <div className="topbar-start">
-        {has && look === 'mandu' ? null : <b className="brand">{TOOL.name}</b>}
+        {/* Com o projeto aberto, as abas pedem espaço: fica só o desenho. */}
+        <button className="brand" onClick={() => set({ dialog: { id: 'about' } })} title={t('Sobre o Mandu', 'About Mandu')} aria-label={TOOL.name}><img src="icon.svg" alt="" width="28" height="28" />{has && look === 'mandu' ? null : TOOL.name}</button>
         <Menubar.Root className="menubar" aria-label={t('Menu principal', 'Main menu')}>
           {menusOf(look, t, has).map((m, i) => (
             <Menubar.Menu key={m.label}>
