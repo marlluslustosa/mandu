@@ -10,7 +10,7 @@ export interface Menu { label: string; entries: Entry[] }
 
 const helpMenu = (t: T, look: Look): Menu => ({
   label: t('Ajuda', 'Help'),
-  entries: ['help', 'ask', 'videos', 'guide', 'replica', 'plan', 'tutorial', ...(look !== 'sheet' ? ['smartpls' as const] : []), 'shortcuts', '-', 'install', 'mandu', 'about'],
+  entries: ['help', 'ask', 'hints', 'videos', 'guide', 'replica', 'plan', 'tutorial', ...(look !== 'sheet' ? ['smartpls' as const] : []), 'shortcuts', '-', 'install', 'mandu', 'about'],
 })
 
 const mandu = (t: T): Menu[] => [

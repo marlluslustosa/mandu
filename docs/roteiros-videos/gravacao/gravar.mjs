@@ -40,6 +40,8 @@ for (const d of [`${RAIZ}/video`, ...(ensaio ? [FOTOS] : [QUADROS])]) { if (d !=
 const ATRASO = 300, FOLGA = 1000 // a voz entra 0,3 s depois da cena
 const navegador = await chromium.launch({ executablePath: ['/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/opt/pw-browsers/chromium'].find((p) => fs.existsSync(p)), args: ['--force-device-scale-factor=1.3333333', '--hide-scrollbars'] })
 const contexto = await navegador.newContext({ viewport: { width: 1440, height: 810 }, locale: PT('pt-BR', 'en-US'), acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] })
+// O balão de ajuda surgiria no meio da gravação.
+await contexto.addInitScript(() => localStorage.setItem('mandu.balao', 'nao'))
 await contexto.addInitScript({ path: `${AQUI}/pagina.js` })
 // Mostra o botão ▶ como ficará depois de publicado, com a duração, e não “Vídeo em breve”.
 await contexto.route('**/videos.json', (r) => {

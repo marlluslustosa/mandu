@@ -14,6 +14,8 @@ export const test = base.extend<{ app: Page }>({
       problems.push(`rede externa: ${url}`)
       return r.abort()
     })
+    // O balão que surge sozinho cobriria o que os outros testes clicam; `balao.spec.ts` o testa.
+    await page.addInitScript(() => { try { if (!localStorage.getItem('mandu.balao')) localStorage.setItem('mandu.balao', 'nao') } catch { /* sem acesso */ } })
     await page.goto('./')
     await run(page)
     expect(problems).toEqual([])

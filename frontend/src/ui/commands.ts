@@ -6,6 +6,7 @@ import { copySelection, organize, pasteSelection, removeSelection } from '../edi
 import { openedByR } from '../engines/local.ts'
 import { planOf } from '../guide/plan.ts'
 import { startTutorial } from '../help/startTutorial.ts'
+import { useHint } from '../hint/store.ts'
 import { useT } from '../i18n.ts'
 import { exportFigure, exportProject } from '../report/export.tsx'
 import { runEstimate, useResults } from '../state/analysis.ts'
@@ -25,6 +26,7 @@ export function useCommands() {
   const name = commandLabels(t)
   const ui = useUi()
   const { set } = ui
+  const hints = useHint((s) => s.on)
   const project = useProject((s) => s.project)
   const close = useProject((s) => s.close)
   const model = useModel()
@@ -85,6 +87,14 @@ export function useCommands() {
 
     help: { label: t('Como usar esta tela', 'How to use this screen'), run: () => set({ dialog: { id: 'help', screen: project ? ui.view : 'start' } }), keys: 'F1' },
     ask: { label: t('Pergunte ao Mandu', 'Ask Mandu'), run: () => set({ chat: true }) },
+    hints: {
+      label: hints ? t('Esconder o balão de ajuda', 'Hide the help balloon') : t('Mostrar o balão de ajuda', 'Show the help balloon'),
+      run: () => {
+        useHint.getState().turn(!hints)
+        ui.toast(hints ? t('O balão de ajuda não aparece mais. Para trazê-lo de volta, use o menu Ajuda.', 'The help balloon no longer appears. To bring it back, use the Help menu.')
+          : t('Quando você parar um pouco em uma tela, o Mandu oferece ajuda sobre ela.', 'When you stop for a while on a screen, Mandu offers help about it.'))
+      },
+    },
     videos: { label: t('Vídeos', 'Videos'), run: () => set({ dialog: { id: 'videos' } }) },
     guide: { label: t('Fazer análise guiada…', 'Take a guided analysis…'), run: () => set({ dialog: { id: 'guide' } }) },
     replica: { label: t('Roteiro da replicação', 'Replication roadmap'), run: () => set({ guide: null, plan: true, dialog: { id: 'replica' } }), hidden: !project?.replica },

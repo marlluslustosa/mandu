@@ -19,6 +19,7 @@ import { useUi, type Tool } from './state/ui.ts'
 import { exportProject } from './report/export.tsx'
 import { Guarded } from './ui/Crash.tsx'
 import { Footer, JobBar, Toasts } from './ui/Footer.tsx'
+import { HintPlace, HintWatch } from './hint/Balloon.tsx'
 import { useLook } from './ui/look.ts'
 import { MenuBar } from './ui/MenuBar.tsx'
 import { QuickBar } from './ui/QuickBar.tsx'
@@ -119,7 +120,7 @@ export function App() {
     <Tooltip.Provider delayDuration={400}>
       <div className={`app ${chat ? 'has-chat' : ''}`}>
         <MenuBar />
-        {!open ? <Start /> : (
+        {!open ? <><Start /><HintPlace /></> : (
           <>
             {look === 'sheet' || (look === 'diagram' && view !== 'model') ? <QuickBar /> : null}
             {look === 'diagram' && view !== 'model' ? <ViewTabs /> : null}
@@ -131,6 +132,7 @@ export function App() {
               </ReactFlowProvider>
             )}
             {look === 'sheet' ? <ViewTabs /> : null}
+            <HintPlace />
             <PlanCard />
             <ReplicaCard />
             <JobBar />
@@ -140,6 +142,7 @@ export function App() {
         <Guarded dialog t={t}><Dialogs /></Guarded>
         {studio ? <Guarded dialog t={t}><Suspense><Studio /></Suspense></Guarded> : null}
         {chat ? <Guarded dialog t={t}><Suspense><Chat /></Suspense></Guarded> : null}
+        <HintWatch />
         <Tutorial />
         <GuideCard />
         <Toasts />

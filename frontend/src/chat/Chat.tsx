@@ -1,41 +1,15 @@
 import { Eraser, SendHorizontal, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useT, translator } from '../i18n.ts'
-import { buildReport } from '../report/build.ts'
-import { reportFacts } from '../report/facts.ts'
-import { useResults } from '../state/analysis.ts'
+import { useT } from '../i18n.ts'
 import { useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
-import { dataReport, runSection } from '../stats/index.ts'
-import { useIssues } from '../ui/CalculateButton.tsx'
 import { reply, starters, type Button, type Reply } from './answer.ts'
 import { cards } from './cards.ts'
+import { useFacts } from './facts.ts'
 import { canGo, goTo } from './go.ts'
 import { match, type Match } from './match.ts'
-import type { Facts, Mine } from './numbers.ts'
+import type { Mine } from './numbers.ts'
 import { useChat } from './store.ts'
-
-/** O que está aberto agora, lido do mesmo lugar que o Relatório. */
-function useFacts(): Facts {
-  const { lang } = useT()
-  const model = useModel()
-  const project = useProject((s) => s.project)
-  const results = useResults()
-  const issues = useIssues()
-  return useMemo(() => {
-    const dataset = project?.dataset ?? null
-    const ready = !!(model && dataset && results.input && results.estimate)
-    const own = ready ? buildReport({ model, facts: reportFacts(model, dataset, results.input!), settings: project!.settings, results, lang }) : { sections: [], missing: [] }
-    const runs = project?.dataRuns ?? []
-    const free = dataReport(runs, dataset, translator(lang))
-    return {
-      open: !!project, data: !!dataset, constructs: model?.constructs.length ?? 0, calculated: ready,
-      issues: issues.filter((i) => i.level === 'error').map((i) => i.message),
-      sections: [...own.sections, ...free.sections], missing: [...own.missing, ...free.missing],
-      runs: runs.map((r) => ({ analysis: r.id, section: runSection(r.uid) })),
-    }
-  }, [model, project, results, issues, lang])
-}
 
 const icon = { ok: '✓', warn: '!', bad: '✕' }
 function Numbers({ of, t }: { of: Mine; t: (pt: string, en: string) => string }) {
@@ -91,6 +65,13 @@ export function Chat() {
     if (matchMedia('(max-width: 760px)').matches) set({ chat: false })
     void goTo(b.go!)
   }
+  // Pergunta feita por um botão de fora do painel, como os do balão.
+  const pending = useChat((s) => s.pending)
+  useEffect(() => {
+    if (!pending || !useChat.getState().pending) return
+    useChat.setState({ pending: null })
+    press(pending)
+  })
   const shown = (r: Reply) => r.buttons.filter((b) => !b.go || canGo(b.go, facts.open, facts.data))
   const row = (buttons: Button[]) => (buttons.length ? <div className="chat-buttons">{buttons.map((b) => <button key={b.label} className={`button small ${b.go ? 'primary' : ''}`} onClick={() => press(b)}>{b.label}</button>)}</div> : null)
 

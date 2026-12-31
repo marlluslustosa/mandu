@@ -5,6 +5,7 @@ import { useT } from '../i18n.ts'
 import { useUi } from '../state/ui.ts'
 import { TrailButtons } from './TrailButtons.tsx'
 import { GuidePanel } from '../guide/Guide.tsx'
+import { HintPlace } from '../hint/Balloon.tsx'
 import type { GuideForm } from '../guide/steps.ts'
 
 /** Janela de diálogo padrão: título, conteúdo e rodapé de ações. */
@@ -39,6 +40,7 @@ export function Modal({
           {lead ? <Dialog.Description asChild><div className="modal-lead">{lead}</div></Dialog.Description> : null}
           <GuidePanel form={form} />
           <div className="modal-body">{children}</div>
+          <HintPlace inside />
           {footer ? <footer>{footer}</footer> : null}
         </Dialog.Content>
       </Dialog.Portal>
