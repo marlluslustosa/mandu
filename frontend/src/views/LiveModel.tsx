@@ -57,17 +57,20 @@ function animate(svg: SVGSVGElement, number: (v: number) => string): () => void 
     mouse.x = e.clientX - b.left
     mouse.y = e.clientY - b.top
   }
+  const title = svg.parentElement?.querySelector('h1')
   const draw = (t: number) => {
     const [w, h] = [svg.clientWidth, svg.clientHeight]
     if (!w || !h) return
     const small = w < 760
-    const rx = small ? 46 : Math.min(92, w * 0.062)
+    const rx = small ? Math.min(46, w * 0.115) : Math.min(92, w * 0.062)
     const ry = rx * 0.62
+    // Em tela estreita o desenho fica no alto, e o texto embaixo: o círculo mais baixo para antes do título.
+    const room = small && title ? title.getBoundingClientRect().top - svg.getBoundingClientRect().top : h
+    const [first, last] = [ry + 14, room - ry - 16]
     for (const [i, n] of nodes.entries()) {
       const home = {
         x: (small ? (n.x - 0.5) * 1.75 + 0.12 : n.x) * w + Math.sin(t * 0.55 + i * 1.7) * (small ? 6 : 12),
-        // Em tela estreita o desenho fica no alto, e o texto embaixo.
-        y: (small ? (n.y * 0.62 + 0.02) * Math.min(h, 490) : (n.y * 0.86 + 0.06) * h) + Math.cos(t * 0.43 + i * 2.1) * (small ? 6 : 14),
+        y: (small ? first + ((n.y - 0.2) / 0.52) * (last - first) : (n.y * 0.86 + 0.06) * h) + Math.cos(t * 0.43 + i * 2.1) * (small ? 6 : 14),
       }
       const p = (n.at ??= { ...home })
       const [dx, dy] = [p.x - mouse.x, p.y - mouse.y]
