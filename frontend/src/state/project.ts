@@ -66,7 +66,7 @@ export const projectSchema = z.object({
   /** Análises feitas só com os dados (desde a 2.0). Uma desconhecida, de versão futura, é guardada sem ser lida. */
   dataRuns: z.array(z.object({
     uid: z.string(), id: z.string(), key: z.string(), value: z.unknown(),
-    options: z.looseObject({ roles: z.record(z.string(), z.array(z.string())), categorical: z.array(z.string()).optional() }),
+    options: z.looseObject({ roles: z.record(z.string(), z.array(z.string())), categorical: z.array(z.string()).optional(), only: z.object({ column: z.string(), value: z.string(), label: z.string() }).optional(), weight: z.object({ column: z.string(), kind: z.enum(['count', 'sample', 'repeat', 'none']) }).optional() }),
     layout: z.record(z.string(), z.tuple([z.number(), z.number()])).optional(),
     at: z.number().optional(),
   })).optional(),

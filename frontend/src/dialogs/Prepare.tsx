@@ -9,16 +9,19 @@ import { useModel, useProject } from '../state/project.ts'
 import { currentResults } from '../state/analysis.ts'
 import { useUi } from '../state/ui.ts'
 import { answersOf, levelsOf } from '../stats/columns.ts'
+import { groupsOf, guessKind, splitColumns, weightColumns } from '../stats/scope.ts'
 import { Modal } from '../ui/Modal.tsx'
 import { Name } from '../ui/Name.tsx'
 import { Calculation, type Sum } from './Calculation.tsx'
 import { Checks } from './DataAnalysis.tsx'
 
-type Task = 'reverse' | 'combine' | 'formula' | 'values' | 'fill' | 'cases' | 'labels' | 'scores'
+type Task = 'reverse' | 'combine' | 'formula' | 'values' | 'fill' | 'cases' | 'weight' | 'split' | 'labels' | 'scores'
 const tasks = (t: T): { id: Task; question: string; lead: string; name: string }[] => [
   { id: 'reverse', question: t('Uma pergunta foi escrita ao contrário?', 'Is a question worded in reverse?'), lead: t('Em “não gosto do serviço”, concordar é ruim. Inverta a escala para ela apontar para o mesmo lado das outras.', 'In “I do not like the service”, agreeing is bad. Reverse the scale so that it points the same way as the others.'), name: t('Inverter a escala', 'Reverse the scale') },
   { id: 'fill', question: t('Há respostas em branco?', 'Are there blank answers?'), lead: t('Preenche cada uma com o valor previsto pelas outras respostas da mesma pessoa.', 'Fills each one with the value predicted from the other answers of the same person.'), name: t('Preencher respostas em branco', 'Fill blank answers') },
   { id: 'cases', question: t('Quer usar só parte das pessoas?', 'Do you want to use only some of the people?'), lead: t('Deixa casos de fora do cálculo, sem apagar. Eles podem voltar quando quiser.', 'Leaves cases out of the calculation, without deleting. They can come back whenever you want.'), name: t('Escolher os casos', 'Choose the cases') },
+  { id: 'split', question: t('Quer ver cada grupo separado?', 'Do you want to see each group separately?'), lead: t('As próximas análises se repetem em cada grupo, como homens e mulheres. Os dados não mudam.', 'The next analyses are repeated in each group, such as men and women. The data do not change.'), name: t('Dividir por grupo', 'Split by group') },
+  { id: 'weight', question: t('Os casos têm pesos diferentes?', 'Do the cases have different weights?'), lead: t('Use quando uma coluna diz quantas pessoas cada linha representa, ou corrige a amostra, como em pesquisas nacionais.', 'Use it when a column says how many people each row represents, or corrects the sample, as in national surveys.'), name: t('Ponderar os casos', 'Weight the cases') },
   { id: 'values', question: t('Quer juntar respostas ou criar faixas?', 'Do you want to merge answers or create ranges?'), lead: t('Junta categorias, troca códigos por nomes ou divide a idade e a renda em faixas.', 'Merges categories, changes codes to names or splits age and income into ranges.'), name: t('Trocar valores', 'Change values') },
   { id: 'combine', question: t('Quer um número só para várias perguntas?', 'Do you want one number for several questions?'), lead: t('Cria uma coluna com a média ou a soma de outras.', 'Creates a column with the mean or the sum of others.'), name: t('Média ou soma de colunas', 'Mean or sum of columns') },
   { id: 'formula', question: t('Precisa de uma conta entre colunas?', 'Do you need a calculation between columns?'), lead: t('O tempo entre duas datas, uma subtração, o escore z, um logaritmo ou a sua própria fórmula.', 'The time between two dates, a subtraction, the z score, a logarithm or your own formula.'), name: t('Calcular com fórmula', 'Calculate with a formula') },
@@ -77,7 +80,8 @@ function Form({ task }: { task: Task }) {
   const blank = useMemo(() => new Set(d.columns.filter((c) => c.kind === 'number' && c.values.some((v) => v === null || d.missingCodes.includes(v as number))).map((c) => c.name)), [d])
 
   const [chosen, setChosen] = useState<string[]>(() => (task === 'fill' ? items.filter((i) => d.columns.some((c) => c.name === i)) : []))
-  const [column, setColumn] = useState('')
+  const [column, setColumn] = useState(task === 'weight' ? d.weight?.column ?? '' : task === 'split' ? d.split ?? '' : '')
+  const [kind, setKind] = useState<'count' | 'sample'>(d.weight?.kind ?? 'count')
   const [scale, setScale] = useState<[string, string] | null>(null)
   const [how, setHow] = useState<'mean' | 'sum'>('mean')
   const [sum, setSum] = useState<Sum>({ text: '', name: '' })
@@ -103,6 +107,7 @@ function Form({ task }: { task: Task }) {
 
   const recipe = (): Recipe | null => {
     switch (task) {
+      case 'weight': case 'split': return null
       case 'reverse': return chosen.length && low !== null && high !== null && low < high && Number(ends[0]) >= low && Number(ends[1]) <= high ? { kind: 'reverse', columns: chosen, min: low, max: high } : null
       case 'combine': return chosen.length > 1 ? { kind: 'combine', columns: chosen, how, name: name.trim() || (how === 'mean' ? t('Média', 'Mean') : t('Soma', 'Sum')) } : null
       case 'formula': return sum.text.trim() && !(calculated(d, { text: sum.text, lang }) instanceof FormulaError) ? { kind: 'formula', text: sum.text, lang, name: name.trim() || sum.name || t('Conta', 'Calculation') } : null
@@ -122,7 +127,7 @@ function Form({ task }: { task: Task }) {
       case 'scores': { const columns = scoreColumns(t('(escore)', '(score)')); return columns ? { kind: 'scores', columns } : null }
     }
   }
-  const ready = task === 'scores' || task === 'labels' || !!recipe()
+  const ready = task === 'weight' || task === 'split' || task === 'scores' || task === 'labels' || !!recipe()
   const preview = useMemo(() => {
     if (task !== 'cases') return null
     const r = recipe()
@@ -151,6 +156,15 @@ function Form({ task }: { task: Task }) {
       : t(`${out.count} casos ficaram de fora. O modelo usa ${out.dataset.rows}.`, `${out.count} cases were left out. The model uses ${out.dataset.rows}.`), 'ok')
   }
   const apply = () => {
+    if (task === 'weight' || task === 'split') {
+      const { weight: _weight, split: _split, ...rest } = d
+      const next = task === 'weight' ? { ...rest, ...(d.split ? { split: d.split } : {}), ...(column ? { weight: { column, kind } } : {}) } : { ...rest, ...(d.weight ? { weight: d.weight } : {}), ...(column ? { split: column } : {}) }
+      useProject.getState().setDataset(next)
+      set({ dialog: null })
+      return toast(task === 'weight'
+        ? column ? t(`As próximas análises vão ponderar os casos por ${column}.`, `The next analyses will weight the cases by ${column}.`) : t('As próximas análises contam cada caso uma vez.', 'The next analyses count each case once.')
+        : column ? t(`As próximas análises vão se repetir em cada grupo de ${column}.`, `The next analyses will be repeated in each group of ${column}.`) : t('As próximas análises usam a base inteira.', 'The next analyses use the whole data set.'), 'ok')
+    }
     const r = recipe()
     if (!r) return toast(t('Calcule o modelo primeiro.', 'Calculate the model first.'), 'error')
     // O preenchimento pode levar alguns segundos: a tela avisa antes.
@@ -245,6 +259,27 @@ function Form({ task }: { task: Task }) {
               </label>
             ) : null}
             {column ? nameField(few ? `${column}_rec` : `${column}_${t('faixa', 'range')}`) : null}
+          </>
+        ) : null}
+        {task === 'weight' || task === 'split' ? (
+          <>
+            <label className="field">{task === 'weight' ? t('Coluna com o peso', 'Column with the weight') : t('Coluna com os grupos', 'Column with the groups')}
+              <select value={column} onChange={(e) => { setColumn(e.target.value); if (task === 'weight' && e.target.value) setKind(guessKind(d, e.target.value)) }}>
+                <option value="">{task === 'weight' ? t('Sem peso: cada caso conta uma vez', 'No weight: each case counts once') : t('Não dividir', 'Do not split')}</option>
+                {(task === 'weight' ? weightColumns(d) : splitColumns(d)).map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+              {task === 'split' ? <span className="hint">{column ? t(`Grupos: ${groupsOf(d, column).map((g) => g.label).join(', ')}.`, `Groups: ${groupsOf(d, column).map((g) => g.label).join(', ')}.`) : t('Aparecem as colunas com até 12 respostas diferentes.', 'Columns with up to 12 different answers appear.')}</span> : null}
+            </label>
+            {task === 'weight' && column ? (
+              <label className="field">{t('O que o peso quer dizer', 'What the weight means')}
+                <select value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}>
+                  <option value="count">{t('Quantas pessoas cada linha representa', 'How many people each row represents')}</option>
+                  <option value="sample">{t('Correção da amostra, como em pesquisas nacionais', 'Sample correction, as in national surveys')}</option>
+                </select>
+                <span className="hint">{kind === 'count' ? t('É a conta do SPSS: o total dos pesos vira o número de casos.', 'It is the SPSS calculation: the total of the weights becomes the number of cases.') : t('O número de casos passa a ser o efetivo. Assim, um peso que soma milhões não faz qualquer diferença parecer significativa.', 'The number of cases becomes the effective one. This way, a weight that adds up to millions does not make any difference look significant.')}</span>
+              </label>
+            ) : null}
+            {task === 'weight' ? <p className="notice">{t('Vale para as próximas Outras análises; as já feitas não mudam. Quem não tem peso, ou tem peso zero, fica de fora. O peso do modelo fica em Opções do algoritmo.', 'It applies to the next Other analyses; those already done do not change. Whoever has no weight, or a zero weight, is left out. The weight of the model is in Algorithm options.')}</p> : null}
           </>
         ) : null}
         {task === 'cases' ? (

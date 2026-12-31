@@ -30,7 +30,7 @@ import { agreementScript, agreementSection, crosstabScript, crosstabSection, rel
 import { seriesScript, seriesSection } from './series.report.ts'
 import type { DataOptions } from './types.ts'
 
-type Own = Exclude<DataAnalysisId, 'describe' | 'inspect' | 'careless' | 'regression' | 'process'>
+type Own = Exclude<DataAnalysisId, 'describe' | 'chart' | 'inspect' | 'careless' | 'regression' | 'process'>
 /** Casos completos nas colunas, dentro de um grupo quando pedido. */
 const whole = (d: Dataset, names: string[], only?: { name: string; value: string }) => {
   const cols = [...names, ...(only ? [only.name] : [])].map((n) => valuesOf(d, d.columns.find((c) => c.name === n)!))

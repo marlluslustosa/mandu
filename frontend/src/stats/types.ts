@@ -1,5 +1,5 @@
 import type { EngineData, EngineSpec } from '../contract/engine.ts'
-import type { Weighing } from './weights.ts'
+import type { Weighing, WeightOption } from './weights.ts'
 
 /** Uma coluna escolhida. Com `levels`, os dados trazem a posição da categoria. */
 export interface Variable {
@@ -11,12 +11,16 @@ export interface Variable {
 }
 /** Como mostrar um valor: a categoria, o nome da resposta ou o próprio número. */
 export const shownAs = (v: Variable, x: number): string => v.levels?.[x] ?? v.names?.[String(x)] ?? String(x)
+export interface Only { column: string; /** O código, como em `levelsOf`. */ value: string; label: string }
 /** O que a janela decide e fica guardado com o resultado. */
 export interface DataOptions {
   /** Colunas de cada papel, na ordem escolhida. */
   roles: Record<string, string[]>
   /** Colunas numéricas que o usuário quer ler como categorias. */
   categorical?: string[]
+  /** Só os casos com esta resposta: uma análise repetida por grupo guarda uma parte em cada resultado. */
+  only?: Only
+  weight?: WeightOption
   [option: string]: unknown
 }
 /** O mesmo, com o que só viaja para o cálculo. */

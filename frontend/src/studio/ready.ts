@@ -1,3 +1,4 @@
+import { weightFor } from '../stats/scope.ts'
 import { analysisIds, type AnalysisId } from '../analyses/compute.ts'
 import { definitionOf } from '../analyses/index.ts'
 import { completeOptions } from '../analyses/options.ts'
@@ -64,14 +65,16 @@ export async function readyScript(key: Key | null): Promise<{ name: string; text
     const def = dataDefinition(id as DataAnalysisId, t)
     const model = currentModel()
     const items = model?.constructs.flatMap((c) => c.items) ?? []
+    const weight = weightFor(dataset, id)
     const o = {
       ...def.defaults, roles: def.start?.(items) ?? def.defaults.roles, ...prefill(key, project),
+      ...(weight ? { weight } : {}),
       ...(def.blocks ? { blocks: Object.fromEntries(model?.constructs.flatMap((c) => c.items.map((i) => [i, c.name])) ?? []) } : {}),
     } as DataOptions
-    const { variables, data } = gather(dataset, o)
+    const { variables, data, more } = gather(dataset, o)
     // O código só leva o número de repetições: aqui bastam poucas, para ele não demorar a aparecer.
     const some = Number((o as { samples?: number }).samples)
-    const value = (await analyze(id as DataAnalysisId, bare(variables.map((v) => v.name)), data, { ...o, ...(some > FEW ? { samples: FEW } : {}), variables }, quiet, signal)) as object
+    const value = (await analyze(id as DataAnalysisId, bare(variables.map((v) => v.name)), data, { ...o, ...(some > FEW ? { samples: FEW } : {}), ...more, variables }, quiet, signal)) as object
     const whole = some > FEW && 'samples' in value ? { ...value, samples: some } : value
     const text = runScript(id as DataAnalysisId, whole, o, dataset, t).trim()
     return { name: file(d.name), text: `${[head, ...absent(text)].join('\n')}\n\n${read}\n\n${text}\n` }

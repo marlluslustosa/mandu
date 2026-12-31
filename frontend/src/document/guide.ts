@@ -10,6 +10,10 @@ export const guide: Record<DataAnalysisId | AnalysisId, Guide> = {
     ask: ['A estatística descritiva resume a distribuição de cada variável. Para variáveis numéricas, apresentam-se medidas de tendência central, dispersão e forma; para variáveis categóricas, as frequências.', 'Descriptive statistics summarize the distribution of each variable. For numerical variables, measures of central tendency, dispersion and shape are presented; for categorical variables, frequencies.'],
     limit: ['As diferenças descritas referem-se à amostra; a sua generalização para a população requer testes inferenciais.', 'The differences described refer to the sample; generalizing them to the population requires inferential tests.'],
   },
+  chart: {
+    ask: ['A representação gráfica permite examinar a forma das distribuições e o padrão das relações, que as medidas-resumo podem ocultar.', 'Graphical representation allows the shape of the distributions and the pattern of the relationships, which summary measures may conceal, to be examined.'],
+    limit: ['O gráfico tem finalidade descritiva; diferenças e relações visíveis nele requerem teste estatístico para serem generalizadas.', 'The chart has a descriptive purpose; differences and relationships visible in it require statistical testing to be generalized.'],
+  },
   inspect: {
     ask: ['O exame preliminar dos dados verifica a extensão e o padrão dos valores ausentes, a presença de observações atípicas, a ocorrência de respostas invariantes e a forma das distribuições.', 'The preliminary examination of the data verifies the extent and pattern of missing values, the presence of outliers, the occurrence of invariant responses and the shape of the distributions.'],
     limit: ['A identificação de um caso atípico não constitui, por si só, motivo para excluí-lo; a exclusão requer justificativa substantiva e deve ser relatada.', 'Flagging a case as an outlier is not in itself a reason to exclude it; exclusion requires substantive justification and must be reported.'],

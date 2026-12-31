@@ -150,6 +150,10 @@ export const recipes: Record<Key, Recipe[]> = {
     r('penguins', 'Quanto pesa cada espécie de pinguim?', 'How much does each penguin species weigh?', { columns: ['bill_len', 'flipper', 'mass'], group: ['species'] }),
     r('sat', 'Como se distribuem as notas nas provas?', 'How are the test scores distributed?', { columns: ['act', 'verbal', 'quant', 'age'], group: [] }),
   ],
+  'data:chart': [
+    r('penguins', 'O bico cresce com a nadadeira, em cada espécie?', 'Does the bill grow with the flipper, in each species?', { x: ['flipper'], y: ['bill_len'], group: ['species'] }),
+    r('sat', 'As notas da prova verbal têm forma de sino?', 'Are the verbal test scores bell-shaped?', { x: ['verbal'], y: [], group: [] }),
+  ],
   'data:inspect': [
     r('bfi', 'Há respostas estranhas nas 25 perguntas de personalidade?', 'Are there odd answers in the 25 personality questions?', { columns: traits }),
     r('corp', 'Há respostas estranhas na pesquisa de reputação?', 'Are there odd answers in the reputation survey?', { columns: [...seq('comp_', 3), ...seq('like_', 3), 'cusa', ...seq('cusl_', 3)] }),

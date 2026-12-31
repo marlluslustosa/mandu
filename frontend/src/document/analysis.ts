@@ -1,3 +1,4 @@
+import { onlyName, scopeInText } from '../stats/scope.ts'
 import { analysisIds, sectionOf, type AnalysisId } from '../analyses/compute.ts'
 import type { Cover, Study } from '../audit/log.ts'
 import { quote } from '../audit/phrases.ts'
@@ -57,7 +58,7 @@ export function buildAnalysis({ cover, lang, now, ...given }: AnalysisInput): Do
   const closed = (v: string) => v.trim().replace(/\.$/, '')
   h1('dados', t('Dados e método', 'Data and method'))
   // Só o que foi calculado: sem teste de relação entre variáveis, não há associação a ressalvar.
-  const relating = pls || (project.dataRuns ?? []).some((run) => !['describe', 'inspect', 'careless', 'reliability', 'factor', 'items', 'agreement'].includes(run.id))
+  const relating = pls || (project.dataRuns ?? []).some((run) => !['describe', 'chart', 'inspect', 'careless', 'reliability', 'factor', 'items', 'agreement'].includes(run.id))
   say(
     study.goal ? t(`Objetivo da análise, conforme informado pelo responsável: ${closed(study.goal)}.`, `Aim of the analysis, as provided by the person in charge: ${closed(study.goal)}.`) : '',
     t('Este relatório apresenta os procedimentos estatísticos adotados, os resultados obtidos e as conclusões que eles permitem.', 'This report presents the statistical procedures adopted, the results obtained and the conclusions they allow.'),
@@ -85,13 +86,14 @@ export function buildAnalysis({ cover, lang, now, ...given }: AnalysisInput): Do
   let closing: string[] = []
   const seen = new Set<string>()
   /** Uma análise: objetivo, método, resultados e o que ela não permite afirmar. */
-  const write = (id: DataAnalysisId | AnalysisId, key: string, value: unknown, section: Section, about: Omit<Subject, 'key' | 'section' | 'first'>, name = '') => {
+  const write = (id: DataAnalysisId | AnalysisId, key: string, value: unknown, section: Section, about: Omit<Subject, 'key' | 'section' | 'first'>, name = '', scope: string[] = []) => {
     const first = !seen.has(id)
     seen.add(id)
     const g = guide[id]
     const writeOne = writers[id] as Writer<unknown>
     h2(`parte-${key}`, `${t(...titles[id])}${name ? `: ${name}` : ''}`)
     if (first) say(k.quoteFrom(t(...g.ask)))
+    if (scope.length) say(...scope)
     writeOne(k, value, { ...about, key, section, first })
     if (first) say(k.quoteFrom(t(...g.limit)))
   }
@@ -122,7 +124,9 @@ export function buildAnalysis({ cover, lang, now, ...given }: AnalysisInput): Do
     /** Com a mesma análise feita mais de uma vez, o título diz de que variável se trata. */
     const used = new Map<string, number>()
     const named = (run: DataRun) => {
-      if (times(run.id) < 2) return ''
+      const who = onlyName(run.options)
+      const alike = runs.filter((r) => r.id === run.id && onlyName(r.options) === who).length
+      if (times(run.id) < 2 || (who && alike < 2)) return who
       const { roles } = run.options
       const some = (v: string[]) => (v.length <= 3 ? list(v) : t(`${v[0]} e outras ${n(v.length - 1)}`, `${v[0]} and ${n(v.length - 1)} others`))
       const pick = (keys: string[]) => keys.map((r) => roles[r]).find((v) => v?.length)
@@ -130,14 +134,15 @@ export function buildAnalysis({ cover, lang, now, ...given }: AnalysisInput): Do
       const other = pick(['group', 'treatment', 'row', 'predictors', 'predictorA']) ?? [...(roles.first ?? []), ...(roles.second ?? [])]
       // No painel, as duas variáveis têm o mesmo papel; nas demais, uma é examinada segundo a outra.
       const text = run.id === 'change' ? list([...roles.before, ...roles.after]) : run.id === 'panel' ? `${some(roles.x)}; ${some(roles.y)}` : other.length && other !== main ? t(`${some(main)} segundo ${some(other)}`, `${some(main)} by ${some(other)}`) : some(main)
-      const again = (used.get(`${run.id}:${text}`) ?? 0) + 1
-      used.set(`${run.id}:${text}`, again)
-      return again > 1 ? `${text} (${again})` : text
+      const whole = [text, who].filter(Boolean).join('; ')
+      const again = (used.get(`${run.id}:${whole}`) ?? 0) + 1
+      used.set(`${run.id}:${whole}`, again)
+      return again > 1 ? `${whole} (${again})` : whole
     }
     // Uma análise com várias seções na tela, como a comparação de grupos, é um só texto aqui.
     runs.forEach((run, i) => {
       const [section] = dataReport([run], dataset, t).sections
-      if (section) write(run.id as DataAnalysisId, `${run.id}-${i}`, run.value, section, { L: (id) => id, options: run.options, alpha: 0.05 }, named(run))
+      if (section) write(run.id as DataAnalysisId, `${run.id}-${i}`, run.value, section, { L: (id) => id, options: run.options, alpha: 0.05 }, named(run), scopeInText(run.options, t))
     })
   }
 

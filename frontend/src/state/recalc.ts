@@ -21,7 +21,7 @@ export function staleOf(p: Project, results: Results, t: T): Stale[] {
   const free = (p.dataRuns ?? []).flatMap((r): Stale[] => {
     const { id, options, uid } = r
     if (!isDataAnalysis(id) || dataKey(d, id, options) === r.key) return []
-    return [{ title: dataDefinition(id, t).title(options), lost: [...new Set(Object.values(options.roles).flat())].filter((c) => !there.has(c)), run: () => runData(id, options, uid) }]
+    return [{ title: dataDefinition(id, t).title(options), lost: [...new Set([...Object.values(options.roles).flat(), ...(options.only ? [options.only.column] : []), ...(options.weight ? [options.weight.column] : [])])].filter((c) => !there.has(c)), run: () => runData(id, options, uid) }]
   })
   // As do modelo precisam de um desenho completo e das opções com que foram feitas.
   const saved = results.input ? p.results[p.activeModel] : undefined

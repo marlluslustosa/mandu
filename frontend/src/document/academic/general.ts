@@ -1,3 +1,4 @@
+import type { Chart } from '../../stats/chart.ts'
 import type { Describe } from '../../stats/describe.ts'
 import type { Reference } from '../../stats/reference.ts'
 import type { Compare, Compared, Pair, Repeated } from '../../stats/compare.ts'
@@ -51,6 +52,18 @@ export const describe: Writer<Describe> = (k, r, s) => {
     if (words.length) tab(`${s.key}#groupcat`, t(`Distribuição das variáveis categóricas por ${g.name}`, `Distribution of the categorical variables by ${g.name}`), t('Variável', 'Variable'), [t('Categoria', 'Category'), ...g.levels.map((x) => `${x} (%)`)],
       words.flatMap((c) => c.levels!.map((x, j): Line => [c.name, x, ...c.parts.map((p) => { const total = p.answers?.reduce((a, b) => a + b, 0) ?? 0; return { v: total ? (100 * (p.answers?.[j] ?? 0)) / total : null, digits: 1 } })])), t('Percentuais calculados dentro de cada grupo.', 'Percentages calculated within each group.'))
   }
+  k.figs(s.section, s.key)
+}
+
+export const chart: Writer<Chart> = (k, r, s) => {
+  const { t, n, f, say, list } = k
+  const kind = { hist: t('um histograma', 'a histogram'), rain: t('um raincloud, que reúne densidade, diagrama de caixa e casos', 'a raincloud, which combines density, box plot and cases'), bars: t('um gráfico de barras', 'a bar chart'), means: t('um gráfico de barras das médias', 'a bar chart of the means'), line: t('um gráfico de linhas das médias', 'a line chart of the means'), scatter: t('um diagrama de dispersão', 'a scatter plot') }[r.type]
+  const what = r.y ? (r.type === 'scatter' ? t(`${r.y} em relação a ${r.x}`, `${r.y} in relation to ${r.x}`) : t(`${r.y} segundo ${r.x}`, `${r.y} by ${r.x}`)) : r.x
+  say(t(`Apresenta-se ${kind} de ${what}${r.group ? `, com distinção por ${r.group}` : ''}.`, `The data are presented in ${kind} of ${what}${r.group ? `, distinguished by ${r.group}` : ''}.`),
+    cases(k, r.n, r.excluded))
+  const fits = r.cloud?.series.flatMap((x) => (x.fit ? [`${x.name ? `${x.name}, ` : ''}r = ${f(x.fit.r, 2)} (n = ${n(Math.round(x.fit.n))})`] : [])) ?? []
+  if (fits.length) say(t(`A reta de mínimos quadrados corresponde a: ${list(fits)}.`, `The least squares line corresponds to: ${list(fits)}.`))
+  if (r.means) say(t('As barras de erro representam o intervalo de confiança de 95% de cada média.', 'The error bars represent the 95% confidence interval of each mean.'))
   k.figs(s.section, s.key)
 }
 

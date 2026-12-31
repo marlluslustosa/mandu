@@ -1,10 +1,14 @@
 import type { T } from '../i18n.ts'
+import { chartName, chartScript, chartSection } from './chart.report.ts'
+import { kindsFor, MOST_COLORS, type ChartKind } from './chart.ts'
 import type { NumberField } from '../analyses/index.ts'
 export type { NumberField }
 import { matrixNotice } from '../data/matrix.ts'
 import type { Column, Dataset } from '../model/types.ts'
 import type { Missing, Section } from '../report/types.ts'
 import { dataKey, levelsOf, namedInR } from './columns.ts'
+import { onlyName, scoped, scopeInR, scopeText } from './scope.ts'
+import { weightedScript } from './weighted.report.ts'
 import { isDataAnalysis, type DataAnalysisId, type DataOptionsOf, type DataResultOf, type DataRun } from './compute.ts'
 import { describeScript, describeSection } from './describe.report.ts'
 import { general } from './general.ts'
@@ -37,7 +41,9 @@ export interface Choice {
   hint?: string
   options: { value: string; label: string }[]
   /** Fica à vista, fora de Mais opções, quando as colunas escolhidas pedem a decisão. */
-  when?(o: DataOptions): boolean
+  when?(o: DataOptions, d: Dataset): boolean
+  /** Só estas opções cabem nas colunas escolhidas. */
+  allowed?(o: DataOptions, d: Dataset): string[]
 }
 /** Agrupa as perguntas na janela Outras análises. */
 export type Theme = 'prepare' | 'groups' | 'relations' | 'network' | 'time' | 'measure'
@@ -83,6 +89,41 @@ export function describeData(t: T): { [K in DataAnalysisId]: Definition<DataOpti
       title: (o) => { const c = o.roles.columns ?? []; return t(`Descritivas: ${c.length === 1 ? c[0] : `${c.length} colunas`}`, `Descriptives: ${c.length === 1 ? c[0] : `${c.length} columns`}`) },
       sections: (r) => [describeSection(r, t)],
       script: (r, _o, all) => describeScript(r, t, all),
+    },
+    chart: {
+      theme: 'prepare',
+      name: t('Montar um gráfico', 'Build a chart'),
+      question: t('Como ver isto em um gráfico?', 'How can I see this in a chart?'),
+      lead: t('Escolha uma ou duas colunas e veja o gráfico na hora: histograma, barras, dispersão, linha ou raincloud, com as suas cores.', 'Choose one or two columns and see the chart right away: histogram, bars, scatter plot, line or raincloud, with your colors.'),
+      roles: [
+        { key: 'x', label: t('Coluna no eixo de baixo', 'Column on the bottom axis'), hint: t('Sozinha, mostra como as respostas se distribuem.', 'Alone, it shows how the answers are distributed.'), kind: 'any', min: 1, max: 1 },
+        { key: 'y', label: t('Número no eixo do lado (opcional)', 'Number on the side axis (optional)'), hint: t('Com ele, o gráfico mostra a relação entre as duas ou a média em cada grupo.', 'With it, the chart shows the relationship between the two or the mean in each group.'), kind: 'number', min: 0, max: 1 },
+        { key: 'group', label: t('Uma cor por grupo (opcional)', 'One color per group (optional)'), hint: '', kind: 'category', min: 0, max: 1 },
+      ],
+      defaults: { roles: {}, type: 'auto', trend: 'line', palette: 'mandu', color: '' },
+      choices: [
+        {
+          key: 'type', label: t('Tipo de gráfico', 'Type of chart'), when: () => true,
+          options: [{ value: 'auto', label: t('Escolher pelos dados (recomendado)', 'Choose from the data (recommended)') }, ...(['hist', 'rain', 'bars', 'means', 'line', 'scatter'] as const).map((value) => ({ value, label: chartName(value, t) }))],
+          allowed: (o, d) => { const k = chartKinds(o, d); return k ? ['auto', ...k] : ['auto'] },
+        },
+        { key: 'trend', label: t('Reta de tendência', 'Trend line'), when: (o, d) => { const k = chartKinds(o, d); return !!k && (o.type === 'scatter' ? k.includes('scatter') : k[0] === 'scatter') }, options: [{ value: 'line', label: t('Mostrar', 'Show') }, { value: 'none', label: t('Não mostrar', 'Do not show') }] },
+      ],
+      fields: [],
+      plan(o, d) {
+        const count = (name?: string) => { const c = d.columns.find((x) => x.name === name); return c ? levelsOf(d, c).length : 0 }
+        const [x, g] = [o.roles.x?.[0], o.roles.group?.[0]]
+        const k = chartKinds(o, d)
+        if (!k) return null
+        if (g && count(g) > MOST_COLORS) return { text: t(`${g} tem ${count(g)} grupos, e o gráfico só distingue bem até ${MOST_COLORS} cores. Junte alguns em Preparar os dados.`, `${g} has ${count(g)} groups, and the chart only tells apart up to ${MOST_COLORS} colors. Merge some in Prepare the data.`), blocked: true }
+        const c = d.columns.find((q) => q.name === x)
+        if (c?.kind === 'text' && count(x) > 30) return { text: t(`${x} tem ${count(x)} respostas diferentes, e o gráfico ficaria ilegível. Junte algumas em Preparar os dados.`, `${x} has ${count(x)} different answers, and the chart would be unreadable. Merge some in Prepare the data.`), blocked: true }
+        const type = o.type !== 'auto' && k.includes(o.type as never) ? (o.type as never) : k[0]
+        return g && o.roles.y?.length && type === 'rain' ? { text: t('Neste desenho, os grupos são as respostas da coluna de baixo; a cor por grupo não entra.', 'In this drawing, the groups are the answers of the bottom column; the color by group does not enter.') } : null
+      },
+      title: (o) => t(`Gráfico: ${[o.roles.y?.[0], o.roles.x?.[0]].filter(Boolean).join(' e ')}`, `Chart: ${[o.roles.y?.[0], o.roles.x?.[0]].filter(Boolean).join(' and ')}`),
+      sections: (r) => [chartSection(r, t)],
+      script: (r, o, all) => chartScript(r, o as never, t, all),
     },
     inspect: {
       theme: 'prepare',
@@ -223,8 +264,21 @@ export function describeData(t: T): { [K in DataAnalysisId]: Definition<DataOpti
     },
   }
 }
-/** Definição de uma análise, sem o tipo específico, para quem trata todas do mesmo jeito. */
-export const dataDefinition = (id: DataAnalysisId, t: T) => describeData(t)[id] as unknown as Definition<DataOptions, unknown>
+/** Os desenhos que cabem nas colunas escolhidas. */
+function chartKinds(o: DataOptions, d: Dataset): ChartKind[] | null {
+  const c = d.columns.find((x) => x.name === o.roles.x?.[0])
+  return c ? kindsFor({ words: c.kind === 'text', few: levelsOf(d, c).length <= 12 }, !!o.roles.y?.length) : null
+}
+/** Definição de uma análise, sem o tipo específico, para quem trata todas do mesmo jeito. O título diz de que grupo se trata. */
+export function dataDefinition(id: DataAnalysisId, t: T): Definition<DataOptions, unknown> {
+  const d = describeData(t)[id] as unknown as Definition<DataOptions, unknown>
+  return { ...d, title: (o) => [d.title(o), onlyName(o)].filter(Boolean).join(' · ') }
+}
+/** As partes de um resultado, com o grupo e o peso que ele usou. */
+export function runSections(id: DataAnalysisId, options: DataOptions, value: unknown, t: T): Section[] {
+  const [who, used] = [onlyName(options), scopeText(options, t)]
+  return dataDefinition(id, t).sections(value).map((s, i) => ({ ...s, ...(who ? { title: `${s.title} · ${who}` } : {}), ...(!i && used.length ? { lead: [...used, s.lead].join(' ') } : {}) }))
+}
 
 export const runSection = (uid: string, i = 0) => `data:${uid}${i ? `:${i}` : ''}`
 /** Partes do relatório que vêm só dos dados. Não dependem do desenho. */
@@ -240,7 +294,7 @@ export function dataReport(runs: DataRun[], d: Dataset | null, t: T): { sections
     else
       try {
         const notes = spssNotes(run.id, run.value, t)
-        sections.push(...definition.sections(run.value).map((s, i) => ({ ...s, ...(run.layout && s.graphs ? { graphs: s.graphs.map((g) => ({ ...g, nodes: g.nodes.map((n) => { const at = Object.hasOwn(run.layout!, n.name) ? run.layout![n.name] : null; return at ? { ...n, x: at[0], y: at[1] } : n }) })) } : {}), ...(d.matrix ? { advice: [...s.advice, matrixNotice(t)] } : {}), id: runSection(run.uid, i), run: run.uid, ...(!i && notes.length ? { spss: notes } : {}) })))
+        sections.push(...runSections(run.id, run.options, run.value, t).map((s, i) => ({ ...s, ...(run.layout && s.graphs ? { graphs: s.graphs.map((g) => ({ ...g, nodes: g.nodes.map((n) => { const at = Object.hasOwn(run.layout!, n.name) ? run.layout![n.name] : null; return at ? { ...n, x: at[0], y: at[1] } : n }) })) } : {}), ...(d.matrix ? { advice: [...s.advice, matrixNotice(t)] } : {}), id: runSection(run.uid, i), run: run.uid, ...(!i && notes.length ? { spss: notes } : {}) })))
       } catch {
         stale()
       }
@@ -251,13 +305,14 @@ export const allName = (t: T) => ({ object: t('todos', 'alldata'), file: t('dado
 /** Script de uma análise, com o nome das respostas no lugar dos códigos quando o arquivo os traz. */
 export function runScript(id: DataAnalysisId, value: unknown, o: DataOptions, d: Dataset, t: T): string {
   const definition = dataDefinition(id, t)
-  const { object } = allName(t)
+  const { text: before, object, w } = scopeInR(d, o, allName(t).object, t)
   const kinds = new Map(definition.roles.map((r) => [r.key, r.kind]))
   const category = (role: string) => ['category', 'cluster'].includes(kinds.get(role)!)
     || (role === 'outcome' && !!(value as { levels?: unknown }).levels) || (role === 'raters' && o.scale !== 'number')
   const own = t('nomeados', 'named')
-  const names = namedInR(d, o, category, object, own)
-  return `${names && `# ${t('Nome das respostas, como no arquivo original', 'Names of the answers, as in the original file')}\n${names}`}${definition.script(value, o, names ? own : object)}`
+  const names = namedInR(scoped(d, o).d, o, category, object, own)
+  const code = w ? weightedScript(id, value, o, names ? own : object, w, t) : definition.script(value, o, names ? own : object)
+  return `${before}${names && `# ${t('Nome das respostas, como no arquivo original', 'Names of the answers, as in the original file')}\n${names}`}${code}`
 }
 /** Script R de todas as análises só com os dados. */
 export function dataScript(runs: DataRun[], d: Dataset, t: T): string {

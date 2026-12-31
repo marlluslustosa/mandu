@@ -2,7 +2,7 @@ import type { AnalysisId, ResultOf } from '../../analyses/compute.ts'
 import type { DataAnalysisId, DataResultOf } from '../../stats/compute.ts'
 import { change, clusters, loglinear, neural, rules } from './classic.ts'
 import { canonical, causal, did, discriminant, process, regression, roc, survival } from './effects.ts'
-import { agreement, careless, compare, crosstab, describe, factor, inspect, reference, relate, reliability, repeated } from './general.ts'
+import { agreement, careless, chart, compare, crosstab, describe, factor, inspect, reference, relate, reliability, repeated } from './general.ts'
 import { dif, dyads, growth, items, meta, multilevel, panel, series, stability, surface, types } from './latent.ts'
 import { cbsem, copula, cta, curves, exactFit, fimix, groups, invariance, models, nca, nested, pcm, plausibility, pos, qca, redundancy, simulation, tree } from './model.ts'
 import { network, networks } from './network.ts'
@@ -13,13 +13,14 @@ export { ipma } from './model.ts'
 
 /** Uma análise nova sem escritor não compila: nenhuma sai do relatório sem texto próprio. */
 export const writers: { [K in DataAnalysisId]: Writer<DataResultOf<K>> } & { [K in AnalysisId]: Writer<ResultOf<K>> } = {
-  describe, inspect, careless, reliability, factor, items, dif, compare, reference, crosstab, change, loglinear, discriminant, types, clusters, rules, neural, causal, multilevel, network, networks, relate, regression, process, canonical, surface, dyads, repeated, did, growth, panel, stability, series, survival, agreement, roc, meta,
+  chart, describe, inspect, careless, reliability, factor, items, dif, compare, reference, crosstab, change, loglinear, discriminant, types, clusters, rules, neural, causal, multilevel, network, networks, relate, regression, process, canonical, surface, dyads, repeated, did, growth, panel, stability, series, survival, agreement, roc, meta,
   exactFit, simulation, nested, redundancy, cta, copula, pcm, pos, tree, fimix, curves, models, nca, qca, cbsem, plausibility, invariance, groups,
 }
 
 /** Título acadêmico de cada análise no relatório. */
 export const titles: Record<DataAnalysisId | AnalysisId, [pt: string, en: string]> = {
   describe: ['Estatística descritiva', 'Descriptive statistics'],
+  chart: ['Representação gráfica', 'Graphical representation'],
   inspect: ['Exame preliminar dos dados', 'Preliminary data examination'],
   careless: ['Respostas sem atenção', 'Careless responding'],
   reliability: ['Análise de confiabilidade', 'Reliability analysis'],

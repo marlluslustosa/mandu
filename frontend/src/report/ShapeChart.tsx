@@ -36,6 +36,8 @@ function Shapes({ plot: p, kind, lang }: { plot: ShapePlot; kind: ShapeKind; lan
   const { left, top, step, height } = measure(p, kind)
   const f = (v: number, d = 2) => formatNumber(v, lang, d)
   const several = p.rows.length > 1
+  const strong = (i: number) => p.colors?.[i % p.colors.length] ?? STRONG
+  const cloud = (i: number) => p.colors?.[i % p.colors.length] ?? CLOUD
   if (kind === 'bars') {
     const share = (r: ShapePlot['rows'][number], k: number) => (r.part.n ? r.part.answers![k] / r.part.n : 0)
     const most = Math.max(...p.rows.flatMap((r) => p.levels!.map((_, k) => share(r, k))), 0.01)
@@ -52,7 +54,7 @@ function Shapes({ plot: p, kind, lang }: { plot: ShapePlot; kind: ShapeKind; lan
                 return (
                   <g key={i}>
                     <text x={left - 8} y={at + 11} textAnchor="end" fontSize="12" fill={several ? muted : ink}>{brief(several ? r.name : l, several ? 22 : 26)}</text>
-                    <rect x={left} y={at} width={Math.max(0.5, (share(r, k) / most) * (W - left - 92))} height={14} rx={2} fill={STRONG}><title>{`${l}${several ? `, ${r.name}` : ''}: ${r.part.answers![k]}`}</title></rect>
+                    <rect x={left} y={at} width={Math.max(0.5, (share(r, k) / most) * (W - left - 92))} height={14} rx={2} fill={strong(i)}><title>{`${l}${several ? `, ${r.name}` : ''}: ${r.part.answers![k]}`}</title></rect>
                     <text x={left + (share(r, k) / most) * (W - left - 92) + 7} y={at + 11} fontSize="11.5" fill={ink}>{f(100 * share(r, k), 1)}% <tspan fill={muted}>({r.part.answers![k]})</tspan></text>
                   </g>
                 )
@@ -94,7 +96,7 @@ function Shapes({ plot: p, kind, lang }: { plot: ShapePlot; kind: ShapeKind; lan
               {h.counts.map((c, k) => {
                 const tall = (c / r.part.n / tallest) * (step - 20)
                 const from = p.bins!.from + k * p.bins!.width
-                return <rect key={k} x={x(from) + 0.8} width={Math.max(0.5, x(from + p.bins!.width) - x(from) - 1.6)} y={base - tall} height={tall} fill={STRONG}><title>{`${f(from)} ${t('a', 'to')} ${f(from + p.bins!.width)}: ${c}`}</title></rect>
+                return <rect key={k} x={x(from) + 0.8} width={Math.max(0.5, x(from + p.bins!.width) - x(from) - 1.6)} y={base - tall} height={tall} fill={strong(i)}><title>{`${f(from)} ${t('a', 'to')} ${f(from + p.bins!.width)}: ${c}`}</title></rect>
               })}
               <line x1={left} x2={W - 20} y1={base} y2={base} stroke={line} />
               <line x1={x(s.mean)} x2={x(s.mean)} y1={y + 6} y2={base} stroke={ink} strokeDasharray="4 3" />
@@ -106,12 +108,12 @@ function Shapes({ plot: p, kind, lang }: { plot: ShapePlot; kind: ShapeKind; lan
         return (
           <g key={i}>
             {label}
-            <path d={`M${x(h.density[0][0])} ${ground}${h.density.map(([v, d]) => `L${x(v).toFixed(1)} ${(ground - (d / peak) * 48).toFixed(1)}`).join('')}L${x(h.density.at(-1)![0])} ${ground}Z`} fill={CLOUD} fillOpacity="0.75" stroke={STRONG} strokeWidth="1.2">{tip}</path>
-            <line x1={x(h.whisker[0])} x2={x(h.whisker[1])} y1={box} y2={box} stroke={STRONG} strokeWidth="1.6" />
-            <rect x={x(s.q1)} width={Math.max(1, x(s.q3) - x(s.q1))} y={box - 6} height={12} rx={2} fill="#fff" stroke={STRONG} strokeWidth="1.6">{tip}</rect>
+            <path d={`M${x(h.density[0][0])} ${ground}${h.density.map(([v, d]) => `L${x(v).toFixed(1)} ${(ground - (d / peak) * 48).toFixed(1)}`).join('')}L${x(h.density.at(-1)![0])} ${ground}Z`} fill={cloud(i)} fillOpacity={p.colors ? 0.4 : 0.75} stroke={strong(i)} strokeWidth="1.2">{tip}</path>
+            <line x1={x(h.whisker[0])} x2={x(h.whisker[1])} y1={box} y2={box} stroke={strong(i)} strokeWidth="1.6" />
+            <rect x={x(s.q1)} width={Math.max(1, x(s.q3) - x(s.q1))} y={box - 6} height={12} rx={2} fill="#fff" stroke={strong(i)} strokeWidth="1.6">{tip}</rect>
             <line x1={x(s.median)} x2={x(s.median)} y1={box - 6} y2={box + 6} stroke={ink} strokeWidth="2.6" />
             <path d={`M${x(s.mean)} ${box - 4.5}l4.5 4.5l-4.5 4.5l-4.5 -4.5Z`} fill="#c2691c" stroke="#fff" strokeWidth="1" />
-            {h.dots.map((v, k) => <circle key={k} cx={x(v).toFixed(1)} cy={(box + 13 + spread(k) * 18).toFixed(1)} r="2" fill={STRONG} fillOpacity="0.4" />)}
+            {h.dots.map((v, k) => <circle key={k} cx={x(v).toFixed(1)} cy={(box + 13 + spread(k) * 18).toFixed(1)} r="2" fill={strong(i)} fillOpacity="0.4" />)}
           </g>
         )
       })}
@@ -126,16 +128,16 @@ export const shapeTitle = (p: ShapePlot, lang: Lang) => {
 const wrap = (width: number, height: number, inner: React.ReactNode): Picture => ({
   svg: renderToStaticMarkup(<svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={sans}><rect width={width} height={height} fill="#ffffff" />{inner}</svg>), width, height,
 })
-export const shapeSvg = (p: ShapePlot, lang: Lang, kind: ShapeKind = kindsOf(p)[0]): Picture => wrap(W, measure(p, kind).height, <Shapes plot={p} kind={kind} lang={lang} />)
+export const shapeSvg = (p: ShapePlot, lang: Lang, kind: ShapeKind = p.kind ?? kindsOf(p)[0]): Picture => wrap(W, measure(p, kind).height, <Shapes plot={p} kind={kind} lang={lang} />)
 
 /** Um gráfico por vez, com a coluna e o desenho à escolha. */
-export function ShapeChart({ list }: { list: ShapePlot[] }) {
+export function ShapeChart({ list, fixed }: { list: ShapePlot[]; /** O desenho já foi escolhido fora daqui. */ fixed?: boolean }) {
   const { t, lang } = useT()
   const [at, setAt] = useState(0)
   const [wish, setWish] = useState<ShapeKind | null>(null)
   const p = list[at] ?? list[0]
-  const kinds = kindsOf(p)
-  const kind = wish && kinds.includes(wish) ? wish : kinds[0]
+  const kinds = fixed ? [p.kind ?? kindsOf(p)[0]] : kindsOf(p)
+  const kind = wish && kinds.includes(wish) ? wish : p.kind ?? kinds[0]
   const names = { rain: 'Raincloud', hist: t('Histograma', 'Histogram'), bars: t('Barras', 'Bars') }
   const { height } = measure(p, kind)
   const title = shapeTitle(p, lang)

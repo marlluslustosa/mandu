@@ -403,6 +403,17 @@ export function dataIntro(id: DataAnalysisId, lang: Lang, c: Cite): Intro {
       R`It uses the actor-partner interdependence model ${c(['cook2005'])}, by maximum likelihood with robust standard errors. A test compares the two roles or, for interchangeable pairs, checks this assumption.`,
       R`In the paper, it respects the link between the answers of the pair, which ordinary regression ignores.`,
     ]),
+    chart: () => intro(lang, () => [
+      'Gráfico',
+      R`Este passo desenha uma ou duas colunas, com as cores e o tipo de gráfico escolhidos.`,
+      R`As faixas das médias são intervalos de 95%, calculados em cada grupo. A reta da dispersão é a de mínimos quadrados. Só entram os casos com todas as colunas do gráfico respondidas.`,
+      R`No trabalho, ilustra um resultado; o teste vem de outra análise.`,
+    ], () => [
+      'Chart',
+      R`This step draws one or two columns, with the chosen colors and type of chart.`,
+      R`The ranges of the means are 95% intervals, calculated in each group. The line of the scatter plot is the least squares one. Only cases that answered all the columns of the chart enter.`,
+      R`In the paper, it illustrates a result; the test comes from another analysis.`,
+    ]),
     describe: () => intro(lang, () => [
       'Descritivas',
       R`Este passo resume cada coluna: o valor típico, a variação e a forma da distribuição.`,

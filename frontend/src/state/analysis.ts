@@ -245,7 +245,7 @@ export async function resumeJob(): Promise<void> {
 }
 
 /** Conduz um cálculo demorado. As análises só com os dados não precisam de modelo e rodam sempre no núcleo próprio. */
-export async function run<R>(task: Task, f: (e: Engine, input: EngineInput, signal: AbortSignal, step: (d: number, t: number) => void) => Promise<R>): Promise<R | null> {
+export async function run<R>(task: Task, f: (e: Engine, input: EngineInput, signal: AbortSignal, step: (d: number, t: number) => void) => Promise<R>, failed?: (why: string) => void): Promise<R | null> {
   const { input, job } = useAnalysis.getState()
   const t = translator(useLangStore.getState().lang)
   const free = isDataAnalysis(task.kind)
@@ -268,6 +268,7 @@ export async function run<R>(task: Task, f: (e: Engine, input: EngineInput, sign
     const detail = cancelled ? '' : explain(e, t)
     record({ kind: 'stopped', job: kind, reason: cancelled ? 'cancel' : 'error', detail })
     if (cancelled) useUi.getState().toast(t('Cálculo cancelado.', 'Calculation cancelled.'))
+    else if (failed) failed(detail)
     else useUi.getState().toast(detail, 'error')
     return null
   } finally {

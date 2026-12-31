@@ -100,6 +100,8 @@ export function useCommands() {
     about: { label: t('Sobre o Mandu', 'About Mandu'), run: () => set({ dialog: { id: 'about' } }) },
 
     cases: { label: t('Selecionar casos…', 'Select cases…'), run: () => set({ dialog: { id: 'prepare', task: 'cases' } }), disabled: !data },
+    split: { label: t('Dividir arquivo por grupo…', 'Split file by group…'), run: () => set({ dialog: { id: 'prepare', task: 'split' } }), disabled: !data },
+    weight: { label: t('Ponderar casos…', 'Weight cases…'), run: () => set({ dialog: { id: 'prepare', task: 'weight' } }), disabled: !data },
     labels: { label: t('Rótulos das variáveis…', 'Variable labels…'), run: () => set({ dialog: { id: 'prepare', task: 'labels' } }), disabled: !data },
     formula: { label: t('Calcular variável (fórmula e datas)…', 'Compute variable (formula and dates)…'), run: () => set({ dialog: { id: 'prepare', task: 'formula' } }), disabled: !data },
     combine: { label: t('Média ou soma de variáveis…', 'Mean or sum of variables…'), run: () => set({ dialog: { id: 'prepare', task: 'combine' } }), disabled: !data },

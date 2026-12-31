@@ -282,5 +282,13 @@
   "tree": {
     "pt": { "title": "Que característica muda o modelo?", "url": "https://videos-mandu.marllus.com/pt/tree.mp4", "duration": "3:58" },
     "en": { "title": "Which characteristic changes the model?", "url": "https://videos-mandu.marllus.com/en/tree.mp4", "duration": "3:31" }
+  },
+  "reference": {
+    "pt": { "title": "Comparar com um valor de referência", "url": "", "duration": "" },
+    "en": { "title": "Compare with a reference value", "url": "", "duration": "" }
+  },
+  "chart": {
+    "pt": { "title": "Montar um gráfico", "url": "", "duration": "" },
+    "en": { "title": "Build a chart", "url": "", "duration": "" }
   }
 }

@@ -4,8 +4,8 @@
  */
 export type Weights = ArrayLike<number> | undefined
 
-/** `count`: quantas pessoas a linha representa. `sample`: corrige a amostra; `none`: há peso nos dados, mas esta análise não o usa. */
-export interface WeightOption { column: string; kind: 'count' | 'sample' | 'none' }
+/** `count`: quantas pessoas a linha representa. `repeat`: o mesmo, com as linhas repetidas antes da conta. `sample`: corrige a amostra; `none`: há peso nos dados, mas esta análise não o usa. */
+export interface WeightOption { column: string; kind: 'count' | 'sample' | 'repeat' | 'none' }
 /** O que a conta recebe: o peso de cada linha e o que ele quer dizer. */
 export interface Weighing { w?: number[]; weight?: WeightOption }
 
@@ -60,4 +60,13 @@ export function ordered(v: ArrayLike<number>, w?: Weights): { v: number[]; w?: n
   if (!w) return { v: Array.from(v).sort((a, b) => a - b) }
   const at = Array.from({ length: v.length }, (_, i) => i).sort((a, b) => v[a] - v[b])
   return { v: at.map((i) => v[i]), w: at.map((i) => w[i]) }
+}
+
+const COUNTS = new Set(['n', 'sizes', 'counts', 'answers', 'beyond'])
+/** Contagens com pesos quebrados aparecem inteiras, como em outras ferramentas; as contas já foram feitas com o valor exato. */
+export function wholeCounts<V>(v: V, count = false): V {
+  if (typeof v === 'number') return (count ? Math.round(v) : v) as V
+  if (Array.isArray(v)) return v.map((x) => wholeCounts(x, count)) as V
+  if (!v || typeof v !== 'object') return v
+  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, wholeCounts(x, COUNTS.has(k))])) as V
 }

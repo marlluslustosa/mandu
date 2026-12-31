@@ -15,6 +15,7 @@ import { TreeChart } from '../report/TreeChart.tsx'
 import { DistributionChart } from '../report/DistributionChart.tsx'
 import { GraphChart } from '../report/GraphChart.tsx'
 import { ScatterChart } from '../report/ScatterChart.tsx'
+import { FreeChart } from '../report/FreeChart.tsx'
 import { ShapeChart, StackChart } from '../report/ShapeChart.tsx'
 import { SlopeChart } from '../report/SlopeChart.tsx'
 import type { Cell, Criterion, GroupId, Missing, Section, Table } from '../report/types.ts'
@@ -167,6 +168,7 @@ function SectionView({ s }: { s: Section }) {
       {s.trees?.map((p) => <TreeChart key={p.title} plot={p} />)}
       {s.stacks?.map((p) => <StackChart key={p.title} plot={p} />)}
       {s.shapes?.length ? <ShapeChart list={s.shapes} /> : null}
+      {s.charts?.map((p) => <FreeChart key={p.title} plot={p} />)}
       {s.tables.map((tb, i) =>
         tb.detail ? (
           <details key={i} className="more"><summary>{tb.title}</summary><TableView tb={{ ...tb, title: undefined }} title={tb.title ?? s.title} /></details>

@@ -1,4 +1,5 @@
 import { isMissing, type Column, type Dataset } from '../model/types.ts'
+import { scoped } from './scope.ts'
 import type { DataOptions, Variable } from './types.ts'
 
 const text = (v: string | number | null) => (typeof v === 'string' ? v.trim() || null : v)
@@ -39,7 +40,8 @@ function commonAnswers(columns: Column[]): Record<string, string> | undefined {
 const pairedAnswers = (d: Dataset, o: DataOptions) => commonAnswers(d.columns.filter((c) => PAIRED.some((k) => o.roles[k]?.includes(c.name))))
 
 /** O pedido do cálculo: as colunas escolhidas, com as categorias trocadas pela posição na lista. */
-export function gather(d: Dataset, o: DataOptions): { variables: Variable[]; data: (number | null)[][] } {
+export function gather(whole: Dataset, o: DataOptions): { variables: Variable[]; data: (number | null)[][]; more: { w?: number[]; at?: number[] } } {
+  const { d, ...more } = scoped(whole, o)
   const variables: Variable[] = []
   const data: (number | null)[][] = []
   const common = pairedAnswers(d, o)
@@ -60,7 +62,7 @@ export function gather(d: Dataset, o: DataOptions): { variables: Variable[]; dat
       data.push(values as (number | null)[])
     }
   }
-  return { variables, data }
+  return { variables, data, more }
 }
 /** Revisão dos dados, códigos e opções: é o que pode mudar o resultado. A ordem das opções não conta: abrir um projeto pode trocá-la. */
 export const dataKey = (d: Dataset, id: string, o: DataOptions): string =>

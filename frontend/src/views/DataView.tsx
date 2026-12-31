@@ -184,6 +184,12 @@ export function DataView() {
           <button className="link" onClick={() => { const r = prepareData(dataset, { kind: 'restore' }); if (typeof r === 'object') setDataset(r.dataset) }}>{t('Trazer de volta', 'Bring back')}</button>
         </p>
       ) : null}
+      {dataset.weight || dataset.split ? (
+        <p className="notice">
+          {dataset.weight ? <>{t(`Nas próximas análises, os casos são ponderados por ${dataset.weight.column}.`, `In the next analyses, the cases are weighted by ${dataset.weight.column}.`)} <button className="link" onClick={() => set({ dialog: { id: 'prepare', task: 'weight' } })}>{t('Mudar o peso', 'Change the weight')}</button> </> : null}
+          {dataset.split ? <>{t(`As próximas análises se repetem em cada grupo de ${dataset.split}.`, `The next analyses are repeated in each group of ${dataset.split}.`)} <button className="link" onClick={() => set({ dialog: { id: 'prepare', task: 'split' } })}>{t('Mudar a divisão', 'Change the split')}</button></> : null}
+        </p>
+      ) : null}
       {dataset.prepared?.length ? (
         <details className="more"><summary>{t(`Preparo feito (${dataset.prepared.length})`, `Preparation done (${dataset.prepared.length})`)}</summary><ol>{dataset.prepared.map((x) => <li key={x.id}>{preparedText(x, t)}</li>)}</ol></details>
       ) : null}

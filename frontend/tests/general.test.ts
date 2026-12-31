@@ -76,6 +76,7 @@ const cases: [DataAnalysisId, Record<string, string[]>, object?][] = [
   ['canonical', { first: ['csor_1', 'csor_2'], second: ['qual_1', 'qual_2', 'qual_3'] }],
   ['agreement', { raters: ['comp_1', 'comp_2'] }], ['agreement', { raters: ['comp_1', 'comp_2', 'comp_3'] }], ['agreement', { raters: ['comp_1', 'comp_2'] }, { scale: 'order' }], ['agreement', { raters: ['nota A', 'nota B'] }, { scale: 'category' }], ['agreement', { raters: ['comp_1', 'comp_2', 'comp_3'] }, { scale: 'category' }],
   ['roc', { outcome: ['sexo'], tests: ['cusa', 'comp_1'] }], ['roc', { outcome: ['nota A'], tests: ['cusa'] }, { target: 'first' }],
+  ['chart', { x: ['comp_1'], y: ['cusa'], group: ['sexo'] }], ['chart', { x: ['cusa'], y: [], group: [] }, { type: 'rain', palette: 'gray' }], ['chart', { x: ['sexo'], y: ['cusa'], group: [] }],
   ['survival', { time: ['tempo'], event: ['status'], group: ['genero'], covariates: ['idade'] }], ['survival', { time: ['tempo'], event: ['status'], group: [], covariates: [] }],
   ['survival', { time: ['tempo'], event: ['status'], group: ['cidade "A"'], covariates: [] }],
   ['series', { value: ['ar'] }, { period: 12 }], ['series', { value: ['efeito'] }],

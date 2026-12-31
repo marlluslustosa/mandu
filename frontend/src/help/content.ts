@@ -244,6 +244,8 @@ export const help: Record<string, HelpTopic> = {
     steps: [
       { pt: 'Em Dados, clique em Preparar os dados e escolha a pergunta que descreve o seu caso.', en: 'In Data, click Prepare the data and choose the question that describes your case.' },
       { pt: 'Uma pergunta escrita ao contrário vira uma coluna nova, terminada em _inv. No modelo, use essa no lugar da original.', en: 'A question worded in reverse becomes a new column, ending in _inv. In the model, use it instead of the original.' },
+      { pt: 'Em Calcular uma coluna, saem o tempo entre duas datas, uma subtração, o escore z, um logaritmo ou a sua fórmula, com o resultado à vista antes de aplicar.', en: 'In Calculate a column, you get the time between two dates, a subtraction, the z-score, a logarithm or your own formula, with the result in view before applying.' },
+      { pt: 'Ponderar os casos e Dividir por grupo não mudam os dados: valem para as próximas Outras análises.', en: 'Weight the cases and Split by group do not change the data: they apply to the next Other analyses.' },
       { pt: 'Os casos deixados de fora não são apagados: o aviso em Dados tem o botão Trazer de volta.', en: 'The cases left out are not deleted: the notice in Data has the Bring back button.' },
       { pt: 'Abra “Preparo feito” para ver o que mudou. O documento dos passos conta cada item.', en: 'Open “Preparation done” to see what changed. The steps document tells each item.' },
     ],
@@ -580,6 +582,16 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Escolha o resultado e a característica de cada pessoa.', en: 'Choose the outcome and the characteristic of each person.' },
       { pt: 'Diga se as duas têm papéis diferentes ou são trocáveis.', en: 'Say whether the two have different roles or are interchangeable.' },
       { pt: 'Leia primeiro o efeito do parceiro: ele mostra se uma pessoa pesa na outra.', en: 'Read the partner effect first: it shows whether one person weighs on the other.' },
+    ],
+  },
+  chart: {
+    title: { pt: 'Montar um gráfico', en: 'Build a chart' },
+    intro: { pt: 'Para ver uma coluna, ou a relação entre duas, sem fazer um teste.', en: 'To see a column, or the relationship between two, without running a test.' },
+    steps: [
+      { pt: 'Em Dados, clique em Fazer um teste e escolha “Como ver isto em um gráfico?”.', en: 'In Data, click Run a test and choose “How can I see this in a chart?”.' },
+      { pt: 'Escolha a coluna de baixo. Com um número no eixo do lado, sai a relação entre as duas ou a média em cada grupo.', en: 'Choose the bottom column. With a number on the side axis, the relationship between the two or the mean in each group comes out.' },
+      { pt: 'Troque o tipo e as cores: o gráfico muda na hora. A paleta para daltônicos e a de cinza servem para impressão e revistas.', en: 'Change the type and the colors: the chart changes right away. The colorblind-safe and grayscale palettes suit printing and journals.' },
+      { pt: 'Aperte Pôr no relatório para guardar, ou Salvar imagem para levar o gráfico ao Word.', en: 'Press Put in the report to keep it, or Save image to take the chart to Word.' },
     ],
   },
   describe: {

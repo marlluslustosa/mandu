@@ -125,6 +125,22 @@ export interface ShapePlot {
   rows: { name: string; part: Part }[]
   levels?: string[]
   bins?: { from: number; width: number }
+  /** O desenho e as cores que a pessoa escolheu. */
+  kind?: 'rain' | 'hist' | 'bars'
+  colors?: string[]
+}
+/** Gráfico montado pela pessoa: médias em barras ou linha, ou dispersão. Uma série por grupo. */
+export interface FreePlot {
+  kind: 'means' | 'line' | 'scatter'
+  title: string
+  x: string
+  y: string
+  group?: string
+  colors: string[]
+  levels?: string[]
+  /** Posição de cada resposta, quando x é um número. */
+  at?: number[]
+  series: { name: string; spots?: ({ mean: number; low: number; high: number; n: number } | null)[]; points?: [number, number][]; fit?: { from: [number, number]; to: [number, number] } }[]
 }
 /** Várias perguntas com as mesmas respostas, em barras de 100%. */
 export interface StackPlot {
@@ -160,6 +176,7 @@ export interface Section {
   trees?: TreePlot[]
   distributions?: Distribution[]
   shapes?: ShapePlot[]
+  charts?: FreePlot[]
   stacks?: StackPlot[]
 }
 export interface Missing {

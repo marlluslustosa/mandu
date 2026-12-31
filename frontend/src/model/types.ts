@@ -71,6 +71,10 @@ export const datasetSchema = z.object({
   /** Os casos são fictícios, criados a partir de uma matriz de correlação ou covariância (desde a 2.0). */
   matrix: z.literal(true).optional(),
   prepared: z.array(preparedSchema).optional(),
+  /** Peso dos casos nas análises novas: pessoas por linha ou correção da amostra (desde a 4.0). */
+  weight: z.object({ column: z.string(), kind: z.enum(['count', 'sample']) }).optional(),
+  /** Coluna que as janelas já trazem para repetir a análise em cada grupo. */
+  split: z.string().optional(),
   /** Casos fora do cálculo, com a posição na base inteira. Podem voltar. */
   excluded: z.object({ cases: z.array(z.number()), columns: z.array(columnSchema) }).optional(),
 })

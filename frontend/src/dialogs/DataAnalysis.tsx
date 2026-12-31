@@ -9,12 +9,15 @@ import { draftKey, keepDraft, useDraft } from '../state/drafts.ts'
 import { useUi } from '../state/ui.ts'
 import { advise } from '../stats/advice.ts'
 import { levelsOf } from '../stats/columns.ts'
+import { groupsOf, scopeText, splitColumns, weightFor } from '../stats/scope.ts'
+import { cancels } from '../state/analysis.ts'
 import type { DataAnalysisId } from '../stats/compute.ts'
 import { dataDefinition, fits, runSection, type Choice, type NumberField, type Role } from '../stats/index.ts'
 import type { DataOptions } from '../stats/types.ts'
 import { Modal } from '../ui/Modal.tsx'
 import { NumberInput } from '../ui/NumberInput.tsx'
 import { goTo } from '../ui/recipes.ts'
+import { ChartPreview, Colors } from './ChartPreview.tsx'
 import { Catalog } from './Catalog.tsx'
 import { dataTopics, describe } from './topics.ts'
 import { refill } from '../guide/start.ts'
@@ -115,8 +118,23 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
     )
   }
   useEffect(refill, [])
+  // Repetir em cada grupo só vale para uma análise nova: refazer troca um resultado, e não vários.
+  const kept = before?.options.only
+  const splits = run || guide ? [] : splitColumns(dataset, id).filter((c) => !Object.values(o.roles).flat().includes(c))
+  const asked = typeof o.split === 'string' ? o.split : dataset.split ?? ''
+  const split = splits.includes(asked) ? asked : ''
+  const weight = before ? before.options.weight : guide ? undefined : weightFor(dataset, id)
+  const splitter = splits.length ? (
+    <label className="field">{t('Repetir em cada grupo de', 'Repeat in each group of')}
+      <select value={split} onChange={(e) => setO({ ...o, split: e.target.value })}>
+        <option value="">{t('Não repetir', 'Do not repeat')}</option>
+        {splits.map((n) => <option key={n} value={n}>{n}</option>)}
+      </select>
+      <span className="hint">{split ? t(`Sai um resultado para cada um: ${groupsOf(dataset, split).map((g) => g.label).join(', ')}.`, `One result comes out for each: ${groupsOf(dataset, split).map((g) => g.label).join(', ')}.`) : t('Faz a mesma análise separada em cada grupo, como homens e mulheres.', 'Does the same analysis separately in each group, such as men and women.')}</span>
+    </label>
+  ) : null
   const form: GuideForm | undefined = guide ? {
-    ready, ...(plan?.blocked ? { problem: plan.text } : {}), also: d.choices?.filter((c) => c.when?.(o)).map((c) => c.label),
+    ready, ...(plan?.blocked ? { problem: plan.text } : {}), also: d.choices?.filter((c) => c.when?.(o, dataset)).map((c) => c.label),
     fields: guidedRoles(guide, t).map((role) => {
       const [names, want] = [o.roles[role.key], answer?.[role.key]]
       const free = columns.filter(({ c, levels }) => fits(role, c, levels)).map(({ c }) => c.name)
@@ -138,8 +156,8 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
   } : undefined
   const choice = (c: Choice) => (
     <label key={c.key} className="field">{c.label}
-      <select value={String(o[c.key])} onChange={(e) => setO({ ...o, [c.key]: e.target.value })}>
-        {c.options.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
+      <select value={!c.allowed || c.allowed(o, dataset).includes(String(o[c.key])) ? String(o[c.key]) : 'auto'} onChange={(e) => setO({ ...o, [c.key]: e.target.value })}>
+        {c.options.filter((x) => !c.allowed || c.allowed(o, dataset).includes(x.value)).map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
       </select>
       {c.hint ? <span className="hint">{c.hint}</span> : null}
     </label>
@@ -153,10 +171,27 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
   const start = async () => {
     set({ dialog: null })
     const numbers = Object.fromEntries(d.fields.map((f) => [f.key, Math.min(f.max, Math.max(f.min, f.decimal ? Number(o[f.key]) || 0 : Math.round(Number(o[f.key]) || f.min)))]))
-    const clean = { ...o, ...numbers, ...(categorical ? { categorical: categorical.filter((c) => codes.includes(c)) } : {}) }
+    const { split: _split, only: _only, weight: _weight, ...own } = o
+    const clean = { ...own, ...numbers, ...(kept ? { only: kept } : {}), ...(weight ? { weight } : {}), ...(categorical ? { categorical: categorical.filter((c) => codes.includes(c)) } : {}) }
     // A análise refeita passa a ser a referência: não sobra rascunho dela.
     if (run && draft) keepDraft(draft, undefined)
-    const at = await runData(id, { ...clean, ...(blocks ? { blocks } : {}) }, run)
+    const whole = { ...clean, ...(blocks ? { blocks } : {}) }
+    if (split) {
+      const [made, out]: [string[], string[]] = [[], []]
+      const { count } = cancels
+      for (const only of groupsOf(dataset, split)) {
+        const at = await runData(id, { ...whole, only }, undefined, (why) => out.push(`${only.label}: ${why}`))
+        if (cancels.count > count) break
+        if (at) made.push(at)
+      }
+      if (made.length) {
+        set({ view: 'report', section: runSection(made[0]) })
+        toast(t(`${d.name}: ${made.length} ${made.length === 1 ? 'grupo concluído' : 'grupos concluídos'}.`, `${d.name}: ${made.length} ${made.length === 1 ? 'group' : 'groups'} finished.`), 'ok')
+      }
+      if (out.length) toast(t(`Sem resultado em: ${out.join(' ')}`, `No result in: ${out.join(' ')}`), 'error')
+      return
+    }
+    const at = await runData(id, whole, run)
     if (at) {
       set({ view: 'report', section: runSection(at) })
       toast(t(`${d.name}: concluído.`, `${d.name}: finished.`), 'ok')
@@ -169,15 +204,18 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
         <>
           {restart ? <button className="link restart" onClick={restart}>{t('Recomeçar as escolhas', 'Start the choices over')}</button> : null}
           <button className="button" onClick={() => set({ dialog: null })}>{t('Cancelar', 'Cancel')}</button>
-          <button className="button primary" data-tour="start" disabled={!ready} onClick={() => void start()}>{t('Iniciar', 'Start')}</button>
+          <button className="button primary" data-tour="start" disabled={!ready} onClick={() => void start()}>{id === 'chart' ? t('Pôr no relatório', 'Put in the report') : t('Iniciar', 'Start')}</button>
         </>
       }
     >
       <div className="fields">
         {d.roles.filter((r) => !r.more).map(field)}
-        {d.choices?.filter((c) => c.when?.(o)).map(choice)}
+        {d.choices?.filter((c) => c.when?.(o, dataset)).map(choice)}
         {d.fields.filter((f) => f.always).map(number)}
+        {split && split === dataset.split ? splitter : null}
+        {id === 'chart' && ready ? <><ChartPreview dataset={dataset} options={{ ...o, ...(kept ? { only: kept } : {}), ...(weight ? { weight } : {}) }} /><Colors options={o} onChange={setO} /></> : null}
         {plan ? <p className="notice" aria-live="polite">{plan.text}</p> : null}
+        {kept || weight ? <p className="notice">{scopeText({ roles: {}, only: kept, weight }, t).join(' ')}</p> : null}
         {advise(id, d.roles, o, dataset, t).map((a) => (
           <p key={a.id} className="advice-type" aria-live="polite"><Lightbulb />
             <span>{a.text}{' '}
@@ -186,7 +224,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
             </span>
           </p>
         ))}
-        {d.fields.some((f) => !f.always) || d.choices?.some((c) => !c.when) || codes.length || d.roles.some((r) => r.more) ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>
+        {d.fields.some((f) => !f.always) || d.choices?.some((c) => !c.when) || codes.length || splits.length || d.roles.some((r) => r.more) ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>
           {d.choices?.filter((c) => !c.when).map(choice)}
           {d.roles.filter((r) => r.more).map(field)}
           {codes.length ? (
@@ -196,6 +234,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
             />
           ) : null}
           {d.fields.filter((f) => !f.always).map(number)}
+          {split && split === dataset.split ? null : splitter}
         </details> : null}
       </div>
     </Modal>

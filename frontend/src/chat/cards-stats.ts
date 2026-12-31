@@ -239,6 +239,14 @@ export const statsCards = {
     fazer: ['Abra Calcular, Outras análises, só com os dados…, “Há algo estranho nos meus dados?”: a lista mostra as linhas. Vale também para dados não normais. Para tirar uma, use Preparar os dados, “Quer usar só parte das pessoas?”, Linhas a deixar de fora.', 'Open Calculate, Other analyses, data only…, “Is there anything odd in my data?”: the list shows the rows. It also works for non-normal data. To remove one, use Prepare the data, “Do you want to use only some of the people?”, Rows to leave out.'],
     limit: [['leys2018'], ['cook1977']], near: ['ausentes', 'filtrar', 'normalidade'],
   }),
+  graficoavulso: card({
+    name: ['Montar um gráfico', 'Build a chart'], run: 'data:chart', words: [['montar um grafico', 'fazer um grafico', 'criar grafico', 'grafico avulso', 'grafico de dispersao', 'dispersao', 'grafico de linhas', 'grafico de linha', 'grafico de medias', 'cor do grafico', 'cores do grafico', 'mudar a cor', 'nuvem de pontos'], ['build a chart', 'make a chart', 'create a chart', 'scatter plot', 'scatterplot', 'line chart', 'chart of means', 'chart color', 'chart colors', 'change the color']],
+    oque: ['Desenha uma coluna, ou a relação entre duas, sem fazer um teste: histograma, barras, linha, dispersão ou raincloud.', 'It draws a column, or the relationship between two, without running a test: histogram, bars, line, scatter plot or raincloud.'],
+    ler: ['Nas médias, o traço é a faixa de 95%. Na dispersão, cada ponto é um caso e a reta mostra a tendência.', 'In the means, the stroke is the 95% range. In the scatter plot, each dot is a case and the line shows the trend.'],
+    quando: ['Use para conhecer os dados ou ilustrar um resultado. Para saber se a diferença é maior que o acaso, faça o teste.', 'Use it to get to know the data or to illustrate a result. To know whether the difference is larger than chance, run the test.'],
+    fazer: ['Abra Montar um gráfico, escolha a coluna de baixo e, se quiser, um número no eixo do lado. Troque o tipo e as cores e salve a imagem.', 'Open Build a chart, choose the bottom column and, if you want, a number on the side axis. Change the type and the colors and save the image.'],
+    near: ['descritivas', 'correlacao'],
+  }),
   descritivas: card({
     name: ['Descritivas', 'Descriptives'], run: 'data:describe', words: [['descritiva', 'descritivas', 'estatistica descritiva', 'media e desvio', 'desvio padrao', 'desvio', 'mediana', 'quartil', 'quartis', 'histograma', 'distribuicao das respostas', 'raincloud', 'boxplot', 'frequencia', 'frequencias', 'grafico de barras'], ['descriptive', 'descriptives', 'descriptive statistics', 'mean and standard deviation', 'standard deviation', 'median', 'quartiles', 'histogram', 'distribution of answers', 'raincloud', 'boxplot', 'frequencies', 'bar chart']],
     oque: ['São os números que resumem cada pergunta: média, mediana, desvio-padrão, mínimo e máximo, com gráfico da distribuição.', 'They are the numbers that sum up each question: mean, median, standard deviation, minimum and maximum, with a plot of the distribution.'],
@@ -350,7 +358,7 @@ export const statsCards = {
     corte: ['Valor-p abaixo de 0,05: a diferença é maior que a do acaso. Tamanho do efeito (d ou h): 0,2 é pequeno, 0,5 é médio e 0,8 é grande.', 'A p value below 0.05: the difference is larger than chance. Effect size (d or h): 0.2 is small, 0.5 medium and 0.8 large.'],
     ler: ['Veja a diferença e a faixa de 95%. Se a faixa da diferença não passa pelo zero, a amostra está mesmo acima ou abaixo do valor.', 'See the difference and the 95% range. If the range of the difference does not cross zero, the sample really is above or below the value.'],
     quando: ['Use com um grupo só e um valor que veio de fora dos dados. Para comparar dois grupos seus, use Comparar médias.', 'Use it with a single group and a value from outside the data. To compare two groups of yours, use Compare means.'],
-    relatar: ['Exemplo: “A média (M = 612,2; DP = 112,9) foi superior a 500, t(699) = 26,29; p < 0,001; d = 0,99.”', 'Example: “The mean (M = 612.2; SD = 112.9) was above 500, t(699) = 26.29, p < .001, d = 0.99.”'],
+    relatar: ['Exemplo: “A média (M = 612,2; DP = 112,9) foi superior a 500, t(699) = 26,30; p < 0,001; d = 0,99.”', 'Example: “The mean (M = 612.2; SD = 112.9) was above 500, t(699) = 26.30, p < .001, d = 0.99.”'],
     by: ['student1908'], limit: [['cohen1988']], near: ['testet', 'comparar'],
   }),
   mcnemar: card({

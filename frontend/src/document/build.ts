@@ -13,6 +13,7 @@ import { validate } from '../model/validate.ts'
 import { buildReport, significant } from '../report/build.ts'
 import { figureSvg, slopeSvg } from '../report/figure.tsx'
 import { scatterSvg } from '../report/ScatterChart.tsx'
+import { freeSvg } from '../report/FreeChart.tsx'
 import { shapeFigures } from '../report/ShapeChart.tsx'
 import { graphSvg } from '../report/GraphChart.tsx'
 import { barSvg } from '../report/BarChart.tsx'
@@ -25,7 +26,8 @@ import type { Results } from '../state/analysis.ts'
 import type { BootstrapSummary, Project } from '../state/project.ts'
 import { flat, join, listing, marked, plain, rich as R, type Block, type Doc, type Grid, type Rich } from './blocks.ts'
 import { isDataAnalysis } from '../stats/compute.ts'
-import { dataDefinition, dataScript } from '../stats/index.ts'
+import { dataScript, runSections } from '../stats/index.ts'
+import type { DataOptions } from '../stats/types.ts'
 import { dataIntro, sectionIntro, topicIntro, type Cite, type Intro } from './texts.ts'
 import { TOOL } from './tool.ts'
 
@@ -182,6 +184,7 @@ export function writer({ project, lang, now }: Pick<DocumentInput, 'project' | '
     plots.push(...(sec.trees ?? []).map((k) => figure(k.title, treeSvg(k, lang))))
     if (sec.group === 'data') plots.push(...(sec.bars ?? []).map((k) => figure(k.title, barSvg(k, lang))))
     plots.push(...shapeFigures(sec, lang).map((k) => figure(k.title, k)))
+    plots.push(...(sec.charts ?? []).map((k) => figure(k.title, freeSvg(k, lang))))
     plots.push(...(sec.scatters ?? []).map((k) => figure(k.title, scatterSvg(k, lang))))
     return {
       names: tables.map((g) => g.label),
@@ -441,9 +444,9 @@ export function writer({ project, lang, now }: Pick<DocumentInput, 'project' | '
         ]
       }
       case 'data-analysis': {
-        const run = e.kind === 'data-analysis' ? (snapshots[e.result] as { id: string; value: unknown } | undefined) : undefined
+        const run = e.kind === 'data-analysis' ? (snapshots[e.result] as { id: string; options?: DataOptions; value: unknown } | undefined) : undefined
         if (!run || !isDataAnalysis(run.id)) return []
-        return dataDefinition(run.id, t).sections(run.value).flatMap((sec, i) => {
+        return runSections(run.id, run.options ?? { roles: {} }, run.value, t).flatMap((sec, i) => {
           const { names, blocks } = partOf(sec, s.earlier === undefined)
           return [
             p(plain(`${i ? '' : t(`${when}, foi feita a análise ${quote(sec.title)}, só com os dados. `, `${when}, the analysis ${quote(sec.title)} was done, with the data only. `)}${sec.lead}${names.length ? t(` Os valores estão ${where(names)}.`, ` The values are ${where(names)}.`) : ''}`)),

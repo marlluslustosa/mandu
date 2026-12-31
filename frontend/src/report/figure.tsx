@@ -8,6 +8,7 @@ import { translator, type Lang } from '../i18n.ts'
 import { barSvg } from './BarChart.tsx'
 import { treeSvg } from './TreeChart.tsx'
 import { graphSvg } from './GraphChart.tsx'
+import { freeSvg } from './FreeChart.tsx'
 import { shapeFigures } from './ShapeChart.tsx'
 import { scatterSvg } from './ScatterChart.tsx'
 import { SLOPE_SIZE, SlopeLines } from './SlopeChart.tsx'
@@ -99,6 +100,7 @@ export function sectionFigures(s: Section, lang: Lang): SectionFigure[] {
     ...(s.trees ?? []).map((k) => ({ title: k.title, ...treeSvg(k, lang) })),
     ...(s.bars ?? []).map((k) => ({ title: k.title, ...barSvg(k, lang) })),
     ...shapeFigures(s, lang),
+    ...(s.charts ?? []).map((k) => ({ title: k.title, ...freeSvg(k, lang) })),
     ...(s.scatters ?? []).map((k) => ({ title: k.title, ...scatterSvg(k, lang) })),
   ]
 }

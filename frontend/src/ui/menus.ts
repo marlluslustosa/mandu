@@ -30,7 +30,7 @@ const sheet = (t: T): Menu[] => [
   { label: t('Arquivo', 'File'), entries: ['home', 'blank', 'projects', 'examples', '-', 'import', 'open', '-', 'save'] },
   { label: t('Editar', 'Edit'), entries: ['undo', 'redo', '-', 'copy', 'paste', 'selectAll', 'remove'] },
   { label: t('Exibir', 'View'), entries: ['viewRows', 'viewColumns', 'viewModel', 'viewReport', '-', { choice: 'look' }, '-', { choice: 'language' }] },
-  { label: t('Dados', 'Data'), entries: ['tidy', '-', 'labels', 'cases', '-', 'prepare'] },
+  { label: t('Dados', 'Data'), entries: ['tidy', '-', 'labels', 'cases', 'split', 'weight', '-', 'prepare'] },
   { label: t('Transformar', 'Transform'), entries: ['formula', 'combine', 'values', 'reverse', '-', 'fill', 'scores'] },
   {
     label: t('Analisar', 'Analyze'),
@@ -71,7 +71,7 @@ const sheet = (t: T): Menu[] => [
       { label: t('Equações estruturais: calcular', 'Structural equations: calculate'), entries: ['pls', 'bootstrap', 'predict', 'ipma', '-', ...modelAnalyses, '-', 'settings'] },
     ],
   },
-  { label: t('Gráficos', 'Graphs'), entries: ['figure', 'svg', 'png'] },
+  { label: t('Gráficos', 'Graphs'), entries: ['data:chart', '-', 'figure', 'svg', 'png'] },
   { label: t('Utilitários', 'Utilities'), entries: ['studio', 'rcode', 'console', 'verify', '-', { choice: 'engine' }] },
 ]
 
