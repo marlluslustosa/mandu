@@ -93,7 +93,7 @@ export const toolCards = {
   }),
   seminternet: card({
     name: ['Usar sem internet', 'Use without internet'], go: { dialog: { id: 'offline' } }, words: [['wifi', 'sem wifi', 'sem internet', 'offline', 'internet', 'sem conexao', 'precisa de internet'], ['wifi', 'without wifi', 'without internet', 'offline', 'internet', 'no connection', 'without wifi', 'need internet']],
-    only: ['Funciona. Depois de abrir uma vez com internet, a ferramenta abre e calcula sem ela, no mesmo navegador. Para levar também o R do navegador e os vídeos, use Ajuda, Usar sem internet, e baixe tudo de uma vez.', 'It works. After opening once with internet, the tool opens and calculates without it, in the same browser. To also take the browser R and the videos, use Help, Use without internet, and download everything at once.'], near: ['instalar', 'privacidade'],
+    only: ['Funciona. Depois de abrir uma vez com internet, a ferramenta abre e calcula sem ela, no mesmo navegador. Para levar também o R do navegador, use Ajuda, Usar sem internet. Só os vídeos sempre precisam de conexão.', 'It works. After opening once with internet, the tool opens and calculates without it, in the same browser. To also take the browser R, use Help, Use without internet. Only the videos always need a connection.'], near: ['instalar', 'privacidade'],
   }),
   instalar: card({
     name: ['Instalar no computador', 'Install on the computer'], words: [['instalar', 'instalo', 'baixar o programa', 'baixar a ferramenta', 'instalar no computador', 'precisa instalar', 'aplicativo', 'windows', 'linux', 'mac'], ['install', 'download the program', 'download the tool', 'install on my computer', 'need to install', 'desktop app', 'windows', 'linux', 'mac']],

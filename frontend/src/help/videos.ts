@@ -7,7 +7,7 @@ import { useT } from '../i18n.ts'
  * tela → idioma → título, endereço do MP4 e duração. Sem endereço, o botão ▶
  * abre o passo a passo escrito.
  */
-const video = z.object({ title: z.string(), url: z.string(), duration: z.string(), /** Bytes, por `scripts/tamanho-videos.mjs`. */ size: z.number().optional() })
+const video = z.object({ title: z.string(), url: z.string(), duration: z.string() })
 export type Video = z.infer<typeof video>
 const schema = z.record(z.string(), z.object({ pt: video, en: video }))
 type Videos = z.infer<typeof schema>
