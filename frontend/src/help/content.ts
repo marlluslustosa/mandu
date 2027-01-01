@@ -235,6 +235,7 @@ export const help: Record<string, HelpTopic> = {
     ],
     tips: [
       { pt: 'Ordinal tem ordem (concordo, discordo) e vira número. Categoria não tem (curso, cidade) e serve para comparar grupos.', en: 'Ordinal has an order (agree, disagree) and becomes a number. Category has none (course, city) and is for comparing groups.' },
+      { pt: 'Planilha ideal: uma linha por pessoa, uma coluna por pergunta, os nomes na primeira linha, sem células mescladas e sem subtotais. Cores não são lidas: se a cor quer dizer algo, crie uma coluna para ela.', en: 'Ideal spreadsheet: one row per person, one column per question, the names in the first row, no merged cells and no subtotals. Colors are not read: if a color means something, create a column for it.' },
       { pt: 'Quem marcou o meio da escala deu uma opinião. O mais indicado é manter o ponto.', en: 'Those who checked the middle of the scale gave an opinion. The best choice is to keep the point.' },
     ],
   },

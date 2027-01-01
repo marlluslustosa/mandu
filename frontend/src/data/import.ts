@@ -1,6 +1,7 @@
 import Papa from 'papaparse'
 import type { T } from '../i18n.ts'
 import type { Column } from '../model/types.ts'
+import { counting, frameOf, headless, lying, type Cut } from './frame.ts'
 import type { Absent } from './stat.ts'
 
 export interface Table {
@@ -18,6 +19,14 @@ export interface Table {
   thousands?: string[]
   /** O que o SPSS declara como ausente, já em branco em cada coluna. */
   absent?: Absent[]
+  /** Como estava um texto com os acentos trocados, e como ficou. */
+  mended?: [string, string]
+  /** Há letras que já chegaram perdidas. */
+  lost?: string
+  /** Linhas do arquivo de texto com células a mais ou a menos. */
+  uneven?: number[]
+  /** Células com erro de fórmula, como #DIV/0!, que ficaram em branco. */
+  broken?: { count: number; kinds: string[] }
   /** Coluna que pondera os casos no SPSS. */
   weight?: string
   /** As linhas como vieram, para ler de novo com outra moldura. */
@@ -29,11 +38,22 @@ export interface Frame {
   above?: string[]
   /** Linha com o texto das perguntas, logo abaixo do nome das colunas. */
   labels?: true
-  /** Linhas de total ou média no fim. */
+  /** Total, média, nota ou outra tabela no fim. */
   below?: string[]
+  /** Nomes repetidos, subtotais e exemplos entre as respostas. */
+  between?: string[]
+  /** Colunas soltas ao lado da tabela. */
+  beside?: string[]
+  /** O nome da coluna juntou duas linhas de cabeçalho. */
+  joined?: true
+  /** A planilha estava deitada, com uma pessoa por coluna, e foi virada. */
+  turned?: true
 }
 
-const EMPTY = new Set(['', 'na', 'n/a', '#n/a', 'nan', 'null', '.', '-', '#null!'])
+export const EMPTY = new Set(['', 'na', 'n/a', 'nan', 'null', '.', '-', '--', '—', '–'])
+/** Erros que o Excel e o LibreOffice escrevem na célula, em português e em inglês. */
+const BROKEN = /^(?:#(?:div\/0!?|n\/d|n\/a|ref!?|valor!?|value!?|nome\?|name\?|n[úu]m!?|nulo!?|null!?|despejar!?|spill!?|calc!?)|#{3,}|err:\d{3})$/i
+const INVISIBLE = /[\u200b\u2060\ufeff]/g
 
 /** UTF-8, UTF-16 com BOM ou, se os bytes não forem UTF-8 válido, Windows-1252 (Excel antigo). */
 export function decode(bytes: Uint8Array): { text: string; encoding: string } {
@@ -51,7 +71,9 @@ export function decode(bytes: Uint8Array): { text: string; encoding: string } {
 
 /** Número com ponto ou vírgula decimal; separador de milhar só quando os dois aparecem ou quando um deles se repete. */
 export function parseNumber(raw: string): number | null {
-  let s = raw.trim().replace(/^[−–]/, '-')
+  let s = raw.trim().replace(/^'(?=[-\d])/, '').replace(/^[−–]/, '-')
+  // “1 234,50” e “1'234.50” também são milhares.
+  if (/^[-+]?\d{1,3}([ \u00a0\u202f'’])\d{3}(?:\1\d{3})*(?:[.,]\d+)?$/.test(s)) s = s.replace(/[ \u00a0\u202f'’]/g, '')
   const comma = s.lastIndexOf(',')
   const dot = s.lastIndexOf('.')
   if (comma >= 0 && dot >= 0) s = comma > dot ? s.replaceAll('.', '').replace(',', '.') : s.replaceAll(',', '')
@@ -65,59 +87,60 @@ export const isoDay = (ms: number): string | null => (ms >= -62135596800000 && m
 
 type Cell = string | number | boolean | Date | null | undefined
 
-const SUMMARY = /^(?:totais|total(?: geral)?|m[ée]dias?|somas?|desvio[ -]?padr[ãa]o|mean|average|sum|grand total|totals)\s*:?$/i
-/** Acha o título em cima, o texto das perguntas abaixo do cabeçalho e os totais no fim. */
-function frameOf(rows: string[][], width: number): { head: number; frame: Frame; labels?: string[]; body: string[][] } {
-  const frame: Frame = {}
-  const filled = (r: string[]) => r.filter((v) => v !== '').length
-  let head = 0
-  if (width > 2) {
-    const sparse = (r: string[]) => filled(r) <= Math.max(1, width * 0.4)
-    const at = rows.findIndex((r) => !sparse(r))
-    // Só há título se, depois dele, vier uma linha inteira de nomes diferentes.
-    if (at > 0 && at <= 15 && at < rows.length - 1 && filled(rows[at]) >= width * 0.8 && new Set(rows[at].filter(Boolean)).size === filled(rows[at]) && rows[at].every((v) => parseNumber(v) === null)) {
-      frame.above = rows.slice(0, at).map((r) => r.filter(Boolean).join(' '))
-      head = at
-    }
-  }
-  let body = rows.slice(head + 1)
-  let labels: string[] | undefined
-  const imports = body.findIndex((r) => r.some((v) => /^\{"ImportId"/.test(v)))
-  if (imports >= 0 && imports <= 1) {
-    if (imports) labels = body[0]
-    body = body.slice(imports + 1)
-  } else if (body.length > 3 && width > 2) {
-    // Tudo é número, menos a primeira linha: ela explica as colunas.
-    const columns = Array.from({ length: width }, (_, j) => j).filter((j) => body.some((r) => (r[j] ?? '') !== ''))
-    const told = columns.filter((j) => body[0][j] && !EMPTY.has(body[0][j].toLowerCase()) && parseNumber(body[0][j]) === null && body.slice(1).every((r) => EMPTY.has((r[j] ?? '').toLowerCase()) || parseNumber(r[j]) !== null) && body.slice(1).some((r) => parseNumber(r[j] ?? '') !== null))
-    if (told.length > 2 && told.length >= columns.length * 0.8 && told.some((j) => body[0][j].length > 12)) { labels = body[0]; body = body.slice(1) }
-  }
-  if (labels || imports === 0) frame.labels = true
-  let end = body.length
-  const lead = (r: string[]) => r.find((v) => v !== '') ?? ''
-  // Em uma matriz de correlações, as linhas de média e desvio-padrão fazem parte dela.
-  const matrix = body.filter((r) => r[0] && rows[head].includes(r[0])).length > 1
-  while (!matrix && end > 3 && SUMMARY.test(lead(body[end - 1])) && body[end - 1].filter(Boolean).slice(1).every((v) => parseNumber(v) !== null)) end--
-  if (end < body.length) { frame.below = body.slice(end).map((r) => r.filter(Boolean).join(' ')); body = body.slice(0, end) }
-  return { head, frame, ...(labels ? { labels } : {}), body }
-}
-
 /** `whole` lê todas as linhas, sem deixar nada de lado. */
+/** “SÃ£o” volta a ser “São”: o texto em UTF-8 foi lido como se fosse do Windows. */
+export function unmangle(s: string): string {
+  if (!/[ÃÂâ][\u0080-\uffff]/.test(s)) return s
+  const bytes: number[] = []
+  for (const x of s) { const code = x.charCodeAt(0); const b = code < 256 ? code : WINDOWS.indexOf(x) + 128; if (b < 128 && code >= 256) return s; bytes.push(b) }
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(bytes)) } catch { return s }
+}
+const WINDOWS = new TextDecoder('windows-1252').decode(Uint8Array.from({ length: 128 }, (_, i) => i + 128))
+
 export function toTable(raw: Cell[][], meta: { encoding: string; delimiter: string }, whole = false): Table {
-  const text = (v: Cell) => (v === null || v === undefined ? '' : v instanceof Date ? (isoDay(v.getTime()) ?? '') : String(v).trim())
-  const rows = raw.map((r) => Array.from(r, text)).filter((r) => r.some((v) => v !== ''))
+  const broken = { count: 0, kinds: new Set<string>() }
+  const text = (v: Cell) => {
+    if (v === null || v === undefined) return ''
+    if (v instanceof Date) return isoDay(v.getTime()) ?? ''
+    const s = String(v).replace(INVISIBLE, '').replace(/[\uff10-\uff19]/g, (x) => String.fromCharCode(x.charCodeAt(0) - 0xfee0)).trim()
+    if (s[0] === '#' || /^err:/i.test(s)) if (BROKEN.test(s)) { broken.count++; broken.kinds.add(s); return '' }
+    return s
+  }
+  let mended: [string, string] | undefined
+  let lost: string | undefined
+  const clear = (v: Cell) => {
+    const s = text(v)
+    if (s.includes('\ufffd')) lost ??= s
+    const x = unmangle(s)
+    if (x !== s) mended ??= [s, x]
+    return x
+  }
+  const gaps = new Set<string[]>()
+  let rows: string[][] = []
+  let gap = false
+  for (const r of raw) {
+    const x = Array.from(r, clear)
+    if (x.some((v) => v !== '')) { rows.push(x); if (gap && rows.length > 1) gaps.add(x); gap = false } else gap = true
+  }
   if (!rows.length) throw new Error('empty')
-  const width = rows.reduce((w, r) => Math.max(w, r.length), 0)
-  const cut = whole ? { head: 0, frame: {} as Frame, labels: undefined, body: rows.slice(1) } : frameOf(rows, width)
-  const first = Array.from({ length: width }, (_, j) => rows[cut.head][j] ?? '')
-  // Uma primeira linha toda numérica é dado, não cabeçalho.
-  const generatedHeader = first.every((v) => v === '' || parseNumber(v) !== null)
-  const body = generatedHeader ? rows : cut.body
-  const frame = generatedHeader ? {} : cut.frame
-  if (!body.length) throw new Error('empty')
+  let width = rows.reduce((w, r) => Math.max(w, r.length), 0)
+  const turned = !whole && lying(rows, width)
+  if (turned) {
+    const old = rows
+    rows = Array.from({ length: width }, (_, j) => old.map((r) => r[j] ?? '')).filter((r) => r.some((v) => v !== ''))
+    width = old.length
+    gaps.clear()
+  }
+  const cut: Cut = whole ? { head: 0, frame: {}, body: rows.slice(1), skip: new Set() } : frameOf(rows, width, gaps)
+  const first = Array.from({ length: width }, (_, j) => ((cut.names ?? rows[cut.head])[j] ?? '').replace(/\s+/g, ' '))
+  // Uma primeira linha só de números, ou igual às de baixo, é dado, não cabeçalho.
+  const generatedHeader = first.every((v) => v === '' || parseNumber(v) !== null) ? whole || !counting(first, cut.body) : !whole && !cut.head && !cut.frame.between && headless(first, cut.body)
+  const body = generatedHeader ? [rows[cut.head], ...cut.body] : cut.body
+  const frame: Frame = { ...cut.frame, ...(turned ? { turned: true as const } : {}) }
+  if (!body.length) throw new Error(rows.length === 1 ? 'header' : 'empty')
   const renamed: string[] = []
   const used = new Set<string>()
-  const keep = Array.from({ length: width }, (_, j) => j).filter((j) => (!generatedHeader && first[j] !== '') || body.some((r) => (r[j] ?? '') !== ''))
+  const keep = Array.from({ length: width }, (_, j) => j).filter((j) => !cut.skip.has(j)).filter((j) => (!generatedHeader && first[j] !== '') || body.some((r) => (r[j] ?? '') !== ''))
   let decimalComma = false
   const thousands: string[] = []
   const columns = keep.map((j): Column => {
@@ -135,9 +158,9 @@ export function toTable(raw: Cell[][], meta: { encoding: string; delimiter: stri
       if (filled.some((v) => /^[-−–]?[1-9]\d{0,2}[.,]\d{3}$/.test(v)) && filled.every((v) => /^[-−–]?(?:[1-9]\d{0,2}[.,]\d{3}|\d{1,3})$/.test(v))) thousands.push(name)
       return { name, kind: 'number', values: cells.map((v) => (EMPTY.has(v.toLowerCase()) ? null : parseNumber(v))), ...told }
     }
-    return { name, kind: 'text', values: cells.map((v) => v || null), ...told }
+    return { name, kind: 'text', values: cells.map((v) => (EMPTY.has(v.toLowerCase()) ? null : v)), ...told }
   })
-  return { columns, rows: body.length, ...meta, decimalComma, generatedHeader, renamed, source: { raw, meta }, ...(Object.keys(frame).length ? { frame } : {}), ...(thousands.length ? { thousands } : {}) }
+  return { columns, rows: body.length, ...meta, decimalComma, generatedHeader, renamed, source: { raw, meta }, ...(Object.keys(frame).length ? { frame } : {}), ...(mended ? { mended } : {}), ...(lost ? { lost } : {}), ...(broken.count ? { broken: { count: broken.count, kinds: [...broken.kinds] } } : {}), ...(thousands.length ? { thousands } : {}) }
 }
 
 /** Uma coluna de texto em que só restaram números passa a ser numérica. */
@@ -155,6 +178,23 @@ export function parseCell(kind: Column['kind'], raw: string): number | string | 
   return kind === 'text' ? s : (parseNumber(s) ?? undefined)
 }
 
+/** O separador que divide mais linhas no mesmo número de colunas. Títulos e notas, em uma célula só, não atrapalham. */
+function delimiterOf(text: string): string {
+  const part = text.slice(0, 200_000)
+  let best = { delimiter: ';', score: 0 }
+  for (const delimiter of [';', '\t', ',', '|']) {
+    const rows = Papa.parse<string[]>(part, { delimiter, preview: 200 }).data.filter((x) => x.some((c) => c.trim() !== ''))
+    const sizes = new Map<number, number>()
+    for (const x of rows) if (x.length > 1) sizes.set(x.length, (sizes.get(x.length) ?? 0) + 1)
+    const [size, times] = [...sizes].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0] ?? [1, 0]
+    // Um só nome e “7,5” embaixo: a vírgula é decimal.
+    if (delimiter === ',' && size === 2 && rows[0]?.length === 1 && rows.every((x) => x.length === 1 || /^-?\d+$/.test(x[0].trim()) && /^\d+$/.test(x[1].trim()))) continue
+    const score = (times / Math.max(1, rows.length)) * (1 + Math.log(size) / 4)
+    if (score > best.score + 1e-9) best = { delimiter, score }
+  }
+  return best.delimiter
+}
+
 export function parseCsv(bytes: Uint8Array): Table {
   const { text, encoding } = decode(bytes)
   // Foto, PDF ou outro arquivo que não é texto.
@@ -163,16 +203,28 @@ export function parseCsv(bytes: Uint8Array): Table {
   const clean = text.replace(/^\uFEFF/, '').replaceAll('\0', '')
   // "sep=;" é uma instrução do Excel, não uma linha de dados.
   const sep = /^sep=(.)\r?\n/i.exec(clean)
-  const read = (delimiter: string, quoteChar = '"') => Papa.parse<string[]>(sep ? clean.slice(sep[0].length) : clean, { skipEmptyLines: 'greedy', delimiter, quoteChar, delimitersToGuess: [';', '\t', ',', '|'] })
-  let r = read(sep?.[1] ?? '')
+  const body = sep ? clean.slice(sep[0].length) : clean
+  const read = (delimiter: string, quoteChar = '"') => {
+    const r = Papa.parse<string[]>(body, { delimiter, quoteChar, delimitersToGuess: [';', '\t', ',', '|'] })
+    return { ...r, full: r.data.filter((x) => x.some((c) => c.trim() !== '')) }
+  }
+  let r = read(sep?.[1] ?? delimiterOf(body))
   // Uma aspa sem par engole o resto do arquivo em uma célula: vale a leitura sem aspas, se as linhas ficarem iguais.
   if (r.errors.some((e) => e.type === 'Quotes')) {
     const plain = read(r.meta.delimiter, '\0')
-    if (plain.data.length >= r.data.length && plain.data.every((x) => x.length === plain.data[0].length)) r = { ...plain, data: plain.data.map((x) => x.map((c) => c.replace(/^"(.*)"$/, '$1'))) }
+    if (plain.full.length >= r.full.length && plain.full.every((x) => x.length === plain.full[0].length)) r = { ...plain, data: plain.data.map((x) => x.map((c) => c.replace(/^"(.*)"$/, '$1'))) }
   }
-  // Um só nome no cabeçalho é uma só coluna: a vírgula dos valores é decimal, e não separador.
-  if (!sep && r.meta.delimiter === ',' && r.data[0]?.length === 1 && r.data.some((x) => x.length > 1)) r = read(';')
-  return toTable(r.data, { encoding, delimiter: r.meta.delimiter })
+  // O número de células do cabeçalho vale para todas as linhas; um separador dentro da resposta empurra o resto.
+  const sizes = r.data.map((x) => { let n = x.length; while (n && !x[n - 1].trim()) n--; return [x.length, n] })
+  const times = new Map<number, number>()
+  for (const [all, n] of sizes) if (n > 1) times.set(all, (times.get(all) ?? 0) + 1)
+  const [usual] = [...times].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0] ?? [0]
+  const head = r.data.find((x) => x.filter((c) => c.trim()).length > 1)
+  // “1,5,2,5”: a vírgula separa as colunas e também os decimais.
+  if (r.meta.delimiter === ',' && head && head.every((c) => c.trim() && parseNumber(c) === null) && sizes.filter(([, n]) => n > head.length).length > r.full.length / 2) throw new Error('comma')
+  const full = head ? head.reduce((n, c, i) => (c.trim() ? i + 1 : n), 0) : 0
+  const uneven = sizes.flatMap(([all, n], i) => (full > 2 && n > 1 && (n > full || all > usual || (all < full && all > full / 2)) ? [i + 1 + (sep ? 1 : 0)] : []))
+  return { ...toTable(r.data, { encoding, delimiter: r.meta.delimiter }), ...(uneven.length && uneven.length < r.full.length / 2 ? { uneven } : {}) }
 }
 
 export interface Sheet {
@@ -201,23 +253,29 @@ export async function readFile(file: File): Promise<{ sheets: Sheet[] } | { tabl
     if (!f.rows || !f.columns.length) throw new Error('empty')
     return { table: { ...f, delimiter: '', decimalComma: false, generatedHeader: false, renamed: [] } }
   }
-  // O nome nem sempre diz o formato: há XLSX chamados de .xls, planilhas antigas chamadas de .xlsx e texto com os dois.
-  if (/\.(xls[xm]?|ods)$/i.test(file.name)) {
-    const { checkSize, readOds, readXls } = await import('./sheets.ts')
-    if (bytes[0] === 0xd0) return { sheets: readXls(bytes) }
-    if (bytes[0] === 0x50) {
-      if (/\.ods$/i.test(file.name)) return { sheets: readOds(bytes) }
-      checkSize(bytes)
-      const { default: read } = await import('read-excel-file/browser')
-      return { sheets: (await read(new Blob([bytes]))).map((s) => ({ name: s.sheet, rows: s.data as Cell[][] })) }
-    }
-    const { text } = decode(bytes)
-    if (/^\s*<[!?a-z]/i.test(text)) {
-      const sheets = htmlTables(text)
-      if (!sheets.length) throw new Error('format')
-      return { sheets }
-    }
+  if (!bytes.length) throw new Error('blank')
+  const starts = (x: string) => [...x].every((c, i) => bytes[i] === c.charCodeAt(0))
+  if (starts('%PDF')) throw new Error('pdf')
+  if (starts('\x89PNG') || starts('\xff\xd8\xff') || starts('GIF8')) throw new Error('image')
+  // O nome nem sempre diz o formato: há XLSX chamados de .xls ou .csv, planilhas antigas chamadas de .xlsx e texto com os dois.
+  const { checkSize, readOds, readXls } = await import('./sheets.ts')
+  if (starts('\xd0\xcf\x11\xe0')) return { sheets: readXls(bytes) }
+  if (starts('PK')) {
+    const inside = new TextDecoder('latin1').decode(bytes)
+    if (inside.includes('word/document.xml')) throw new Error('word')
+    if (/\.ods$/i.test(file.name) || inside.includes('opendocument.spreadsheet')) return { sheets: readOds(bytes) }
+    if (!inside.includes('xl/') && !/\.xls[xm]?$/i.test(file.name)) throw new Error('zip')
+    checkSize(bytes)
+    const { default: read } = await import('read-excel-file/browser')
+    return { sheets: (await read(new Blob([bytes]))).map((s) => ({ name: s.sheet, rows: s.data as Cell[][] })) }
   }
+  const { text } = decode(bytes)
+  if (/^\s*<[!?a-z]/i.test(text)) {
+    const sheets = htmlTables(text)
+    if (!sheets.length) throw new Error('page')
+    return { sheets }
+  }
+  if (/^\s*(?:\{|\[\s*[{[])/.test(text)) throw new Error('format')
   return { table: parseCsv(bytes) }
 }
 
@@ -233,18 +291,22 @@ export const zeroNotice = (t: T): string => t('O zero está marcado como respost
 /** Códigos de ausente prováveis: negativos conhecidos em colunas sem outros negativos. */
 export function guessMissingCodes(columns: Column[]): number[] {
   const codes = [-99, -999, -9, -9999, 999, 9999]
+  // 99 e 88 também são idades: só valem se em toda coluna onde aparecem estão muito longe do resto.
+  const shy = new Set([99, 88])
+  const refused = new Set<number>()
   const found = new Set<number>()
   for (const c of columns) {
     if (c.kind !== 'number') continue
     const v = c.values.filter((x): x is number => x !== null)
-    for (const code of codes) {
+    for (const code of [...codes, ...shy]) {
       if (!v.includes(code)) continue
       const rest = v.filter((x) => x !== code)
       const far = code < 0 ? rest.every((x) => x >= 0) : rest.every((x) => x < code / 5)
       if (rest.length && far) found.add(code)
+      else if (shy.has(code)) refused.add(code)
     }
   }
-  return [...found]
+  return [...found].filter((x) => !refused.has(x))
 }
 
 export type Scale = 'text' | 'binary' | 'ordinal' | 'metric'

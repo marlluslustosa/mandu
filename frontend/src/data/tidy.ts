@@ -36,12 +36,16 @@ export interface ManyFinding { kind: 'many'; id: string; columns: string[]; opti
 export type Why = 'email' | 'phone' | 'document' | 'name' | 'stamp' | 'ip'
 export interface OutFinding { kind: 'out'; id: string; columns: string[]; why: Partial<Record<string, Why>>; keep: string[] }
 export interface RepeatedFinding { kind: 'repeated'; id: string; columns: string[]; rows: number[]; by: 'email' | 'row'; on: boolean | null }
+/** Números que quase não cabem na coluna: idade 450, ou 75 entre notas de 0 a 10. `map` guarda o que foi decidido. */
+export interface OddFinding { kind: 'odd'; id: string; columns: string[]; counts: Record<string, number>; map: Record<string, number | null>; open: Doubt[]; why: 'age' | 'far'; /** Menor e maior dos outros. */ range: [number, number] }
+/** Células mescladas: o nome do grupo só veio na primeira linha dele. */
+export interface MergedFinding { kind: 'merged'; id: string; columns: string[]; sample: string; blanks: number; on: boolean | null }
 export interface PlainFinding { kind: 'metric' | 'text' | 'constant'; id: string; columns: string[] }
-export type Finding = ScaleFinding | NumberFinding | ThousandFinding | CategoryFinding | ManyFinding | OutFinding | RepeatedFinding | PlainFinding
+export type Finding = ScaleFinding | NumberFinding | ThousandFinding | CategoryFinding | ManyFinding | OutFinding | RepeatedFinding | OddFinding | MergedFinding | PlainFinding
 
 /** Falta uma decisão da pessoa. */
 export const asks = (f: Finding): boolean =>
-  f.kind === 'scale' || f.kind === 'category' ? f.open.length > 0 : f.kind === 'number' ? f.on && f.open.length > 0 : (f.kind === 'thousand' || f.kind === 'repeated') && f.on === null
+  f.kind === 'scale' || f.kind === 'category' || f.kind === 'odd' ? f.open.length > 0 : f.kind === 'number' ? f.on && f.open.length > 0 : (f.kind === 'thousand' || f.kind === 'repeated' || f.kind === 'merged') && f.on === null
 export const answersIn = (counts: Record<string, number>, of: string[]): number => of.reduce((n, a) => n + (counts[a] ?? 0), 0)
 
 // ------------------------------------------------------------------ reconhecer
@@ -80,6 +84,12 @@ function measure(raw: string): { value: number; unit: string } | null {
 }
 /** Número perdido em uma resposta escrita: “cinco”, “uns 30”. */
 function guess(s: string): number | null {
+  const typed = s.trim()
+  // No Excel em formato de contabilidade, (1.250,00) é negativo.
+  const owed = /^\(\s*(?:r\$\s*)?([\d.,]+)\s*\)$/i.exec(typed)
+  if (owed) { const v = thousand(owed[1]); return v === null ? null : -v }
+  // “3O” com a letra O, “7,,5” com a vírgula repetida.
+  if (/^[\doil.,]+$/i.test(typed) && /\d/.test(typed)) { const v = parseNumber(typed.replace(/o/gi, '0').replace(/[il]/gi, '1').replace(/([.,])\1+/g, '$1')); if (v !== null) return v }
   const x = plain(s).replace(/ (?:anos|years)$/, '')
   const small = (w: string) => Math.max(SPELLED.indexOf(w), SPELLED_EN.indexOf(w), w === 'uma' ? 1 : -1, w === 'duas' ? 2 : -1, w === 'catorze' ? 14 : -1)
   const [tens, unit, ...more] = x.replace(' e ', ' ').split(' ')
@@ -106,7 +116,8 @@ function numbersIn(c: Column, times: Map<string, number>): Omit<NumberFinding, '
   const map: Record<string, number | null> = Object.fromEntries(good.map((x) => [x.answer, x.m!.value]))
   const open: Doubt[] = []
   for (const x of bad) {
-    if (BLANK.test(plain(x.answer))) { map[x.answer] = null; continue }
+    // “?”, “*” e “x” no meio de números também dizem que não há resposta.
+    if (BLANK.test(plain(x.answer)) || /^(?:[^\p{L}\p{N}]+|x+|none)$/iu.test(x.answer.trim())) { map[x.answer] = null; continue }
     const g = guess(x.answer)
     open.push({ answer: x.answer, count: x.count, ...(g === null ? {} : { like: String(g) }) })
   }
@@ -170,7 +181,12 @@ function category(times: Map<string, number>): Pick<CategoryFinding, 'map' | 'op
   const open: Doubt[] = []
   for (const a of main) {
     const n = count(a)
+    // “F” ao lado de “Feminino”.
+    const long = plain(a).length <= 2 && /^\p{L}+$/u.test(plain(a)) ? main.filter((b) => b !== a && plain(b).length > 3 && plain(b).startsWith(plain(a)) && !BLANK.test(plain(b))) : []
+    if (long.length === 1) { open.push({ answer: a, count: n, like: long[0] }); continue }
     if (n > Math.max(2, total * 0.03) || total < 15) continue
+    // Um número sozinho entre nomes.
+    if (parseNumber(a) !== null && main.every((b) => b === a || parseNumber(b) === null)) { open.push({ answer: a, count: n }); continue }
     const like = typoOf(a, main.filter((b) => b !== a && count(b) >= n * 4))
     if (like && a.length > 4) open.push({ answer: a, count: n, like })
   }
@@ -190,8 +206,10 @@ function numericScales(columns: Column[], codes: number[]): ScaleFinding[] {
     const inside = (a: string) => Number.isInteger(Number(a)) && Number(a) >= 0 && Number(a) <= 10
     const odd = [...times.keys()].filter((a) => !inside(a))
     const good = [...times.keys()].filter(inside).map(Number)
-    if (good.length < 3 || !odd.every(rare) || odd.length > 4 || Math.max(...good) < 3) continue
-    if (odd.some((a) => !Number.isInteger(Number(a)))) continue
+    const pair = (a: string) => /^\d\.\d$/.test(a) && good.includes(Number(a[0])) && good.includes(Number(a[2])) && times.get(a)! <= Math.max(1, total * 0.1)
+    if (good.length < 3 || !odd.every((a) => rare(a) || pair(a)) || odd.length > 4 || Math.max(...good) < 3) continue
+    // “3,4” pode ser 3 e 4 na mesma célula; outros decimais são médias, e não escala.
+    if (odd.some((a) => !Number.isInteger(Number(a)) && !pair(a))) continue
     const top = Math.max(...good)
     if (times.has('0') && rare('0') && (top === 5 || top === 7 || top === 10) && good.length > 3) { odd.push('0'); good.splice(good.indexOf(0), 1) }
     const k = prefix(c.name)
@@ -199,6 +217,18 @@ function numericScales(columns: Column[], codes: number[]): ScaleFinding[] {
   }
   const scales = new Map<string, ScaleFinding>()
   for (const list of blocks.values()) {
+    // Um 6 ou um 9 perdido em perguntas de 1 a 5.
+    const sum = new Map<number, number>()
+    for (const x of list) for (const [a, n] of x.times) if (!x.odd.includes(a)) sum.set(Number(a), (sum.get(Number(a)) ?? 0) + n)
+    const total = [...sum.values()].reduce((a, b) => a + b, 0)
+    // O zero de uma pergunta só, quando as irmãs começam em 1.
+    const zero = list.filter((x) => x.times.has('0') && !x.odd.includes('0'))
+    if (zero.length && [...(list.length > 1 ? [4] : []), 5, 7, 10].includes(Math.max(...sum.keys())) && sum.get(0)! <= Math.max(1, total * 0.02)) for (const x of zero) { x.odd.push('0'); x.low = 1 }
+    const [top, next] = [...sum.keys()].sort((a, b) => b - a)
+    if (total >= 20 && [5, 7].includes(next) && sum.size > 4 && sum.get(top)! <= Math.max(1, total * (top - next > 1 ? 0.05 : 0.01))) for (const x of list) if (x.high === top) {
+      x.odd.push(String(top))
+      x.high = Math.max(...[...x.times.keys()].filter((a) => !x.odd.includes(a)).map(Number))
+    }
     const start = list.some((x) => x.low === 0) ? 0 : 1
     const end = Math.max(...list.map((x) => x.high))
     const k = `${start}-${end}`
@@ -214,6 +244,66 @@ function numericScales(columns: Column[], codes: number[]): ScaleFinding[] {
   return [...scales.values()]
 }
 
+const AGE = /^(?:(?:qual (?:e )?)?(?:a )?(?:sua )?)?(?:idade|age)(?: (?:em )?(?:anos|years)| (?:do|da|of) .+)?$/
+/** Números impossíveis ou muito longe dos outros, quase sempre erro de digitação. */
+function oddNumbers(c: Column, codes: number[]): Omit<OddFinding, 'id'> | null {
+  const all = c.values.filter((v): v is number => typeof v === 'number' && !codes.includes(v)).sort((a, b) => a - b)
+  if (all.length < 10) return null
+  const years = AGE.test(plain(c.name)) && all[all.length >> 1] >= 1 && all[all.length >> 1] <= 110
+  const most = Math.max(1, Math.floor(all.length * (years ? 0.1 : 0.02)))
+  let odd: number[] = []
+  if (years) odd = all.filter((v) => v < 0 || v > 120)
+  else if (all.length >= 20 && all[0] >= 0) for (let k = 1; k <= most; k++) {
+    const rest = all.slice(0, -k)
+    if (new Set(rest).size >= 8 && all[all.length - k] > rest.at(-1)! * 5) { odd = all.slice(-k); break }
+  }
+  if (!odd.length || odd.length > most + 1) return null
+  const rest = all.filter((v) => !odd.includes(v))
+  const range: [number, number] = [rest[0], rest.at(-1)!]
+  const counts: Record<string, number> = {}
+  for (const v of odd) counts[v] = (counts[v] ?? 0) + 1
+  // 75 entre notas até 10 deve ser 7,5; 450 entre idades, 45.
+  const like = (v: number) => (v > 0 ? [v / 10, v / 100] : [-v]).find((x) => x >= range[0] && x <= range[1] && !(years && (!Number.isInteger(x) || v >= 1000)))
+  return { kind: 'odd', columns: [c.name], counts, map: {}, open: Object.entries(counts).map(([answer, count]) => { const x = like(Number(answer)); return { answer, count, ...(x === undefined ? {} : { like: String(x) }) } }), why: years ? 'age' : 'far', range }
+}
+/** O grupo escrito só na primeira linha, como ficam as células mescladas do Excel. */
+function mergedCells(columns: Column[]): Omit<MergedFinding, 'id'> | null {
+  const found: string[] = []
+  let [sample, blanks] = ['', 0]
+  for (const c of columns.slice(0, 8)) {
+    const v = c.values as (string | number | null)[]
+    if (v.length < 6 || v[0] === null || /coment|observ|outr|qual|sugest|motivo|porque|comment|other|reason|note/.test(plain(c.name))) continue
+    const filled = v.filter((x) => x !== null)
+    const different = new Set(filled).size
+    if (different < 2 || different > 30 || filled.length > v.length / 2 || filled.some((x, i) => i > 0 && x === filled[i - 1]) || filled.some((x) => String(x).length > 40)) continue
+    if (different < filled.length && !found.length) continue
+    // Número só se for o de um grupo: 1, 2, 3…
+    if (c.kind === 'number' && filled.some((x, i) => i > 0 && Number(x) !== Number(filled[i - 1]) + 1)) continue
+    if (!found.length) { sample = String(v[0]); blanks = 0 }
+    found.push(c.name)
+    blanks += v.length - filled.length
+  }
+  // Se as outras colunas também estão quase vazias, a falta é de respostas.
+  const others = columns.filter((c) => !found.includes(c.name))
+  const full = others.filter((c) => c.values.filter((v) => v !== null).length > c.values.length * 0.7)
+  return found.length && full.length >= others.length / 2 && full.length ? { kind: 'merged', columns: found, sample, blanks, on: null } : null
+}
+/** “4” e “Concordo” na mesma coluna: se as palavras formam a escala inteira, o número é o lugar nela. */
+function numbersAmongWords(columns: Column[]): { columns: Column[]; loose: Map<string, string[]> } {
+  const loose = new Map<string, string[]>()
+  return { loose, columns: columns.map((c) => {
+    if (c.kind !== 'text') return c
+    const digits = [...new Set(c.values.filter((v): v is string => v !== null && /^\d{1,2}$/.test(v)))]
+    if (!digits.length || digits.length > 11) return c
+    const words: Column = { ...c, values: c.values.map((v) => (v !== null && digits.includes(v) ? null : v)) }
+    const [scale] = wordScales([words])
+    const at = scale?.levels.flatMap(([, v]) => (v === null ? [] : [v])) ?? []
+    if (new Set(at).size < 3 || digits.some((d) => Number(d) < Math.min(...at) || Number(d) > Math.max(...at))) return c
+    loose.set(c.name, digits)
+    return words
+  }) }
+}
+
 /** Lê as colunas e diz o que cada uma parece ser e o que falta decidir. */
 export function inspect(columns: Column[], codes: number[] = [], thousands: string[] = []): Finding[] {
   const out: Finding[] = []
@@ -227,7 +317,11 @@ export function inspect(columns: Column[], codes: number[] = [], thousands: stri
   if (Object.keys(why).length) { out.push({ kind: 'out', id: uid('f'), columns: Object.keys(why), why, keep: [] }); take(Object.keys(why)) }
 
   const free = () => columns.filter((c) => left.has(c.name))
-  for (const s of wordScales(free())) {
+  const merged = mergedCells(free())
+  if (merged) { out.push({ ...merged, id: uid('f') }); take(merged.columns) }
+  const mixed = numbersAmongWords(free())
+  for (const s of wordScales(mixed.columns)) {
+    for (const n of s.columns) for (const d of mixed.loose.get(n) ?? []) if (!s.levels.some(([a]) => a === d)) s.levels.push([d, Number(d)])
     const counts: Record<string, number> = {}
     for (const n of s.columns) for (const [a, x] of times.get(n)!) counts[a] = (counts[a] ?? 0) + x
     const values = s.levels.flatMap(([, v]) => (v === null ? [] : [v]))
@@ -253,11 +347,20 @@ export function inspect(columns: Column[], codes: number[] = [], thousands: stri
   for (const c of free()) {
     const t = times.get(c.name)!
     if (t.size < 2) { rest.constant.push(c.name); continue }
-    if (c.kind === 'number') { rest.metric.push(c.name); continue }
+    if (c.kind === 'number') { const odd = oddNumbers(c, codes); if (odd) out.push({ ...odd, id: uid('f') }); else rest.metric.push(c.name); continue }
     const found = numbersIn(c, t) ?? several(c, t)
     if (found) { out.push({ ...found, id: uid('f') }); continue }
     const total = [...t.values()].reduce((a, b) => a + b, 0)
     if (t.size > 30 || (t.size > 12 && t.size > total * 0.2) || (total >= 15 && t.size > total * 0.6)) { rest.text.push(c.name); continue }
+    // Números e palavras em quantidade: as palavras esperam um lugar na escala dos números.
+    const digits = [...t.keys()].filter((a) => /^\d{1,2}$/.test(a)).map(Number).sort((a, b) => a - b)
+    const words = [...t.keys()].filter((a) => !/^\d{1,2}$/.test(a))
+    if (digits.length > 2 && words.length > 1 && digits.at(-1)! - digits[0] < 11 && digits.at(-1)! <= 10) {
+      const blank = words.filter((a) => BLANK.test(plain(a)))
+      const start = Math.min(1, digits[0])
+      out.push({ kind: 'scale', id: uid('f'), columns: [c.name], counts: Object.fromEntries(t), slots: Array.from({ length: digits.at(-1)! - start + 1 }, (_, i) => (digits.includes(start + i) ? [String(start + i)] : [])), start, blank, open: words.filter((a) => !blank.includes(a)).map((answer) => ({ answer, count: t.get(answer)! })), as: 'numbers', removed: [] })
+      continue
+    }
     const { map, open } = category(t)
     const main = [...t.keys()].filter((a) => !(a in map))
     // “Não sei” não tem lugar na ordem.
@@ -381,6 +484,17 @@ export function tidy(columns: Column[], findings: Finding[]): Tidied {
         // Dos que só perderam a unidade basta um exemplo; os decididos à mão aparecem todos.
         const own = Object.entries(f.map).filter(([a, v]) => measure(a)?.value !== v)
         note('units', n, f.columns, arrow([...(f.sample ? [f.sample] : []), ...own, ...f.open.map((d): [string, null] => [d.answer, null])]))
+        break
+      }
+      case 'odd': note('fix', swap(f.columns, (v) => (String(v) in f.map ? f.map[String(v)] : v), 'number'), f.columns, arrow(Object.entries(f.map).filter(([a, v]) => a !== String(v)))); break
+      case 'merged': {
+        if (!f.on) break
+        for (const name of f.columns) {
+          const c = next.get(name)!
+          let last: string | number | null = null
+          next.set(name, { ...c, values: (c.values as (string | number | null)[]).map((v) => (last = v ?? last)) } as Column)
+        }
+        note('merged', f.blanks, f.columns)
         break
       }
       case 'thousand': if (f.on) note('thousands', swap(f.columns, (v) => (Number.isInteger(v) ? v : Math.round((v as number) * 1000)), 'number'), f.columns); break

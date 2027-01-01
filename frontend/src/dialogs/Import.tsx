@@ -5,6 +5,7 @@ import { recordOpen } from '../audit/record.ts'
 import { dataSheet, guessMissingCodes, parseCodes, readFile, toTable, type Sheet, type Table } from '../data/import.ts'
 import { casesFrom, readMatrix } from '../data/matrix.ts'
 import { tidyNew } from '../data/prepare.ts'
+import { fileError } from '../data/fileError.ts'
 import { asks, inspect, tidy } from '../data/tidy.ts'
 import { formatNumber, useT } from '../i18n.ts'
 import { uid, type Column, type Dataset } from '../model/types.ts'
@@ -49,9 +50,9 @@ export function Import() {
     try {
       accept(toTable(all[i].rows, { encoding: 'XLSX', delimiter: '' }))
       setError('')
-    } catch {
+    } catch (e) {
       setTable(null)
-      setError(t('Esta aba está vazia.', 'This sheet is empty.'))
+      setError(e instanceof Error && e.message === 'empty' ? t('Esta aba está vazia. Escolha outra na lista.', 'This sheet is empty. Choose another one in the list.') : fileError(e, t))
     }
   }
   const load = async (file: File | undefined) => {
@@ -68,16 +69,7 @@ export function Import() {
         pick(r.sheets, dataSheet(r.sheets))
       } else accept(r.table)
     } catch (e) {
-      const code = e instanceof Error ? e.message : ''
-      setError(
-        code === 'format'
-          ? t('Esta versão do formato não é lida aqui. Salve o arquivo como CSV ou XLSX e tente de novo.', 'This version of the format is not supported. Save the file as CSV or XLSX and try again.')
-          : code === 'password' ? t('O arquivo tem senha. Abra-o no Excel, retire a senha e tente de novo.', 'The file has a password. Open it in Excel, remove the password and try again.')
-          : code === 'far' ? t('Há uma célula preenchida muito longe dos seus dados, quase no fim da planilha. Apague as linhas e colunas que sobram, salve e tente de novo.', 'There is a filled cell very far from your data, near the end of the sheet. Delete the extra rows and columns, save and try again.')
-          : code === 'empty'
-            ? t('O arquivo não tem dados.', 'The file has no data.')
-            : t('Não foi possível ler o arquivo. Se ele abre no programa de origem, salve como CSV ou XLSX e tente de novo.', 'The file could not be read. If it opens in the original program, save it as CSV or XLSX and try again.'),
-      )
+      setError(fileError(e, t))
     }
     setBusy(false)
   }
@@ -91,7 +83,7 @@ export function Import() {
   const size = Number(cases)
   const enough = !matrix || (!matrix.impossible && Number.isInteger(size) && size > matrix.names.length && size <= 20000)
   // Um número que a pessoa declarou como ausente deixa de ser dúvida.
-  const findings = useMemo(() => (matrix ? [] : work.findings.map((f) => (f.kind === 'scale' && f.numeric ? { ...f, open: f.open.filter((d) => !missing.includes(Number(d.answer))) } : f))), [work.findings, missing, matrix])
+  const findings = useMemo(() => (matrix ? [] : work.findings.map((f) => ((f.kind === 'scale' && f.numeric) || f.kind === 'odd' ? { ...f, open: f.open.filter((d) => !missing.includes(Number(d.answer))) } : f))), [work.findings, missing, matrix])
   const columns = useMemo(() => tidy(table?.columns ?? [], findings).columns, [table, findings])
   const waiting = findings.filter(asks).length
   const own = new Set(table?.columns.map((c) => c.name))
@@ -105,8 +97,14 @@ export function Import() {
   const aside = [
     ...(table?.frame?.above ?? []).filter(Boolean).map((x) => brief(x, 60)),
     ...(table?.frame?.labels ? [t('texto das perguntas, que virou o rótulo das colunas', 'text of the questions, which became the label of the columns')] : []),
-    ...(table?.frame?.below ?? []).map((x) => brief(x, 60)),
+    ...[...(table?.frame?.between ?? []), ...(table?.frame?.below ?? [])].map((x) => brief(x, 60)),
   ]
+  const beside = (table?.frame?.beside ?? []).map((x) => brief(x, 60))
+  const changed = [
+    ...(table?.frame?.turned ? [t('A planilha tinha uma pessoa em cada coluna. Ela foi virada: agora cada pessoa é uma linha.', 'The spreadsheet had one person in each column. It was turned: now each person is a row.')] : []),
+    ...(table?.frame?.joined ? [t('O nome das colunas ocupava duas linhas, e elas foram juntadas.', 'The column names took two rows, and they were joined.')] : []),
+  ]
+  const few = (list: (string | number)[], n = 8) => list.slice(0, n).join(', ') + (list.length > n ? '…' : '')
   const paste = (text: string) => {
     if (/[\t\n]/.test(text.trim())) void load(new File([text], `${t('Dados colados', 'Pasted data')}.csv`))
     else setError(t('Não há uma tabela copiada. No Excel, selecione as células com o nome das colunas, copie e volte aqui.', 'There is no copied table. In Excel, select the cells with the column names, copy and come back here.'))
@@ -135,7 +133,7 @@ export function Import() {
       recordOpen('new')
     }
     const base: Dataset = matrix ? { revision: uid('d'), name, rows: size, columns: casesFrom(matrix, size), missingCodes: [], matrix: true } : tidyNew({ revision: uid('d'), name, rows: table.rows, columns: table.columns, missingCodes: missing }, findings)
-    if (!matrix && table.frame) base.prepared = [{ id: uid('p'), kind: 'frame', made: [], count: aside.length, from: [], how: aside.join('; ') }, ...(base.prepared ?? [])]
+    if (!matrix && table.frame && aside.length + beside.length) base.prepared = [{ id: uid('p'), kind: 'frame', made: [], count: aside.length + beside.length, from: [], how: [...aside, ...beside].join('; ') }, ...(base.prepared ?? [])]
     if (!matrix && table.absent?.length) base.prepared = [{ id: uid('p'), kind: 'absent', made: [], count: table.absent.reduce((s, x) => s + x.count, 0), from: table.absent.map((x) => x.column), how: declared(table.absent) }, ...(base.prepared ?? [])]
     if (!matrix && table.weight && weightColumns(base).includes(table.weight)) base.weight = { column: table.weight, kind: guessKind(base, table.weight) }
     setDataset(base)
@@ -187,9 +185,19 @@ export function Import() {
           {table.weight && !matrix ? <p className="notice">{guessKind({ rows: table.rows, columns: table.columns, missingCodes: [], name: '', revision: '' }, table.weight) === 'count'
             ? t(`No SPSS, este arquivo pondera os casos por ${table.weight}. As Outras análises que aceitam peso farão o mesmo. Para mudar: Preparar os dados, Ponderar os casos.`, `In SPSS, this file weights the cases by ${table.weight}. The Other analyses that accept weights will do the same. To change it: Prepare the data, Weight the cases.`)
             : t(`No SPSS, este arquivo pondera os casos por ${table.weight}, um peso com casas decimais. Aqui ele entra como correção da amostra: as médias e as porcentagens saem iguais às do SPSS, e os valores-p, um pouco mais cautelosos. Para a mesma conta do SPSS: Preparar os dados, Ponderar os casos.`, `In SPSS, this file weights the cases by ${table.weight}, a weight with decimals. Here it enters as a sample correction: the means and percentages come out the same as in SPSS, and the p-values, a little more cautious. For the same calculation as SPSS: Prepare the data, Weight the cases.`)}</p> : null}
-          {table.generatedHeader ? <p className="notice warning">{t('A primeira linha tem só números, então as colunas foram chamadas de V1, V2… Se havia cabeçalho, confira o arquivo.', 'The first row contains only numbers, so columns were named V1, V2… If there was a header, check the file.')}</p> : null}
+          {table.generatedHeader ? <p className="notice warning">{t('A primeira linha já é de respostas, sem o nome das colunas. Por isso elas se chamam V1, V2… Para ter nomes, escreva-os na primeira linha da planilha e importe de novo.', 'The first row already has answers, with no column names. So they are called V1, V2… To have names, write them in the first row of the spreadsheet and import again.')}</p> : null}
           {table.renamed.length ? <p className="notice warning">{t(`Colunas repetidas renomeadas: ${table.renamed.join(', ')}.`, `Repeated columns renamed: ${table.renamed.join(', ')}.`)}</p> : null}
-          {table.frame && !matrix ? <p className="notice">{t('Estas linhas não são respostas e ficaram de fora:', 'These rows are not answers and were left out:')} {aside.map((x) => `“${x}”`).join(', ')}. <button className="link" onClick={() => accept(toTable(table.source!.raw, table.source!.meta, true))}>{t('Usar todas as linhas', 'Use all rows')}</button></p> : null}
+          {table.frame && !matrix ? <div className="notice">
+            {changed.map((x) => <p key={x}>{x}</p>)}
+            {aside.length ? <p>{t('Estas linhas não são respostas e ficaram de fora:', 'These rows are not answers and were left out:')} {few(aside.map((x) => `“${x}”`), 6)}.{aside.length > 6 ? t(` São ${aside.length} ao todo.`, ` There are ${aside.length} in total.`) : null}</p> : null}
+            {beside.length ? <p>{t('Ao lado da tabela havia células soltas, que ficaram de fora:', 'Beside the table there were loose cells, which were left out:')} {few(beside.map((x) => `“${x}”`), 6)}.</p> : null}
+            <button className="link" onClick={() => accept(toTable(table.source!.raw, table.source!.meta, true))}>{t('Usar a planilha como veio', 'Use the spreadsheet as it came')}</button>
+          </div> : null}
+          {table.uneven && !matrix ? <p className="notice warning">{t(`${table.uneven.length === 1 ? 'A linha' : 'As linhas'} ${few(table.uneven)} do arquivo ${table.uneven.length === 1 ? 'tem' : 'têm'} células a mais ou a menos que as outras. Um separador dentro de uma resposta empurra o resto da linha para a coluna errada. Confira no arquivo, ou salve a planilha original como XLSX.`, `${table.uneven.length === 1 ? 'Row' : 'Rows'} ${few(table.uneven)} of the file ${table.uneven.length === 1 ? 'has' : 'have'} more or fewer cells than the others. A separator inside an answer pushes the rest of the row to the wrong column. Check the file, or save the original spreadsheet as XLSX.`)}</p> : null}
+          {table.broken && !matrix ? <p className="notice warning">{t(`${table.broken.count === 1 ? 'Uma célula tinha' : `${table.broken.count} células tinham`} erro de fórmula do Excel (${few(table.broken.kinds)}) e ${table.broken.count === 1 ? 'ficou' : 'ficaram'} em branco. Para recuperar os valores, corrija a fórmula na planilha e importe de novo.`, `${table.broken.count === 1 ? 'One cell had' : `${table.broken.count} cells had`} an Excel formula error (${few(table.broken.kinds)}) and became blank. To recover the values, fix the formula in the spreadsheet and import again.`)}</p> : null}
+          {table.mended && !matrix ? <p className="notice">{t(`Os acentos vinham trocados e foram corrigidos: “${brief(table.mended[0], 40)}” virou “${brief(table.mended[1], 40)}”.`, `The accents were garbled and were corrected: “${brief(table.mended[0], 40)}” became “${brief(table.mended[1], 40)}”.`)}</p> : null}
+          {table.lost && !matrix ? <p className="notice warning">{t(`Há letras com acento que já chegaram perdidas, como em “${brief(table.lost, 40)}”. Elas não voltam a partir deste arquivo. Salve a planilha original como XLSX.`, `Some accented letters arrived already lost, as in “${brief(table.lost, 40)}”. They cannot be recovered from this file. Save the original spreadsheet as XLSX.`)}</p> : null}
+          {table.rows < 5 && !matrix ? <p className="notice warning">{t(`Só há ${table.rows} ${table.rows === 1 ? 'linha' : 'linhas'} de respostas, pouco para calcular. Se a planilha tem mais, confira se escolheu o arquivo e a aba certos.`, `There ${table.rows === 1 ? 'is only 1 row' : `are only ${table.rows} rows`} of answers, too few to calculate. If the spreadsheet has more, check whether you chose the right file and sheet.`)}</p> : null}
           {replaced.length ? <p className="notice warning">{t(`Estes indicadores do modelo não estão no arquivo novo: ${replaced.join(', ')}.`, `These model indicators are not in the new file: ${replaced.join(', ')}.`)}</p> : null}
           {findings.length ? <TidyEditor key={turn} work={{ ...work, findings }} columns={table.columns} ready={<Preview columns={columns} rows={table.rows} missing={missing} />} /> : null}
           {!matrix && !numeric ? <p className="notice warning">{t('Nenhuma coluna tem números. Dá para comparar categorias em Outras análises, mas o modelo precisa de respostas em números.', 'No column has numbers. You can compare categories in Other analyses, but the model needs numeric answers.')}</p> : null}

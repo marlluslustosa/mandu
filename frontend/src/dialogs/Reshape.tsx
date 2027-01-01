@@ -1,5 +1,6 @@
 import { Upload } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
+import { fileError } from '../data/fileError.ts'
 import { readFile, toTable, dataSheet, type Sheet, type Table } from '../data/import.ts'
 import { appendData, joinData, keys, matching, repeatedColumns, seriesIn, toLong, toWide, type Part, type Shaped } from '../data/reshape.ts'
 import { useT } from '../i18n.ts'
@@ -81,9 +82,9 @@ export function Join() {
       const i = dataSheet(r.sheets)
       setSheets({ name, all: r.sheets, at: i })
       take(name, toTable(r.sheets[i].rows, { encoding: 'XLSX', delimiter: '' }))
-    } catch {
+    } catch (e) {
       setPart(null)
-      setError(t('Não foi possível ler o arquivo. Salve-o como CSV ou XLSX e tente de novo.', 'The file could not be read. Save it as CSV or XLSX and try again.'))
+      setError(fileError(e, t))
     }
   }
   const ready = !!part && !!on[0] && !!on[1]

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'rea
 import type { Doubt } from '../data/scales.ts'
 import {
   addPoint, answersIn, asks, detach, keepAnswer, middleOf, moveAnswer, removePoint, shiftPoint, toScale, valuesIn,
-  type CategoryFinding, type Finding, type ManyFinding, type NumberFinding, type OutFinding, type RepeatedFinding, type ScaleFinding, type ThousandFinding, type Why,
+  type CategoryFinding, type Finding, type ManyFinding, type MergedFinding, type NumberFinding, type OddFinding, type OutFinding, type RepeatedFinding, type ScaleFinding, type ThousandFinding, type Why,
 } from '../data/tidy.ts'
 import { parseNumber } from '../data/import.ts'
 import { formatNumber, useT, type T } from '../i18n.ts'
@@ -32,7 +32,7 @@ const group = (columns: string[], t: T) => (columns.length === 1 ? brief(columns
 const points = (f: ScaleFinding) => f.slots.length
 const TAG: Record<string, [string, string]> = { ordinal: ['Ordinal', 'Ordinal'], category: ['Categoria', 'Category'], number: ['Número', 'Number'], many: ['Várias respostas', 'Several answers'], out: ['Fora das análises', 'Out of the analyses'], text: ['Texto livre', 'Free text'], constant: ['Resposta única', 'Single answer'], rows: ['Linhas', 'Rows'] }
 const tagOf = (f: Finding): keyof typeof TAG =>
-  f.kind === 'scale' ? (f.as === 'words' ? 'category' : 'ordinal') : f.kind === 'metric' || f.kind === 'thousand' ? 'number' : f.kind === 'number' ? (f.on ? 'number' : 'text')
+  f.kind === 'scale' ? (f.as === 'words' ? 'category' : 'ordinal') : f.kind === 'metric' || f.kind === 'thousand' || f.kind === 'odd' ? 'number' : f.kind === 'merged' ? 'category' : f.kind === 'number' ? (f.on ? 'number' : 'text')
   : f.kind === 'repeated' ? 'rows' : f.kind === 'out' && f.keep.length === f.columns.length ? 'text' : f.kind
 
 function headline(f: Finding, t: T): [string, string] {
@@ -41,6 +41,8 @@ function headline(f: Finding, t: T): [string, string] {
     case 'number': return [group(f.columns, t), f.on && f.open.length ? t(`${f.open.length === 1 ? '1 resposta não foi lida' : `${f.open.length} respostas não foram lidas`} como número`, `${f.open.length === 1 ? '1 answer was' : `${f.open.length} answers were`} not read as a number`) : f.sample && f.on ? t(`${quote(f.sample[0])} vira ${amount(f.sample[1], 'pt')}`, `${quote(f.sample[0])} becomes ${f.sample[1]}`) : t('Números com texto no meio', 'Numbers mixed with text')]
     case 'thousand': return [group(f.columns, t), t('O ponto é de milhar ou decimal?', 'Is the dot for thousands or decimals?')]
     case 'category': return [group(f.columns, t), f.open.length ? t('Respostas quase iguais', 'Almost equal answers') : t(`${Object.keys(f.counts).filter((a) => !(a in f.map)).length} respostas, sem ordem entre elas`, `${Object.keys(f.counts).filter((a) => !(a in f.map)).length} answers, with no order among them`)]
+    case 'odd': return [group(f.columns, t), f.open.length ? t(`${f.open.length === 1 ? 'Um valor parece' : `${f.open.length} valores parecem`} erro de digitação`, `${f.open.length === 1 ? 'One value looks' : `${f.open.length} values look`} like a typing error`) : t('Valores conferidos', 'Values checked')]
+    case 'merged': return [group(f.columns, t), t('Só a primeira linha de cada grupo tem o nome', 'Only the first row of each group has the name')]
     case 'many': return [group(f.columns, t), t(`Quem respondeu podia marcar várias de ${f.options.length} opções`, `People could check several of ${f.options.length} options`)]
     case 'out': return [f.columns.length === 1 ? group(f.columns, t) : t('Dados pessoais e de envio', 'Personal and submission data'), f.columns.map((c) => brief(c, 24)).slice(0, 3).join(', ')]
     case 'repeated': return [t('Respostas repetidas', 'Repeated answers'), t(`${f.rows.length} ${f.rows.length === 1 ? 'linha' : 'linhas'}`, `${f.rows.length} ${f.rows.length === 1 ? 'row' : 'rows'}`)]
@@ -59,7 +61,7 @@ export function TidyEditor({ work, columns, ready }: { work: Tidying; columns: C
   const at = chosen ?? first
   // Escolhido embaixo na lista, o começo do que se vai mudar pode estar fora da vista.
   const top = useRef<HTMLElement>(null)
-  useEffect(() => { if (chosen) top.current?.firstElementChild?.scrollIntoView({ block: 'nearest' }) }, [chosen])
+  useEffect(() => { if (chosen) top.current?.firstElementChild?.scrollIntoView({ block: window.innerWidth < 700 ? 'start' : 'nearest' }) }, [chosen])
   const now = findings.find((f) => f.id === at)
   const put = (f: Finding) => change(findings.map((x) => (x.id === f.id ? f : x)))
   const next = asking.find((f) => f.id !== at)
@@ -94,6 +96,8 @@ function Editor({ f, put, columns, split }: { f: Finding; put: (f: Finding) => v
   switch (f.kind) {
     case 'scale': return <Scale f={f} put={put} columns={columns} split={split} />
     case 'number': return <Numbers f={f} put={put} columns={columns} />
+    case 'odd': return <Odd f={f} put={put} />
+    case 'merged': return <Merged f={f} put={put} />
     case 'thousand': return <Thousands f={f} put={put} />
     case 'category': return <Categories f={f} put={put} />
     case 'many': return <Many f={f} put={put} />
@@ -275,6 +279,51 @@ function Numbers({ f, put, columns }: { f: NumberFinding; put: (f: Finding) => v
   )
 }
 
+function Odd({ f, put }: { f: OddFinding; put: (f: Finding) => void }) {
+  const { t, lang } = useT()
+  const [typed, setTyped] = useState<Record<string, string>>({})
+  const set = (d: Doubt, v: number | null) => put({ ...f, map: { ...f.map, [d.answer]: v }, open: f.open.filter((x) => x !== d) })
+  const [low, high] = f.range.map((v) => amount(v, lang))
+  const show = (v: number | null) => (v === null ? t('em branco', 'blank') : amount(v, lang))
+  return (
+    <>
+      <h3>{f.why === 'age' ? t(`Valor impossível em ${names(f.columns, t)}`, `Impossible value in ${names(f.columns, t)}`) : t(`Valor muito longe dos outros em ${names(f.columns, t)}`, `Value very far from the others in ${names(f.columns, t)}`)}</h3>
+      <p>{t(`Os outros valores vão de ${low} a ${high}. Confira no questionário ou na planilha original.`, `The other values go from ${low} to ${high}. Check the questionnaire or the original spreadsheet.`)}</p>
+      {f.open.length ? <div className="doubts"><b>{t('O que fazer com este valor?', 'What to do with this value?')}</b>
+        {f.open.map((d) => {
+          const own = parseNumber(typed[d.answer] ?? '')
+          const value = amount(Number(d.answer), lang)
+          return (
+            <div key={d.answer} className="doubt"><span>{quote(value)} <small>{times(d.count, t)}</small></span><span>
+              {d.like ? <button className="button primary" onClick={() => set(d, Number(d.like))}>{t(`Era ${show(Number(d.like))}`, `It was ${show(Number(d.like))}`)}</button> : null}
+              <button className="button" onClick={() => set(d, null)}>{t('Deixar em branco', 'Leave blank')}</button>
+              <button className="button" onClick={() => set(d, Number(d.answer))}>{t(`Está certo: ${value}`, `It is right: ${value}`)}</button>
+              <input inputMode="decimal" aria-label={t(`Outro número para ${value}`, `Another number for ${value}`)} placeholder={t('Outro número', 'Another number')} value={typed[d.answer] ?? ''} onChange={(e) => setTyped({ ...typed, [d.answer]: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter' && own !== null) set(d, own) }} />
+              {own !== null ? <button className="button" onClick={() => set(d, own)}>{t('Usar', 'Use')}</button> : null}
+            </span></div>
+          )
+        })}</div> : null}
+      {Object.keys(f.map).length ? <ul className="split-list">{Object.entries(f.map).map(([a, v]) => <li key={a}><span>{quote(amount(Number(a), lang))} → {show(v)}</span></li>)}</ul> : null}
+      <Lesson why={t('Um só valor errado muda a média e pode criar ou esconder uma diferença entre grupos.', 'A single wrong value changes the mean and can create or hide a difference between groups.')} gives={t('Média, correlação e regressão que descrevem as pessoas, e não o erro de digitação.', 'Mean, correlation and regression that describe the people, not the typing error.')} />
+    </>
+  )
+}
+
+function Merged({ f, put }: { f: MergedFinding; put: (f: Finding) => void }) {
+  const { t, lang } = useT()
+  return (
+    <>
+      <h3>{t(`Células mescladas em ${names(f.columns, t)}?`, `Merged cells in ${names(f.columns, t)}?`)}</h3>
+      <p>{t(`${quote(f.sample)} está só na primeira linha, e as de baixo vieram vazias: ${amount(f.blanks, lang)} células ao todo. No Excel isso acontece com células mescladas, em que o nome do grupo vale para várias linhas.`, `${quote(f.sample)} is only in the first row, and the ones below came empty: ${amount(f.blanks, lang)} cells in total. In Excel this happens with merged cells, where the group name applies to several rows.`)}</p>
+      <fieldset className="segmented"><legend className="sr-only">{t('O que fazer', 'What to do')}</legend>
+        <label><input type="radio" checked={f.on === true} onChange={() => put({ ...f, on: true })} />{t('Repetir o nome nas linhas de baixo', 'Repeat the name in the rows below')}</label>
+        <label><input type="radio" checked={f.on === false} onChange={() => put({ ...f, on: false })} />{t('São respostas em branco', 'They are blank answers')}</label>
+      </fieldset>
+      <Lesson why={t('Sem o nome em cada linha, a ferramenta não sabe de que grupo é cada pessoa, e quase todas ficam fora da comparação.', 'Without the name in each row, the tool does not know the group of each person, and almost all are left out of the comparison.')} gives={t('Comparar os grupos com todas as pessoas.', 'Comparing the groups with everyone in them.')} />
+    </>
+  )
+}
+
 function Thousands({ f, put }: { f: ThousandFinding; put: (f: Finding) => void }) {
   const { t, lang } = useT()
   const big = Math.round(f.sample * 1000)
@@ -307,9 +356,10 @@ function Categories({ f, put }: { f: CategoryFinding; put: (f: Finding) => void 
   return (
     <>
       <h3>{t(`Categorias em ${names(f.columns, t)}`, `Categories in ${names(f.columns, t)}`)}</h3>
-      {f.open.length ? <div className="doubts"><b>{t('Parece a mesma resposta, escrita de outro jeito', 'It looks like the same answer, written in another way')}</b>
+      {f.open.length ? <div className="doubts"><b>{f.open.some((d) => d.like) ? t('Parece a mesma resposta, escrita de outro jeito', 'It looks like the same answer, written in another way') : t('Um número no meio de palavras', 'A number among words')}</b>
         {f.open.map((d) => <div key={d.answer} className="doubt"><span>{quote(d.answer)} <small>{times(d.count, t)}</small></span><span>
-          <button className="button primary" onClick={() => join(d.answer, d.like!)}>{t(`É ${quote(d.like!)}`, `It is ${quote(d.like!)}`)}</button>
+          {d.like ? <button className="button primary" onClick={() => join(d.answer, d.like!)}>{t(`É ${quote(d.like)}`, `It is ${quote(d.like)}`)}</button>
+            : <select aria-label={t(`Qual é a resposta de ${d.answer}`, `Which answer is ${d.answer}`)} value="" onChange={(e) => join(d.answer, e.target.value)}><option value="">{t('É a mesma que…', 'It is the same as…')}</option>{main.filter((a) => a !== d.answer).map((a) => <option key={a} value={a}>{brief(a, 40)}</option>)}</select>}
           <button className="button" onClick={() => put({ ...f, open: f.open.filter((x) => x !== d) })}>{t('É outra resposta', 'It is another answer')}</button>
         </span></div>)}</div> : null}
       <p className="hint">{t('Se duas são a mesma, clique em uma e escolha a outra.', 'If two are the same, click one and choose the other.')}</p>

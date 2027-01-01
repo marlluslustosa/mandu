@@ -260,6 +260,7 @@ export function preparedText(p: Prepared, t: T): string {
     case 'units': return t(`Texto em volta dos números retirado em ${from}${how ? ` (${shown})` : ''}`, `Text around the numbers removed in ${from}${how ? ` (${shown})` : ''}`)
     case 'thousands': return t(`Ponto lido como separador de milhar em ${from}`, `Dot read as the thousands separator in ${from}`)
     case 'fix': return t(`Grafias da mesma resposta reunidas em ${from} (${shown})`, `Spellings of the same answer merged in ${from} (${shown})`)
+    case 'merged': return t(`${n} ${p.count === 1 ? 'célula em branco recebeu' : 'células em branco receberam'} o nome do grupo escrito acima, em ${from}`, `${n} blank ${p.count === 1 ? 'cell' : 'cells'} received the name of the group written above, in ${from}`)
     case 'split': return t(`${from}, com várias respostas na mesma célula, separada em 0 e 1: ${made}`, `${from}, with several answers in the same cell, split into 0 and 1: ${made}`)
     case 'left': return t(`${p.count === 1 ? 'Coluna deixada' : 'Colunas deixadas'} de fora: ${from}`, `${p.count === 1 ? 'Column' : 'Columns'} left out: ${from}`)
     case 'absent': return t(`Respostas que o arquivo declara como ausentes, deixadas em branco: ${how}`, `Answers that the file declares as missing, left blank: ${how}`)

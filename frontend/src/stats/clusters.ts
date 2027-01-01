@@ -180,7 +180,7 @@ function silhouettes({ X, p }: Sheet, pick: number[], labels: ArrayLike<number>[
       const a = sums[s][x * k + own] / (size[own] - 1)
       let b = Infinity
       for (let h = 0; h < k; h++) if (h !== own && size[h]) b = Math.min(b, sums[s][x * k + h] / size[h])
-      return b === Infinity ? 0 : (b - a) / Math.max(a, b)
+      return b === Infinity || !(a + b) ? 0 : (b - a) / Math.max(a, b)
     })
   })
 }
@@ -205,7 +205,8 @@ export const clusters = {
     const merges = o.method === 'kmeans' ? undefined : join(s, o.method)
     const found: { k: number; group: Int32Array; within: number; repeated: number }[] = []
     counts.forEach((k, c) => {
-      if (k >= n) return
+      // Há menos respostas diferentes do que grupos: cortar aqui separaria pessoas iguais.
+      if (k >= n || (merges && !(merges[n - k].height > 1e-9))) return
       if (merges) { const group = slice(merges, n, k); found.push({ k, group, within: spread(s, group, k), repeated: 1 }); return }
       const own = Array.from({ length: o.starts }, (_, r) => c * o.starts + r)
       const best = own.reduce((a, r) => (lines[r] < lines[a] ? r : a))

@@ -27,7 +27,7 @@ export const plain = (s: string) =>
 const only = (s: string) => new RegExp(`^(?:${s})$`)
 const word = (s: string) => new RegExp(`(?:^| )(?:${s})(?= |$)`)
 
-export const BLANK = only('(?:eu )?nao sei(?: (?:responder|opinar|dizer|informar|avaliar))?|nao se aplica|nao aplicavel|n a|(?:prefiro|prefere) nao (?:responder|dizer|opinar|informar|declarar)|sem resposta|nao respondeu|nao respondido|(?:i )?(?:don t|do not) know|not applicable|does not apply|prefer not to (?:say|answer|respond)|no answer')
+export const BLANK = only('(?:eu )?nao sei(?: (?:responder|opinar|dizer|informar|avaliar))?|nao se aplica|nao aplicavel|n a|(?:prefiro|prefere) nao (?:responder|dizer|opinar|informar|declarar)|sem resposta|nao respondeu|nao respondido|nao inform(?:ado|ou)|sem informacao|em branco|vazio|missing|ns nr|ns|nr|s r|(?:i )?(?:don t|do not) know|not applicable|does not apply|prefer not to (?:say|answer|respond)|no answer')
 const MIDDLE = only('(?:nem|nao) .+ nem .+|nem (?:concordo|discordo)|neither(?: .+ n?or .+)?|(?:neutr[oa]|neutral|indiferente)(?: .+)?|tanto faz|indecis[oa]|undecided|(?:sem|nao tenho) opiniao(?: formada)?|no opinion|medi[oa]|median[oa]|moderad[oa]|intermediari[oa]|medium|moderate|average|igual|nao mudou|ficou igual|(?:about )?(?:the )?same|no change|unchanged')
 
 /** Palavras de quantidade, com o lugar de cada uma. As três primeiras faixas ficam abaixo do meio: “nada satisfeito”. */
