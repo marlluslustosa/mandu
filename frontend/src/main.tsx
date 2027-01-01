@@ -14,6 +14,8 @@ import { labelPage, translator, useLangStore } from './i18n.ts'
 import { resumeJob, startAnalysis } from './state/analysis.ts'
 import { startPlace } from './state/screen.ts'
 import { reopenDialog, startTrail } from './state/trail.ts'
+import { startBackup } from './state/backup.ts'
+import { exportProject } from './report/export.tsx'
 import { restoreLast, startAutosave } from './state/storage.ts'
 import { keepOffline } from './ui/install.ts'
 import { useUi } from './state/ui.ts'
@@ -38,6 +40,7 @@ async function start() {
   startTrail()
   startRecorder()
   startAnalysis()
+  startBackup(exportProject)
   void resumeJob()
   let warned = false
   startAutosave(() => {

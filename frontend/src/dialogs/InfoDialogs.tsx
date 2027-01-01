@@ -176,6 +176,7 @@ export function About() {
   return (
     <Modal title={TOOL.name}>
       <img className="portrait" src="mandu.svg" alt={t('Logotipo do Mandu', 'Mandu logo')} />
+      <p>{t('O Mandu foi criado para divulgar a ciência e aproximar a estatística de quem pesquisa, de iniciantes a pesquisadores experientes. A estatística não precisa ser difícil: com rigor e entendimento, é possível aplicar o método adequado a cada pergunta, replicar estudos e produzir novas análises. Assim, mais pessoas contribuem para o avanço da ciência.', 'Mandu was created to share science and bring statistics closer to those who do research, from beginners to experienced researchers. Statistics does not have to be hard: with rigor and understanding, it is possible to apply the right method to each question, replicate studies and produce new analyses. That way, more people contribute to the advancement of science.')}</p>
       <p>{t('Análise de dados no navegador: modelagem de equações estruturais (PLS-SEM), descritivas, comparações, regressões, redes psicológicas e outras. Versão 4.0.', 'Data analysis in the browser: structural equation modeling (PLS-SEM), descriptives, comparisons, regressions, psychological networks and more. Version 4.0.')}</p>
       <p>{t('O núcleo rápido foi conferido número a número com o pacote seminr 2.5.0 do R, que também pode rodar aqui dentro (menu R, Conferir com o seminr).', 'The fast core was checked number by number against the R package seminr 2.5.0, which can also run in here (R menu, Check against seminr).')}</p>
       <p>

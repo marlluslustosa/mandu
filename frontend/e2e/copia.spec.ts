@@ -1,0 +1,21 @@
+import { expect, test } from './helpers.ts'
+
+test('depois de um bom tempo de trabalho, o lembrete salva a cópia em arquivo', async ({ app }) => {
+  await app.getByRole('button', { name: 'Começar projeto do zero' }).click()
+  const id = await app.evaluate(() => (JSON.parse(localStorage.getItem('plsweb.tela')!) as { project: string }).project)
+  await app.evaluate((p) => localStorage.setItem('mandu.copias', JSON.stringify({ [p]: { worked: 20 * 60_000 } })), id)
+  await app.getByRole('button', { name: /^Constructo/ }).first().click()
+  await app.locator('.canvas').click({ position: { x: 300, y: 250 } })
+  await app.keyboard.press('Enter')
+  const notice = app.locator('.toast', { hasText: 'guardado só neste navegador' })
+  await expect(notice).toBeVisible()
+  if (process.env.SHOTS) await app.screenshot({ path: `${process.env.SHOTS}/copia.png` })
+  const file = app.waitForEvent('download')
+  await notice.getByRole('button', { name: 'Salvar cópia' }).click()
+  expect((await file).suggestedFilename()).toMatch(/\.mandu$/)
+  await expect(notice).toHaveCount(0)
+  await app.getByRole('menuitem', { name: 'Ajuda' }).click()
+  await app.getByRole('menuitem', { name: 'Sobre o Mandu' }).click()
+  await expect(app.getByRole('dialog').locator('p').first()).toContainText('divulgar a ciência')
+  if (process.env.SHOTS) await app.screenshot({ path: `${process.env.SHOTS}/sobre.png` })
+})

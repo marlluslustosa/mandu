@@ -72,6 +72,8 @@ export interface Toast {
   text: string
   /** Um botão no aviso, como Desfazer. */
   action?: { label: string; run(): void }
+  /** Espera a pessoa fechar, em vez de sumir sozinho. */
+  stay?: boolean
 }
 
 interface UiState extends Screen {
@@ -92,7 +94,7 @@ interface UiState extends Screen {
   toasts: Toast[]
   focusName: number
   set(p: Partial<Omit<UiState, 'set' | 'toast' | 'dismiss'>>): void
-  toast(text: string, kind?: Toast['kind'], action?: Toast['action']): void
+  toast(text: string, kind?: Toast['kind'], action?: Toast['action'], stay?: boolean): void
   dismiss(id: number): void
 }
 
@@ -117,10 +119,10 @@ export const useUi = create<UiState>((set) => ({
   focusName: 0,
   // Ir para outra tela sai da etapa Calcular, salvo quando é ela que se pede.
   set: (p) => set(p.view ? { calculate: false, ...p } : p),
-  toast: (text, kind = 'info', action) => {
+  toast: (text, kind = 'info', action, stay) => {
     const id = ++toastId
-    set((s) => ({ toasts: [...s.toasts.slice(-2), { id, kind, text, ...(action ? { action } : {}) }] }))
-    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })), kind === 'error' || action ? 9000 : 5000)
+    set((s) => ({ toasts: [...s.toasts.filter((x) => x.stay), ...s.toasts.filter((x) => !x.stay).slice(-2), { id, kind, text, ...(action ? { action } : {}), ...(stay ? { stay } : {}) }] }))
+    if (!stay) setTimeout(() => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })), kind === 'error' || action ? 9000 : 5000)
   },
   dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })),
 }))

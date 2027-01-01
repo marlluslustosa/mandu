@@ -12,6 +12,7 @@ import { allName, dataReport, dataScript } from '../stats/index.ts'
 import { TOOL } from '../document/tool.ts'
 import { toFile } from '../state/fileText.ts'
 import { currentModel, useProject } from '../state/project.ts'
+import { copied } from '../state/backup.ts'
 import { currentScreen, useUi } from '../state/ui.ts'
 import { download, safeName } from '../ui/files.ts'
 import { buildReport } from './build.ts'
@@ -77,6 +78,7 @@ export function exportProject(): void {
   // Antes de ler: o próprio arquivo registra que foi exportado.
   record({ kind: 'file', what: 'project', name: `${safeName(project.name)}.mandu` })
   download(`${safeName(project.name)}.mandu`, projectJson(), 'application/json')
+  copied(project.id)
   useUi.getState().toast(t('Projeto completo salvo na pasta de downloads. Use Importar para continuar em outro computador.', 'Whole project saved to the downloads folder. Use Import to continue on another computer.'), 'ok')
 }
 
@@ -265,5 +267,6 @@ export async function exportReplication(): Promise<void> {
     [page]: reportHtml(), [tables]: toJson(sections, model.name), [t('projeto.mandu', 'project.mandu')]: projectJson(),
   }
   download(file, new Blob([zipSync(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, strToU8(v)]))) as Uint8Array<ArrayBuffer>], { type: 'application/zip' }))
+  copied(project.id)
   toast(t('Pacote salvo na pasta de downloads. Ele contém os dados: confira antes de publicar.', 'Package saved to the downloads folder. It contains the data: check before publishing.'), 'ok')
 }
