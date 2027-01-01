@@ -2,6 +2,7 @@ import { Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '../i18n.ts'
 import { localStore } from '../state/browserStore.ts'
+import { keptVideo } from '../state/offline.ts'
 import { source, useVideo } from './videos.ts'
 
 /** Vídeo da tela: um cartão que, ao clicar, dá lugar ao player. Lembra onde a pessoa parou. */
@@ -21,6 +22,7 @@ export function Player({ screen }: { screen: string }) {
     const spot = `plsweb.video.${lang}.${screen}`
     let live = true
     let player: { destroy: () => void } | null = null
+    let own = ''
     el.addEventListener('loadedmetadata', () => {
       const from = Number(localStore.get(spot))
       if (from > 5 && from < el.duration - 5) el.currentTime = from
@@ -41,10 +43,11 @@ export function Player({ screen }: { screen: string }) {
       }, () => {
         el.controls = true
       })
-      .then(() => {
+      .then(() => keptVideo(src))
+      .then((kept) => {
         if (!live) return
         // O endereço entra depois do Plyr, que guarda uma cópia do <video> e a baixaria também.
-        el.src = src
+        el.src = kept ? (own = URL.createObjectURL(kept)) : src
         el.play().catch(() => {})
       })
     return () => {
@@ -52,6 +55,7 @@ export function Player({ screen }: { screen: string }) {
       // Esvaziar primeiro: destroy() devolveria à página a cópia guardada.
       host.replaceChildren()
       player?.destroy()
+      if (own) URL.revokeObjectURL(own)
     }
   }, [state, src, lang, screen])
 
@@ -69,7 +73,7 @@ export function Player({ screen }: { screen: string }) {
         <span className="player-button"><Play /></span>
         <p><b>{video.title}</b>{video.duration}</p>
       </button>
-      {state === 'failed' ? <p className="field-error" role="alert">{t('Não foi possível carregar o vídeo. Verifique a conexão e clique para tentar de novo.', 'The video could not be loaded. Check your connection and click to try again.')}</p> : null}
+      {state === 'failed' ? <p className="field-error" role="alert">{t('Não foi possível carregar o vídeo. Verifique a conexão e clique para tentar de novo. Para ver sem internet, baixe antes em Ajuda, Usar sem internet.', 'The video could not be loaded. Check your connection and click to try again. To watch without internet, download it first in Help, Use without internet.')}</p> : null}
     </>
   )
 }

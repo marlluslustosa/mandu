@@ -142,6 +142,16 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 .issues li.warning { border-color: #d59a2c; }
 .issues .link { color: inherit; }
 .notice { padding: 8px 12px; border-radius: 5px; background: var(--ground); font-size: 13.5px; }
+.offline ul { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.offline li .hint { margin: 2px 0 4px 26px; }
+.offline-kept { display: inline-flex; align-items: center; gap: 4px; margin: 0 12px 0 26px; color: var(--accent); }
+.offline .link { display: inline-flex; align-items: center; gap: 4px; }
+.offline .check { display: flex; align-items: baseline; gap: 8px; }
+.offline .check input { flex: none; }
+.offline-kept svg, .offline .link svg { width: 14px; height: 14px; }
+.offline-list { display: grid; gap: 6px; max-height: 240px; margin-top: 8px; padding: 10px 12px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; }
+.offline-job { display: flex; flex: 1; align-items: center; gap: 10px; margin: 0; }
+.offline-job progress { flex: 1; min-width: 60px; height: 8px; accent-color: var(--accent); }
 .in-words { padding-left: 12px; border-left: 3px solid var(--accent); }
 .code-names { display: grid; gap: 8px; max-width: 460px; }
 .code-names label { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 10px; }

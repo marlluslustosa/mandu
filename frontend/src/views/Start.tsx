@@ -1,3 +1,4 @@
+import { openedByR } from '../engines/local.ts'
 import { FolderOpen } from 'lucide-react'
 import { examples } from '../data/examples.ts'
 import { Gallery } from '../dialogs/Gallery.tsx'
@@ -40,6 +41,7 @@ export function Start() {
           <p className="aside">{t('Já tem um código em R?', 'Do you already have R code?')} <button className="link" onClick={() => set({ studio: true })}>{t('Rode-o na tela RStudio-like', 'Run it on the RStudio-like screen')}</button></p>
           <button className="button" onClick={() => openProjectFile(t)}><FolderOpen />{t('Importar projeto (.mandu)', 'Import project (.mandu)')}</button>
           <p><button className="link" onClick={() => set({ dialog: { id: 'projects' } })}>{t('Todos os projetos', 'All projects')}</button></p>
+          {openedByR ? null : <p className="aside">{t('Vai ficar sem internet?', 'Going to be without internet?')} <button className="link" onClick={() => set({ dialog: { id: 'offline' } })}>{t('Baixe tudo antes', 'Download everything first')}</button></p>}
           <fieldset className="look-cards">
             <legend>{t('Aparência da ferramenta', 'Appearance of the tool')}</legend>
             <p>{t('Escolha a que mais lembra o que você já usa. As funções e os resultados são os mesmos.', 'Choose the one closest to what you already use. The functions and the results are the same.')}</p>

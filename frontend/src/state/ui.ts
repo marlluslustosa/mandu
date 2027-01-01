@@ -38,6 +38,7 @@ export type DialogId =
   | { id: 'verify' }
   | { id: 'local' }
   | { id: 'about' }
+  | { id: 'offline' }
   | { id: 'mandu' }
   | { id: 'steps' }
   | { id: 'replica' }

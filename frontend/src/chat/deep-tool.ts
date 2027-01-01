@@ -333,7 +333,7 @@ const aboutDeep: Record<string, Deep> = {
   },
   seminternet: {
     ask: ['Funciona sem internet?', 'Does it work without internet?'], base: ['instalar', 'privacidade'],
-    doubts: [q('Como preparo para usar em campo?', 'How do I prepare to use it in the field?', 'Abra o site uma vez com internet, no mesmo navegador que vai levar, e abra um exemplo para conferir. Se for usar o R, abra-o também, porque ele é baixado à parte.', 'Open the site once with internet, in the same browser you will take, and open an example to check. If you are going to use R, open it too, because it is downloaded separately.', 'instalar')],
+    doubts: [q('Como preparo para usar em campo?', 'How do I prepare to use it in the field?', 'Abra o site uma vez com internet, no mesmo navegador que vai levar, vá em Ajuda, Usar sem internet, e clique em Baixar. Quando aparecer “Pronto”, desligue a internet e abra um exemplo para conferir.', 'Open the site once with internet, in the same browser you will take, go to Help, Use without internet, and click Download. When “Ready” appears, turn off the internet and open an example to check.', 'instalar')],
   },
   instalar: {
     ask: ['Preciso instalar alguma coisa?', 'Do I need to install anything?'], base: ['seminternet', 'celular'],

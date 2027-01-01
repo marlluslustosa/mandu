@@ -102,6 +102,7 @@ export function useCommands() {
     tutorial: { label: t('Tutorial guiado', 'Guided tutorial'), run: () => void startTutorial() },
     smartpls: { label: t('Vindo do SmartPLS?', 'Coming from SmartPLS?'), run: () => set({ dialog: { id: 'smartpls' } }) },
     shortcuts: { label: t('Atalhos do teclado', 'Keyboard shortcuts'), run: () => set({ dialog: { id: 'shortcuts' } }) },
+    offline: { label: t('Usar sem internet…', 'Use without internet…'), hidden: openedByR, run: () => set({ dialog: { id: 'offline' } }) },
     install: {
       label: t('Instalar como aplicativo…', 'Install as an app…'), hidden: openedByR || installed(),
       run: () => void install().then((ok) => { if (!ok) ui.toast(t('No menu do navegador, escolha “Instalar” ou “Adicionar à tela de início”. Mesmo sem instalar, a ferramenta já abre sem internet neste navegador.', 'In the browser menu, choose “Install” or “Add to Home Screen”. Even without installing, the tool already opens offline in this browser.'), 'info') }),

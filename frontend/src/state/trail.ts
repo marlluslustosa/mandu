@@ -29,7 +29,7 @@ export const goForward = () => history.forward()
 const covers = () => matchMedia('(max-width: 760px)').matches
 
 /** Janelas que abrem sem nenhum projeto. */
-const anywhere = new Set<DialogId['id']>(['import', 'examples', 'guide', 'videos', 'help', 'smartpls', 'shortcuts', 'about', 'mandu', 'projects', 'sample', 'local'])
+const anywhere = new Set<DialogId['id']>(['import', 'examples', 'guide', 'videos', 'help', 'smartpls', 'shortcuts', 'about', 'offline', 'mandu', 'projects', 'sample', 'local'])
 const needData = new Set<DialogId['id']>(['tidy', 'prepare', 'data-more', 'data-analysis', 'fromData'])
 const needModel = new Set<DialogId['id']>(['bootstrap', 'predict', 'analysis', 'more', 'verify'])
 

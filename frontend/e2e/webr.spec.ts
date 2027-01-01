@@ -98,3 +98,14 @@ test('PLS consistente: núcleo e seminr coincidem', async ({ app }) => {
   await app.getByRole('button', { name: 'Concluir' }).click()
   await check(app)
 })
+
+test('baixado antes em Usar sem internet, o R abre e calcula com a internet desligada', async ({ app }) => {
+  await app.getByRole('button', { name: 'Baixe tudo antes' }).click()
+  await app.getByRole('dialog').getByRole('button', { name: /^Baixar/ }).click()
+  await expect(app.getByRole('dialog')).toContainText('Pronto. Pode desligar a internet.', { timeout: 60_000 })
+  await app.context().setOffline(true)
+  await app.reload()
+  await example(app, 'empresas (simples)')
+  await check(app)
+  await app.context().setOffline(false)
+})
