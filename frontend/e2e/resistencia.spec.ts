@@ -73,19 +73,23 @@ base('um erro ao desenhar mostra a saída, e não uma página em branco', async 
   await expect(page.locator('.canvas')).toContainText('R²')
 })
 
-base('uma janela que não carrega avisa e deixa a tela como estava', async ({ page }) => {
-  await page.route(/\/assets\/(Steps|AnalysisReport|browser|formats)-.*\.js/, (r) => r.abort())
-  await page.goto('./')
-  await example(page, 'empresas (simples)')
-  const menu = () => page.getByRole('button', { name: 'Exportar' }).click()
-  await menu()
-  await page.getByRole('menuitem', { name: /Passos da execução/ }).click()
-  await expect(page.getByText(/Não foi possível carregar uma parte da ferramenta/)).toBeVisible()
-  await expect(page.locator('.canvas')).toContainText('R²')
-  await page.getByRole('button', { name: 'Fechar aviso' }).first().click()
-  await menu()
-  await page.getByRole('menuitem', { name: 'Relatório em Excel' }).click()
-  await expect(page.getByText(/Não foi possível carregar uma parte da ferramenta/)).toBeVisible()
+base.describe('sem a cópia que o navegador guarda', () => {
+  // Com ela, a janela abriria mesmo sem conexão.
+  base.use({ serviceWorkers: 'block' })
+  base('uma janela que não carrega avisa e deixa a tela como estava', async ({ page }) => {
+    await page.route(/\/assets\/(Steps|AnalysisReport|browser|formats)-.*\.js/, (r) => r.abort())
+    await page.goto('./')
+    await example(page, 'empresas (simples)')
+    const menu = () => page.getByRole('button', { name: 'Exportar' }).click()
+    await menu()
+    await page.getByRole('menuitem', { name: /Passos da execução/ }).click()
+    await expect(page.getByText(/Não foi possível carregar uma parte da ferramenta/)).toBeVisible()
+    await expect(page.locator('.canvas')).toContainText('R²')
+    await page.getByRole('button', { name: 'Fechar aviso' }).first().click()
+    await menu()
+    await page.getByRole('menuitem', { name: 'Relatório em Excel' }).click()
+    await expect(page.getByText(/Não foi possível carregar uma parte da ferramenta/)).toBeVisible()
+  })
 })
 
 test('duas abas no mesmo projeto não apagam o trabalho uma da outra', async ({ app, context, baseURL }) => {
