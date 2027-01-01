@@ -10,10 +10,11 @@ import { projectSchema } from '../src/state/project.ts'
 import { allData, dataKey, gather } from '../src/stats/columns.ts'
 import type { DataRun } from '../src/stats/compute.ts'
 import { dataDefinition, dataReport, dataScript } from '../src/stats/index.ts'
-import { regression, type Regression, type RegressionOptions } from '../src/stats/regression.ts'
+import { regression, robustly, type Regression, type RegressionOptions } from '../src/stats/regression.ts'
 import type { Asked } from '../src/stats/types.ts'
 
 const g = JSON.parse(readFileSync(new URL('./golden/_regression.json', import.meta.url), 'utf8'))
+const stata = JSON.parse(readFileSync(new URL('./golden/_stata.json', import.meta.url), 'utf8'))
 /** Monta o pedido como a tela faz: textos viram posições em uma lista em ordem alfabética. */
 function ask(data: Record<string, (number | string)[]>, roles: Record<string, string[]>, extra: Partial<RegressionOptions> = {}) {
   const names = Object.values(roles).flat()
@@ -39,6 +40,14 @@ describe('regressões como no R', () => {
     same(r.equations[0].terms, w.coef, 1e-9)
     r.equations[0].terms.forEach((x, i) => { near(x.low, w.ci[i][0], 1e-9); near(x.high, w.ci[i][1], 1e-9); near(x.robust!.se, w.hc3[i], 1e-9); if (i) near(x.vif!, w.vif[i - 1], 1e-9) })
     for (const [a, b] of [[r.fit.r2, w.r2], [r.fit.adjusted, w.adj], [r.fit.sigma, w.sigma], [r.fit.stat, w.f[0]], [r.fit.aic, w.aic], [r.fit.bic, w.bic], [r.checks.spread!.stat, w.bp[0]], [r.checks.spread!.p, w.bp[1]], [r.checks.normal!.w, w.sw[0]], [r.checks.normal!.p, w.sw[1]], [r.checks.durbinWatson, w.dw], [r.checks.cook!.max, w.cook[0]], [r.checks.cook!.row, w.cook[1]], [r.added!.before, w.added[0]], [r.added!.stat, w.added[1]], [r.added!.p, w.added[2]]]) near(a!, b!)
+  })
+  it('erros-padrão como no Stata: os de sempre, os HC1 e o efeito em pontos percentuais', () => {
+    const roles = { outcome: ['Ozone'], predictors: ['Wind', 'Temp', 'quente'] }
+    const [usual, hc1] = (['usual', 'hc1'] as const).map((errors) => ask(g.linear.data, roles, { errors }).run())
+    hc1.equations[0].terms.forEach((x, i) => near(x.robust!.se, stata.hc1[i], 1e-9))
+    expect([robustly(usual), robustly(hc1), robustly(ask(g.linear.data, roles).run())]).toEqual([false, true, usual.checks.spread!.p < 0.05])
+    const r = ask(g.logistic.data, { outcome: ['low'], predictors: ['age', 'lwt', 'race', 'smoke'] }, { categorical: ['race'] }).run()
+    r.margins!.forEach((x, i) => { near(x.b, stata.margins[i], 1e-5); near(x.se, stata.se[i], 1e-4) })
   })
   it('logística, com categorias, acertos e área sob a curva', () => {
     const r = ask(g.logistic.data, { outcome: ['low'], predictors: ['age', 'lwt', 'race', 'smoke'] }, { categorical: ['race'] }).run()

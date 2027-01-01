@@ -27,7 +27,10 @@ describe('linha de comando', () => {
     expect(run('logistic passou q*, or').options.roles.predictors).toEqual(['q1', 'q2', 'q3'])
     expect(run('ologit q1 idade').options.type).toBe('ordinal')
     expect(run('mlogit região idade').options.type).toBe('multinomial')
-    expect(run('regress nota idade, vce(robust)').notes[0]).toContain('HC3')
+    expect(run('regress nota idade, vce(robust)').options.errors).toBe('hc1')
+    expect(run('regress nota idade').options.errors).toBe('usual')
+    expect(run('logit passou idade, vce(cluster turma)')).toMatchObject({ id: 'special', notes: [], options: { method: 'cluster', roles: { group: ['turma'] } } })
+    expect(refuse('regress nota idade, vce(bootstrap)')).toBe(198)
   })
   it('o teste t é o do Stata: variâncias iguais, a não ser que se peça o contrário', () => {
     expect(run('ttest nota, by(sexo)').options).toMatchObject({ test: 'classic', roles: { outcomes: ['nota'], group: ['sexo'] } })
@@ -48,6 +51,27 @@ describe('linha de comando', () => {
     expect(run('stcox nota').options).toMatchObject({ ties: 'breslow', roles: { time: ['idade'], event: ['passou'] } })
     expect(refuse('stcox nota')).toBe(119)
     expect(parse('stset idade, failure(passou==1)', d, t)).toEqual({ do: 'clock', clock: { time: 'idade', event: 'passou' } })
+  })
+  it('xtreg pede o xtset, e o momento tem lugar próprio', () => {
+    expect(refuse('xtreg nota idade, fe')).toBe(459)
+    expect(parse('xtset turma grupo', d, t)).toEqual({ do: 'panel', panel: { group: 'turma', time: 'grupo' } })
+    const r = parse('xtreg nota idade i.grupo i.sexo, fe vce(robust)', d, t, null, { group: 'turma', time: 'grupo' }) as Run
+    expect(r.options).toMatchObject({ method: 'panel', effects: 'fixed', errors: 'cluster', roles: { predictors: ['idade', 'sexo'], time: ['grupo'], group: ['turma'] }, categorical: ['sexo'] })
+    expect(commandOf('special', r.options, d)).toBe('xtreg nota idade i.sexo i.grupo, fe vce(robust)')
+    expect((parse('xtreg nota idade i.grupo', d, t, null, { group: 'turma' }) as Run).options).toMatchObject({ effects: 'random', errors: 'usual', roles: { predictors: ['idade', 'grupo'], time: [] } })
+  })
+  it('limites, quantis e seleção que o cálculo daqui não faz são recusados', () => {
+    expect(run('tobit nota idade, ll(0)').options).toMatchObject({ method: 'limit', side: 'low' })
+    expect(refuse('tobit nota idade, ll(3)')).toBe(198)
+    expect(refuse('tobit nota idade')).toBe(198)
+    expect(run('qreg nota idade, q(25)').options.tau).toBe('0.25')
+    expect(refuse('qreg nota idade, quantile(.33)')).toBe(198)
+    expect(run('heckman nota idade, select(passou = q1 idade)').options.roles).toMatchObject({ predictors: ['idade'], select: ['q1'] })
+    expect(refuse('heckman nota idade, select(idade)')).toBe(198)
+    expect(run('ivregress 2sls nota idade (q1 = q2 i.grupo)').options).toMatchObject({ categorical: ['grupo'], roles: { endogenous: ['q1'], instruments: ['q2', 'grupo'], controls: ['idade'] } })
+    expect(refuse('ivregress gmm nota (q1 = q2)')).toBe(198)
+    expect(run('pca q1 q2 q3').options).toMatchObject({ extraction: 'pca', rotation: 'none' })
+    for (const s of ['margins', 'hausman', 'svy: mean nota']) expect(refuse(s), s).toBe(199)
   })
   it('plssem vira o desenho', () => {
     expect(parse('plssem (A > q1 q2) (B < q3 nota), structural(B A)', d, t)).toEqual({ do: 'model', text: '"A" =~ "q1" + "q2"\n"B" <~ "q3" + "nota"\n"B" ~ "A"' })
@@ -70,6 +94,7 @@ describe('linha de comando', () => {
   it.each([
     'bysort sexo: summarize nota idade', 'tabulate sexo grupo if passou == 1, chi2', 'ttest nota, by(sexo)', 'ttest nota, by(sexo) welch', 'ttest q1 == q2', 'ttest nota == 5', 'oneway nota grupo, bonferroni', 'anova nota sexo##grupo c.idade',
     'pwcorr nota idade, sig', 'spearman nota idade', 'regress nota idade i.grupo "Renda familiar"', 'logit passou idade', 'ologit q1 idade', 'poisson nota idade', 'mixed nota idade || turma: idade, reml', 'stcox nota', 'sts test sexo', 'alpha q1 q2 q3',
+    'regress nota idade, vce(robust)', 'regress nota idade i.grupo, vce(cluster turma)', 'logit passou idade, vce(cluster turma)', 'probit passou idade i.grupo', 'tobit nota idade, ll ul', 'qreg nota idade, quantile(.75)', 'heckman nota idade, select(q1 i.grupo idade)', 'ivregress 2sls nota idade (q1 = q2 q3), small', 'pca q1 q2 q3, components(2)', 'factor q1 q2 q3, factors(1)',
     'kap q1 q2', 'roctab passou nota', 'mcc sexo passou', 'canon (q1 q2) (q3 nota)', 'discrim lda q1 q2, group(grupo)', 'cluster wardslinkage q1 q2, k(3)', 'histogram nota', 'scatter nota idade', 'graph bar nota, over(grupo)', 'bysort região: summarize nota',
   ])('o histórico escreve de volta o mesmo comando: %s', (s) => {
     const p = run(s)

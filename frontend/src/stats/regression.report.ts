@@ -3,7 +3,7 @@ import { screenCite, type RefKey } from '../report/references.ts'
 import type { Cell, Criterion, Section, Status, Table } from '../report/types.ts'
 import { bayesCell, bayesRule, coef, num, percent, perUnits, share } from './text.ts'
 import { list2r, text2r, tick } from './columns.ts'
-import type { Regression, RegressionOptions, Term } from './regression.ts'
+import { robustly, type Regression, type RegressionOptions, type Term } from './regression.ts'
 
 const from = (ref: RefKey, text: string): Criterion => ({ text, source: screenCite(ref), ref })
 export const familyName = (f: Regression['family'], t: T): string => ({
@@ -15,10 +15,12 @@ export function regressionSection(r: Regression, t: T): Section {
   const linear = r.family === 'linear'
   const ratio = r.family === 'poisson' || r.family === 'negbin' ? t('Razão', 'Ratio') : t('Razão de chances', 'Odds ratio')
   const name = (x: Term) => (!x.variable ? t('(constante)', '(intercept)') : x.level ? t(`${x.variable}: ${x.level} (em relação a ${x.reference})`, `${x.variable}: ${x.level} (compared with ${x.reference})`) : x.variable)
-  const uneven = !!r.checks.spread && r.checks.spread.p < 0.05
+  const uneven = robustly(r)
+  const hc = r.errors === 'hc1' ? 'HC1' : 'HC3'
   /** Com variação desigual, a leitura passa para os erros-padrão robustos. */
   const read = (x: Term) => (uneven ? x.robust! : x)
   const sig = (x: Term) => read(x).p < 0.05
+  const points = (v: number): Cell => { const c = coef(100 * v); return { ...c, digits: c.digits ?? 1 } }
   const pooled = r.imputed
   const slopes = (pooled ?? r).equations.flatMap((e) => e.terms.filter((x) => x.variable))
   const exp = (v: number): Cell => ({ v: Math.exp(v) })
@@ -46,7 +48,7 @@ export function regressionSection(r: Regression, t: T): Section {
         : [{ ...exp(x.b), strong: !!x.variable && sig(x) }, exp(x.low), exp(x.high), { v: x.p, p: true }, { v: x.b }, { v: x.se }, ...boot(x, Math.exp)]).concat(main && pooled ? [{ v: percent(x.lost ?? 0, t) }] : []),
     })),
     note: (linear
-      ? t(`Coeficiente: quanto ${r.outcome} muda quando a variável sobe uma unidade, com as outras paradas. Padronizado: serve para comparar a força entre variáveis.${uneven ? ' Erros-padrão robustos (HC3).' : ''} Em negrito, valor-p abaixo de 0,05.`, `Coefficient: how much ${r.outcome} changes when the variable goes up one unit, with the others still. Standardized: used to compare strength between variables.${uneven ? ' Robust standard errors (HC3).' : ''} In bold, p-value below 0.05.`)
+      ? t(`Coeficiente: quanto ${r.outcome} muda quando a variável sobe uma unidade, com as outras paradas. Padronizado: serve para comparar a força entre variáveis.${uneven ? ` Erros-padrão robustos (${hc}).` : ''} Em negrito, valor-p abaixo de 0,05.`, `Coefficient: how much ${r.outcome} changes when the variable goes up one unit, with the others still. Standardized: used to compare strength between variables.${uneven ? ` Robust standard errors (${hc}).` : ''} In bold, p-value below 0.05.`)
       : t(`Acima de 1, a variável aumenta ${r.family === 'poisson' || r.family === 'negbin' ? 'a contagem' : r.family === 'ordinal' ? 'a chance de respostas mais altas' : 'a chance'}; abaixo de 1, diminui. Um valor de 1,20 quer dizer 20% a mais por unidade. Em negrito, valor-p abaixo de 0,05.`, `Above 1, the variable increases ${r.family === 'poisson' || r.family === 'negbin' ? 'the count' : r.family === 'ordinal' ? 'the odds of higher answers' : 'the odds'}; below 1, it decreases. A value of 1.20 means 20% more per unit. In bold, p-value below 0.05.`) + small(e.terms))
       + (main && pooled ? t(' Informação perdida: quanto da precisão se foi com as respostas em branco.', ' Information lost: how much of the precision was lost with the blank answers.') : ''),
   }))
@@ -105,7 +107,7 @@ export function regressionSection(r: Regression, t: T): Section {
     criteria: [
       { text: t('Valor-p abaixo de 0,05: dificilmente o efeito é só acaso.', 'P-value below 0.05: the effect is hardly just chance.'), source: '' },
       ...(pooled ? [from('rubin1987', t('Imputação múltipla: cada resposta em branco é preenchida várias vezes com valores plausíveis, e a dúvida do preenchimento entra nos intervalos. Supõe que o motivo de faltar se explica pelas colunas usadas.', 'Multiple imputation: each blank answer is filled several times with plausible values, and the uncertainty of the filling enters the intervals. It assumes that the reason for the blanks is explained by the columns used.'))] : []),
-      ...(uneven ? [from('hayes2007', t('A variação dos resíduos é desigual; por isso, os erros-padrão, os valores-p e os intervalos são os robustos (HC3).', 'The spread of the residuals is unequal; so the standard errors, the p-values and the intervals are the robust ones (HC3).'))] : []),
+      ...(r.errors === 'hc1' ? [from('hayes2007', t('Erros-padrão robustos (HC1), como você pediu: valem também quando a variação dos resíduos é desigual.', 'Robust standard errors (HC1), as you asked: they also hold when the spread of the residuals is unequal.'))] : uneven ? [from('hayes2007', t('A variação dos resíduos é desigual; por isso, os erros-padrão, os valores-p e os intervalos são os robustos (HC3).', 'The spread of the residuals is unequal; so the standard errors, the p-values and the intervals are the robust ones (HC3).'))] : []),
       ...(h ? [from('hosmer2013', t('Área sob a curva ROC a partir de 0,70: o modelo separa bem os dois grupos. Com 0,50, não separa nada.', 'Area under the ROC curve from 0.70: the model separates the two groups well. At 0.50, it separates nothing.'))] : []),
       ...(r.importance ? [from('azen2003', t('Importância de cada variável: o que ela acrescenta ao R², na média de todas as ordens de entrada (dominância geral).', 'Importance of each variable: what it adds to the R², on average over all orders of entry (general dominance).'))] : []),
       ...(r.bayes === undefined ? [] : [bayesRule(t)]),
@@ -119,6 +121,11 @@ export function regressionSection(r: Regression, t: T): Section {
         title: t('O que pesa mais?', 'What weighs the most?'), corner: t('Variável', 'Variable'), columns: [t('Parte do R²', 'Share of the R²'), t('Em porcentagem', 'As a percentage')],
         rows: [...r.importance].sort((x, y) => y.share - x.share).map((x) => ({ head: x.variable, cells: [{ v: x.share }, { v: `${((100 * x.share) / g.r2!).toFixed(1).replace('.', t(',', '.'))}%` }] })),
         note: t('Divide o R² entre as variáveis, mesmo quando elas se relacionam. As partes somam o R².', 'Splits the R² between the variables, even when they are related. The parts add up to the R².'),
+      }] : []),
+      ...(r.margins ? [{
+        title: t('O mesmo efeito, em pontos percentuais', 'The same effect, in percentage points'), corner: t('Variável', 'Variable'), columns: [t('Pontos percentuais', 'Percentage points'), t('Valor-p', 'P-value'), t('2,5%', '2.5%'), t('97,5%', '97.5%')],
+        rows: r.margins.map((x) => ({ head: name(x as Term), cells: [{ ...points(x.b), strong: x.p < 0.05 }, { v: x.p, p: true }, points(x.low), points(x.high)] })),
+        note: t(`Quanto muda, em média, a probabilidade de “${r.levels![1]}” quando a variável sobe uma unidade. Um valor de 5,0 é passar, por exemplo, de 40% para 45%.`, `How much the probability of “${r.levels![1]}” changes, on average, when the variable goes up one unit. A value of 5.0 is going, for example, from 40% to 45%.`),
       }] : []),
       ...(h ? [{
         title: t('Acertos', 'Hits'), corner: t('O que aconteceu', 'What happened'), detail: true, columns: [t(`Previu ${r.levels![0]}`, `Predicted ${r.levels![0]}`), t(`Previu ${r.levels![1]}`, `Predicted ${r.levels![1]}`), t('Acerto (%)', 'Hits (%)')],
@@ -138,6 +145,7 @@ export function regressionSection(r: Regression, t: T): Section {
       ...(highVif.length ? [t(`Há variáveis que dizem quase a mesma coisa: ${highVif.map(name).join(', ')}. Tire uma delas ou junte-as antes de interpretar os coeficientes.`, `Some variables say almost the same thing: ${highVif.map(name).join(', ')}. Remove one of them or merge them before interpreting the coefficients.`)] : []),
       ...(c.cook && c.cook.max >= 1 ? [t(`A linha ${c.cook.row} dos dados pesa demais no resultado. Confira a resposta dela.`, `Row ${c.cook.row} of the data weighs too much on the result. Check its answer.`)] : []),
       ...(c.normal && c.normal.p < 0.05 && !r.bootstrap ? [t(r.n >= 100 ? 'Os resíduos fogem da curva normal, mas com esta amostra isso pesa pouco. Para confirmar, rode com bootstrapping, em Mais opções.' : 'Os resíduos fogem da curva normal e a amostra é pequena. Rode com bootstrapping, em Mais opções, e leia as faixas dele.', r.n >= 100 ? 'The residuals depart from the normal curve, but with this sample it matters little. To confirm, run with bootstrapping, in More options.' : 'The residuals depart from the normal curve and the sample is small. Run with bootstrapping, in More options, and read its ranges.')] : []),
+      ...(r.errors === 'usual' && c.spread && c.spread.p < 0.05 ? [t('A variação dos resíduos é desigual, e os erros-padrão de sempre podem enganar. Em Mais opções, deixe o Mandu escolher.', 'The spread of the residuals is unequal, and the usual standard errors may mislead. In More options, let Mandu choose.')] : []),
       ...(r.sizes && Math.min(...r.sizes) < 10 * slopes.length / r.equations.length ? [t('Há poucos casos em alguma categoria do resultado para tantas variáveis. Use menos variáveis ou trate os números com cautela.', 'There are few cases in some category of the outcome for so many variables. Use fewer variables or treat the numbers with caution.')] : []),
       ...(r.family === 'ordinal' ? [t('A regressão ordinal supõe que cada variável tem o mesmo efeito em todas as passagens entre respostas.', 'Ordinal regression assumes that each variable has the same effect at every step between answers.')] : []),
       ...(r.bootstrap?.failed ? [t(`${r.bootstrap.failed} subamostras não tiveram solução e ficaram de fora.`, `${r.bootstrap.failed} subsamples had no solution and were left out.`)] : []),
@@ -168,14 +176,15 @@ export function regressionScript(r: Regression, o: Partial<RegressionOptions>, t
     linear: `lm(${y} ~ ${right(names)}, data = d)`, logistic: `glm(${y} ~ ${right(names)}, family = binomial, data = d)`, poisson: `glm(${y} ~ ${right(names)}, family = poisson, data = d)`,
     negbin: `MASS::glm.nb(${y} ~ ${right(names)}, data = d)`, ordinal: `MASS::polr(${y} ~ ${right(names)}, data = d, Hess = TRUE)`, multinomial: `nnet::multinom(${y} ~ ${right(names)}, data = d, trace = FALSE)`,
   }[r.family]
-  const robust = !!r.checks.spread && r.checks.spread.p < 0.05
+  const robust = robustly(r)
+  const hc = r.errors === 'hc1' ? 'HC1' : 'HC3'
   return `# ${t('Regressão', 'Regression')}: ${r.outcome.replace(/\s+/g, ' ')}
 d <- na.omit(${all}[${list2r([r.outcome, ...names])}])
 ${r.levels ? `d[[${text2r(r.outcome)}]] <- factor(d[[${text2r(r.outcome)}]], levels = ${list2r(r.levels)}${r.family === 'ordinal' ? ', ordered = TRUE' : ''})\n` : ''}${categories.map(([v, ref]) => `d[[${text2r(v)}]] <- relevel(factor(d[[${text2r(v)}]]), ref = ${text2r(ref)})\n`).join('')}m <- ${call}
 print(summary(m))
-${r.family === 'linear' ? `print(confint(m))\n${r.importance ? `# ${t('Importância; requer', 'Importance; requires')} install.packages("relaimpo")\nif (requireNamespace("relaimpo", quietly = TRUE)) print(relaimpo::calc.relimp(m, type = "lmg")@lmg)\n` : ''}` : 'print(exp(cbind(coef(m))))\n'}${robust ? `# ${t('Erros-padrão robustos (HC3); requer', 'Robust standard errors (HC3); requires')} install.packages(c("sandwich", "lmtest"))
-print(lmtest::coeftest(m, vcov. = sandwich::vcovHC(m, type = "HC3")))
-` : ''}${r.controls.length ? `print(anova(update(m, . ~ ${right(r.controls)}), m${r.family === 'logistic' || r.family === 'poisson' ? ', test = "Chisq"' : ''}))\n` : ''}${o.samples ? `set.seed(${o.seed})
+${r.family === 'linear' ? `print(confint(m))\n${r.importance ? `# ${t('Importância; requer', 'Importance; requires')} install.packages("relaimpo")\nif (requireNamespace("relaimpo", quietly = TRUE)) print(relaimpo::calc.relimp(m, type = "lmg")@lmg)\n` : ''}` : 'print(exp(cbind(coef(m))))\n'}${robust ? `# ${t(`Erros-padrão robustos (${hc}); requer`, `Robust standard errors (${hc}); requires`)} install.packages(c("sandwich", "lmtest"))
+print(lmtest::coeftest(m, vcov. = sandwich::vcovHC(m, type = "${hc}")))
+` : ''}${r.margins ? `# ${t('Efeito em pontos percentuais; requer', 'Effect in percentage points; requires')} install.packages("marginaleffects")\nif (requireNamespace("marginaleffects", quietly = TRUE)) print(marginaleffects::avg_slopes(m))\n` : ''}${r.controls.length ? `print(anova(update(m, . ~ ${right(r.controls)}), m${r.family === 'logistic' || r.family === 'poisson' ? ', test = "Chisq"' : ''}))\n` : ''}${o.samples ? `set.seed(${o.seed})
 faixas <- replicate(${o.samples}, coef(update(m, data = d[sample(nrow(d), replace = TRUE), ])))
 print(apply(faixas, ${r.family === 'multinomial' ? 'c(1, 2)' : '1'}, quantile, c(0.025, 0.975), na.rm = TRUE))
 ` : ''}${r.imputed ? copiesScript(r, r.imputed, names, categories, t, all) : ''}`

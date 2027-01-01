@@ -617,6 +617,17 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Se corrigir os dados, a regressão pede para recalcular. Mudar o desenho do modelo não a afeta.', en: 'If you correct the data, the regression asks to be recalculated. Changing the model drawing does not affect it.' },
     ],
   },
+  special: {
+    title: { pt: 'Regressão quando os dados têm algo de especial', en: 'Regression when the data have something special' },
+    intro: { pt: 'Para medidas repetidas, pessoas em grupos, respostas paradas no zero, resultados que só parte tem e outras situações em que a regressão comum engana.', en: 'For repeated measures, people in groups, answers stuck at zero, outcomes that only some have and other situations in which ordinary regression misleads.' },
+    steps: [
+      { pt: 'Em Dados, clique em Fazer um teste e escolha “E se a regressão comum não servir aos meus dados?”.', en: 'In Data, click Run a test and choose “What if the ordinary regression does not suit my data?”.' },
+      { pt: 'Diga primeiro o que os seus dados têm de especial. As colunas pedidas mudam conforme a resposta.', en: 'First say what is special about your data. The columns requested change with the answer.' },
+      { pt: 'Escolha o resultado, o que pode explicá-lo e a coluna a mais que o método pede, como a pessoa que se repete.', en: 'Choose the outcome, what may explain it and the extra column the method asks for, such as the person who repeats.' },
+      { pt: 'No relatório, compare com a regressão comum: a tabela mostra lado a lado o que mudou.', en: 'In the report, compare with the ordinary regression: the table shows side by side what changed.' },
+      { pt: 'Para aprender, abra o exemplo das mortes no trânsito: repare como o efeito do imposto sobre a cerveja muda quando cada estado é comparado só com o próprio passado.', en: 'To learn, open the traffic deaths example: notice how the effect of the beer tax changes when each state is compared only with its own past.' },
+    ],
+  },
   process: {
     title: { pt: 'Mediação e moderação, sem modelo', en: 'Mediation and moderation, without a model' },
     intro: { pt: 'Para saber por que caminho, ou para quem, uma variável afeta outra, usando só as colunas dos dados. É o que o PROCESS faz no SPSS.', en: 'To find out through which path, or for whom, one variable affects another, using only the columns of the data. It is what PROCESS does in SPSS.' },

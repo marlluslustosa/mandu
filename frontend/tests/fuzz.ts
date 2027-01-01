@@ -4,7 +4,7 @@ import { translator, type Lang } from '../src/i18n.ts'
 import { defaultSettings, type Column, type Dataset } from '../src/model/types.ts'
 import { dataKey, gather, levelsOf } from '../src/stats/columns.ts'
 import { anyCompute, type DataAnalysisId } from '../src/stats/compute.ts'
-import { dataDefinition, fits } from '../src/stats/index.ts'
+import { dataDefinition, fits, rolesFor } from '../src/stats/index.ts'
 import type { DataOptions } from '../src/stats/types.ts'
 import type { Section } from '../src/report/types.ts'
 import type { Block, Doc } from '../src/document/blocks.ts'
@@ -90,15 +90,16 @@ export function drawOptions(id: DataAnalysisId, data: Dataset, d: Dice): DataOpt
   const left = new Set(data.columns.map((c) => c.name))
   const count = new Map(data.columns.map((c) => [c.name, levelsOf(data, c).length]))
   const roles: Record<string, string[]> = {}
-  for (const role of def.roles) {
+  const o: DataOptions = { ...def.defaults, roles }
+  for (const c of (def.choices ?? []).filter((x) => x.first)) o[c.key] = d.one(c.options).value
+  for (const role of rolesFor(def, o)) {
     const free = d.shuffle(data.columns.filter((c) => left.has(c.name) && fits(role, c, count.get(c.name)!)).map((c) => c.name))
     if (free.length < role.min) return null
     const top = Math.min(role.max, free.length, d.one([role.min, role.min + 1, 3, 5, 9]))
     roles[role.key] = role.min === 0 && d.yes(0.5) ? [] : free.slice(0, Math.max(role.min, top))
     for (const n of roles[role.key]) left.delete(n)
   }
-  const o: DataOptions = { ...def.defaults, roles }
-  for (const c of def.choices ?? []) {
+  for (const c of (def.choices ?? []).filter((x) => !x.first)) {
     // Algumas escolhas saem das respostas da coluna escolhida, e podem não ter nenhuma.
     const values = c.list?.(o, data) ?? c.options
     if (values.length && d.yes(0.7)) o[c.key] = d.one(values).value

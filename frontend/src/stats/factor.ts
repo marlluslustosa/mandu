@@ -124,7 +124,9 @@ export function oblimin(A: number[][]): { L: number[][]; Phi: number[][] } {
 export interface FactorOptions extends DataOptions {
   /** 0 deixa a análise paralela decidir. */
   factors: number
-  rotation: 'oblimin' | 'varimax'
+  rotation: 'oblimin' | 'varimax' | 'none'
+  /** Fatores por resíduos mínimos, ou componentes principais. */
+  extraction?: 'minres' | 'pca'
   samples: number
   seed: number
 }
@@ -138,6 +140,8 @@ export interface Factor {
   suggested: number
   factors: number
   rotation: FactorOptions['rotation']
+  /** Ausente nos fatores. */
+  extraction?: 'pca'
   loadings: number[][]
   communality: number[]
   /** Parte da variação total explicada por cada fator. */
@@ -183,11 +187,13 @@ export const factor = {
     let suggested = 0
     while (suggested < p && eigen[suggested] > random[suggested]) suggested++
     const most = Math.max(1, Math.floor((2 * p + 1 - Math.sqrt(8 * p + 1)) / 2))
-    const k = Math.min(most, o.factors || Math.max(1, suggested))
-    const raw = minres(R, p, k)
+    const pca = o.extraction === 'pca'
+    const k = Math.min(pca ? p : most, o.factors || Math.max(1, suggested))
+    const own = pca ? eigenSorted(R, p) : null
+    const raw = own ? Array.from({ length: p }, (_, i) => Array.from({ length: k }, (_v, f) => own.vectors[f][i] * Math.sqrt(own.values[f]))) : minres(R, p, k)
     if (!raw) throw new ModelError('singular', '')
     let [L, Phi]: [number[][], number[][] | undefined] = [raw, undefined]
-    if (k > 1) { if (o.rotation === 'varimax') L = varimax(raw); else ({ L, Phi } = oblimin(raw)) }
+    if (k > 1 && o.rotation !== 'none') { if (o.rotation === 'varimax') L = varimax(raw); else ({ L, Phi } = oblimin(raw)) }
     const M = Phi ? times(L, Phi) : L
     // Ordena pelo que cada fator explica e deixa cada um com a maioria das cargas positivas.
     const load = L[0].map((_, j) => L.reduce((s, x, i) => s + x[j] * M[i][j], 0))
@@ -201,7 +207,7 @@ export const factor = {
     const df = (p * (p - 1)) / 2
     return {
       items: o.variables.map((v) => v.name), n, excluded, kmo: tr / (tr + tq), msa: r2.map((v, i) => v / (v + q2[i])), bartlett: { stat, df, p: chiSquareUpper(stat, df) },
-      eigen, random, suggested, factors: k, rotation: o.rotation, loadings, communality: fitted.map((x, i) => x[i]), explained: order.map((j) => load[j] / p), ...(phi ? { phi } : {}), rmsr: Math.sqrt(rest / df),
+      eigen, random, suggested, factors: k, rotation: o.rotation, ...(pca ? { extraction: 'pca' as const } : {}), loadings, communality: fitted.map((x, i) => x[i]), explained: order.map((j) => load[j] / p), ...(phi ? { phi } : {}), rmsr: Math.sqrt(rest / df),
     }
   },
 } satisfies DataCompute<FactorOptions, Factor>

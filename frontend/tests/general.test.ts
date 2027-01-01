@@ -34,8 +34,10 @@ const dataset: Dataset = {
     text('trio', Array.from({ length: 180 }, (_, i) => ['Norte', 'Sul', 'Leste'][i % 3])),
     number('turma', Array.from({ length: 180 }, (_, i) => (i * 7) % 15)),
     text('turma B', Array.from({ length: 180 }, (_, i) => `Turma ${String.fromCharCode(65 + ((i * 7) % 12))}`)),
+    text('lugar', Array.from({ length: 180 }, (_, i) => `Lugar ${Math.floor(i / 6) + 1}`)), number('ano', Array.from({ length: 180 }, (_, i) => 2001 + (i % 6))),
     ...[1, 2, 3, 4].flatMap((k) => [number(`onda ${[1, 2, 4, 7][k - 1]}`, long.painel_dados[`x${k}`].slice(0, 180)), number(`par ${[1, 2, 4, 7][k - 1]}`, long.painel_dados[`y${k}`].slice(0, 180))]),
     number('falta "1"', d.image_1?.map((v, i) => (i % 9 === 4 ? null : v)) ?? d.comp_3.map((v, i) => (i % 9 === 4 ? null : v))),
+    number('renda', d.comp_1.map((v, i) => (Number(d.like_1[i]) + (i % 5) < 7 ? null : Number(v) + (i % 7) / 3))),
     number('ar', two.air.x), number('r', two.metar.r), number('pessoas', two.metar.n), text('estudo', two.metar.r.map((_: number, i: number) => `Estudo ${i + 1}`)),
     number('efeito', two.meta.y), number('erro', two.meta.v.map(Math.sqrt)),
     number('tempo', two.surv.data.time), number('status', two.surv.data.status), text('fim "x"', two.surv.data.status.map((v: number, i: number) => (v !== Math.max(...two.surv.data.status) ? 'ainda' : i % 3 ? 'saiu' : 'mudou'))), number('genero', two.surv.data.sex), number('idade', two.surv.data.age),
@@ -84,6 +86,11 @@ const cases: [DataAnalysisId, Record<string, string[]>, object?][] = [
   ['survival', { time: ['tempo'], event: ['status'], group: ['cidade "A"'], covariates: [] }],
   ['series', { value: ['ar'] }, { period: 12 }], ['series', { value: ['efeito'] }],
   ['meta', { effect: ['efeito'], precision: ['erro'], study: [] }], ['meta', { effect: ['r'], precision: ['pessoas'], study: ['estudo'] }, { kind: 'r' }],
+  ['special', { outcome: ['cusa'], predictors: ['comp_1', 'like_1'], group: ['lugar'], time: ['ano'] }, { method: 'panel' }], ['special', { outcome: ['cusa'], predictors: ['comp_1', 'cidade "A"'], group: ['turma'], time: [] }, { method: 'panel', errors: 'usual' }],
+  ['special', { outcome: ['cusa'], endogenous: ['comp_1'], instruments: ['comp_2', 'qual_1'], controls: ['sexo'] }, { method: 'instrument' }], ['special', { outcome: ['cusa'], endogenous: ['comp_1'], instruments: ['idade'], controls: [] }, { method: 'instrument' }],
+  ['special', { outcome: ['nota A'], predictors: ['comp_2', 'sexo'] }, { method: 'binary' }], ['special', { outcome: ['like_1'], predictors: ['comp_1', 'sexo'] }, { method: 'limit', side: 'both' }], ['special', { outcome: ['cusa'], predictors: ['comp_1'] }, { method: 'limit', side: 'high' }],
+  ['special', { outcome: ['cusa'], predictors: ['comp_1', 'idade'] }, { method: 'quantile', tau: '0.75' }], ['special', { outcome: ['ar'], predictors: ['comp_1'] }, { method: 'quantile' }],
+  ['special', { outcome: ['renda'], predictors: ['comp_1'], select: ['like_1'] }, { method: 'selection' }], ['special', { outcome: ['cusa'], predictors: ['comp_1', 'sexo'], group: ['turma'] }, { method: 'cluster' }], ['special', { outcome: ['nota A'], predictors: ['comp_2'], group: ['cidade "A"'] }, { method: 'cluster' }],
   ['regression', { outcome: ['cusa'], predictors: ['comp_1', 'like_1'], controls: ['sexo'] }], ['regression', { outcome: ['cusa'], predictors: ['comp_1', 'like_1'], controls: [] }],
 ]
 interface Runner { total(o: unknown): number; chunk(s: null, d: unknown, o: unknown, a: number, b: number): Float64Array; finish(s: null, d: unknown, o: unknown, r: Float64Array): unknown }

@@ -3,7 +3,8 @@ import { idOf, type Key, type ModelTask, type Recipe } from '../data/recipes.ts'
 import { describe } from '../dialogs/topics.ts'
 import type { T } from '../i18n.ts'
 import type { Model } from '../model/types.ts'
-import { dataDefinition } from '../stats/index.ts'
+import { dataDefinition, rolesFor } from '../stats/index.ts'
+import type { DataOptions } from '../stats/types.ts'
 import type { DataAnalysisId } from '../stats/compute.ts'
 import type { DialogId, View } from '../state/ui.ts'
 import type { Look } from '../ui/look.ts'
@@ -126,8 +127,10 @@ const lacks = (id: string, t: T): string => ({
 }[id] ?? t('Esta análise não serve ao modelo que está aberto.', 'This analysis does not suit the open model.'))
 
 /** Lugares da janela que viram passo. No exemplo, todos os que ele preenche, até os de Mais opções; com os dados da pessoa, os que estão à vista. */
-export const guidedRoles = (g: Guide, t: T) =>
-  dataDefinition(idOf(g.key) as DataAnalysisId, t).roles.filter((r) => (g.recipe ? !!g.recipe.roles?.[r.key]?.length : !r.more))
+export const guidedRoles = (g: Guide, t: T, o?: DataOptions) => {
+  const d = dataDefinition(idOf(g.key) as DataAnalysisId, t)
+  return rolesFor(d, o ?? { ...d.defaults, ...g.recipe?.options, roles: {} }).filter((r) => (g.recipe ? !!g.recipe.roles?.[r.key]?.length : !r.more))
+}
 
 /** Todos os passos, do começo ao relatório. O passo da vez é o primeiro que não está feito; assim, fechar uma janela sem querer só volta um pouco. */
 export function guideSteps(g: Guide, s: Scene, t: T, form?: GuideForm): GuideStep[] {

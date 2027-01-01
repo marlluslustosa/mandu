@@ -18,3 +18,9 @@ save("diabetes", data.frame(diabetes = yes(p$type == "Yes"), npreg = p$npreg, gl
 # Gamopatia: quem morre antes não pode mais ter o câncer. Tempo em meses até o que veio primeiro.
 m <- survival::mgus2
 save("plasma", data.frame(months = pmin(m$ptime, m$futime), outcome = factor(ifelse(m$pstat == 1, "cancer", ifelse(m$death == 1, "died", "alive"))), sex = factor(ifelse(m$sex == "F", "female", "male")), age = m$age, hgb = m$hgb, creat = m$creat, mspike = m$mspike))
+# Regressão para casos especiais. Trânsito: os 48 estados em 7 anos. Salários: quem não trabalha fica sem salário.
+data("Fatalities", package = "AER"); f <- Fatalities
+save("traffic", data.frame(state = as.character(f$state), year = as.integer(as.character(f$year)), deaths = round(1e4 * f$fatal / f$pop, 3), beertax = round(f$beertax, 3), unemp = f$unemp, income = round(f$income / 1000, 3), jail = yes(f$jail == "yes")))
+data("PSID1976", package = "AER"); w <- PSID1976
+paid <- w$participation == "yes"
+save("women", data.frame(works = yes(paid), hours = w$hours, wage = ifelse(paid, round(w$wage, 2), NA), lwage = ifelse(paid, round(log(w$wage), 3), NA), education = w$education, experience = w$experience, age = w$age, youngkids = w$youngkids, oldkids = w$oldkids, other = round((w$fincome - w$hours * w$wage) / 1000, 2), meducation = w$meducation, feducation = w$feducation, city = yes(w$city == "yes")))

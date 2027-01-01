@@ -32,12 +32,18 @@ export interface Role {
   max: number
   /** Fica recolhido em Mais opções. */
   more?: boolean
+  /** Só aparece com estas escolhas. */
+  when?(o: DataOptions): boolean
 }
+/** Os lugares que valem com as escolhas feitas. */
+export const rolesFor = (d: { roles: Role[] }, o: DataOptions): Role[] => d.roles.filter((r) => r.when?.(o) ?? true)
 /** Colunas que cabem em um papel: categorias precisam de poucos valores. */
 export const fits = (role: Role, c: Column, levels: number) => levels > 1 && (role.kind === 'cluster' ? levels >= 5 && levels <= c.values.length / 2 : role.kind === 'any' || (role.kind === 'number' ? c.kind === 'number' : levels <= 12))
 export interface Choice {
   key: string
   label: string
+  /** Vem antes das colunas, porque decide quais são pedidas. */
+  first?: boolean
   hint?: string
   options: { value: string; label: string }[]
   /** Fica à vista, fora de Mais opções, quando as colunas escolhidas pedem a decisão. */
@@ -186,13 +192,18 @@ export function describeData(t: T): { [K in DataAnalysisId]: Definition<DataOpti
         { key: 'predictors', label: t('O que pode explicá-lo', 'What may explain it'), hint: '', kind: 'any', min: 1, max: 40 },
         { key: 'controls', label: t('Controles', 'Controls'), hint: t('Entram antes, para mostrar o que as outras variáveis acrescentam a eles. Exemplo: idade e renda.', 'They enter first, to show what the other variables add to them. Example: age and income.'), kind: 'any', min: 0, max: 40, more: true },
       ],
-      defaults: { roles: {}, type: 'auto', blanks: 'drop', samples: 0, seed: 123 },
+      defaults: { roles: {}, type: 'auto', blanks: 'drop', errors: 'auto', samples: 0, seed: 123 },
       categories: ['predictors', 'controls'],
       choices: [{
         key: 'blanks', label: t('Quem deixou resposta em branco', 'Those who left a blank answer'),
         when: (o, d) => !weightFor(d, 'regression') && blankRows(o, d) > 0,
         hint: t('Preencher usa todos os casos e leva em conta a dúvida do preenchimento. Saem também os números só com quem respondeu tudo, para comparar.', 'Filling uses all the cases and takes the uncertainty of the filling into account. The numbers with only those who answered everything also come out, to compare.'),
         options: [{ value: 'drop', label: t('Fica de fora desta análise', 'Stays out of this analysis') }, { value: 'multiple', label: t('Preencher várias vezes (imputação múltipla)', 'Fill several times (multiple imputation)') }],
+      }, {
+        key: 'errors', label: t('Erros-padrão', 'Standard errors'),
+        hidden: (o, d) => o.type !== 'auto' || !!weightFor(d, 'regression') || d.columns.some((c) => c.name === o.roles.outcome?.[0] && (c.kind === 'text' || levelsOf(d, c).length === 2)),
+        hint: t('Dizem o tamanho da dúvida sobre cada efeito. Os robustos valem também quando a variação é desigual.', 'They tell the size of the doubt about each effect. The robust ones also hold when the spread is unequal.'),
+        options: [{ value: 'auto', label: t('O Mandu confere a variação e escolhe (recomendado)', 'Mandu checks the spread and chooses (recommended)') }, { value: 'usual', label: t('Fórmulas de sempre', 'Usual formulas') }, { value: 'hc1', label: t('Robustos, HC1', 'Robust, HC1') }],
       }, {
         key: 'type', label: t('Como ler o resultado', 'How to read the outcome'),
         options: [

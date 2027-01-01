@@ -28,6 +28,8 @@ import { enoughGroups } from './multilevel.ts'
 import { networkScript, networkSection, networksScript, networksSection } from './network.report.ts'
 import { metaScript, metaSection } from './meta.report.ts'
 import { agreementScript, agreementSection, crosstabScript, crosstabSection, relateScript, relateSection } from './relate.report.ts'
+import { methods, type Method } from './special.ts'
+import { methodName, methodShort, specialScript, specialSection } from './special.report.ts'
 import { seriesScript, seriesSection } from './series.report.ts'
 import type { DataOptions } from './types.ts'
 
@@ -123,8 +125,9 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
       question: t('Quais perguntas medem a mesma coisa?', 'Which questions measure the same thing?'),
       lead: t('Descobre os grupos de perguntas que são respondidas de forma parecida, sem você dizer antes quais são.', 'Finds the groups of questions that are answered in a similar way, without you saying beforehand what they are.'),
       roles: [{ key: 'items', label: t('Perguntas', 'Questions'), hint: t('Perguntas de escala. Deixe de fora idade, renda e códigos.', 'Scale questions. Leave out age, income and codes.'), kind: 'number', min: 3, max: 60 }],
-      defaults: { roles: {}, factors: 0, rotation: 'oblimin', samples: 200, seed: 123 }, start: (items) => ({ items }),
-      choices: [{ key: 'rotation', label: t('Os fatores podem se relacionar entre si?', 'Can the factors be related to each other?'), options: [{ value: 'oblimin', label: t('Sim (recomendado)', 'Yes (recommended)') }, { value: 'varimax', label: t('Não: varimax', 'No: varimax') }] }],
+      defaults: { roles: {}, factors: 0, extraction: 'minres', rotation: 'oblimin', samples: 200, seed: 123 }, start: (items) => ({ items }),
+      choices: [{ key: 'rotation', label: t('Os fatores podem se relacionar entre si?', 'Can the factors be related to each other?'), options: [{ value: 'oblimin', label: t('Sim (recomendado)', 'Yes (recommended)') }, { value: 'varimax', label: t('Não: varimax', 'No: varimax') }, { value: 'none', label: t('Não girar', 'Do not rotate') }] },
+        { key: 'extraction', label: t('Como juntar as perguntas', 'How to gather the questions'), hint: t('Fatores procuram os conceitos por trás das respostas. Componentes só resumem muitas colunas em poucos números.', 'Factors look for the concepts behind the answers. Components only sum up many columns in a few numbers.'), options: [{ value: 'minres', label: t('Fatores (recomendado)', 'Factors (recommended)') }, { value: 'pca', label: t('Componentes principais', 'Principal components') }] }],
       fields: [{ key: 'factors', label: t('Número de fatores', 'Number of factors'), min: 0, max: 20, hint: t('0 deixa os dados decidirem, por análise paralela.', '0 lets the data decide, by parallel analysis.') }, { key: 'samples', label: t('Embaralhamentos da análise paralela', 'Shuffles of the parallel analysis'), min: 50, max: 2000, step: 50, hint: t('200 bastam na maioria dos casos.', '200 are enough in most cases.') }, seed],
       title: (o) => t(`Análise fatorial: ${count(o.roles.items, columns, columns)}`, `Factor analysis: ${count(o.roles.items, columns, columns)}`),
       sections: (r) => [factorSection(r, t)], script: (r, _o, all) => factorScript(r, t, all),
@@ -611,6 +614,74 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
       },
       title: (o) => t(`Pessoas em grupos: ${o.roles.outcome?.[0] ?? ''}`, `People in groups: ${o.roles.outcome?.[0] ?? ''}`),
       sections: (r) => [multilevelSection(r, t)], script: (r, _o, all) => multilevelScript(r, t, all),
+    },
+    special: {
+      theme: 'relations', name: t('Regressão para casos especiais', 'Regression for special cases'),
+      question: t('E se a regressão comum não servir aos meus dados?', 'What if the ordinary regression does not suit my data?'),
+      lead: t('Para quando os dados têm algo de particular. Primeiro diga o que é; depois, a janela pede só as colunas necessárias.', 'For when the data have something particular. First say what it is; then the window asks only for the columns needed.'),
+      roles: [
+        { key: 'outcome', label: t('Resultado que você quer explicar', 'Outcome you want to explain'), hint: '', kind: 'any', min: 1, max: 1 },
+        { key: 'endogenous', label: t('A causa que você quer estudar', 'The cause you want to study'), hint: t('É a variável que pode estar misturada com o efeito. Exemplo: anos de estudo, quando o resultado é o salário.', 'It is the variable that may be mixed with the effect. Example: years of education, when the outcome is the wage.'), kind: 'number', min: 1, max: 5, when: (o) => o.method === 'instrument' },
+        { key: 'instruments', label: t('O que muda a causa, mas não mexe direto no resultado', 'What changes the cause, but does not touch the outcome directly'), hint: t('São os instrumentos. Exemplo: a escolaridade dos pais. É preciso pelo menos um para cada causa.', 'These are the instruments. Example: the parents’ education. At least one is needed for each cause.'), kind: 'any', min: 1, max: 10, when: (o) => o.method === 'instrument' },
+        { key: 'controls', label: t('Outras explicações', 'Other explanations'), hint: t('Se houver, como idade ou experiência.', 'If any, such as age or experience.'), kind: 'any', min: 0, max: 30, when: (o) => o.method === 'instrument' },
+        { key: 'predictors', label: t('O que pode explicá-lo', 'What may explain it'), hint: '', kind: 'any', min: 1, max: 30, when: (o) => o.method !== 'instrument' },
+        { key: 'group', label: t('Quem se repete, ou o grupo de cada caso', 'Who repeats, or the group of each case'), hint: t('O nome ou o número da pessoa, empresa, cidade ou turma.', 'The name or number of the person, company, city or class.'), kind: 'cluster', min: 1, max: 1, when: (o) => o.method === 'panel' || o.method === 'cluster' },
+        { key: 'time', label: t('Momento de cada medida', 'Moment of each measure'), hint: t('Exemplo: o ano. Desconta o que mudou para todos ao mesmo tempo. Pode ficar vazio.', 'Example: the year. It discounts what changed for everyone at the same time. It can stay empty.'), kind: 'any', min: 0, max: 1, when: (o) => o.method === 'panel' },
+        { key: 'select', label: t('O que leva alguém a ter resultado', 'What leads someone to have an outcome'), hint: t('Coisas que influem em ter ou não resultado, mas não no valor dele. Exemplo: filhos pequenos influem em trabalhar ou não. As explicações de cima já entram também aqui.', 'Things that influence having an outcome or not, but not its value. Example: small children influence working or not. The explanations above already enter here too.'), kind: 'any', min: 1, max: 20, when: (o) => o.method === 'selection' },
+      ],
+      defaults: { roles: {}, method: 'panel', effects: 'auto', errors: 'cluster', link: 'probit', side: 'low', tau: '0.5' }, categories: ['predictors', 'controls', 'instruments', 'select'], fields: [],
+      choices: [
+        { key: 'method', first: true, label: t('O que os seus dados têm de especial?', 'What is special about your data?'), options: methods.map((value) => ({ value, label: methodName(value, t) })) },
+        { key: 'side', label: t('Onde as respostas param', 'Where the answers stop'), when: (o) => o.method === 'limit', options: [{ value: 'low', label: t('No valor mais baixo', 'At the lowest value') }, { value: 'high', label: t('No valor mais alto', 'At the highest value') }, { value: 'both', label: t('Nos dois', 'At both') }] },
+        { key: 'tau', label: t('Que ponto da fila explicar', 'Which point of the line to explain'), hint: t('A tabela traz também os outros pontos, para comparar.', 'The table also brings the other points, to compare.'), when: (o) => o.method === 'quantile', options: [{ value: '0.1', label: t('10% mais baixos', 'Lowest 10%') }, { value: '0.25', label: t('25% mais baixos', 'Lowest 25%') }, { value: '0.5', label: t('Mediana, o meio da fila', 'Median, the middle of the line') }, { value: '0.75', label: t('75%, perto do alto', '75%, near the top') }, { value: '0.9', label: t('90%, os mais altos', '90%, the highest') }] },
+        { key: 'effects', label: t('Que comparação usar', 'Which comparison to use'), hidden: (o) => o.method !== 'panel', options: [{ value: 'auto', label: t('O teste de Hausman decide (recomendado)', 'The Hausman test decides (recommended)') }, { value: 'fixed', label: t('Cada um com ele mesmo: efeitos fixos', 'Each one with itself: fixed effects') }, { value: 'random', label: t('Também uns com os outros: efeitos aleatórios', 'Also with each other: random effects') }] },
+        { key: 'errors', label: t('Certeza sobre os efeitos', 'Certainty about the effects'), hidden: (o) => o.method !== 'panel', hint: t('Medidas da mesma pessoa se parecem. Os erros por unidade levam isso em conta e pedem umas 20 unidades ou mais.', 'Measures of the same person are alike. Errors by unit take this into account and need some 20 units or more.'), options: [{ value: 'cluster', label: t('Erros por unidade (recomendado)', 'Errors by unit (recommended)') }, { value: 'usual', label: t('Fórmulas de sempre', 'Usual formulas') }] },
+      ],
+      plan(o, d) {
+        const method = o.method as Method
+        const name = o.roles.outcome?.[0]
+        if (!name) return null
+        const many = levels(d, name)
+        const no = (pt: string, en: string) => ({ text: t(pt, en), blocked: true })
+        const other = (['endogenous', 'instruments', 'controls', 'predictors', 'group', 'time', 'select'] as const).flatMap((k) => (o.roles[k] ?? []))
+        if (method === 'binary') {
+          if (many.length !== 2) return no(`${name} tem ${many.length} respostas diferentes, e aqui são precisas duas, como sim e não.`, `${name} has ${many.length} different answers, and two are needed here, such as yes and no.`)
+          return { text: t(`Será medida a probabilidade de ${name} ser “${naming(d, name)(shownLevels(d, d.columns.find((c) => c.name === name)!)[1])}”.`, `The probability of ${name} being “${naming(d, name)(shownLevels(d, d.columns.find((c) => c.name === name)!)[1])}” will be measured.`) }
+        }
+        if (isText(d, name) && !(method === 'cluster' && many.length === 2)) return no(`${name} está em palavras, e aqui o resultado precisa ser um número.`, `${name} is in words, and here the outcome must be a number.`)
+        const n = whole(d, [...other, ...(method === 'selection' ? [] : [name])])
+        if (method === 'selection') {
+          const seen = whole(d, [...other, name])
+          return seen === n ? no(`Todos os casos têm ${name}. Este método é para quando ele só existe para uma parte, com a célula vazia nos outros.`, `All cases have ${name}. This method is for when it only exists for some, with the cell empty for the others.`)
+            : { text: t(`${name} existe para ${seen} de ${n} casos.`, `${name} exists for ${seen} of ${n} cases.`) }
+        }
+        if (method === 'instrument') {
+          const [a, b] = [(o.roles.endogenous ?? []).length, (o.roles.instruments ?? []).length]
+          return a && b && b < a ? no(`São ${a} causas e só ${b} ${b === 1 ? 'instrumento' : 'instrumentos'}. É preciso pelo menos um para cada causa.`, `There are ${a} causes and only ${b} ${b === 1 ? 'instrument' : 'instruments'}. At least one is needed for each cause.`) : null
+        }
+        if (method === 'limit') {
+          const v = (valuesOf(d, d.columns.find((c) => c.name === name)!) as (number | null)[]).filter((x): x is number => x !== null)
+          const ends = [v.reduce((a, x) => Math.min(a, x), Infinity), v.reduce((a, x) => Math.max(a, x), -Infinity)].filter((_, i) => o.side === 'both' || (o.side === 'low') === !i)
+          return { text: ends.map((e) => { const k = v.filter((x) => x === e).length; return t(`${k} de ${v.length} casos param em ${e}.`, `${k} of ${v.length} cases stop at ${e}.`) }).join(' ') }
+        }
+        const g = o.roles.group?.[0]
+        if (g && (method === 'panel' || method === 'cluster')) {
+          const k = levels(d, g).length
+          const when = o.roles.time?.[0]
+          if (method === 'panel' && when) {
+            const moments = levels(d, when).length
+            if (moments > 100) return no(`${when} tem ${moments} momentos diferentes, e aqui cabem 100. Junte-os, por exemplo, em anos.`, `${when} has ${moments} different moments, and 100 fit here. Merge them, for example, into years.`)
+            const [a, b] = [g, when].map((x) => valuesOf(d, d.columns.find((c) => c.name === x)!))
+            const seen = new Set<string>()
+            const twice = a.findIndex((v, r) => { if (v === null || b[r] === null) return false; const key = `${v}|${b[r]}`; if (seen.has(key)) return true; seen.add(key); return false })
+            if (twice >= 0) return no(`Em ${g}, “${naming(d, g)(String(a[twice]))}” aparece mais de uma vez em ${when} ${b[twice]}. No painel, cada um tem uma linha por momento.`, `In ${g}, “${naming(d, g)(String(a[twice]))}” appears more than once in ${when} ${b[twice]}. In a panel, each one has one row per moment.`)
+          }
+          return { text: method === 'panel' ? t(`${k} unidades de ${g}, cerca de ${Math.round(n / k)} linhas de cada uma.`, `${k} units of ${g}, about ${Math.round(n / k)} rows each.`) : t(`${n} casos em ${k} grupos de ${g}.`, `${n} cases in ${k} groups of ${g}.`) + (k < 20 ? t(' São poucos grupos: leia o resultado com cautela.', ' These are few groups: read the result with caution.') : '') }
+        }
+        return null
+      },
+      title: (o) => t(`${methodShort(o.method as Method, t)}: ${o.roles.outcome?.[0] ?? ''}`, `${methodShort(o.method as Method, t)}: ${o.roles.outcome?.[0] ?? ''}`).replace(/^./, (x) => x.toUpperCase()),
+      sections: (r) => [specialSection(r, t)], script: (r, o, all) => specialScript(r, o as never, t, all),
     },
     canonical: {
       theme: 'relations', name: t('Correlação canônica', 'Canonical correlation'),

@@ -8,7 +8,7 @@ import type { WeightOption } from './weights.ts'
 /** Têm as fórmulas com peso, inteiro ou não. */
 const WEIGHTED: ReadonlySet<string> = new Set(['describe', 'chart', 'reference', 'compare', 'crosstab', 'relate', 'regression'] satisfies DataAnalysisId[])
 /** Olham linha por linha, ou já têm um peso próprio: repetir as linhas inventaria pessoas iguais. */
-const BY_ROW: ReadonlySet<string> = new Set(['inspect', 'careless', 'types', 'clusters', 'text', 'meta', 'neural', 'series', 'causal', 'network', 'networks', 'multilevel', 'growth', 'dyads'])
+const BY_ROW: ReadonlySet<string> = new Set(['inspect', 'careless', 'types', 'clusters', 'text', 'meta', 'neural', 'series', 'causal', 'network', 'networks', 'multilevel', 'growth', 'dyads', 'special'])
 /** Ligam o resultado a cada linha da base, ou não são sobre pessoas. */
 const WHOLE: ReadonlySet<string> = new Set(['inspect', 'careless', 'types', 'clusters', 'meta'])
 const MOST_ROWS = 300000

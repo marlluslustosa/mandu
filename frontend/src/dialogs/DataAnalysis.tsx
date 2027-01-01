@@ -12,7 +12,7 @@ import { levelsOf } from '../stats/columns.ts'
 import { sentence } from '../stats/sentence.ts'
 import { groupsOf, scopeText, splitColumns, weightFor } from '../stats/scope.ts'
 import type { DataAnalysisId } from '../stats/compute.ts'
-import { dataDefinition, fits, type Choice, type NumberField, type Role } from '../stats/index.ts'
+import { dataDefinition, fits, rolesFor, type Choice, type NumberField, type Role } from '../stats/index.ts'
 import type { DataOptions } from '../stats/types.ts'
 import { Modal } from '../ui/Modal.tsx'
 import { NumberInput } from '../ui/NumberInput.tsx'
@@ -96,12 +96,13 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
   const categorical = o.categorical ?? binary
   const blocks = d.blocks ? Object.fromEntries(constructs.flatMap((c) => c.items.map((i) => [i, c.name]))) : undefined
   const plan = d.plan?.({ ...o, categorical, ...(blocks ? { blocks } : {}) } as DataOptions, dataset) ?? null
-  const ready = d.roles.every((r) => o.roles[r.key].length >= r.min) && !plan?.blocked
+  const roles = rolesFor(d, o)
+  const ready = roles.every((r) => o.roles[r.key].length >= r.min) && !plan?.blocked
   const used = (d.categories ?? []).flatMap((k) => o.roles[k])
   const codes = d.categories ? columns.filter(({ c, levels }) => c.kind === 'number' && levels > (id === 'types' ? 1 : 2) && levels <= 12 && used.includes(c.name)).map(({ c }) => c.name) : []
   const field = (role: Role) => {
     // O resultado já escolhido não aparece entre as explicações.
-    const single = d.roles.filter((r) => r.max === 1 && r.key !== role.key).flatMap((r) => o.roles[r.key])
+    const single = roles.filter((r) => r.max === 1 && r.key !== role.key).flatMap((r) => o.roles[r.key])
     const all = columns.filter(({ c, levels }) => fits(role, c, levels)).map(({ c }) => c.name)
     const list = all.filter((n) => !single.includes(n))
     if (role.max > 1) return <Checks key={role.key} role={role} columns={list} chosen={o.roles[role.key]} onChange={(v) => pick(role.key, v)} />
@@ -133,8 +134,8 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
     </label>
   ) : null
   const form: GuideForm | undefined = guide ? {
-    ready, ...(plan?.blocked ? { problem: plan.text } : {}), also: d.choices?.filter((c) => c.when?.(o, dataset)).map((c) => c.label),
-    fields: guidedRoles(guide, t).map((role) => {
+    ready, ...(plan?.blocked ? { problem: plan.text } : {}), also: d.choices?.filter((c) => c.when?.(o, dataset) && !c.first).map((c) => c.label),
+    fields: guidedRoles(guide, t, o).map((role) => {
       const [names, want] = [o.roles[role.key], answer?.[role.key]]
       const free = columns.filter(({ c, levels }) => fits(role, c, levels)).map(({ c }) => c.name)
       const short = !want && free.length < role.min
@@ -171,7 +172,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
     set({ dialog: null })
     const numbers = Object.fromEntries(d.fields.map((f) => [f.key, Math.min(f.max, Math.max(f.min, f.decimal ? Number(o[f.key]) || 0 : Math.round(Number(o[f.key]) || f.min)))]))
     const { split: _split, only: _only, weight: _weight, ...own } = o
-    const clean = { ...own, ...numbers, ...(kept ? { only: kept } : {}), ...(weight ? { weight } : {}), ...(categorical ? { categorical: categorical.filter((c) => codes.includes(c)) } : {}) }
+    const clean = { ...own, roles: Object.fromEntries(d.roles.map((r) => [r.key, roles.includes(r) ? o.roles[r.key] : []])), ...numbers, ...(kept ? { only: kept } : {}), ...(weight ? { weight } : {}), ...(categorical ? { categorical: categorical.filter((c) => codes.includes(c)) } : {}) }
     // A análise refeita passa a ser a referência: não sobra rascunho dela.
     if (run && draft) keepDraft(draft, undefined)
     const whole = { ...clean, ...(blocks ? { blocks } : {}) }
@@ -189,15 +190,16 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
       }
     >
       <div className="fields">
-        {d.roles.filter((r) => !r.more).map(field)}
+        {d.choices?.filter((c) => c.first).map(choice)}
+        {roles.filter((r) => !r.more).map(field)}
         {d.choices?.filter((c) => c.when?.(o, dataset)).map(choice)}
         {d.fields.filter((f) => f.always).map(number)}
         {split && split === dataset.split ? splitter : null}
         {id === 'chart' && ready ? <><ChartPreview dataset={dataset} options={{ ...o, ...(kept ? { only: kept } : {}), ...(weight ? { weight } : {}) }} /><Colors options={o} onChange={setO} /></> : null}
-        {d.roles.every((r) => o.roles[r.key].length >= r.min) && sentence(id, o, t) ? <p className="in-words" aria-live="polite"><b>{t('Você quer saber', 'You want to know')}</b> {sentence(id, o, t)}</p> : null}
+        {roles.every((r) => o.roles[r.key].length >= r.min) && sentence(id, o, t) ? <p className="in-words" aria-live="polite"><b>{t('Você quer saber', 'You want to know')}</b> {sentence(id, o, t)}</p> : null}
         {plan ? <p className="notice" aria-live="polite">{plan.text}</p> : null}
         {kept || weight ? <p className="notice">{scopeText({ roles: {}, only: kept, weight }, t).join(' ')}</p> : null}
-        {advise(id, d.roles, o, dataset, t).map((a) => (
+        {advise(id, roles, o, dataset, t).map((a) => (
           <p key={a.id} className="advice-type" aria-live="polite"><Lightbulb />
             <span>{a.text}{' '}
               {a.act === 'tidy' ? <button className="link" onClick={() => set({ dialog: { id: 'tidy' } })}>{t('Arrumar os dados', 'Tidy the data')}</button>
@@ -205,9 +207,9 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
             </span>
           </p>
         ))}
-        {d.fields.some((f) => !f.always) || d.choices?.some((c) => !c.when && !c.hidden?.(o, dataset)) || codes.length || splits.length || d.roles.some((r) => r.more) ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>
-          {d.choices?.filter((c) => !c.when && !c.hidden?.(o, dataset)).map(choice)}
-          {d.roles.filter((r) => r.more).map(field)}
+        {d.fields.some((f) => !f.always) || d.choices?.some((c) => !c.first && !c.when && !c.hidden?.(o, dataset)) || codes.length || splits.length || roles.some((r) => r.more) ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>
+          {d.choices?.filter((c) => !c.first && !c.when && !c.hidden?.(o, dataset)).map(choice)}
+          {roles.filter((r) => r.more).map(field)}
           {codes.length ? (
             <Checks
               role={{ key: 'categorical', label: t('Números que são códigos de categorias', 'Numbers that are category codes'), hint: t('Marque se 1, 2, 3… são só rótulos, como região ou curso.', 'Check if 1, 2, 3… are only labels, such as region or course.'), kind: 'any', min: 0, max: 99 }}

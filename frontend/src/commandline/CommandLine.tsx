@@ -148,7 +148,7 @@ export function FromStata() {
       <ul className="tips">
         <li>{t('mixed: o Mandu usa REML. No Stata, peça a opção reml para comparar.', 'mixed: Mandu uses REML. In Stata, ask for the reml option to compare.')}</li>
         <li>{t('factor: o Mandu usa resíduos mínimos e já gira os fatores.', 'factor: Mandu uses minimum residuals and already rotates the factors.')}</li>
-        <li>{t('regress: se a variação é desigual, o Mandu lê pelos erros-padrão robustos HC3.', 'regress: if the variation is uneven, Mandu reads by the HC3 robust standard errors.')}</li>
+        <li>{t('regress: pela linha, vale o que você pede, como no Stata. Pelos menus, o Mandu confere a variação e usa os erros-padrão robustos HC3 quando ela é desigual.', 'regress: from the line, what you ask for applies, as in Stata. From the menus, Mandu checks the variation and uses the HC3 robust standard errors when it is uneven.')}</li>
       </ul>
       <p className="hint">{t('Stata é marca da StataCorp LLC; esta ferramenta não tem vínculo com ela.', 'Stata is a trademark of StataCorp LLC; this tool is not affiliated with it.')}</p>
     </Modal>

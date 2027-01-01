@@ -10,7 +10,7 @@ import { translator } from '../src/i18n.ts'
 import { toEngine } from '../src/model/toEngine.ts'
 import { gather, levelsOf } from '../src/stats/columns.ts'
 import { anyCompute, type DataAnalysisId } from '../src/stats/compute.ts'
-import { dataDefinition, fits } from '../src/stats/index.ts'
+import { dataDefinition, fits, rolesFor } from '../src/stats/index.ts'
 import type { DataOptions } from '../src/stats/types.ts'
 import type { Section } from '../src/report/types.ts'
 
@@ -32,12 +32,12 @@ export async function follow(key: Key, recipe: Recipe, lang: 'pt' | 'en'): Promi
   if (key.startsWith('data:')) {
     const d = dataDefinition(id as DataAnalysisId, t)
     const o = { ...d.defaults, ...filled } as DataOptions
-    for (const role of d.roles) {
+    for (const role of rolesFor(d, o)) {
       const names = o.roles[role.key] ?? []
       if (names.length < role.min || names.length > role.max) problems.push(`${role.key}: ${names.length} colunas`)
       for (const n of names) { const c = dataset.columns.find((x) => x.name === n)!; if (!fits(role, c, levelsOf(dataset, c).length)) problems.push(`${role.key}: ${n} não cabe`) }
     }
-    const extra = Object.keys(o.roles).filter((k) => !d.roles.some((r) => r.key === k))
+    const extra = Object.keys(o.roles).filter((k) => !rolesFor(d, o).some((r) => r.key === k))
     if (extra.length) problems.push(`lugar desconhecido: ${extra.join()}`)
     const plan = d.plan?.(o, dataset)
     if (plan?.blocked) problems.push(plan.text)

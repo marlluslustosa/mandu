@@ -159,8 +159,11 @@ export const reliability: Writer<Reliability> = (k, r, s) => {
 // ----------------------------------------------------------------- análise fatorial
 export const factor: Writer<Factor> = (k, r, s) => {
   const { t, n, f, say, see, list, tab, pct, stat, explain, ref } = k
+  const pca = r.extraction === 'pca'
+  const [u, us] = pca ? [t('componente', 'component'), t('componentes', 'components')] : [t('fator', 'factor'), t('fatores', 'factors')]
+  const U = u.replace(/^./, (x) => x.toUpperCase())
   const q = r.factors
-  const F = (j: number) => t(`Fator ${j + 1}`, `Factor ${j + 1}`)
+  const F = (j: number) => t(`${U} ${j + 1}`, `${U} ${j + 1}`)
   const best = r.loadings.map((x) => x.reduce((a, v, j) => (Math.abs(v) > Math.abs(x[a]) ? j : a), 0))
   const top = (i: number) => r.loadings[i][best[i]]
   const order = r.items.map((_, i) => i).sort((a, b) => best[a] - best[b] || Math.abs(top(b)) - Math.abs(top(a)))
@@ -169,7 +172,7 @@ export const factor: Writer<Factor> = (k, r, s) => {
   const poor = order.filter((i) => r.msa[i] < 0.5)
   const total = r.explained.reduce((a, b) => a + b, 0)
   const kmo = r.kmo < 0.5 ? t('inaceitável', 'unacceptable') : r.kmo < 0.6 ? t('muito baixo', 'miserable') : r.kmo < 0.7 ? t('medíocre', 'mediocre') : r.kmo < 0.8 ? t('mediano', 'middling') : r.kmo < 0.9 ? t('bom', 'meritorious') : t('excelente', 'marvelous')
-  say(explain('factors'))
+  say(explain(pca ? 'components' : 'factors'))
   say(explain('adequacy'))
   say(cases(k, r.n, r.excluded),
     t(`O KMO foi de ${k.near(r.kmo, 0.5, 2)}, nível ${kmo}, e o teste de Bartlett ${r.bartlett.p < 0.05 ? 'rejeitou' : 'não rejeitou'} a hipótese nula (${stat.chi(r.bartlett.stat, r.bartlett.df, r.bartlett.p)}).`, `The KMO was ${k.near(r.kmo, 0.5, 2)}, a ${kmo} level, and Bartlett’s test ${r.bartlett.p < 0.05 ? 'rejected' : 'did not reject'} the null hypothesis (${stat.chi(r.bartlett.stat, r.bartlett.df, r.bartlett.p)}).`),
@@ -177,26 +180,27 @@ export const factor: Writer<Factor> = (k, r, s) => {
     poor.length ? t(`O índice por item foi inferior a 0,50 em ${list(poor.map((i) => `${r.items[i]} (${f(r.msa[i], 2)})`))}.`, `The index by item was below 0.50 in ${list(poor.map((i) => `${r.items[i]} (${f(r.msa[i], 2)})`))}.`) : '')
   say(explain('parallel'))
   say(
-    r.suggested === 0 ? t(`Nenhum autovalor superou o percentil 95 dos dados aleatórios, o que não sustenta a retenção de fatores; apresenta-se a solução de um fator apenas para exame (${see(`${s.key}!0`)}).`, `No eigenvalue exceeded the 95th percentile of the random data, which does not support the retention of factors; the one-factor solution is presented for examination only (${see(`${s.key}!0`)}).`)
-      : t(`A análise paralela indicou ${k.count(r.suggested, 'fator', 'fatores')} (${see(`${s.key}!0`)})${q === r.suggested ? `, número adotado na solução` : `; por decisão prévia, a solução foi estimada com ${n(q)}`}.`, `Parallel analysis indicated ${k.count(r.suggested, 'factor', 'factors')} (${see(`${s.key}!0`)})${q === r.suggested ? ', the number adopted in the solution' : `; by prior decision, the solution was estimated with ${n(q)}`}.`),
-    t(`A extração foi feita por resíduos mínimos${q > 1 ? `, com rotação ${r.rotation === 'oblimin' ? `oblimin, que admite correlação entre os fatores ${ref('fabrigar1999')}` : 'varimax, que mantém os fatores não correlacionados'}` : ''}.`, `Extraction was performed by minimum residuals${q > 1 ? `, with ${r.rotation === 'oblimin' ? `oblimin rotation, which allows the factors to correlate ${ref('fabrigar1999')}` : 'varimax rotation, which keeps the factors uncorrelated'}` : ''}.`),
+    r.suggested === 0 ? t(`Nenhum autovalor superou o percentil 95 dos dados aleatórios, o que não sustenta a retenção de ${us}; apresenta-se a solução de um ${u} apenas para exame (${see(`${s.key}!0`)}).`, `No eigenvalue exceeded the 95th percentile of the random data, which does not support the retention of ${us}; the one-${u} solution is presented for examination only (${see(`${s.key}!0`)}).`)
+      : t(`A análise paralela indicou ${k.count(r.suggested, u, us)} (${see(`${s.key}!0`)})${q === r.suggested ? `, número adotado na solução` : `; por decisão prévia, a solução foi estimada com ${n(q)}`}.`, `Parallel analysis indicated ${k.count(r.suggested, u, us)} (${see(`${s.key}!0`)})${q === r.suggested ? ', the number adopted in the solution' : `; by prior decision, the solution was estimated with ${n(q)}`}.`),
+    r.rotation === 'none' && q > 1 ? t(`A extração foi feita por ${pca ? 'componentes principais' : 'resíduos mínimos'}, sem rotação.`, `Extraction was performed by ${pca ? 'principal components' : 'minimum residuals'}, without rotation.`)
+      : t(`A extração foi feita por ${pca ? 'componentes principais' : 'resíduos mínimos'}${q > 1 ? `, com rotação ${r.rotation === 'oblimin' ? `oblimin, que admite correlação entre os ${us} ${ref('fabrigar1999')}` : `varimax, que mantém os ${us} não correlacionados`}` : ''}.`, `Extraction was performed by ${pca ? 'principal components' : 'minimum residuals'}${q > 1 ? `, with ${r.rotation === 'oblimin' ? `oblimin rotation, which allows the ${us} to correlate ${ref('fabrigar1999')}` : `varimax rotation, which keeps the ${us} uncorrelated`}` : ''}.`),
   )
   const by = Array.from({ length: q }, (_, j) => order.filter((i) => best[i] === j && Math.abs(top(i)) >= 0.4))
   say(
-    t(`${q === 1 ? 'O fator explica' : `Os ${n(q)} fatores explicam`} ${pct(total)} da variância dos itens (${see(`${s.key}#1`)}).`, `The ${q === 1 ? 'factor explains' : `${n(q)} factors explain`} ${pct(total)} of the variance of the items (${see(`${s.key}#1`)}).`),
+    t(`${q === 1 ? `O ${u} explica` : `Os ${n(q)} ${us} explicam`} ${pct(total)} da variância dos itens (${see(`${s.key}#1`)}).`, `The ${q === 1 ? `${u} explains` : `${n(q)} ${us} explain`} ${pct(total)} of the variance of the items (${see(`${s.key}#1`)}).`),
     t('Consideraram-se salientes as cargas de valor absoluto igual ou superior a 0,40.', 'Loadings with an absolute value of 0.40 or above were considered salient.'),
     ...by.map((v, j) => (v.length ? t(`${F(j)} (${pct(r.explained[j])} da variância) reúne ${list(v.map((i) => `${r.items[i]} (${f(top(i), 2)})`))}.`, `${F(j)} (${pct(r.explained[j])} of the variance) gathers ${list(v.map((i) => `${r.items[i]} (${f(top(i), 2)})`))}.`) : t(`${F(j)} não apresentou cargas salientes.`, `${F(j)} had no salient loadings.`))),
   )
   const thin = by.flatMap((v, j) => (q > 1 && v.length < 3 ? [j] : []))
   say(
-    weak.length ? t(`Não apresentaram carga saliente em nenhum fator: ${list(weak.map((i) => r.items[i]))}.`, `No salient loading on any factor was found for: ${list(weak.map((i) => r.items[i]))}.`) : '',
-    torn.length ? t(`Apresentaram cargas salientes em mais de um fator: ${list(torn.map((i) => r.items[i]))}.`, `Salient loadings on more than one factor were found for: ${list(torn.map((i) => r.items[i]))}.`) : '',
+    weak.length ? t(`Não apresentaram carga saliente em nenhum ${u}: ${list(weak.map((i) => r.items[i]))}.`, `No salient loading on any ${u} was found for: ${list(weak.map((i) => r.items[i]))}.`) : '',
+    torn.length ? t(`Apresentaram cargas salientes em mais de um ${u}: ${list(torn.map((i) => r.items[i]))}.`, `Salient loadings on more than one ${u} were found for: ${list(torn.map((i) => r.items[i]))}.`) : '',
     thin.length ? t(`${list(thin.map(F))} ${k.s(thin.length, 'é definido', 'são definidos')} por menos de três itens, condição associada a baixa estabilidade da solução em novas amostras.`, `${list(thin.map(F))} ${k.s(thin.length, 'is', 'are')} defined by fewer than three items, a condition associated with low stability of the solution in new samples.`) : '',
-    r.phi ? (() => { const pairs = r.phi.flatMap((x, i) => x.slice(0, i).map((v, j) => t(`${F(j)} e ${F(i)}, ${f(v, 2)}`, `${F(j)} and ${F(i)}, ${f(v, 2)}`))); return t(`As correlações entre os fatores foram: ${pairs.join('; ')}.`, `The correlations between the factors were: ${pairs.join('; ')}.`) })() : '',
-    (r.items.length - q) ** 2 <= r.items.length + q ? t('Com esse número de itens, a solução não tem graus de liberdade, e o seu ajuste não pode ser avaliado.', 'With this number of items, the solution has no degrees of freedom, and its fit cannot be assessed.')
+    r.phi ? (() => { const pairs = r.phi.flatMap((x, i) => x.slice(0, i).map((v, j) => t(`${F(j)} e ${F(i)}, ${f(v, 2)}`, `${F(j)} and ${F(i)}, ${f(v, 2)}`))); return t(`As correlações entre os ${us} foram: ${pairs.join('; ')}.`, `The correlations between the ${us} were: ${pairs.join('; ')}.`) })() : '',
+    !pca && (r.items.length - q) ** 2 <= r.items.length + q ? t('Com esse número de itens, a solução não tem graus de liberdade, e o seu ajuste não pode ser avaliado.', 'With this number of items, the solution has no degrees of freedom, and its fit cannot be assessed.')
       : t(`A raiz da média dos resíduos ao quadrado (RMSR) foi de ${f(r.rmsr)}.`, `The root mean square of the residuals (RMSR) was ${f(r.rmsr)}.`),
   )
-  tab(`${s.key}#1`, t('Cargas fatoriais', 'Factor loadings'), t('Item', 'Item'), [...Array.from({ length: q }, (_, j) => F(j)), t('Comunalidade', 'Communality'), 'KMO'],
+  tab(`${s.key}#1`, pca ? t('Cargas dos componentes', 'Component loadings') : t('Cargas fatoriais', 'Factor loadings'), t('Item', 'Item'), [...Array.from({ length: q }, (_, j) => F(j)), t('Comunalidade', 'Communality'), 'KMO'],
     [...order.map((i): Line => [r.items[i], ...r.loadings[i].map((v) => ({ v, digits: 2, strong: Math.abs(v) >= 0.4 })), { v: r.communality[i], digits: 2 }, { v: r.msa[i], digits: 2 }]), [t('Variância explicada', 'Explained variance'), ...r.explained.map((v) => pct(v)), pct(total), null]],
     t('Em negrito, as cargas de valor absoluto igual ou superior a 0,40.', 'In bold, loadings with an absolute value of 0.40 or above.'))
   k.figs(s.section, s.key, () => t('Autovalores observados e percentil 95 dos dados aleatórios', 'Observed eigenvalues and 95th percentile of the random data'))

@@ -230,6 +230,15 @@ export const recipes: Record<Key, Recipe[]> = {
     r('candidates', 'Que qualidades de Gore e de Bush explicam o voto?', 'Which qualities of Gore and Bush explain the vote?', { outcome: ['vote'], predictors: ['leadG', 'caresG', 'dishonG', 'leadB', 'caresB', 'dishonB'], controls: ['party'] }),
     r('ukvote', 'Os líderes, a economia e a Europa explicam o voto em três partidos?', 'Do leaders, the economy and Europe explain the vote for three parties?', { outcome: ['vote'], predictors: ['blair', 'hague', 'kennedy', 'economy', 'europe'], controls: ['age', 'sex'] }),
   ],
+  'data:special': [
+    r('traffic', 'O imposto sobre a cerveja reduz as mortes no trânsito?', 'Does the beer tax reduce traffic deaths?', { outcome: ['deaths'], predictors: ['beertax', 'unemp', 'income'], group: ['state'], time: ['year'] }, { options: { method: 'panel' } }),
+    r('women', 'O que leva uma mulher casada a trabalhar fora?', 'What leads a married woman to work outside the home?', { outcome: ['works'], predictors: ['education', 'experience', 'age', 'youngkids', 'other'] }, { options: { method: 'binary' } }),
+    r('school', 'O que explica a nota, sabendo que colegas de escola se parecem?', 'What explains the score, knowing that schoolmates are alike?', { outcome: ['lpo'], predictors: ['iqv', 'ses'], group: ['sch'] }, { options: { method: 'cluster' } }),
+    r('women', 'Estudar mais aumenta o salário, ou quem ganha mais já estudaria de todo jeito?', 'Does more education raise the wage, or would those who earn more study anyway?', { outcome: ['lwage'], endogenous: ['education'], instruments: ['meducation', 'feducation'], controls: ['experience'] }, { options: { method: 'instrument' } }),
+    r('women', 'O que explica as horas de trabalho, se quase metade tem zero?', 'What explains the hours of work, if almost half have zero?', { outcome: ['hours'], predictors: ['education', 'experience', 'age', 'youngkids', 'other'] }, { options: { method: 'limit' } }),
+    r('women', 'O estudo pesa mais para quem ganha pouco ou para quem ganha muito?', 'Does education weigh more for those who earn little or a lot?', { outcome: ['wage'], predictors: ['education', 'experience', 'city'] }, { options: { method: 'quantile' } }),
+    r('women', 'O que explica o salário, se só quem trabalha tem um?', 'What explains the wage, if only those who work have one?', { outcome: ['lwage'], predictors: ['education', 'experience'], select: ['age', 'youngkids', 'oldkids', 'other'] }, { options: { method: 'selection' } }),
+  ],
   'data:process': [
     r('protest', 'Protestar agrada por parecer a reação adequada? E para quem?', 'Is protesting liked because it seems appropriate? And for whom?', { predictor: ['prot2'], outcome: ['liking'], mediators: ['respappr'], moderator: ['sexism'], controls: [] }),
     r('jobs', 'O curso reduz a depressão por dar confiança para buscar emprego?', 'Does the course reduce depression by giving confidence to look for a job?', { predictor: ['treat'], outcome: ['depress2'], mediators: ['job_seek'], moderator: [], controls: ['depress1', 'econ_hard', 'age', 'sex'] }),

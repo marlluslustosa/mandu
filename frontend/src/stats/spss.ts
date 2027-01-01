@@ -3,6 +3,7 @@ import type { Clusters } from './clusters.ts'
 import type { Survival } from './clinic.ts'
 import type { Compare } from './compare.ts'
 import type { Describe } from './describe.ts'
+import type { Factor } from './factor.ts'
 import type { Regression } from './regression.ts'
 
 /** Por que o número daqui pode não ser o do SPSS, e o que fazer para comparar. Só o que vale para este resultado. */
@@ -42,7 +43,7 @@ export function spssNotes(id: string, value: unknown, t: T): string[] {
     case 'describe':
       return (value as Describe).columns.some((c) => c.whole.summary) ? [t('Assimetria e curtose: o SPSS aplica uma correção pelo tamanho da amostra. A diferença só aparece em amostras pequenas.', 'Skewness and kurtosis: SPSS applies a correction for the sample size. The difference only shows in small samples.')] : []
     case 'factor':
-      return [t('O SPSS começa com componentes principais, que dão cargas maiores. Aqui a extração é por resíduos mínimos. Para comparar, escolha no SPSS “Mínimos quadrados não ponderados”, com a mesma rotação e o mesmo número de fatores.', 'SPSS starts with principal components, which give higher loadings. Here the extraction is by minimum residuals. To compare, choose “Unweighted least squares” in SPSS, with the same rotation and the same number of factors.')]
+      return (value as Factor).extraction === 'pca' ? [] : [t('O SPSS começa com componentes principais, que dão cargas maiores. Aqui a extração é por resíduos mínimos. Para comparar, escolha no SPSS “Mínimos quadrados não ponderados”, com a mesma rotação e o mesmo número de fatores.', 'SPSS starts with principal components, which give higher loadings. Here the extraction is by minimum residuals. To compare, choose “Unweighted least squares” in SPSS, with the same rotation and the same number of factors.')]
     case 'clusters':
       return (value as Clusters).standard ? [t('Aqui as colunas são padronizadas antes. O SPSS agrupa os números como estão: nele, salve os escores padronizados antes de comparar.', 'Here the columns are standardized first. SPSS groups the numbers as they are: there, save the standardized scores before comparing.')] : []
     default: return []

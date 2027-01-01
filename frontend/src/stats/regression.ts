@@ -9,6 +9,7 @@ import { ranks } from './ranks.ts'
 import { COPIES, impute, joint, pool, TURNS } from './imputation.ts'
 import { dominance } from './importance.ts'
 import { dot, fit, inference, leastSquares, without, type Family } from './fit.ts'
+import { averageEffects, type Line } from './special.ts'
 import { complete, shownAs, type Asked, type DataCompute, type DataOptions } from './types.ts'
 import { average, total as sum, weighing } from './weights.ts'
 
@@ -17,6 +18,8 @@ export interface RegressionOptions extends DataOptions {
   type: 'auto' | 'ordinal' | 'multinomial' | 'count'
   /** O que fazer com quem deixou resposta em branco. */
   blanks?: 'drop' | 'multiple'
+  /** Na linear: `auto` passa aos robustos (HC3) quando a variação é desigual; `hc1` é a conta de outros programas. */
+  errors?: 'auto' | 'usual' | 'hc1'
   /** 0 usa só as fórmulas. */
   samples: number
   seed: number
@@ -39,7 +42,7 @@ export interface Term extends Interval {
   b: number
   beta?: number
   vif?: number | null
-  /** Erro-padrão robusto (HC3), só na linear. */
+  /** Erro-padrão robusto (HC3, ou HC1 quando pedido), só na linear. */
   robust?: Interval
   boot?: { low: number; high: number }
   /** Na imputação múltipla: parte da informação que se perdeu. */
@@ -53,6 +56,10 @@ export interface Regression {
   sizes?: number[]
   n: number
   excluded: number
+  /** Quem escolheu os erros-padrão foi a pessoa, e não o teste. */
+  errors?: 'usual' | 'hc1'
+  /** Na logística: efeito médio de cada variável na probabilidade, de 0 a 1. */
+  margins?: Line[]
   controls: string[]
   predictors: string[]
   /** Uma equação; na multinomial, uma por categoria. */
@@ -85,6 +92,9 @@ export interface Regression {
   /** O mesmo modelo com todos os casos, com as respostas em branco preenchidas várias vezes. O resto do resultado usa só quem respondeu tudo. */
   imputed?: { copies: number; failed: number; turns: number; seed: number; n: number; blanks: { variable: string; count: number }[]; robust: boolean; equations: { level?: string; terms: Term[] }[]; r2: number; test?: { stat: number; df1: number; df2: number; p: number }; /** O que os preditores acrescentam aos controles. */ gain?: { stat: number; df1: number; df2: number; p: number } }
 }
+
+/** A leitura usa os erros-padrão robustos? */
+export const robustly = (r: Regression): boolean => (r.errors ? r.errors === 'hc1' : !!r.checks.spread && r.checks.spread.p < 0.05)
 
 interface Design {
   family: Family
@@ -163,7 +173,7 @@ function settle(d: Design): { family: Family; dispersion?: { ratio: number; p: n
 }
 
 /** Variância HC3 dos coeficientes: cada resíduo é ampliado pela influência do próprio caso. */
-function sandwich(X: Float64Array[], f: { e: Float64Array; XX: Float64Array }): { hat: Float64Array; push: Float64Array; V: Float64Array } {
+function sandwich(X: Float64Array[], f: { e: Float64Array; XX: Float64Array }, hc1 = false): { hat: Float64Array; push: Float64Array; V: Float64Array } {
   const [q, n] = [X.length, f.e.length]
   const hat = Float64Array.from({ length: n }, (_, r) => {
     let h = 0
@@ -173,7 +183,7 @@ function sandwich(X: Float64Array[], f: { e: Float64Array; XX: Float64Array }): 
   // O único caso de uma categoria é reproduzido com exatidão e nada diz sobre o erro.
   const push = Float64Array.from(f.e, (v, r) => (1 - hat[r] > 1e-10 ? (v / (1 - hat[r])) ** 2 : 0))
   const meat = new Float64Array(q * q)
-  for (let i = 0; i < q; i++) for (let j = 0; j < q; j++) for (let r = 0; r < n; r++) meat[i * q + j] += X[i][r] * X[j][r] * push[r]
+  for (let i = 0; i < q; i++) for (let j = 0; j < q; j++) for (let r = 0; r < n; r++) meat[i * q + j] += X[i][r] * X[j][r] * (hc1 ? (f.e[r] ** 2 * n) / (n - q) : push[r])
   const V = new Float64Array(q * q)
   for (let i = 0; i < q; i++) for (let j = 0; j < q; j++) for (let a = 0; a < q; a++) for (let b = 0; b < q; b++) V[i * q + j] += f.XX[i * q + a] * meat[a * q + b] * f.XX[b * q + j]
   return { hat, push, V }
@@ -197,7 +207,7 @@ function plan(data: EngineData, o: Asked<RegressionOptions>) {
   const { family } = settle(own)
   const f = family === 'linear' ? leastSquares(own.X, own.y) : null
   const spread = f ? breusch(own.X, f.e) : undefined
-  return { d, family, robust: !!spread && spread.p < 0.05, size: family === 'ordinal' ? d.X.length - 1 + d.k - 1 : family === 'multinomial' ? d.X.length * (d.k - 1) : d.X.length }
+  return { d, family, robust: !!f && (o.errors === 'hc1' || (o.errors !== 'usual' && !!spread && spread.p < 0.05)), size: family === 'ordinal' ? d.X.length - 1 + d.k - 1 : family === 'multinomial' ? d.X.length * (d.k - 1) : d.X.length }
 }
 /** Cada linha: coeficientes, covariância, padronizados e R². */
 function copies(data: EngineData, o: Asked<RegressionOptions>, from: number, to: number): Float64Array {
@@ -214,7 +224,7 @@ function copies(data: EngineData, o: Asked<RegressionOptions>, from: number, to:
     if (!f) continue
     const at = (s - from) * width
     out.set(f.b, at)
-    out.set(p.robust ? sandwich(d.X, f as NonNullable<ReturnType<typeof leastSquares>>).V : f.V, at + size)
+    out.set(p.robust ? sandwich(d.X, f as NonNullable<ReturnType<typeof leastSquares>>, o.errors === 'hc1').V : f.V, at + size)
     const n = d.y.length
     const spread = (x: Float64Array) => { const m = average(x); return x.reduce((z, v) => z + (v - m) ** 2, 0) }
     if (family === 'linear') {
@@ -329,7 +339,7 @@ export const regression = {
     // Estas conferências olham caso a caso, e com pesos um caso não é uma pessoa.
     if (linear && !w) {
       const { e } = linear
-      const { hat, push, V } = sandwich(d.X, linear)
+      const { hat, push, V } = sandwich(d.X, linear, o.errors === 'hc1')
       equations[0].terms.forEach((x, i) => { x.robust = inference(x.b, Math.sqrt(V[i * (q + 1)]), df) })
       checks.spread = breusch(d.X, e)
       const s2 = linear.rss / (n - q)
@@ -389,6 +399,7 @@ export const regression = {
       }
     }
     const own = [...new Set(slopes.map((x) => x.variable!))]
+    const margins = family === 'logistic' && !w && !several(o) ? averageEffects(d.X, d.terms, full.b, full.V, 'logit') : undefined
     const imputed = several(o) ? gathered(data, o, rows) : undefined
     const shares = linear && !w && !imputed && own.length > 1 && own.length <= 10 ? dominance(d.X.slice(1), d.y, own.map((v) => slopes.flatMap((x, i) => (x.variable === v ? [i] : [])))) : null
     const names = (role: string) => o.variables.filter((v) => v.role === role).map((v) => v.name)
@@ -396,6 +407,7 @@ export const regression = {
       family, outcome: names('outcome')[0], levels: d.levels, ...(d.levels ? { sizes: d.levels.map((_, c) => d.y.reduce((s, v, r) => s + (v === c ? each(r) : 0), 0)) } : {}),
       n, excluded: data[0].length - lines, controls: names('controls'), predictors: names('predictors'), equations,
       ...(family === 'ordinal' ? { cuts: d.levels!.slice(1).map((level, c) => term(q - 1 + c, { level, reference: d.levels![c] })) } : {}),
+      ...(linear && !w && o.errors && o.errors !== 'auto' ? { errors: o.errors } : {}), ...(margins ? { margins } : {}),
       fit: result, ...(imputed ? {} : { added }), checks, ...(imputed ? { imputed } : {}),
       ...(shares ? { importance: own.map((variable, i) => ({ variable, share: shares[i] })) } : {}),
       ...(linear && !imputed && slopes.every((x) => !x.level) && result.r2! < 1 ? { bayes: bayesR2(result.r2!, n, q - 1) } : {}),

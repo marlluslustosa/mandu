@@ -6,11 +6,14 @@ import type { DataOptions, Only } from '../stats/types.ts'
 import { elsewhere, findWindow, findWord, windows } from './words.ts'
 
 export interface Clock { time: string; event: string }
+/** O que o `xtset` guarda. */
+export interface Panel { group: string; time?: string }
 export type Plan =
   /** `by` repete em cada grupo; `notes` diz em que o cálculo difere do Stata ou o que foi deixado de lado. */
   | { do: 'run'; id: DataAnalysisId; options: DataOptions; notes: string[]; by?: string }
   | { do: 'open'; id: (typeof windows)[keyof typeof windows][0] }
   | { do: 'clock'; clock: Clock }
+  | { do: 'panel'; panel: Panel }
   /** Um modelo escrito no estilo do lavaan, para desenhar e calcular. */
   | { do: 'model'; text: string }
 
@@ -80,7 +83,7 @@ function options(s: string): Map<string, string> {
 }
 
 /** Lê uma linha no jeito do Stata. Lança `Refusal` quando não entende ou quando daria outro cálculo. */
-export function parse(line: string, d: Dataset | null, t: T, clock?: Clock | null): Plan {
+export function parse(line: string, d: Dataset | null, t: T, clock?: Clock | null, panel?: Panel | null): Plan {
   let s = line.trim().replace(/^\.\s+/, '').replace(/\s*\/\/.*$/, '')
   const notes: string[] = []
   let byWord: string | undefined
@@ -160,7 +163,104 @@ export function parse(line: string, d: Dataset | null, t: T, clock?: Clock | nul
     return run('survival', { time: [clock.time], event: [clock.event], ...more }, { ties: has('efron') ? 'efron' : (has('breslow'), 'breslow') })
   }
 
+  /** `vce(robust)`, `vce(hc1)` ou `robust`; os outros tipos não existem aqui. */
+  const robust = (): boolean => {
+    const v = value('vce')
+    if (v && !/^(r(obust)?|hc1|ols|oim|conventional)$/.test(v)) throw new Refusal(198, t(`O Mandu não calcula vce(${v}). Use vce(robust) ou vce(cluster grupo).`, `Mandu does not calculate vce(${v}). Use vce(robust) or vce(cluster group).`))
+    return has('robust', 'r') || /^(r|hc1)/.test(v ?? '')
+  }
+  /** `vce(cluster grupo)` ou `cluster(grupo)`. */
+  const clusterOf = (): string | undefined => {
+    const v = /^cl(?:uster)?\s+(.+)$/.exec(o.get('vce') ?? '')?.[1]
+    if (v) used.add('vce')
+    const c = v ?? value('cluster', 'cl')
+    return c === undefined ? undefined : one(c)
+  }
+  /** Resultado e explicações de um modelo. */
+  const model = (text: string) => {
+    const [first, ...x] = pieces(text)
+    if (!first) throw usage()
+    const y = one(first)
+    const predictors = terms(x.join(' '), 'c').map((v) => v.name)
+    if (predictors.includes(y)) throw new Refusal(198, t(`${y} está dos dois lados do comando.`, `${y} is on both sides of the command.`))
+    return { y, predictors }
+  }
+
   switch (word.name) {
+    case 'xtset': {
+      const c = some(body, 1)
+      if (c.length > 2) throw usage()
+      return { do: 'panel', panel: { group: c[0], ...(c[1] ? { time: c[1] } : {}) } }
+    }
+    case 'xtreg': {
+      if (!panel) throw new Refusal(459, t('Diga antes quem se repete e em que momento: xtset pessoa ano', 'First say who repeats and at which moment: xtset person year'))
+      // O momento não vira coluna do modelo: tem lugar próprio na janela.
+      const years = new RegExp(`(^|\\s)i\\.${panel.time ? typed(panel.time).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '\\b\\B'}(?=\\s|$)`)
+      const time = years.test(body)
+      const { y, predictors } = model(body.replace(years, ' '))
+      if (!predictors.length) throw usage()
+      const fixed = has('fe')
+      if (has('be', 'mle', 'pa')) throw new Refusal(198, t('O Mandu calcula fe e re.', 'Mandu calculates fe and re.'))
+      has('re')
+      const grouped = clusterOf()
+      if (grouped && grouped !== panel.group) throw new Refusal(198, t(`No painel, os erros são agrupados por ${panel.group}.`, `In the panel, the errors are grouped by ${panel.group}.`))
+      return run('special', { outcome: [y], predictors, group: [panel.group], time: time ? [panel.time!] : [] }, { method: 'panel', effects: fixed ? 'fixed' : 'random', errors: grouped || robust() ? 'cluster' : 'usual' })
+    }
+    case 'ivregress': {
+      const m = /^(?:(\w+)\s+)?(.*?)\(\s*(.+?)\s*=\s*(.+?)\s*\)(.*)$/.exec(body)
+      if (!m) throw usage()
+      if (m[1] !== '2sls') throw new Refusal(198, t('O Mandu calcula ivregress 2sls.', 'Mandu calculates ivregress 2sls.'))
+      const { y, predictors } = model(`${m[2]} ${m[5]}`)
+      if (!has('small')) notes.push(t('Os valores-p usam a distribuição t, como no Stata com a opção small.', 'The p-values use the t distribution, as in Stata with the small option.'))
+      has('first')
+      return run('special', { outcome: [y], endogenous: cols(m[3]), instruments: terms(m[4], 'c').map((v) => v.name), controls: predictors }, { method: 'instrument' })
+    }
+    case 'probit': {
+      const { y, predictors } = model(body)
+      if (!predictors.length) throw usage()
+      if (count(y) !== 2) throw new Refusal(2000, t(`${y} tem ${count(y)} respostas diferentes, e o probit pede duas.`, `${y} has ${count(y)} different answers, and the probit needs two.`))
+      return run('special', { outcome: [y], predictors }, { method: 'binary' })
+    }
+    case 'tobit': {
+      const { y, predictors } = model(body)
+      if (!predictors.length) throw usage()
+      const v = d.columns.find((c) => c.name === y)!
+      const numbers = v.values.filter((x): x is number => typeof x === 'number')
+      const ends = { ll: numbers.reduce((a, x) => Math.min(a, x), Infinity), ul: numbers.reduce((a, x) => Math.max(a, x), -Infinity) }
+      const [low, high] = (['ll', 'ul'] as const).map((k) => {
+        if (!has(k)) return false
+        const at = o.get(k)
+        if (at && Number(at) !== ends[k]) throw new Refusal(198, t(`O limite aqui é o ${k === 'll' ? 'menor' : 'maior'} valor de ${y}, ${ends[k]}. Escreva só ${k}.`, `The limit here is the ${k === 'll' ? 'lowest' : 'highest'} value of ${y}, ${ends[k]}. Type just ${k}.`))
+        return true
+      })
+      if (!low && !high) throw usage()
+      return run('special', { outcome: [y], predictors }, { method: 'limit', side: low && high ? 'both' : low ? 'low' : 'high' })
+    }
+    case 'qreg': {
+      const { y, predictors } = model(body)
+      if (!predictors.length) throw usage()
+      const q = Number(value('quantile', 'q') ?? 0.5)
+      const tau = String(q > 1 ? q / 100 : q)
+      if (!['0.1', '0.25', '0.5', '0.75', '0.9'].includes(tau)) throw new Refusal(198, t('O Mandu calcula os pontos .1, .25, .5, .75 e .9.', 'Mandu calculates the points .1, .25, .5, .75 and .9.'))
+      robust()
+      notes.push(t('Os erros-padrão aceitam variação desigual; os do Stata, sem vce(robust), não. Os coeficientes são os mesmos.', 'The standard errors accept unequal spread; those of Stata, without vce(robust), do not. The coefficients are the same.'))
+      return run('special', { outcome: [y], predictors }, { method: 'quantile', tau })
+    }
+    case 'heckman': {
+      const { y, predictors } = model(body)
+      const s = value('select', 'sel')
+      if (!s || !predictors.length) throw usage()
+      if (has('twostep')) notes.push(t('O Mandu calcula as duas equações juntas, por máxima verossimilhança, como o Stata sem a opção twostep.', 'Mandu calculates the two equations together, by maximum likelihood, like Stata without the twostep option.'))
+      const all = terms(s.replace(/^[^=]*=/, ''), 'c').map((v) => v.name)
+      const own = all.filter((v) => !predictors.includes(v))
+      if (!own.length) throw new Refusal(198, t('Falta em select() ao menos uma coluna que não esteja na equação do resultado.', 'select() needs at least one column that is not in the outcome equation.'))
+      if (predictors.some((v) => !all.includes(v))) notes.push(t('As explicações do resultado entram também na equação de seleção.', 'The explanations of the outcome also enter the selection equation.'))
+      return run('special', { outcome: [y], predictors, select: own }, { method: 'selection' })
+    }
+    case 'pca': {
+      const k = value('components', 'comp', 'c')
+      return run('factor', { items: some(body, 3) }, { extraction: 'pca', rotation: 'none', ...(k ? { factors: Number(k) || 0 } : {}) })
+    }
     case 'summarize': has('detail', 'd'); return run('describe', { columns: body ? cols(body) : d.columns.map((c) => c.name) })
     case 'inspect': return run('inspect', { columns: body ? cols(body) : d.columns.filter((c) => c.kind === 'number').map((c) => c.name) })
     case 'tabulate': {
@@ -210,7 +310,7 @@ export function parse(line: string, d: Dataset | null, t: T, clock?: Clock | nul
       for (const k of ['sig', 'obs', 'star', 'print', 'listwise', 'casewise', 'stats', 'pw']) has(k)
       if (word.name === 'correlate' && pieces(body).length > 2) notes.push(t('Cada par usa todos os casos que tem, como no pwcorr.', 'Each pair uses all the cases it has, as in pwcorr.'))
       return run('relate', { columns: some(body, 2) }, { method: word.name === 'spearman' ? 'spearman' : word.name === 'ktau' ? 'kendall' : 'pearson' })
-    case 'regress': case 'logit': case 'logistic': case 'ologit': case 'mlogit': case 'poisson': {
+    case 'regress': case 'logit': case 'logistic': case 'ologit': case 'mlogit': case 'poisson': case 'nbreg': {
       const [first, ...x] = pieces(body)
       if (!first || !x.length) throw usage()
       const y = one(first)
@@ -219,16 +319,20 @@ export function parse(line: string, d: Dataset | null, t: T, clock?: Clock | nul
       const predictors = terms(x.join(' '), 'c').map((v) => v.name)
       if (predictors.includes(y)) throw new Refusal(198, t(`${y} está dos dois lados do comando.`, `${y} is on both sides of the command.`))
       const two = word.name === 'logit' || word.name === 'logistic'
+      const grouped = clusterOf()
       if (word.name === 'regress') {
         if (c.kind === 'text') throw new Refusal(109, t(`${y} é texto, e a regressão linear pede um número. Use ${n === 2 ? 'logit' : 'mlogit'}.`, `${y} is text, and linear regression needs a number. Use ${n === 2 ? 'logit' : 'mlogit'}.`))
         if (n === 2) throw new Refusal(198, t(`${y} só tem dois valores. Para sim ou não, o Mandu usa a regressão logística: logit ${typed(y)} ${x.join(' ')}`, `${y} only has two values. For yes or no, Mandu uses logistic regression: logit ${typed(y)} ${x.join(' ')}`))
-        if (has('vce', 'robust', 'r')) notes.push(t('O Mandu usa erros-padrão robustos (HC3) quando os seus dados pedem, e avisa no relatório. O Stata usa HC1.', 'Mandu uses robust standard errors (HC3) when your data call for them, and says so in the report. Stata uses HC1.'))
         has('beta')
       }
       if (two && n !== 2) throw new Refusal(2000, t(`${y} tem ${n} respostas diferentes, e a logística pede duas. Use ologit se elas têm ordem, ou mlogit.`, `${y} has ${n} different answers, and logistic regression needs two. Use ologit if they are ordered, or mlogit.`))
-      if (!two && word.name !== 'regress' && word.name !== 'poisson' && n === 2) throw new Refusal(198, t(`${y} só tem duas respostas. Use logit.`, `${y} only has two answers. Use logit.`))
-      has('or', 'rrr', 'irr')
-      return run('regression', { outcome: [y], predictors }, { type: word.name === 'ologit' ? 'ordinal' : word.name === 'mlogit' ? 'multinomial' : word.name === 'poisson' ? 'count' : 'auto' })
+      if (!two && ['ologit', 'mlogit'].includes(word.name) && n === 2) throw new Refusal(198, t(`${y} só tem duas respostas. Use logit.`, `${y} only has two answers. Use logit.`))
+      for (const k of ['or', 'rrr', 'irr']) has(k)
+      if (grouped && (word.name === 'regress' || two)) return run('special', { outcome: [y], predictors, group: [grouped] }, { method: 'cluster' })
+      if (grouped) throw new Refusal(198, t('Os erros por grupo valem para regress e logit.', 'Errors by group work with regress and logit.'))
+      if (word.name === 'poisson' || word.name === 'nbreg') notes.push(t('O Mandu confere a variação das contagens: se for maior que a da Poisson, usa a binomial negativa; se não, a Poisson.', 'Mandu checks the variation of the counts: if larger than that of the Poisson, it uses the negative binomial; otherwise, the Poisson.'))
+      if (word.name === 'regress') return run('regression', { outcome: [y], predictors }, { type: 'auto', errors: robust() ? 'hc1' : 'usual' })
+      return run('regression', { outcome: [y], predictors }, { type: word.name === 'ologit' ? 'ordinal' : word.name === 'mlogit' ? 'multinomial' : word.name === 'poisson' || word.name === 'nbreg' ? 'count' : 'auto' })
     }
     case 'mixed': {
       const [fixed, random, ...deep] = cut(body, /\|\|/)
@@ -355,7 +459,20 @@ export function commandOf(id: DataAnalysisId, o: DataOptions, d: Dataset | null)
       const n = levels(r('outcome')[0])
       const text = d?.columns.some((c) => c.name === r('outcome')[0] && c.kind === 'text')
       const verb = o.type === 'count' ? 'poisson' : n === 2 ? 'logit' : o.type === 'ordinal' ? 'ologit' : o.type === 'multinomial' || text ? 'mlogit' : 'regress'
-      return say(`${verb} ${all('outcome')} ${model('controls', 'predictors')}`)
+      return say(`${verb} ${all('outcome')} ${model('controls', 'predictors')}`, verb === 'regress' && o.errors === 'hc1' ? 'vce(robust)' : '')
+    }
+    case 'factor': return o.extraction === 'pca' ? (o.rotation === 'none' ? say(`pca ${all('items')}`, Number(o.factors) ? `components(${Number(o.factors)})` : '') : null) : o.rotation === 'oblimin' ? say(`factor ${all('items')}`, Number(o.factors) ? `factors(${Number(o.factors)})` : '') : null
+    case 'special': {
+      const y = `${all('outcome')} ${model('predictors')}`
+      switch (o.method) {
+        case 'panel': return o.effects === 'auto' || !o.effects ? null : say(`xtreg ${y}${r('time').length ? ` i.${typed(r('time')[0])}` : ''}`, `${o.effects === 'random' ? 're' : 'fe'}${o.errors === 'usual' ? '' : ' vce(robust)'}`)
+        case 'cluster': return say(`${levels(r('outcome')[0]) === 2 ? 'logit' : 'regress'} ${y}`, `vce(cluster ${all('group')})`)
+        case 'instrument': return say(`ivregress 2sls ${all('outcome')}${r('controls').length ? ` ${model('controls')}` : ''} (${all('endogenous')} = ${model('instruments')})`, 'small')
+        case 'binary': return say(`probit ${y}`)
+        case 'limit': return say(`tobit ${y}`, o.side === 'both' ? 'll ul' : o.side === 'high' ? 'ul' : 'll')
+        case 'quantile': return say(`qreg ${y}`, `quantile(${String(o.tau).replace(/^0/, '')})`)
+        default: return say(`heckman ${y}`, `select(${model('select', 'predictors')})`)
+      }
     }
     case 'multilevel': return o.split === 'yes' ? null : say(`mixed ${all('outcome')} ${model('predictors')}`.trim()).concat(` || ${all('group')}:${r('slopes').length ? ` ${all('slopes')}` : ''}, reml`)
     case 'survival': return levels(r('event')[0]) !== 2 || o.target === 'first' || where ? null

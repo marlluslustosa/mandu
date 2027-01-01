@@ -5,8 +5,11 @@ import type { Factor, Reliability } from './factor.ts'
 import { cases, freedom, from, mark, num, percent, pvalue, range95 } from './text.ts'
 
 export function factorSection(r: Factor, t: T): Section {
+  const pca = r.extraction === 'pca'
+  const [u, us] = pca ? [t('componente', 'component'), t('componentes', 'components')] : [t('fator', 'factor'), t('fatores', 'factors')]
+  const U = u.replace(/^./, (x) => x.toUpperCase())
   const k = r.factors
-  const F = (j: number) => t(`Fator ${j + 1}`, `Factor ${j + 1}`)
+  const F = (j: number) => t(`${U} ${j + 1}`, `${U} ${j + 1}`)
   const best = r.loadings.map((x) => x.reduce((a, v, j) => (Math.abs(v) > Math.abs(x[a]) ? j : a), 0))
   const order = r.items.map((_, i) => i).sort((a, b) => best[a] - best[b] || Math.abs(r.loadings[b][best[b]]) - Math.abs(r.loadings[a][best[a]]))
   const weak = r.items.filter((_, i) => Math.abs(r.loadings[i][best[i]]) < 0.4)
@@ -16,49 +19,50 @@ export function factorSection(r: Factor, t: T): Section {
   const total = r.explained.reduce((a, b) => a + b, 0)
   const forced = k !== Math.max(1, r.suggested)
   return {
-    id: 'factor', group: 'data', title: t(`Análise fatorial: ${r.items.length} perguntas`, `Factor analysis: ${r.items.length} questions`),
-    lead: `${t('Junta as perguntas que são respondidas de forma parecida. Cada grupo de perguntas é um fator.', 'Gathers the questions that are answered in a similar way. Each group of questions is a factor.')} ${cases(r.n, r.excluded, t)}`,
+    id: 'factor', group: 'data', title: pca ? t(`Componentes principais: ${r.items.length} perguntas`, `Principal components: ${r.items.length} questions`) : t(`Análise fatorial: ${r.items.length} perguntas`, `Factor analysis: ${r.items.length} questions`),
+    lead: `${pca ? t('Resume as perguntas em poucos números, os componentes, que guardam o máximo da variação.', 'Sums up the questions in a few numbers, the components, which keep as much of the variation as possible.') : t(`Junta as perguntas que são respondidas de forma parecida. Cada grupo de perguntas é um ${u}.`, `Gathers the questions that are answered in a similar way. Each group of questions is a ${u}.`)} ${cases(r.n, r.excluded, t)}`,
     criteria: [
       from('kaiser1974', t('KMO: diz se as perguntas têm o bastante em comum. Abaixo de 0,50 é inaceitável; a partir de 0,80 é bom.', 'KMO: tells whether the questions have enough in common. Below 0.50 is unacceptable; from 0.80 up it is good.')),
-      from('horn1965', t('Número de fatores: ficam os que explicam mais do que dados embaralhados explicariam (análise paralela).', 'Number of factors: those that explain more than shuffled data would are kept (parallel analysis).')),
-      ...(k > 1 && r.phi ? [from('fabrigar1999', t('Os fatores podem se relacionar entre si (rotação oblimin), porque nas ciências humanas é raro que conceitos sejam independentes.', 'The factors may relate to each other (oblimin rotation), because in the human sciences concepts are rarely independent.'))] : []),
-      { text: t('Carga: a força da ligação da pergunta com o fator. As de 0,40 ou mais estão em negrito, para ajudar a leitura.', 'Loading: the strength of the link between the question and the factor. Those of 0.40 or more are in bold, to help reading.'), source: '' },
+      from('horn1965', t(`Número de ${us}: ficam os que explicam mais do que dados embaralhados explicariam (análise paralela).`, `Number of ${us}: those that explain more than shuffled data would are kept (parallel analysis).`)),
+      ...(k > 1 && r.phi ? [from('fabrigar1999', t(`Os ${us} podem se relacionar entre si (rotação oblimin), porque nas ciências humanas é raro que conceitos sejam independentes.`, `The ${us} may relate to each other (oblimin rotation), because in the human sciences concepts are rarely independent.`))] : []),
+      { text: t(`Carga: a força da ligação da pergunta com o ${u}. As de 0,40 ou mais estão em negrito, para ajudar a leitura.`, `Loading: the strength of the link between the question and the ${u}. Those of 0.40 or more are in bold, to help reading.`), source: '' },
     ],
     tables: [
       {
         title: t('Que perguntas andam juntas?', 'Which questions go together?'), corner: t('Pergunta', 'Question'), columns: [...Array.from({ length: k }, (_, j) => F(j)), t('Comunalidade', 'Communality')],
         rows: [...order.map((i) => ({ head: r.items[i], cells: [...r.loadings[i].map((v) => ({ v, digits: 2, strong: Math.abs(v) >= 0.4 })), { v: r.communality[i], digits: 2 }] })), { head: t('Variação explicada', 'Variation explained'), cells: [...r.explained.map((v) => ({ v: percent(v, t, 1) })), { v: percent(total, t, 1) }] }],
-        note: t('Comunalidade: a parte da pergunta que os fatores explicam.', 'Communality: the share of the question that the factors explain.'),
+        note: t(`Comunalidade: a parte da pergunta que os ${us} explicam.`, `Communality: the share of the question that the ${us} explain.`),
       },
-      ...(r.phi ? [{ title: t('Os fatores se relacionam?', 'Are the factors related?'), corner: '', columns: Array.from({ length: k - 1 }, (_, j) => F(j)), rows: r.phi.slice(1).map((x, i) => ({ head: F(i + 1), cells: x.slice(0, k - 1).map((v, j) => (j <= i ? { v, digits: 2 } : { v: '' })) })) }] : []),
+      ...(r.phi ? [{ title: t(`Os ${us} se relacionam?`, `Are the ${us} related?`), corner: '', columns: Array.from({ length: k - 1 }, (_, j) => F(j)), rows: r.phi.slice(1).map((x, i) => ({ head: F(i + 1), cells: x.slice(0, k - 1).map((v, j) => (j <= i ? { v, digits: 2 } : { v: '' })) })) }] : []),
       {
         title: t('Dá para fazer a análise?', 'Can the analysis be done?'), corner: t('Medida', 'Measure'), columns: [t('Valor', 'Value'), pvalue(t)],
         rows: [{ head: 'KMO', cells: [{ v: r.kmo, digits: 2, status: r.kmo < 0.5 ? 'bad' as const : mark(r.kmo >= 0.6) }, { v: null }] }, { head: t(`Bartlett (qui-quadrado, ${freedom(r.bartlett.df, t)})`, `Bartlett (chi-square, ${freedom(r.bartlett.df, t)})`), cells: [{ v: r.bartlett.stat, digits: 1 }, { v: r.bartlett.p, p: true, status: mark(r.bartlett.p < 0.05) }] }, { head: t('Resíduo médio das correlações (RMSR)', 'Mean residual of the correlations (RMSR)'), cells: [{ v: r.rmsr }, { v: null }] }],
         note: t('No teste de Bartlett, valor-p abaixo de 0,05 é o desejado: as perguntas têm relação entre si.', 'In the Bartlett test, a p-value below 0.05 is what you want: the questions are related to each other.'),
       },
-      { title: t('Quantos fatores?', 'How many factors?'), corner: t('Fator', 'Factor'), columns: [t('Autovalor', 'Eigenvalue'), t('Dados embaralhados (95%)', 'Shuffled data (95%)')], detail: true, rows: r.eigen.map((v, j) => ({ head: String(j + 1), cells: [{ v, digits: 2, strong: j < r.suggested }, { v: r.random[j], digits: 2 }] })) },
+      { title: t(`Quantos ${us}?`, `How many ${us}?`), corner: U, columns: [t('Autovalor', 'Eigenvalue'), t('Dados embaralhados (95%)', 'Shuffled data (95%)')], detail: true, rows: r.eigen.map((v, j) => ({ head: String(j + 1), cells: [{ v, digits: 2, strong: j < r.suggested }, { v: r.random[j], digits: 2 }] })) },
       { title: t('KMO de cada pergunta', 'KMO of each question'), corner: t('Pergunta', 'Question'), columns: ['KMO'], detail: true, rows: r.items.map((n, i) => ({ head: n, cells: [{ v: r.msa[i], digits: 2, status: mark(r.msa[i] >= 0.5) }] })) },
     ],
-    scatters: [{ title: t('Autovalores: dados e acaso', 'Eigenvalues: data and chance'), x: t('Fator', 'Factor'), whole: true, y: t('Autovalor', 'Eigenvalue'), points: [], lines: [{ name: t('Seus dados', 'Your data'), points: r.eigen.map((v, i): [number, number] => [i + 1, v]) }, { name: t('Dados embaralhados', 'Shuffled data'), points: r.random.map((v, i): [number, number] => [i + 1, v]) }], xRange: [1, r.items.length], yRange: [0, Math.max(...r.eigen) * 1.08] }],
+    scatters: [{ title: t('Autovalores: dados e acaso', 'Eigenvalues: data and chance'), x: U, whole: true, y: t('Autovalor', 'Eigenvalue'), points: [], lines: [{ name: t('Seus dados', 'Your data'), points: r.eigen.map((v, i): [number, number] => [i + 1, v]) }, { name: t('Dados embaralhados', 'Shuffled data'), points: r.random.map((v, i): [number, number] => [i + 1, v]) }], xRange: [1, r.items.length], yRange: [0, Math.max(...r.eigen) * 1.08] }],
     advice: [
-      ...(r.kmo < 0.5 ? [t('As perguntas têm pouco em comum: a análise fatorial não serve para estes dados.', 'The questions have little in common: factor analysis does not suit these data.')] : []),
-      ...(r.suggested === 0 ? [t('Nenhum fator explica mais do que o acaso. Mostramos um só para leitura.', 'No factor explains more than chance. One is shown only for reading.')] : forced ? [t(`A análise paralela sugere ${r.suggested} ${r.suggested === 1 ? 'fator' : 'fatores'}; aqui foram usados ${k}${k < r.suggested ? '' : ', a seu pedido'}.`, `Parallel analysis suggests ${r.suggested} ${r.suggested === 1 ? 'factor' : 'factors'}; ${k} were used here${k < r.suggested ? '' : ', at your request'}.`)] : [t(`${k === 1 ? 'Um fator resume' : `${k} fatores resumem`} as perguntas e ${k === 1 ? 'explica' : 'explicam'} ${percent(total, t)} da variação.`, `${k === 1 ? 'One factor sums' : `${k} factors sum`} up the questions and ${k === 1 ? 'explains' : 'explain'} ${percent(total, t)} of the variation.`)]),
-      t('Dê nome a cada fator lendo as perguntas em negrito. O número não diz o que elas têm em comum; você diz.', 'Name each factor by reading the questions in bold. The number does not say what they have in common; you do.'),
-      ...(weak.length ? [t(`Não se ligam bem a nenhum fator: ${weak.join(', ')}. Reveja o texto delas.`, `They do not link well to any factor: ${weak.join(', ')}. Review their wording.`)] : []),
-      ...(torn.length ? [t(`Pertencem a mais de um fator: ${torn.join(', ')}.`, `They belong to more than one factor: ${torn.join(', ')}.`)] : []),
+      ...(pca ? [t('Componentes servem para resumir. Se a pergunta é que conceitos estão por trás das respostas, prefira fatores, em Como juntar as perguntas.', 'Components are for summing up. If the question is which concepts are behind the answers, prefer factors, under How to gather the questions.')] : []),
+      ...(r.kmo < 0.5 ? [t('As perguntas têm pouco em comum: a análise fatorial não serve para estes dados.', `The questions have little in common: factor analysis does not suit these data.`)] : []),
+      ...(r.suggested === 0 ? [t(`Nenhum ${u} explica mais do que o acaso. Mostramos um só para leitura.`, `No ${u} explains more than chance. One is shown only for reading.`)] : forced ? [t(`A análise paralela sugere ${r.suggested} ${r.suggested === 1 ? u : us}; aqui foram usados ${k}${k < r.suggested ? '' : ', a seu pedido'}.`, `Parallel analysis suggests ${r.suggested} ${r.suggested === 1 ? u : us}; ${k} were used here${k < r.suggested ? '' : ', at your request'}.`)] : [t(`${k === 1 ? `Um ${u} resume` : `${k} ${us} resumem`} as perguntas e ${k === 1 ? 'explica' : 'explicam'} ${percent(total, t)} da variação.`, `${k === 1 ? `One ${u} sums` : `${k} ${us} sum`} up the questions and ${k === 1 ? 'explains' : 'explain'} ${percent(total, t)} of the variation.`)]),
+      t(`Dê nome a cada ${u} lendo as perguntas em negrito. O número não diz o que elas têm em comum; você diz.`, `Name each ${u} by reading the questions in bold. The number does not say what they have in common; you do.`),
+      ...(weak.length ? [t(`Não se ligam bem a nenhum ${u}: ${weak.join(', ')}. Reveja o texto delas.`, `They do not link well to any ${u}: ${weak.join(', ')}. Review their wording.`)] : []),
+      ...(torn.length ? [t(`Pertencem a mais de um ${u}: ${torn.join(', ')}.`, `They belong to more than one ${u}: ${torn.join(', ')}.`)] : []),
       ...(poor.length ? [t(`KMO abaixo de 0,50: ${poor.join(', ')}. Tire uma por vez e refaça.`, `KMO below 0.50: ${poor.join(', ')}. Remove one at a time and redo it.`)] : []),
-      ...(k > 1 && thin.length ? [t(`${thin.map(F).join(', ')}: menos de três perguntas fortes. Um fator assim costuma não se repetir em outra amostra.`, `${thin.map(F).join(', ')}: fewer than three strong questions. A factor like this usually does not repeat in another sample.`)] : []),
-      t('Para confirmar os fatores, use outra amostra: a exploração e a confirmação nos mesmos dados sempre combinam.', 'To confirm the factors, use another sample: exploration and confirmation on the same data always match.'),
+      ...(k > 1 && thin.length ? [t(`${thin.map(F).join(', ')}: menos de três perguntas fortes. Um ${u} assim costuma não se repetir em outra amostra.`, `${thin.map(F).join(', ')}: fewer than three strong questions. A ${u} like this usually does not repeat in another sample.`)] : []),
+      t(`Para confirmar os ${us}, use outra amostra: a exploração e a confirmação nos mesmos dados sempre combinam.`, `To confirm the ${us}, use another sample: exploration and confirmation on the same data always match.`),
     ],
   }
 }
 export function factorScript(r: Factor, t: T, all: string): string {
-  return `# ${t('Análise fatorial exploratória; requer', 'Exploratory factor analysis; requires')} install.packages(c("psych", "GPArotation"))
+  return `# ${r.extraction === 'pca' ? t('Componentes principais; requer', 'Principal components; requires') : t('Análise fatorial exploratória; requer', 'Exploratory factor analysis; requires')} install.packages(c("psych", "GPArotation"))
 d <- na.omit(${all}[${list2r(r.items)}])
 if (requireNamespace("psych", quietly = TRUE) && requireNamespace("GPArotation", quietly = TRUE)) {
   print(psych::KMO(d)); print(psych::cortest.bartlett(cor(d), nrow(d)))
   set.seed(123); print(psych::fa.parallel(d, fa = "pc", sim = FALSE, quant = 0.95, plot = FALSE)$ncomp)
-  print(psych::fa(d, ${r.factors}, rotate = "${r.factors > 1 ? r.rotation : 'none'}", fm = "minres"))
+  print(psych::${r.extraction === 'pca' ? 'principal' : 'fa'}(d, ${r.factors}, rotate = "${r.factors > 1 ? r.rotation : 'none'}"${r.extraction === 'pca' ? '' : ', fm = "minres"'}))
 }
 `
 }

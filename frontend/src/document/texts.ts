@@ -425,6 +425,17 @@ export function dataIntro(id: DataAnalysisId, lang: Lang, c: Cite): Intro {
       R`The mean, standard deviation, median and quartiles were calculated, the latter by type 7 ${c(['hyndman1996'])}. The distributions appear as bars or as a raincloud, which joins the density, the box and the cases ${c(['allen2021'])}. Skewness and kurtosis beyond ±2 were flagged ${c(['hair2022'])}.`,
       R`In the paper, it opens the results section and presents the sample to the reader.`,
     ]),
+    special: () => intro(lang, () => [
+      'Regressão para casos especiais',
+      R`Este passo mede o efeito de cada variável quando a regressão comum não serve aos dados.`,
+      R`O método segue o que os dados têm de particular: efeitos fixos e aleatórios, com o teste de Hausman, para medidas repetidas ${c(['hausman1978', 'wooldridge2010'])}; erros por grupo para casos agrupados ${c(['cameron2015'])}; variáveis instrumentais quando causa e efeito se misturam ${c(['staiger1997'])}; probit para sim ou não ${c(['bliss1934'])}; tobit para respostas paradas no limite ${c(['tobin1958'])}; quantis para as pontas ${c(['koenker1978'])}; e seleção quando o resultado só existe para uma parte ${c(['heckman1979'])}.`,
+      R`No trabalho, mostra que o método foi escolhido pelo desenho dos dados, e não pelo costume.`,
+    ], () => [
+      'Regression for special cases',
+      R`This step measures the effect of each variable when ordinary regression does not suit the data.`,
+      R`The method follows what is particular about the data: fixed and random effects, with the Hausman test, for repeated measures ${c(['hausman1978', 'wooldridge2010'])}; errors by group for grouped cases ${c(['cameron2015'])}; instrumental variables when cause and effect mix ${c(['staiger1997'])}; probit for yes or no ${c(['bliss1934'])}; tobit for answers stuck at the limit ${c(['tobin1958'])}; quantiles for the ends ${c(['koenker1978'])}; and selection when the outcome only exists for some ${c(['heckman1979'])}.`,
+      R`In the paper, it shows that the method was chosen by the design of the data, not by habit.`,
+    ]),
     regression: () => intro(lang, () => [
       'Regressão',
       R`Este passo mede quanto cada variável explica um resultado, com o efeito das outras já descontado.`,

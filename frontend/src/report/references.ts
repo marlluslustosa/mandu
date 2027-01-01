@@ -473,6 +473,11 @@ const list = {
     full: 'FISHER, R. A. The use of multiple measurements in taxonomic problems. **Annals of Eugenics**, v. 7, n. 2, p. 179-188, 1936. DOI: 10.1111/j.1469-1809.1936.tb02137.x.',
     link: 'https://doi.org/10.1111/j.1469-1809.1936.tb02137.x',
   },
+  hotelling1933: {
+    names: ['Hotelling'], year: 1933,
+    full: 'HOTELLING, Harold. Analysis of a complex of statistical variables into principal components. **Journal of Educational Psychology**, v. 24, n. 6, p. 417-441, 1933. DOI: 10.1037/h0071325.',
+    link: 'https://doi.org/10.1037/h0071325',
+  },
   hotelling1936: {
     names: ['Hotelling'], year: 1936,
     full: 'HOTELLING, Harold. Relations between two sets of variates. **Biometrika**, v. 28, n. 3-4, p. 321-377, 1936. DOI: 10.1093/biomet/28.3-4.321.',
@@ -820,6 +825,51 @@ const list = {
     names: ['Hosmer', 'Lemeshow', 'Sturdivant'], year: 2013,
     full: 'HOSMER, David W.; LEMESHOW, Stanley; STURDIVANT, Rodney X. **Applied logistic regression**. 3. ed. Hoboken: Wiley, 2013. DOI: 10.1002/9781118548387.',
     link: 'https://doi.org/10.1002/9781118548387',
+  },
+  wooldridge2010: {
+    names: ['Wooldridge'], year: 2010,
+    full: 'WOOLDRIDGE, Jeffrey M. **Econometric analysis of cross section and panel data**. 2. ed. Cambridge: MIT Press, 2010.',
+    link: 'https://mitpress.mit.edu/9780262232586/',
+  },
+  swamy1972: {
+    names: ['Swamy', 'Arora'], year: 1972,
+    full: 'SWAMY, P. A. V. B.; ARORA, S. S. The exact finite sample properties of the estimators of coefficients in the error components regression models. **Econometrica**, v. 40, n. 2, p. 261-275, 1972. DOI: 10.2307/1909405.',
+    link: 'https://doi.org/10.2307/1909405',
+  },
+  cameron2015: {
+    names: ['Cameron', 'Miller'], year: 2015,
+    full: 'CAMERON, A. Colin; MILLER, Douglas L. A practitioner’s guide to cluster-robust inference. **Journal of Human Resources**, v. 50, n. 2, p. 317-372, 2015. DOI: 10.3368/jhr.50.2.317.',
+    link: 'https://doi.org/10.3368/jhr.50.2.317',
+  },
+  sargan1958: {
+    names: ['Sargan'], year: 1958,
+    full: 'SARGAN, J. D. The estimation of economic relationships using instrumental variables. **Econometrica**, v. 26, n. 3, p. 393-415, 1958. DOI: 10.2307/1907619.',
+    link: 'https://doi.org/10.2307/1907619',
+  },
+  bliss1934: {
+    names: ['Bliss'], year: 1934,
+    full: 'BLISS, C. I. The method of probits. **Science**, v. 79, n. 2037, p. 38-39, 1934. DOI: 10.1126/science.79.2037.38.',
+    link: 'https://doi.org/10.1126/science.79.2037.38',
+  },
+  tobin1958: {
+    names: ['Tobin'], year: 1958,
+    full: 'TOBIN, James. Estimation of relationships for limited dependent variables. **Econometrica**, v. 26, n. 1, p. 24-36, 1958. DOI: 10.2307/1907382.',
+    link: 'https://doi.org/10.2307/1907382',
+  },
+  koenker1978: {
+    names: ['Koenker', 'Bassett'], year: 1978,
+    full: 'KOENKER, Roger; BASSETT, Gilbert. Regression quantiles. **Econometrica**, v. 46, n. 1, p. 33-50, 1978. DOI: 10.2307/1913643.',
+    link: 'https://doi.org/10.2307/1913643',
+  },
+  hendricks1992: {
+    names: ['Hendricks', 'Koenker'], year: 1992,
+    full: 'HENDRICKS, Wallace; KOENKER, Roger. Hierarchical spline models for conditional quantiles and the demand for electricity. **Journal of the American Statistical Association**, v. 87, n. 417, p. 58-68, 1992. DOI: 10.1080/01621459.1992.10475175.',
+    link: 'https://doi.org/10.1080/01621459.1992.10475175',
+  },
+  heckman1979: {
+    names: ['Heckman'], year: 1979,
+    full: 'HECKMAN, James J. Sample selection bias as a specification error. **Econometrica**, v. 47, n. 1, p. 153-161, 1979. DOI: 10.2307/1912352.',
+    link: 'https://doi.org/10.2307/1912352',
   },
   cameron2013: {
     names: ['Cameron', 'Trivedi'], year: 2013,

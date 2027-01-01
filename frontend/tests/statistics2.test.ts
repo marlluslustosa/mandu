@@ -10,6 +10,7 @@ import { meta as synthesis } from '../src/stats/meta.ts'
 import { autocorrelation, holtWinters, series } from '../src/stats/series.ts'
 
 const g = JSON.parse(readFileSync(new URL('./golden/_estatistica2.json', import.meta.url), 'utf8'))
+const pc = JSON.parse(readFileSync(new URL('./golden/_stata.json', import.meta.url), 'utf8'))
 type Col = (number | null)[]
 type F<R> = { total(o: never): number; chunk(s: never, d: never, o: never, a: number, b: number): Float64Array; finish(s: never, d: never, o: never, r: never): R }
 function ask<R>(f: F<R>, roles: Record<string, string[]>, data: Record<string, Col>, more: object = {}, levels: Record<string, string[]> = {}): R {
@@ -35,6 +36,11 @@ describe('fatorial exploratória e confiabilidade', () => {
     const phi = (m: number[][]) => [m[0][1], m[0][2], m[1][2]].map(Math.abs).sort()
     all(phi(o.phi!), phi(g.fa.phi), 5e-3)
     expect(v.random[0]).toBeGreaterThan(1); expect(v.suggested).toBeGreaterThan(0)
+  })
+  it('componentes principais, sem giro e com varimax', () => {
+    const f = (rotation: string) => ask(factor, { items }, g.fa.data, { factors: 3, rotation, extraction: 'pca', samples: 20, seed: 1 })
+    same(f('none').loadings, pc.none); same(f('varimax').loadings, pc.varimax, 1e-3); all(f('none').communality, pc.h)
+    expect(f('none').phi).toBeUndefined()
   })
   it('alfa, ômega e itens', () => {
     const r = ask(reliability, { items: items.slice(0, 6) }, Object.fromEntries(items.slice(0, 6).map((k) => [k, g.fa.data[k].map((v: number, i: number) => (items.some((q) => g.fa.data[q][i] === null) ? null : v))])))

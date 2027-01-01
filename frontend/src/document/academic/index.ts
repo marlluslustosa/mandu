@@ -1,6 +1,7 @@
 import type { AnalysisId, ResultOf } from '../../analyses/compute.ts'
 import type { DataAnalysisId, DataResultOf } from '../../stats/compute.ts'
 import { change, clusters, loglinear, neural, rules } from './classic.ts'
+import { special } from './special.ts'
 import { canonical, causal, did, discriminant, process, regression, roc, survival } from './effects.ts'
 import { agreement, careless, chart, compare, crosstab, describe, factor, inspect, reference, relate, reliability, repeated } from './general.ts'
 import { dif, dyads, growth, items, meta, multilevel, panel, series, stability, surface, types } from './latent.ts'
@@ -13,7 +14,7 @@ export { ipma } from './model.ts'
 
 /** Uma análise nova sem escritor não compila: nenhuma sai do relatório sem texto próprio. */
 export const writers: { [K in DataAnalysisId]: Writer<DataResultOf<K>> } & { [K in AnalysisId]: Writer<ResultOf<K>> } = {
-  chart, describe, inspect, careless, reliability, factor, items, dif, compare, reference, crosstab, change, loglinear, discriminant, types, clusters, rules, neural, causal, multilevel, network, networks, relate, regression, process, canonical, surface, dyads, repeated, did, growth, panel, stability, series, survival, agreement, roc, meta,
+  chart, describe, inspect, careless, reliability, factor, items, dif, compare, reference, crosstab, change, loglinear, discriminant, types, clusters, rules, neural, causal, multilevel, network, networks, relate, regression, special, process, canonical, surface, dyads, repeated, did, growth, panel, stability, series, survival, agreement, roc, meta,
   exactFit, simulation, nested, redundancy, cta, copula, pcm, pos, tree, fimix, curves, models, nca, qca, cbsem, plausibility, invariance, groups,
 }
 
@@ -43,6 +44,7 @@ export const titles: Record<DataAnalysisId | AnalysisId, [pt: string, en: string
   networks: ['Comparação de redes', 'Network comparison'],
   relate: ['Análise de correlação', 'Correlation analysis'],
   regression: ['Análise de regressão', 'Regression analysis'],
+  special: ['Regressão para dados com estrutura especial', 'Regression for data with a special structure'],
   process: ['Análise de mediação e moderação', 'Mediation and moderation analysis'],
   canonical: ['Correlação canônica', 'Canonical correlation'],
   surface: ['Regressão polinomial e superfície de resposta', 'Polynomial regression and response surface'],

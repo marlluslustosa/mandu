@@ -25,12 +25,21 @@ export const words: Word[] = [
   w('ologit', 4, 'ologit y x1 x2', 'ologit y x1 x2', 'Regressão ordinal', 'Ordinal regression'),
   w('mlogit', 4, 'mlogit y x1 x2', 'mlogit y x1 x2', 'Regressão multinomial', 'Multinomial regression'),
   w('poisson', undefined, 'poisson y x1 x2', 'poisson y x1 x2', 'Regressão de contagem', 'Count regression'),
+  w('nbreg', undefined, 'nbreg y x1 x2', 'nbreg y x1 x2', 'Regressão de contagem com variação alta', 'Count regression with high variation'),
+  w('probit', 4, 'probit y x1 x2', 'probit y x1 x2', 'Sim ou não, com o efeito em pontos percentuais', 'Yes or no, with the effect in percentage points'),
+  w('tobit', undefined, 'tobit y x1 x2, ll(0)   ·   ll ul', 'tobit y x1 x2, ll(0)   ·   ll ul', 'Muitas respostas paradas no mínimo ou no máximo', 'Many answers stuck at the minimum or maximum'),
+  w('qreg', undefined, 'qreg y x1 x2, quantile(.5)', 'qreg y x1 x2, quantile(.5)', 'Regressão para a mediana ou outro ponto', 'Regression for the median or another point'),
+  w('heckman', undefined, 'heckman y x1 x2, select(z1 z2 x1 x2)', 'heckman y x1 x2, select(z1 z2 x1 x2)', 'Resultado que só existe para uma parte', 'Outcome that only exists for some'),
+  w('ivregress', undefined, 'ivregress 2sls y x1 (x2 = z1 z2)', 'ivregress 2sls y x1 (x2 = z1 z2)', 'Variáveis instrumentais', 'Instrumental variables'),
+  w('xtset', undefined, 'xtset pessoa ano', 'xtset person year', 'Diz quem se repete e em que momento', 'Says who repeats and at which moment'),
+  w('xtreg', undefined, 'xtreg y x1 x2 i.ano, fe vce(robust)', 'xtreg y x1 x2 i.year, fe vce(robust)', 'Painel com efeitos fixos ou aleatórios, depois do xtset', 'Panel with fixed or random effects, after xtset'),
   w('mixed', undefined, 'mixed y x1 || turma: x1', 'mixed y x1 || class: x1', 'Modelo multinível', 'Multilevel model'),
   w('stset', undefined, 'stset tempo, failure(evento)', 'stset time, failure(event)', 'Diz qual é o tempo e qual é o acontecimento', 'Says which is the time and which is the event'),
   w('stcox', undefined, 'stcox x1 x2', 'stcox x1 x2', 'Regressão de Cox, depois do stset', 'Cox regression, after stset'),
   w('sts', undefined, 'sts test grupo   ·   sts graph', 'sts test group   ·   sts graph', 'Kaplan-Meier e log-rank, depois do stset', 'Kaplan-Meier and log-rank, after stset'),
   w('alpha', undefined, 'alpha colunas', 'alpha columns', 'Alfa de Cronbach e confiabilidade', 'Cronbach’s alpha and reliability'),
   w('factor', 3, 'factor colunas, factors(3)', 'factor columns, factors(3)', 'Análise fatorial', 'Factor analysis'),
+  w('pca', undefined, 'pca colunas, components(2)', 'pca columns, components(2)', 'Componentes principais', 'Principal components'),
   w('irt', undefined, 'irt 2pl colunas', 'irt 2pl columns', 'Teoria de resposta ao item', 'Item response theory'),
   w('kap', undefined, 'kap avaliador1 avaliador2', 'kap rater1 rater2', 'Concordância (kappa)', 'Agreement (kappa)'),
   w('roctab', undefined, 'roctab doente exame', 'roctab ill test', 'Curva ROC', 'ROC curve'),
@@ -55,14 +64,13 @@ export type WindowWord = keyof typeof windows
 export const elsewhere: Record<string, Text> = {
   predict: { pt: 'Os resíduos e as verificações já vêm no relatório de cada regressão.', en: 'The residuals and the checks already come in the report of each regression.' },
   estat: { pt: 'As verificações do modelo já vêm no relatório, junto com os resultados.', en: 'The model checks already come in the report, along with the results.' },
-  probit: { pt: 'O Mandu não calcula o probit. Para um resultado de sim ou não, use logit.', en: 'Mandu does not calculate the probit. For a yes or no outcome, use logit.' },
-  nbreg: { pt: 'O Mandu não calcula a binomial negativa com este comando. Use poisson: o relatório avisa se a variação passa do esperado.', en: 'Mandu does not calculate the negative binomial with this command. Use poisson: the report warns if the variation is larger than expected.' },
-  pca: { pt: 'O Mandu não calcula componentes principais. Para achar os assuntos por trás das perguntas, use factor.', en: 'Mandu does not calculate principal components. To find the subjects behind the questions, use factor.' },
+  margins: { pt: 'O efeito em pontos percentuais já vem no relatório de logit e probit.', en: 'The effect in percentage points already comes in the report of logit and probit.' },
+  hausman: { pt: 'O teste de Hausman já vem no relatório do xtreg, com os dois modelos lado a lado.', en: 'The Hausman test already comes in the xtreg report, with the two models side by side.' },
+  svy: { pt: 'O Mandu não trabalha com estratos e conglomerados de pesquisas oficiais. Para pesos simples, use Dados, Ponderar casos.', en: 'Mandu does not work with strata and clusters of official surveys. For simple weights, use Data, Weight cases.' },
   sem: { pt: 'Desenhe o modelo na tela Modelo e peça CB-SEM no menu Estatísticas, ou use plssem.', en: 'Draw the model on the Model screen and ask for CB-SEM in the Statistics menu, or use plssem.' },
   do: { pt: 'Copie as linhas do seu do-file e cole aqui: o Mandu roda uma por uma.', en: 'Copy the lines of your do-file and paste them here: Mandu runs them one by one.' },
   ssc: { pt: 'Não há pacotes do Stata aqui. Para pacotes do R, use a tela RStudio-like, no menu R.', en: 'There are no Stata packages here. For R packages, use the RStudio-like screen, in the R menu.' },
 }
-elsewhere.margins = elsewhere.predict
 elsewhere.test = elsewhere.estat
 
 const short = (name: string, min: number | undefined, typed: string) => name === typed || (!!min && typed.length >= min && name.startsWith(typed))

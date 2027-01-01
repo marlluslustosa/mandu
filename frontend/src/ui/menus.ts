@@ -48,7 +48,7 @@ const sheet = (t: T): Menu[] => [
       },
       { label: t('Modelos mistos', 'Mixed models'), entries: ['data:multilevel', 'data:growth', 'data:dyads'] },
       { label: t('Correlacionar', 'Correlate'), entries: ['data:relate', 'data:canonical'] },
-      { label: t('Regressão', 'Regression'), entries: ['data:regression', 'data:process', 'data:surface'] },
+      { label: t('Regressão', 'Regression'), entries: ['data:regression', 'data:special', 'data:process', 'data:surface'] },
       { label: t('Log-linear', 'Loglinear'), entries: ['data:loglinear'] },
       { label: t('Redes neurais', 'Neural networks'), entries: ['data:neural'] },
       { label: t('Classificar', 'Classify'), entries: ['data:clusters', 'data:types', 'data:rules', 'data:discriminant', 'data:roc', 'data:causal'] },
@@ -122,17 +122,18 @@ const command = (t: T): Menu[] => [
       {
         label: t('Modelos lineares e relacionados', 'Linear models and related'),
         entries: [
-          'data:regression', { label: t('ANOVA e ANCOVA…', 'ANOVA and ANCOVA…'), open: 'data:compare' }, 'data:process', 'data:surface', 'data:loglinear',
+          'data:regression', 'data:special', { label: t('ANOVA e ANCOVA…', 'ANOVA and ANCOVA…'), open: 'data:compare' }, 'data:process', 'data:surface', 'data:loglinear',
         ],
       },
       {
         label: t('Resultados binários, ordinais e contagens', 'Binary, ordinal, and count outcomes'),
         entries: [
-          { label: t('Logística, ordinal, multinomial e Poisson…', 'Logistic, ordinal, multinomial, and Poisson…'), open: 'data:regression' }, 'data:roc',
+          { label: t('Logística, ordinal, multinomial e Poisson…', 'Logistic, ordinal, multinomial, and Poisson…'), open: 'data:regression' }, { label: t('Probit e tobit…', 'Probit and tobit…'), open: 'data:special' }, 'data:roc',
         ],
       },
       { label: t('Modelos multinível', 'Multilevel models'), entries: ['data:multilevel', 'data:growth', 'data:dyads'] },
-      { label: t('Dados longitudinais e séries', 'Longitudinal data and series'), entries: ['data:panel', 'data:stability', 'data:series'] },
+      { label: t('Causa e efeito misturados', 'Mixed cause and effect'), entries: [{ label: t('Variáveis instrumentais e seleção de Heckman…', 'Instrumental variables and Heckman selection…'), open: 'data:special' }] },
+      { label: t('Dados longitudinais e séries', 'Longitudinal data and series'), entries: [{ label: t('Painel: efeitos fixos e aleatórios…', 'Panel: fixed and random effects…'), open: 'data:special' }, 'data:panel', 'data:stability', 'data:series'] },
       { label: t('Sobrevivência', 'Survival analysis'), entries: ['data:survival'] },
       { label: t('Efeitos de tratamento', 'Treatment effects'), entries: ['data:causal', 'data:did'] },
       { label: t('Meta-análise', 'Meta-analysis'), entries: ['data:meta'] },

@@ -61,7 +61,7 @@ export function lowerOrder(spec: EngineSpec): EngineSpec {
   }
 }
 
-type ModelErrorCode = 'singular' | 'resamples' | 'zeroVariance' | 'tooFewRows' | 'inadmissible' | 'group' | 'variables' | 'levels' | 'counts' | 'separation' | 'smallGroup' | 'fewGroups' | 'noPairs' | 'gaps'
+type ModelErrorCode = 'singular' | 'resamples' | 'zeroVariance' | 'tooFewRows' | 'inadmissible' | 'group' | 'variables' | 'levels' | 'counts' | 'separation' | 'smallGroup' | 'fewGroups' | 'noPairs' | 'gaps' | 'within' | 'repeatedMoment' | 'instruments' | 'twoAnswers' | 'number' | 'allSeen' | 'unsettled'
 export class ModelError extends Error {
   readonly code: ModelErrorCode
   constructor(code: ModelErrorCode, message: string) {

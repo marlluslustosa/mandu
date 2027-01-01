@@ -37,6 +37,19 @@ export function sentence(id: DataAnalysisId, o: DataOptions, t: T): string {
     case 'networks': return t(`se as ligações entre as ${n('items')} perguntas são diferentes nos dois grupos de ${q('group')}.`, `whether the links between the ${n('items')} questions differ in the two groups of ${q('group')}.`)
     case 'relate': return n('columns') === 2 ? t(`se, quando ${own('columns')[0]} sobe, ${own('columns')[1]} sobe ou desce junto${less('controls')}.`, `whether, when ${own('columns')[0]} goes up, ${own('columns')[1]} goes up or down with it${less('controls')}.`) : t(`quais destas colunas sobem ou descem juntas: ${q('columns')}${less('controls')}.`, `which of these columns go up or down together: ${q('columns')}${less('controls')}.`)
     case 'regression': return t(`o quanto ${q('predictors')} ${n('predictors') > 1 ? 'explicam' : 'explica'} ${q('outcome')}${less('controls')}.`, `how much ${q('predictors')} ${n('predictors') > 1 ? 'explain' : 'explains'} ${q('outcome')}${less('controls')}.`)
+    case 'special': {
+      const more = n('predictors') > 1
+      const y = q('outcome')
+      switch (o.method) {
+        case 'instrument': return t(`se ${q('endogenous')} muda mesmo ${y}, olhando só a parte que vem de ${q('instruments')}${less('controls')}.`, `whether ${q('endogenous')} really changes ${y}, looking only at the part that comes from ${q('instruments')}${less('controls')}.`)
+        case 'panel': return t(`se, quando ${q('predictors')} ${more ? 'mudam' : 'muda'} em ${q('group')}, ${y} muda junto.`, `whether, when ${q('predictors')} ${more ? 'change' : 'changes'} within ${q('group')}, ${y} changes along.`)
+        case 'cluster': return t(`o quanto ${q('predictors')} ${more ? 'explicam' : 'explica'} ${y}, sabendo que os casos com a mesma resposta em ${q('group')} se parecem.`, `how much ${q('predictors')} ${more ? 'explain' : 'explains'} ${y}, knowing that cases in the same ${q('group')} are alike.`)
+        case 'selection': return t(`o quanto ${q('predictors')} ${more ? 'explicam' : 'explica'} ${y}, corrigindo por quem tem esse resultado.`, `how much ${q('predictors')} ${more ? 'explain' : 'explains'} ${y}, correcting for who has that outcome.`)
+        case 'binary': return t(`quantos pontos percentuais ${q('predictors')} ${more ? 'mudam' : 'muda'} na probabilidade de ${y}.`, `by how many percentage points ${q('predictors')} ${more ? 'change' : 'changes'} the probability of ${y}.`)
+        case 'quantile': return t(`o quanto ${q('predictors')} ${more ? 'mudam' : 'muda'} ${y} em quem está no meio e em quem está nas pontas.`, `how much ${q('predictors')} ${more ? 'change' : 'changes'} ${y} for those in the middle and at the ends.`)
+        default: return t(`o quanto ${q('predictors')} ${more ? 'explicam' : 'explica'} ${y}, levando em conta quem parou no limite.`, `how much ${q('predictors')} ${more ? 'explain' : 'explains'} ${y}, taking into account those stuck at the limit.`)
+      }
+    }
     case 'process': return has('mediators') || has('moderator') ? t(`se ${q('predictor')} afeta ${q('outcome')}${has('mediators') ? ` passando por ${q('mediators')}` : ''}${has('moderator') ? `${has('mediators') ? ', e' : ''} se isso muda conforme ${q('moderator')}` : ''}${less('controls')}.`, `whether ${q('predictor')} affects ${q('outcome')}${has('mediators') ? ` through ${q('mediators')}` : ''}${has('moderator') ? `${has('mediators') ? ', and' : ''} whether this changes according to ${q('moderator')}` : ''}${less('controls')}.`) : ''
     case 'canonical': return t(`se o conjunto ${q('first')} anda junto com o conjunto ${q('second')}.`, `whether the set ${q('first')} goes together with the set ${q('second')}.`)
     case 'surface': return t(`se ${q('outcome')} depende de ${q('first')} e ${q('second')} combinarem${less('covariates')}.`, `whether ${q('outcome')} depends on ${q('first')} and ${q('second')} matching${less('covariates')}.`)

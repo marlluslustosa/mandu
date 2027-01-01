@@ -6,9 +6,9 @@ import { launch } from '../state/launch.ts'
 import { currentModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { levelsOf } from '../stats/columns.ts'
-import { dataDefinition, fits } from '../stats/index.ts'
+import { dataDefinition, fits, rolesFor } from '../stats/index.ts'
 import { splitColumns, weightFor } from '../stats/scope.ts'
-import { parse, Refusal, type Clock, type Plan } from './parse.ts'
+import { parse, Refusal, type Clock, type Panel, type Plan } from './parse.ts'
 
 export interface Said { kind: 'ok' | 'note' | 'error'; text: string }
 
@@ -22,6 +22,16 @@ function clockOf(): Clock | null {
   return clock && [clock.time, clock.event].every((n) => project.dataset?.columns.some((c) => c.name === n)) ? clock : null
 }
 
+/** O mesmo para o `xtset`. */
+const panels = new Map<string, Panel>()
+function panelOf(): Panel | null {
+  const { project } = useProject.getState()
+  if (!project) return null
+  const last = project.dataRuns?.filter((r) => r.id === 'special' && r.options.method === 'panel').at(-1)?.options.roles
+  const panel = panels.get(project.id) ?? (last ? { group: last.group[0], ...(last.time?.[0] ? { time: last.time[0] } : {}) } : null)
+  return panel && [panel.group, panel.time].every((n) => !n || project.dataset?.columns.some((c) => c.name === n)) ? panel : null
+}
+
 /** Roda uma linha. `open` abre as telas e janelas, que são comandos dos menus. */
 export async function runLine(line: string, open: (id: Extract<Plan, { do: 'open' }>['id']) => void): Promise<Said> {
   const t = translator(useLangStore.getState().lang)
@@ -30,11 +40,16 @@ export async function runLine(line: string, open: (id: Extract<Plan, { do: 'open
   const d = project?.dataset ?? null
   try {
     if (useAnalysis.getState().job) throw new Refusal(1, t('Espere a análise atual terminar.', 'Wait for the current analysis to finish.'))
-    const plan = parse(line, d, t, clockOf())
+    const plan = parse(line, d, t, clockOf(), panelOf())
     if (plan.do === 'open') { open(plan.id); return { kind: 'ok', text: '' } }
     if (plan.do === 'clock') {
       clocks.set(project!.id, plan.clock)
       return { kind: 'ok', text: t(`Tempo: ${plan.clock.time}. Acontecimento: ${plan.clock.event}. Agora use stcox ou sts.`, `Time: ${plan.clock.time}. Event: ${plan.clock.event}. Now use stcox or sts.`) }
+    }
+    if (plan.do === 'panel') {
+      panels.set(project!.id, plan.panel)
+      const { group, time } = plan.panel
+      return { kind: 'ok', text: t(`Quem se repete: ${group}.${time ? ` Momento: ${time}.` : ''} Agora use xtreg.`, `Who repeats: ${group}.${time ? ` Moment: ${time}.` : ''} Now use xtreg.`) }
     }
     if (plan.do === 'model') {
       const before = currentModel()!
@@ -47,7 +62,7 @@ export async function runLine(line: string, open: (id: Extract<Plan, { do: 'open
       return { kind: done ? 'note' : 'error', text: before.constructs.length ? t('O desenho anterior foi trocado. Desfazer traz ele de volta.', 'The previous drawing was replaced. Undo brings it back.') : '' }
     }
     const def = dataDefinition(plan.id, t)
-    for (const r of def.roles) {
+    for (const r of rolesFor(def, { ...def.defaults, ...plan.options })) {
       const names = plan.options.roles[r.key] ?? []
       if (names.length < r.min || names.length > r.max) throw new Refusal(names.length < r.min ? 102 : 103, t(`${r.label}: ${names.length < r.min ? `são precisas ${r.min} colunas ou mais` : `cabem até ${r.max}`}.`, `${r.label}: ${names.length < r.min ? `${r.min} or more columns are needed` : `up to ${r.max} fit`}.`))
       const odd = names.find((n) => { const c = d!.columns.find((x) => x.name === n)!; return !fits(r, c, levelsOf(d!, c).length) })
