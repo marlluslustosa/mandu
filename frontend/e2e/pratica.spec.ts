@@ -163,7 +163,12 @@ for (const [group, least] of [[0, 3], [1, 6], [2, 11], [3, 11], [4, 14], [5, 13]
       await see.click()
       await expect(last(page), name).toContainText(lang === 'pt' ? 'O que olhar primeiro' : 'What to look at first', { timeout: 60_000 })
       // No relatório, a tabela apontada; no desenho, o modelo calculado.
-      await expect(page.locator('.report-table.is-pointed, table.data.is-pointed, table.data .is-pointed, .canvas').first(), name).toBeVisible()
+      if (/^(Escrever os resultados|Writing up the results)$/.test(name)) {
+        // Esta parte é só texto: o rascunho, com os números do exemplo.
+        await expect(page.locator('[data-section=writeup]'), name).toHaveAttribute('aria-current', /.+/)
+        await expect(page.locator('.report-body'), name).toContainText(/β\s*=/)
+        await photo(page, `escrever-${lang}`)
+      } else await expect(page.locator('.report-table.is-pointed, table.data.is-pointed, table.data .is-pointed, .canvas').first(), name).toBeVisible()
       await expect(page.locator('.missing'), name).toHaveCount(0)
     }
     expect(seen).toBe(least)
