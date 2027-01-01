@@ -18,6 +18,7 @@ import { currentModel, redo, undo, useProject } from './state/project.ts'
 import { useUi, type Tool } from './state/ui.ts'
 import { exportProject } from './report/export.tsx'
 import { Guarded } from './ui/Crash.tsx'
+import { AwayCard } from './chat/AwayCard.tsx'
 import { Footer, JobBar, Toasts } from './ui/Footer.tsx'
 import { HintPlace, HintWatch } from './hint/Balloon.tsx'
 import { useLook } from './ui/look.ts'
@@ -135,6 +136,7 @@ export function App() {
             <HintPlace />
             <PlanCard />
             <ReplicaCard />
+            <AwayCard />
             <JobBar />
             <Footer />
           </>

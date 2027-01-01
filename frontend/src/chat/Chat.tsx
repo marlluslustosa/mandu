@@ -1,15 +1,25 @@
-import { Eraser, SendHorizontal, X } from 'lucide-react'
+import { Eraser, LayoutGrid, LoaderCircle, SendHorizontal, Undo2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useT } from '../i18n.ts'
 import { useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
-import { reply, starters, type Button, type Reply } from './answer.ts'
+import { placeOf } from '../hint/place.ts'
+import { useResults } from '../state/analysis.ts'
+import { useIssues } from '../ui/CalculateButton.tsx'
+import { reply, tell, type Button, type Reply, type Way } from './answer.ts'
+import { goHome, useAway, useInExample } from './away.ts'
 import { cards } from './cards.ts'
+import { deep } from './deep.ts'
 import { useFacts } from './facts.ts'
 import { canGo, goTo } from './go.ts'
 import { match, type Match } from './match.ts'
+import { mapOf } from './map.ts'
 import type { Mine } from './numbers.ts'
+import { practice } from './practice.ts'
+import { roomOf } from './rooms.ts'
+import { askAbout, key, questionOf, type Talk } from './steps.ts'
 import { useChat } from './store.ts'
+import { intents, type Intent } from './types.ts'
 
 const icon = { ok: '✓', warn: '!', bad: '✕' }
 function Numbers({ of, t }: { of: Mine; t: (pt: string, en: string) => string }) {
@@ -35,10 +45,18 @@ function Numbers({ of, t }: { of: Mine; t: (pt: string, en: string) => string })
 export function Chat() {
   const { t, lang } = useT()
   const set = useUi((s) => s.set)
-  const { turns, topic, intent, add, clear } = useChat()
+  const { turns, topic, intent, seen, trail, add, clear } = useChat()
+  const practicing = useInExample()
+  const { away, busy } = useAway()
   const facts = useFacts()
   const model = useModel()
-  const dataset = useProject((s) => s.project?.dataset)
+  const project = useProject((s) => s.project)
+  const dataset = project?.dataset
+  const { studio, dialog, view, dataTab, section } = useUi()
+  const calculated = !!useResults().estimate
+  const blocked = useIssues().some((i) => i.level === 'error')
+  const place = placeOf({ project, studio, dialog, view, dataTab, section, blocked, calculated })
+  const talk: Talk = { seen, practice: practicing, own: !!away?.from.project }
   const names = useMemo(() => [...new Set([...(model?.constructs.map((c) => c.name) ?? []), ...(dataset?.columns.map((c) => c.name) ?? [])])], [model, dataset])
   const [text, setText] = useState('')
   const input = useRef<HTMLInputElement>(null)
@@ -48,17 +66,35 @@ export function Chat() {
   // A resposta começa à vista, mesmo quando é maior que o painel.
   useEffect(() => { list.current?.querySelector('.chat-turn:last-of-type')?.scrollIntoView({ block: 'start' }) }, [turns.length])
 
-  const answer = (question: string, m: Match, asked = question) => add(question, reply(m, asked, facts, lang), ...(m.kind === 'topic' ? [m.topic, m.intent] as const : []))
+  const say = (question: string, r: Reply, about: { topic?: string; intent?: Intent; way?: Way; follows?: boolean } = {}) => add(question, r, { ...about, place })
+  const answer = (question: string, m: Match, asked = question, follows = false) => say(question, reply(m, asked, facts, lang, talk), m.kind === 'topic' ? { topic: m.topic, intent: m.intent, follows } : {})
   const send = () => {
     const question = text.trim()
     if (!question) return
     setText('')
     answer(question, match(question, { topic, intent, names }, lang))
   }
+  const open = async (b: Button) => {
+    const of = b.see!
+    if (await practice(of)) {
+      useChat.getState().saw(key(of, 'see'))
+      // A resposta é escrita com os números do exemplo já na tela.
+      useChat.setState({ pending: { label: b.label, ask: { topic: of, intent: 'oque', way: 'look' } } })
+    } else say(b.label, { text: [t('O exemplo não chegou a ser calculado. Você pode tentar de novo ou seguir por aqui.', 'The example was not calculated. You can try again or go on from here.')], buttons: [b] })
+  }
   const press = (b: Button) => {
+    if (b.home) return void goHome()
+    if (b.see) return void open(b)
+    if (b.map !== undefined) {
+      const group = mapOf(lang).find((g) => g.id === b.map)
+      return say(b.label, group
+        ? { text: [t(`Estes são os assuntos de “${group.title}”. Escolha um.`, `These are the subjects in “${group.title}”. Choose one.`)], buttons: group.topics.map((id) => ({ ...askAbout(id, lang), label: cards[id].name[lang === 'pt' ? 0 : 1] })) }
+        : { text: [t('Escolha um tema para ver os assuntos dele.', 'Choose a theme to see its subjects.')], buttons: mapOf(lang).map((g) => ({ label: g.title, map: g.id })) })
+    }
     if (b.ask) {
-      const name = cards[b.ask.topic].name[lang === 'pt' ? 0 : 1]
-      answer(b.label === name ? name : `${name}: ${b.label}`, b.ask.read ?? { kind: 'topic', topic: b.ask.topic, intent: b.ask.intent, values: [], names: [], sure: true, masked: '' }, b.ask.question)
+      const { topic: of, intent: what, way, read, question } = b.ask
+      if (way && !intents.includes(way as Intent)) say(questionOf(b, lang), tell(of, way as Exclude<Way, Intent>, facts, lang, talk), { topic: of, intent: what, way, follows: true })
+      else answer(questionOf(b, lang), read ?? { kind: 'topic', topic: of, intent: what, values: [], names: [], sure: true, masked: '' }, question, true)
       return
     }
     // No celular o painel cobre a tela: ele sai para mostrar o que foi aberto.
@@ -72,8 +108,12 @@ export function Chat() {
     useChat.setState({ pending: null })
     press(pending)
   })
+  const room = useMemo(() => roomOf(place, facts, lang, { seen, practice: practicing }), [place, facts, lang, seen, practicing])
+  // Mudou de tela, e ela trata de outro assunto: os botões acompanham, e a conversa fica onde está.
+  const before = turns.at(-1)?.place
+  const moved = !busy && before !== undefined && before !== place && !!room.topic && room.topic !== topic && room.buttons.length > 0
   const shown = (r: Reply) => r.buttons.filter((b) => !b.go || canGo(b.go, facts.open, facts.data))
-  const row = (buttons: Button[]) => (buttons.length ? <div className="chat-buttons">{buttons.map((b) => <button key={b.label} className={`button small ${b.go ? 'primary' : ''}`} onClick={() => press(b)}>{b.label}</button>)}</div> : null)
+  const row = (buttons: Button[]) => (buttons.length ? <div className="chat-buttons">{buttons.map((b) => <button key={b.label} disabled={busy} className={`button small ${b.go || b.see || b.home ? 'primary' : ''}`} onClick={() => press(b)}>{b.label}</button>)}</div> : null)
 
   return (
     <aside className="chat" aria-label={t('Perguntas e respostas', 'Questions and answers')} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); set({ chat: false }) } }}>
@@ -82,9 +122,17 @@ export function Chat() {
         {turns.length ? <button className="tool icon" onClick={() => { clear(); input.current?.focus() }} aria-label={t('Limpar a conversa', 'Clear the conversation')} title={t('Limpar a conversa', 'Clear the conversation')}><Eraser /></button> : null}
         <button className="tool icon" onClick={() => set({ chat: false })} aria-label={t('Fechar perguntas', 'Close questions')}><X /></button>
       </header>
+      {trail.length > 1 ? (
+        <nav className="chat-trail" aria-label={t('Caminho da conversa', 'Conversation path')}>
+          {trail.map((id, k) => {
+            const name = cards[id].name[lang === 'pt' ? 0 : 1]
+            return <span key={id}>{k ? <i aria-hidden="true">›</i> : null}{id === topic ? <b aria-current="true">{name}</b> : <button disabled={busy} onClick={() => press(deep[id] ? { label: t('Voltar a este assunto', 'Back to this subject'), ask: { topic: id, intent: 'oque', way: 'back' } } : askAbout(id, lang))}>{name}</button>}</span>
+          })}
+        </nav>
+      ) : null}
       <div className="chat-list" ref={list} role="log" aria-live="polite">
         <p className="chat-hello">{t('Pergunte do seu jeito: o que é uma medida, qual o limite, como ficou no seu projeto ou onde fica algo na tela. As respostas foram escritas antes, com fonte, e nada do que você digita sai deste aparelho.', 'Ask in your own words: what a measure is, what the limit is, how it turned out in your project or where something is on the screen. The answers were written beforehand, with sources, and nothing you type leaves this device.')}</p>
-        {turns.length ? null : row(starters(facts, lang))}
+        {turns.length ? null : <>{room.text ? <p>{room.text}</p> : null}{row(room.buttons)}</>}
         {turns.map(({ id, question, reply: r }) => (
           <div className="chat-turn" key={id}>
             <p className="chat-question"><span className="sr-only">{t('Você:', 'You:')} </span>{question}</p>
@@ -98,6 +146,12 @@ export function Chat() {
             </div>
           </div>
         ))}
+        {busy ? <p className="chat-wait" role="status"><LoaderCircle className="spin" />{t('Abrindo o exemplo e calculando…', 'Opening the example and calculating…')}</p> : null}
+      </div>
+      <div className="chat-foot">
+        {moved ? <div className="chat-here"><p className="hint">{t(`Nesta tela: ${cards[room.topic!].name[0]}`, `On this screen: ${cards[room.topic!].name[1]}`)}</p>{row(room.buttons.slice(0, 2))}</div> : null}
+        {practicing ? <button className="button small primary" disabled={busy} onClick={() => press({ label: '', home: true })}><Undo2 />{away!.from.project ? t('Voltar ao meu projeto', 'Back to my project') : t('Voltar ao início', 'Back to the start')}</button> : null}
+        <button className="button small" disabled={busy} onClick={() => press({ label: t('Outros assuntos', 'Other subjects'), map: '' })}><LayoutGrid />{t('Outros assuntos', 'Other subjects')}</button>
       </div>
       <form onSubmit={(e) => { e.preventDefault(); send() }}>
         <input ref={input} value={text} onChange={(e) => setText(e.target.value)} maxLength={400} aria-label={t('Sua pergunta', 'Your question')} placeholder={t('Ex.: minha AVE está boa?', 'E.g.: is my AVE good?')} autoComplete="off" enterKeyHint="send" />

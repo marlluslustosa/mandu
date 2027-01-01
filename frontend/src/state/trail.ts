@@ -72,7 +72,7 @@ export const samePlace = (a: Place, b: Place): boolean => {
 }
 
 /** Leva a tela a um lugar já visitado. Falso quando ele não existe mais. */
-async function visit(p: Place): Promise<boolean> {
+export async function visit(p: Place): Promise<boolean> {
   const { project, open, close } = useProject.getState()
   if (p.project !== (project?.id ?? null)) {
     // A tela RStudio-like é de um projeto só: fecha aqui e abre de novo com o outro.

@@ -1,0 +1,115 @@
+import { translator, type Lang } from '../i18n.ts'
+import type { Ask, Button, Way } from './answer.ts'
+import { cards, has } from './cards.ts'
+import { deep } from './deep.ts'
+import { groupOf } from './map.ts'
+import { mine, placesOf, type Facts } from './numbers.ts'
+import type { Intent, P } from './types.ts'
+
+/** O que já se sabe da conversa ao escolher os botões. */
+export interface Talk {
+  /** O que a pessoa já leu, como "htmt:oque". */
+  seen: ReadonlySet<string>
+  /** O que está na tela é o exemplo, e não o projeto dela. */
+  practice: boolean
+  /** Há um projeto da pessoa esperando. */
+  own?: boolean
+}
+type Role = Way | 'doubt' | 'base' | 'see' | 'limit'
+
+/** Os papéis que cada resposta pede, em ordem: o que aprofunda, o que mostra e o que ajuda quem não entendeu. */
+const after: Record<Exclude<Way, `d${number}`> | 'doubt', Role[]> = {
+  oque: ['limit', 'meu', 'see', 'plain'],
+  plain: ['base', 'base', 'see', 'limit'],
+  corte: ['meu', 'ler', 'see', 'doubt'],
+  ler: ['meu', 'doubt', 'see', 'relatar'],
+  meu: ['ler', 'doubt', 'melhorar', 'relatar'],
+  melhorar: ['doubt', 'relatar', 'meu', 'see'],
+  relatar: ['fonte', 'doubt', 'meu', 'see'],
+  quando: ['see', 'doubt', 'limit', 'base'],
+  fonte: ['relatar', 'limit', 'see', 'doubt'],
+  fazer: ['see', 'ler', 'doubt', 'base'],
+  look: ['limit', 'ler', 'doubt'],
+  back: ['limit', 'meu', 'doubt', 'see'],
+  home: ['meu', 'melhorar', 'relatar', 'doubt'],
+  doubt: ['doubt', 'meu', 'see', 'base'],
+}
+/** O que ainda vale oferecer quando os papéis da vez já foram lidos. */
+const rest: Role[] = ['oque', 'limit', 'ler', 'doubt', 'base', 'doubt', 'doubt', 'melhorar', 'quando', 'relatar', 'see', 'fazer', 'fonte', 'plain', 'base', 'base']
+
+const MOST = 4
+export const key = (topic: string, way: Way | 'see') => `${topic}:${way}`
+
+/** O nome do botão que pergunta o que é um assunto. */
+export const askName = (topic: string, lang: Lang) => deep[topic]?.ask[lang === 'pt' ? 0 : 1] ?? cards[topic].name[lang === 'pt' ? 0 : 1]
+export const askAbout = (topic: string, lang: Lang): Button => ({ label: askName(topic, lang), ask: { topic, intent: 'oque' } })
+
+/** Um efeito existe ou não; um conceito está bem medido ou não. Só uma medida tem "valor bom". */
+const effects = new Set(['caminho', 'hipotese', 'valorp', 'valort', 'ic', 'bootstrap', 'indireto', 'total', 'mediacao', 'moderacao', 'controle', 'correlacao'])
+const concepts = new Set(['sem', 'constructo', 'indicador', 'reflexivo', 'formativo', 'itemunico', 'ordem', 'pls', 'cbsem', 'plsc', 'convergente', 'discriminante', 'vies', 'relatorio', 'ajusteexato', 'cta'])
+const noMinimum = new Set(['caminho', 'total', 'indireto', 'padronizado', 'controle', 'pcm', 'ipma'])
+/** O botão do limite, com o nome do que a resposta traz. */
+function judge(topic: string): P | undefined {
+  if (topic === 'bootstrap') return ['Quantas subamostras uso?', 'How many subsamples do I use?']
+  if (topic === 'hipotese') return ['Como sei se ela foi suportada?', 'How do I know whether it was supported?']
+  if (topic === 'correlacao') return ['Que valor é alto?', 'What is a high value?']
+  if (noMinimum.has(topic)) return ['Existe um valor mínimo?', 'Is there a minimum value?']
+  if (['mediacao', 'moderacao', 'ic'].includes(topic)) return ['Como sei se o efeito existe?', 'How do I know whether the effect exists?']
+  return concepts.has(topic) ? ['Como sei se está bom?', 'How do I know whether it is good?'] : undefined
+}
+export const mineName = (topic: string): P => (effects.has(topic) || !cards[topic].corte ? ['E no meu projeto?', 'And in my project?'] : ['O meu está bom?', 'Is mine good?'])
+
+/** Algum valor do projeto não atende ao critério deste assunto. */
+const failing = (topic: string, facts: Facts, lang: Lang) => facts.calculated && !!mine(facts, placesOf(topic, cards[topic], facts), [], '', lang)?.judged?.bad.length
+
+/**
+ * Os botões depois de uma resposta. Nada do que já foi lido volta; um valor fora do
+ * critério passa à frente; e, quando o assunto se esgota, entram os vizinhos dele.
+ */
+export function steps(topic: string, way: Way, facts: Facts, lang: Lang, { seen, practice }: Talk): Button[] {
+  const t = translator(lang)
+  const at = lang === 'pt' ? 0 : 1
+  const d = deep[topic]
+  const now = key(topic, way)
+  const out: Button[] = []
+  const taken = new Set<string>([now])
+  const bad = !practice && failing(topic, facts, lang)
+  const put = (k: string, b: Button) => {
+    if (out.length >= MOST || taken.has(k) || seen.has(k)) return false
+    taken.add(k)
+    out.push(b)
+    return true
+  }
+  const ask = (intent: Intent, label: string) => has(topic, intent) && put(key(topic, intent), { label, ask: { topic, intent } })
+  const about = (id: string) => put(key(id, 'oque'), askAbout(id, lang))
+  const add = (role: Role): unknown => {
+    switch (role) {
+      case 'limit': return has(topic, 'corte') ? ask('corte', judge(topic)?.[at] ?? (way === 'look' ? t('O que seria um valor ruim?', 'What would a bad value be?') : t('Que valor é bom?', 'What is a good value?'))) : ask('ler', t('Como interpreto?', 'How do I read it?'))
+      case 'oque': return about(topic)
+      case 'ler': return ask('ler', t('Como interpreto?', 'How do I read it?'))
+      case 'meu': return facts.calculated && !practice && ask('meu', mineName(topic)[at])
+      case 'melhorar': return ask('melhorar', bad ? t('O que faço com o valor que não atende?', 'What do I do with the value that does not meet it?') : t('O que faço se não atender?', 'What do I do if it does not meet it?'))
+      case 'relatar': return ask('relatar', t('Como escrevo isso no trabalho?', 'How do I write this in my paper?'))
+      case 'quando': return ask('quando', t('Quando uso?', 'When do I use it?'))
+      case 'fazer': return ask('fazer', t('Como faço aqui?', 'How do I do it here?'))
+      case 'fonte': return ask('fonte', t('Qual é a fonte?', 'What is the source?'))
+      case 'plain': return put(key(topic, 'plain'), { label: t('Ainda não entendi', 'I still do not get it'), ask: { topic, intent: 'oque', way: 'plain' } })
+      case 'see': return put(key(topic, 'see'), { label: t(`Carregar um exemplo e ${d.see.does[0]}`, `Load an example and ${d.see.does[1]}`), see: topic })
+      case 'doubt': return d.doubts.some(({ q }, i) => put(key(topic, `d${i}`), { label: q[at], ask: { topic, intent: 'oque', way: `d${i}` } }))
+      case 'base': return d.base.some(about)
+    }
+  }
+  if (bad && way !== 'plain') add('melhorar')
+  for (const r of after[/^d\d/.test(way) ? 'doubt' : (way as Exclude<Way, `d${number}`>)]) add(r)
+  for (const r of rest) if (out.length < 3) add(r)
+  for (const id of [...(cards[topic].near ?? []), ...groupOf(topic)]) if (out.length < 3 && cards[id]) about(id)
+  return out
+}
+
+/** A pergunta que um botão faz, como ela aparece na conversa. */
+export function questionOf(b: Button, lang: Lang): string {
+  const { topic, intent, way } = b.ask as Ask
+  const name = cards[topic].name[lang === 'pt' ? 0 : 1]
+  if (b.label === name || way === 'look' || way === 'home' || (deep[topic] && (way === undefined ? intent === 'oque' : /^d\d/.test(way)))) return b.label
+  return `${name}: ${b.label}`
+}
