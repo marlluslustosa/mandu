@@ -193,7 +193,7 @@ export const statsCards = {
     limit: [['hosmer2013']], near: ['logistica', 'cox'],
   }),
   contagem: card({
-    name: ['Regressão de contagem (Poisson)', 'Count regression (Poisson)'], run: 'data:regression', words: [['poisson', 'contagem', 'binomial negativa', 'quantas vezes'], ['poisson', 'count data', 'negative binomial', 'count variable']],
+    name: ['Regressão de contagem (Poisson)', 'Count regression (Poisson)'], run: 'data:regression', words: [['poisson', 'contagem', 'binomial negativa', 'quantas vezes'], ['poisson', 'count data', 'how many times', 'negative binomial', 'count variable']],
     oque: ['É a regressão para resultados contados: número de faltas, de compras, de visitas.', 'It is the regression for counted outcomes: number of absences, purchases, visits.'],
     ler: ['Leia a razão de taxas: 1,20 quer dizer 20% a mais; 0,80, 20% a menos.', 'Read the rate ratio: 1.20 means 20% more; 0.80, 20% less.'],
     quando: ['Use quando o resultado é 0, 1, 2, 3… Se a contagem varia demais para a Poisson, a ferramenta usa a binomial negativa sozinha.', 'Use it when the outcome is 0, 1, 2, 3… If the count varies too much for Poisson, the tool uses the negative binomial by itself.'],
@@ -347,7 +347,7 @@ export const statsCards = {
     limit: [['robinaugh2016'], ['bringmann2019']], near: ['rede', 'redeestavel'],
   }),
   redeestavel: card({
-    name: ['Estabilidade da rede', 'Network stability'], run: 'data:network', words: [['estabilidade da rede', 'rede estavel', 'rede confiavel', 'rede e confiavel', 'coeficiente cs', 'cs'], ['network stability', 'stable network', 'network stable', 'cs coefficient', 'network reliable']],
+    name: ['Estabilidade da rede', 'Network stability'], run: 'data:network', words: [['estabilidade da rede', 'rede estavel', 'rede confiavel', 'rede e confiavel', 'rede e estavel', 'coeficiente cs', 'cs'], ['network stability', 'stable network', 'network stable', 'network is stable', 'cs coefficient', 'network reliable']],
     oque: ['Diz se a rede seria parecida com outra amostra. A ferramenta tira parte dos casos muitas vezes e vê se a ordem dos pontos se mantém.', 'It tells whether the network would look alike with another sample. The tool drops part of the cases many times and checks whether the order of the dots holds.'],
     corte: ['CS acima de 25% e, de preferência, de 50%.', 'CS above 25% and preferably 50%.'],
     ler: ['CS de 50%: dá para tirar metade dos casos e a ordem dos pontos continua quase a mesma. Abaixo de 25%, não interprete a centralidade.', 'CS of 50%: you can drop half the cases and the order of the dots stays almost the same. Below 25%, do not interpret centrality.'],
@@ -355,7 +355,7 @@ export const statsCards = {
     limit: [['epskamp2018b']], near: ['rede', 'centralidade'],
   }),
   redes: card({
-    name: ['Comparar redes', 'Compare networks'], run: 'data:networks', words: [['comparar redes', 'comparar a rede', 'rede de dois grupos', 'duas redes', 'nct'], ['compare networks', 'network comparison', 'two networks', 'nct']],
+    name: ['Comparar redes', 'Compare networks'], run: 'data:networks', words: [['comparar redes', 'comparar a rede', 'rede de dois grupos', 'duas redes', 'nct', 'comparo a rede', 'comparo as redes'], ['compare networks', 'compare the networks', 'network comparison', 'two networks', 'nct']],
     oque: ['Diz se a rede de um grupo é diferente da de outro, na forma e na força total.', 'It tells whether the network of one group differs from that of another, in shape and in total strength.'],
     corte: ['Valor-p abaixo de 0,05: a diferença é maior que a do acaso.', 'A p value below 0.05: the difference is larger than chance.'],
     ler: ['Olhe primeiro a rede inteira. Só se ela diferir vá ver cada ligação.', 'Look at the whole network first. Only if it differs, look at each link.'],
@@ -582,7 +582,7 @@ export const statsCards = {
     limit: [['cook2005']], near: ['multinivel'],
   }),
   superficie: card({
-    name: ['Superfície de resposta (acordo e diferença)', 'Response surface (agreement and difference)'], run: 'data:surface', words: [['superficie de resposta', 'superficie', 'acordo entre duas medidas'], ['response surface', 'surface', 'agreement between two measures']],
+    name: ['Superfície de resposta (acordo e diferença)', 'Response surface (agreement and difference)'], run: 'data:surface', words: [['superficie de resposta', 'superficie', 'acordo entre duas medidas', 'a pessoa esperava com', 'o cliente esperava com'], ['response surface', 'surface', 'agreement between two measures']],
     oque: ['Diz se importa duas medidas combinarem, como o que o chefe acha e o que o funcionário acha. É melhor que subtrair uma da outra.', 'It tells whether it matters that two measures match, such as what the boss thinks and what the employee thinks. It is better than subtracting one from the other.'],
     ler: ['Efeito do acordo: a4 negativo, com a3 e a5 sem evidência de serem diferentes de zero.', 'Agreement effect: a4 negative, with a3 and a5 showing no evidence of being different from zero.'],
     limit: [['edwards1993'], ['shanock2010']], near: ['diades', 'moderacao'],

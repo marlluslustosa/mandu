@@ -1,9 +1,8 @@
 import { translator, type Lang } from '../i18n.ts'
 import type { Ask, Button, Way } from './answer.ts'
 import { cards, has } from './cards.ts'
-import { deep } from './deep.ts'
+import { deep, seeOf } from './deep.ts'
 import { groupOf } from './map.ts'
-import { seeOf } from './see.ts'
 import type { Who } from './who.ts'
 import { mine, placesOf, type Facts } from './numbers.ts'
 import type { Intent, P } from './types.ts'
@@ -52,7 +51,7 @@ export const askAbout = (topic: string, lang: Lang): Button => ({ label: askName
 const effects = new Set(['caminho', 'hipotese', 'valorp', 'valort', 'ic', 'bootstrap', 'indireto', 'total', 'mediacao', 'moderacao', 'controle', 'correlacao'])
 const concepts = new Set(['sem', 'constructo', 'indicador', 'reflexivo', 'formativo', 'itemunico', 'ordem', 'pls', 'cbsem', 'plsc', 'convergente', 'discriminante', 'vies', 'relatorio', 'ajusteexato', 'cta'])
 const noMinimum = new Set(['caminho', 'total', 'indireto', 'padronizado', 'controle', 'pcm', 'ipma'])
-const differs = new Set(['comparar', 'testet', 'anova', 'mann', 'kruskal', 'ancova', 'manova', 'umaamostra', 'bayes'])
+const differs = new Set(['comparar', 'testet', 'anova', 'mann', 'kruskal', 'ancova', 'manova', 'umaamostra', 'bayes', 'grupos', 'redes'])
 /** Assuntos em que o limite responde a uma pergunta própria. */
 const own: Record<string, P> = {
   quiquadrado: ['Como sei se há relação?', 'How do I know whether there is a relationship?'], fisher: ['Como sei se há relação?', 'How do I know whether there is a relationship?'],
@@ -61,6 +60,22 @@ const own: Record<string, P> = {
   atipicos: ['Como sei quem é atípico?', 'How do I know who is atypical?'], desatencao: ['O que é um sinal forte?', 'What is a strong sign?'], exame: ['O que pede atenção?', 'What needs attention?'],
   ausentes: ['Qual é o limite?', 'What is the limit?'], nfatores: ['Como decido o número?', 'How do I decide the number?'], dif_item: ['Como sei se a pergunta muda?', 'How do I know whether the question changes?'],
   descritivas: ['Existe um valor mínimo?', 'Is there a minimum value?'],
+  antesdepois: ['Como sei se mudou?', 'How do I know whether it changed?'], wilcoxon: ['Como sei se mudou?', 'How do I know whether it changed?'], mcnemar: ['Como sei se mudou?', 'How do I know whether it changed?'],
+  pearson: ['Que valor é alto?', 'What is a high value?'], spearman: ['Que valor é alto?', 'What is a high value?'],
+  regressao: ['Como sei o que conta?', 'How do I know what counts?'], logistica: ['Como sei o que conta?', 'How do I know what counts?'], contagem: ['Como sei se há efeito?', 'How do I know whether there is an effect?'],
+  odds: ['Como sei se há efeito?', 'How do I know whether there is an effect?'], cox: ['Como sei se há efeito?', 'How do I know whether there is an effect?'], superficie: ['Como sei se há efeito?', 'How do I know whether there is an effect?'],
+  diades: ['Como sei se há efeito?', 'How do I know whether there is an effect?'], did: ['Como sei se há efeito?', 'How do I know whether there is an effect?'], meta: ['Como sei se há efeito?', 'How do I know whether there is an effect?'],
+  processo: ['Como sei se há mediação?', 'How do I know whether there is mediation?'], canonica: ['Que pares eu leio?', 'Which pairs do I read?'], imputacao: ['A partir de quantos brancos?', 'From how many blanks on?'],
+  multinivel: ['Quantos grupos bastam?', 'How many groups are enough?'], aninhado: ['Quantos grupos bastam?', 'How many groups are enough?'],
+  decisao: ['Como sei se ela acerta?', 'How do I know whether it gets it right?'], neural: ['Como sei se vale a pena?', 'How do I know whether it is worth it?'], discriminanteanalise: ['Como sei se separa bem?', 'How do I know whether it separates well?'],
+  agrupamentos: ['Como sei se separa bem?', 'How do I know whether it separates well?'], classes: ['Quantos tipos uso?', 'How many types do I use?'], propensao: ['Que diferença é aceitável?', 'What difference is acceptable?'],
+  rede: ['Posso confiar no desenho?', 'Can I trust the drawing?'], centralidade: ['Posso falar da ordem?', 'Can I talk about the order?'], painel: ['Que efeito é grande?', 'What is a large effect?'],
+  crescimento: ['Como sei se descreve bem?', 'How do I know whether it describes well?'], estabilidade: ['Como sei se continuou igual?', 'How do I know whether it stayed the same?'], invariancia: ['Como sei se é igual?', 'How do I know whether it is the same?'], micom: ['Como sei se é igual?', 'How do I know whether it is the same?'],
+  serie: ['Como sei se há tendência?', 'How do I know whether there is a trend?'], sobrevivencia: ['Como sei se as curvas diferem?', 'How do I know whether the curves differ?'], competitivos: ['Como sei se os grupos diferem?', 'How do I know whether the groups differ?'],
+  heterogeneidade: ['Que desacordo é alto?', 'What is a high disagreement?'], funil: ['Como sei se faltam estudos?', 'How do I know whether studies are missing?'],
+  amostra: ['Quantas para cada efeito?', 'How many for each effect?'], poder: ['Que poder é bom?', 'What is good power?'], fimix: ['Quantos segmentos uso?', 'How many segments do I use?'], pos: ['Como sei se valeu a pena?', 'How do I know whether it was worth it?'],
+  arvore: ['Quando ela divide?', 'When does it split?'], modelos: ['Como sei qual é melhor?', 'How do I know which is better?'], plausibilidade: ['Que diferença importa?', 'What difference matters?'],
+  curvas: ['Como sei se há curva?', 'How do I know whether there is a curve?'], copula: ['Como sei se há o problema?', 'How do I know whether the problem is there?'], nca: ['Como sei se é necessária?', 'How do I know whether it is necessary?'],
 }
 /** O botão do limite, com o nome do que a resposta traz. */
 function judge(topic: string): P | undefined {
@@ -132,7 +147,8 @@ export function steps(topic: string, way: Way, facts: Facts, lang: Lang, { seen,
   if (only && way === 'oque') for (const r of ['doubt', 'doubt', 'see', 'plain'] as const) add(r)
   for (const r of after[/^d\d/.test(way) ? 'doubt' : (way as Exclude<Way, `d${number}`>)]) add(r)
   for (const r of rest) if (out.length < 3) add(r)
-  for (const id of [...(cards[topic].near ?? []), ...groupOf(topic)]) if (out.length < 3 && cards[id]) about(id)
+  const near = cards[topic].near ?? []
+  for (const id of [...near, ...groupOf(topic), ...near.flatMap((x) => cards[x].near ?? []), ...Object.keys(deep)]) if (out.length < 3 && cards[id]) about(id)
   return out
 }
 

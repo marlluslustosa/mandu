@@ -218,5 +218,5 @@ vif:fazer|vif:ler|vif:corte	VIF calculation in regression
 nada	How to Resolve Variational Autoencoder (VAE) Model Collapse in Reconstruction Task Using Sensor Data?
 nada	XGBoost can handle missing data in the forecasting phase
 nada	Can GAN's be used to fill in gaps?
-nada	K-means validation
+agrupamentos:corte|agrupamentos:oque	K-means validation
 nada	Extensions to modelling "Catch (Chase) the Ace!"

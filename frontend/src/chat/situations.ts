@@ -286,6 +286,28 @@ normalidade:oque | curva em forma de sino
 bootstrap:oque | sortear a amostra milhares de vezes
 atipicos:melhorar | respondente marcou tudo igual | caso muito fora dos outros
 ordem:oque | constructo feito de outros constructos | constructo com dimensões
+neural:oque | me explica rede neural | como funciona uma rede neural | vale a pena usar rede neural | rede neural ou regressão logística
+neural:oque | uma rede neural acerta mais que a regressão | rede neural é inteligência artificial
+decisao:oque | como leio as regras da árvore | árvore de decisão é inteligência artificial
+redeestavel:oque | posso confiar na minha rede | a minha rede é estável | se eu tirar gente a rede muda
+redes:oque | comparar duas redes | comparar a rede de dois grupos | a rede dos homens é diferente da rede das mulheres | testar se as redes são diferentes
+did:oque | tendências paralelas | suposição de tendências paralelas | os grupos vinham na mesma tendência antes | para que serve o grupo que não participou
+plausibilidade:oque | outro modelo explicaria os meus dados | existe outro modelo tão bom quanto o meu | modelos equivalentes | outro desenho serviria para os mesmos dados
+nca:oque | diferença entre condição necessária e condição suficiente | necessário ou suficiente | o que é necessário e o que é suficiente
+superficie:oque | diferença entre o esperado e o recebido | comparar a expectativa com a experiência | combinação entre o que a pessoa queria e o que recebeu | acordo entre duas notas da mesma pessoa
+imputacao:oque | preencher respostas em branco com valores prováveis | posso preencher os brancos com a média | preencher as lacunas sem inventar dados
+grupos:fazer | comparar o modelo entre dois grupos | o meu modelo muda de um grupo para outro | os caminhos mudam entre os grupos
+odds:ler | odds ratio abaixo de 1 | a razão de chances deu menor que 1 | chance é a mesma coisa que probabilidade
+regressao:ler | o que é o coeficiente da regressão | leio o b ou o beta | o que é resíduo | o que são resíduos da regressão
+agrupamentos:oque | diferença entre k médias e hierárquico | os grupos que achei existem mesmo
+classes:oque | diferença entre k médias e classes latentes | como dou nome aos tipos de pessoa
+processo:oque | diferença entre mediação e moderação na regressão | mediação sem desenhar o modelo
+serie:ler | por que a faixa da previsão vai abrindo | quanto a previsão erra
+sobrevivencia:ler | o que são os degraus da curva | o que é um caso censurado | quem ainda não passou pelo acontecimento entra na conta
+competitivos:oque | a pessoa pode morrer de outra causa antes | e se outra coisa acontecer antes
+mcnemar:quando | sim ou não antes e depois com as mesmas pessoas | quantas pessoas mudaram de opinião | a mesma pessoa aprovava e agora não aprova
+copula:oque | variável que ficou de fora do modelo | esqueci uma variável importante no modelo | o revisor falou em endogeneidade
+funil:oque | estudos que não foram publicados | os estudos que não deram certo ficam na gaveta
 `,
   en: `
 importar:oque | what should my spreadsheet look like | how do I organize my spreadsheet | what format does the spreadsheet need
@@ -582,5 +604,32 @@ normalidade:oque | bell shaped curve
 bootstrap:oque | redraw the sample thousands of times
 atipicos:melhorar | respondent marked everything the same | a case far away from the others
 ordem:oque | construct made of other constructs | construct with dimensions
+neural:oque | how does a neural network work | is a neural network worth it | neural network or logistic regression | what is a neural net
+neural:oque | is a neural network better than regression | is a neural network artificial intelligence
+decisao:oque | how do I read the rules of the tree | is a decision tree artificial intelligence
+redeestavel:oque | can I trust my network | is my network stable | does the network change if I remove people
+redes:oque | compare two networks | compare the network of two groups | is the network of men different from that of women | test whether networks differ
+did:oque | parallel trends | parallel trends assumption | were the groups on the same trend before | why do I need a group that did not take part
+plausibilidade:oque | would another model explain my data | is there another model as good as mine | equivalent models | would another drawing fit the same data
+nca:oque | difference between a necessary condition and a sufficient condition | necessary or sufficient | what is necessary and what is sufficient
+superficie:oque | difference between expected and received | compare expectation with experience | match between what people wanted and what they received | agreement between two scores of the same person
+imputacao:oque | fill blank answers with likely values | can I fill blanks with the mean | fill the gaps without inventing data
+grupos:fazer | compare the model between two groups | does my model change from one group to another | do the paths change between groups
+odds:ler | odds ratio below 1 | the odds ratio is less than 1 | are odds the same as probability
+regressao:ler | what is the regression coefficient | do I read b or beta | what is a residual | what are regression residuals
+agrupamentos:oque | difference between k means and hierarchical | do the groups I found really exist
+classes:oque | difference between k means and latent classes | how do I name the types of people
+processo:oque | difference between mediation and moderation in regression | mediation without drawing the model
+serie:ler | why does the forecast band widen | how wrong is the forecast
+sobrevivencia:ler | what are the steps of the curve | what is a censored case | do those who have not gone through the event count
+competitivos:oque | the person may die of another cause first | what if something else happens first
+mcnemar:quando | yes or no before and after with the same people | how many people changed their mind
+copula:oque | a variable left out of the model | omitted variable | I forgot an important variable in the model | the reviewer mentioned endogeneity
+fimix:fazer | find hidden groups of people in the data | find hidden segments
+curvas:fazer | is the relationship a line or a curve | check whether the relationship is straight
+amostra:corte | ten times rule | is the ten times rule still valid
+logistica:quando | what makes a person quit or not | what makes a student drop out
+contagem:quando | regression for the number of times something happened | regression for number of absences
+funil:oque | studies that were never published | studies that did not work stay in the drawer
 `,
 }

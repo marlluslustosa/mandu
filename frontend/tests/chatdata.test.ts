@@ -6,20 +6,23 @@ import { describe as summary } from '../src/data/import.ts'
 import { formatNumber } from '../src/i18n.ts'
 import { cellText } from '../src/report/render.ts'
 import { dataDeep } from '../src/chat/deep-data.ts'
+import { moreDeep } from '../src/chat/deep-more.ts'
 import type { Key } from '../src/data/recipes.ts'
 
 const places = { pt: /−?\d+(?:\.\d{3})*,\d+|\d{1,3}(?:\.\d{3})+/g, en: /−?\d+(?:,\d{3})*\.\d+|\d{1,3}(?:,\d{3})+/g }
 /** Um número da tela, com as casas que o texto usa. */
 const near = (said: number, decimals: number, all: number[]) => all.some((v) => [v, v * 100].some((x) => Math.abs(Math.abs(x) - Math.abs(said)) <= 0.5000001 * 10 ** -decimals))
 /** Contas feitas no texto a partir da tela, e os limites que ele lembra. */
-const derived: Record<string, number[]> = { ancova: [1375, 267], kmo: [0.001, 0.5], mann: [0.001], testet: [0.001], kruskal: [0.001], manova: [0.001], fisher: [0.001], loglinear: [0.001], exame: [], dif_item: [0.035], omega: [0.7, 0.95], ponderar: [1.52, 0.74], nfatores: [] }
+const derived: Record<string, number[]> = { ancova: [1375, 267], kmo: [0.001, 0.5], mann: [0.001], testet: [0.001], kruskal: [0.001], manova: [0.001], fisher: [0.001], loglinear: [0.001], exame: [], dif_item: [0.035], omega: [0.7, 0.95], ponderar: [1.52, 0.74], nfatores: [], roc: [0.5] }
 
 /** Perguntas do questionário e grupos, que o texto cita entre aspas. */
 const spoken: Record<string, string[]> = { inverter: ['sou indiferente aos sentimentos dos outros', 'I am indifferent to the feelings of others'], likert: ['fico com raiva fácil', 'I get angry easily'], descritivas: ['todos', 'all'], quiquadrado: ['sim', 'yes'], normalidade: ['não normal', 'not normal'] }
 
-describe('exemplos dos assuntos de dados', () => {
-  it.each(['pt', 'en'] as const)('em %s, calculam sem aviso, têm a tabela apontada, e cada número citado está nela', async (lang) => {
-    for (const [id, { see }] of Object.entries(dataDeep)) {
+describe('exemplos dos assuntos de dados e dos avançados', () => {
+  it.each(([['dados', dataDeep], ['avançados', moreDeep]] as const).flatMap(([name, list]) => (['pt', 'en'] as const).map((lang) => [name, lang, list] as const)))('%s em %s calculam sem aviso, têm a tabela apontada, e cada número citado está nela', async (_name, lang, list) => {
+    for (const [id, { see }] of Object.entries(list)) {
+      // O que já vem no relatório do modelo é conferido nos botões da conversa.
+      if (!see.run && !see.view) continue
       const e = exampleOf(see.example)!
       const project = await openExample(e, lang, true, see.model ?? 0)
       const d = project.dataset!
@@ -35,7 +38,8 @@ describe('exemplos dos assuntos de dados', () => {
         expect.soft(r.sections[0].tables[see.table ?? 0], `${id}: tabela`).toBeDefined()
         for (const s of r.sections) {
           for (const x of s.tables) for (const n of [x.title, ...x.columns, ...x.rows.map((row) => row.head)]) names.add(n ?? '')
-          for (const c of s.tables.flatMap((x) => x.rows.flatMap((row) => row.cells))) for (const n of cellText(c, lang).match(/−?[\d.,]*\d/g) ?? []) all.push(typeof c.v === 'number' ? c.v : Number(lang === 'pt' ? n.replaceAll('.', '').replace(',', '.') : n.replaceAll(',', '')))
+          const read = (text: string) => (text.match(/−?[\d.,]*\d/g) ?? []).map((n) => Number(lang === 'pt' ? n.replaceAll('.', '').replace(',', '.') : n.replaceAll(',', '')))
+          all.push(...s.tables.flatMap((x) => [...read(x.note ?? ''), ...x.rows.flatMap((row) => [...read(row.head ?? ''), ...row.cells.flatMap((c) => (typeof c.v === 'number' ? [c.v] : read(cellText(c, lang))))])]))
         }
       }
       const at = lang === 'pt' ? 0 : 1

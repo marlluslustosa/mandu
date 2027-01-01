@@ -14,8 +14,7 @@ import { dataDefinition, runSection } from '../stats/index.ts'
 import type { DataOptions } from '../stats/types.ts'
 import { openProject } from '../ui/files.ts'
 import { countRun, discard, estimated, keepAway, startedWith, useAway } from './away.ts'
-import type { See } from './deep.ts'
-import { seeOf } from './see.ts'
+import { type See, seeOf } from './deep.ts'
 
 /** Calcula o que o assunto pede e devolve a parte do relatório; nulo se não terminou. */
 async function calculate(see: See): Promise<string | null> {

@@ -1,0 +1,72 @@
+# relações e previsão
+pearson:oque|correlacao:oque	o que é correlação de pearson
+spearman:oque|spearman:quando	quando uso spearman em vez de pearson
+regressao:oque	me explica o que é uma regressão
+regressao:oque	para que serve a regressão linear
+logistica:oque	o que é regressão logística
+logistica:quando	quero saber o que faz o aluno desistir ou não do curso
+odds:oque	o que é odds ratio
+odds:ler	razão de chances de 0,5 o que quer dizer
+contagem:quando|contagem:oque	quantas vezes a pessoa faltou que regressão uso
+ausentes:fazer|imputacao:oque	como preencho as respostas em branco sem inventar
+processo:oque	dá para fazer o process do hayes aqui
+canonica:oque	o que é correlação canônica
+superficie:oque	comparar o que a pessoa esperava com o que ela recebeu
+diades:oque	como analiso respostas de marido e esposa
+decisao:oque	o que é árvore de decisão
+neural:oque	o que é uma rede neural
+neural:oque|neural:quando	a rede neural é melhor que a regressão
+multinivel:oque	o que é modelo multinível
+multinivel:quando|multinivel:oque	meus alunos são de várias turmas diferentes
+# grupos e tipos
+agrupamentos:oque	o que é análise de cluster
+agrupamentos:corte|agrupamentos:oque	quantos clusters eu escolho
+agrupamentos:ler|agrupamentos:oque	o que é um dendrograma
+agrupamentos:oque|agrupamentos:corte	o que é silhueta
+classes:oque	o que são classes latentes
+discriminanteanalise:oque	o que é análise discriminante
+mcnemar:oque|mcnemar:quando	as mesmas pessoas responderam sim ou não antes e depois
+propensao:oque	o que é pareamento por escore de propensão
+# redes
+rede:oque	o que é análise de redes psicológicas
+centralidade:oque	o que é centralidade na rede
+redeestavel:oque	como sei se a minha rede é estável
+redes:oque	como comparo a rede de homens e de mulheres
+# tempo
+antesdepois:oque|antesdepois:quando	como comparo o antes e o depois das mesmas pessoas
+wilcoxon:oque	o que é o teste de wilcoxon
+did:oque	o que é diferenças em diferenças
+did:oque	o que são tendências paralelas
+crescimento:oque	o que é curva de crescimento
+painel:oque	o que é painel cruzado
+painel:oque	como sei o que vem antes o estresse ou o sono
+serie:oque	o que é série temporal
+sobrevivencia:oque	o que é análise de sobrevivência
+sobrevivencia:oque|sobrevivencia:ler	o que é censura nos dados de sobrevivência
+competitivos:oque	o que são riscos competitivos
+cox:oque	o que é regressão de cox
+cox:ler|cox:oque	o que é hazard ratio
+# testes e estudos
+roc:oque	o que é curva roc
+roc:oque|roc:ler	o que é sensibilidade e especificidade
+meta:oque	o que é meta análise
+meta:oque|heterogeneidade:oque	efeito fixo ou aleatório na meta análise
+heterogeneidade:oque	o que é I²
+funil:oque	como leio o gráfico de funil
+# modelo
+amostra:corte|amostra:oque	quantas pessoas preciso para a minha pesquisa
+amostra:corte|amostra:oque	a regra das dez vezes ainda vale
+poder:oque	o que é poder estatístico
+grupos:oque|grupos:fazer	como comparo o modelo entre dois grupos
+micom:oque	o que é micom
+invariancia:oque	o que é invariância escalar
+fimix:oque	como acho grupos escondidos nos dados
+pos:oque	o que é pls pos
+arvore:oque	o que é pathmox
+modelos:oque|modelos:fazer	o que é bic
+plausibilidade:oque	outro modelo poderia explicar os meus dados
+curvas:oque	como sei se a relação é uma reta ou uma curva
+copula:oque	o que é endogeneidade
+copula:oque	o revisor perguntou sobre variável omitida
+nca:oque	o que é condição necessária
+nca:oque	qual a diferença entre necessário e suficiente

@@ -7,9 +7,8 @@ import { pathTo, sayPath } from '../ui/menus.ts'
 import type { Match, Read } from './match.ts'
 import { mine, placesOf, type Facts, type Mine } from './numbers.ts'
 import { normalize } from './text.ts'
-import { deep } from './deep.ts'
+import { deep, seeOf } from './deep.ts'
 import { guideTo, type Answers } from './guide.ts'
-import { seeOf } from './see.ts'
 import { steps, type Talk } from './steps.ts'
 import type { Card, Go, Intent, P } from './types.ts'
 import { verdict } from './verdict.ts'
@@ -77,7 +76,7 @@ export function tell(topic: string, way: Exclude<Way, Intent>, facts: Facts, lan
     const { only, go } = cards[topic]
     const hands: Button[] = only && go && 'dialog' in go && go.dialog.id !== 'import' ? [{ label: openLabel(go, lang), go }] : []
     const free = !!see.run?.startsWith('data:')
-    const numbers = see.section || free ? mine(facts, placesOf(topic, free ? { run: see.run } : cards[topic], facts).filter((w) => !see.section || w.section === see.section), [], '', lang, see.table) : null
+    const numbers = see.section || free ? mine(facts, placesOf(topic, free ? { run: see.run } : cards[topic], facts).filter((w) => !see.section || w.section === see.section), [], '', lang, see.table, see.look[at]) : null
     return {
       text: [(see.view ? t('Pronto: estes são os dados do exemplo.', 'Done: these are the example data.') : t('Pronto: este é o exemplo, já calculado.', 'Done: this is the example, already calculated.')) + (talk.own ? t(' O seu projeto está guardado, e você pode voltar quando quiser.', ' Your project is safe, and you can go back whenever you want.') : ''), `${t('O que olhar primeiro:', 'What to look at first:')} ${see.look[at]}`],
       ...(numbers ? { numbers } : {}), buttons: [...hands, ...buttons],

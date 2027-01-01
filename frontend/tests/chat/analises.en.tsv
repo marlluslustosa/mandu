@@ -1,0 +1,54 @@
+# relationships and prediction
+spearman:oque|spearman:quando	when do I use spearman instead of pearson
+regressao:oque	what is regression
+logistica:oque	what is logistic regression
+logistica:quando	what makes a student drop out or not
+odds:ler|odds:oque	what does an odds ratio of 0.5 mean
+contagem:quando|contagem:oque	how many times the person was absent which regression
+ausentes:fazer|imputacao:oque	how do I fill missing answers without making up data
+processo:oque	can I run hayes process here
+canonica:oque	what is canonical correlation
+superficie:oque	compare what people expected with what they received
+diades:oque|diades:fazer	how do I analyze answers from husbands and wives
+decisao:oque	what is a decision tree
+neural:oque	what is a neural network
+multinivel:oque	what is a multilevel model
+# groups and types
+agrupamentos:oque	what is cluster analysis
+agrupamentos:corte|agrupamentos:oque	how many clusters should I choose
+classes:oque	what are latent classes
+discriminanteanalise:oque	what is discriminant analysis
+mcnemar:oque|mcnemar:quando	the same people answered yes or no before and after
+propensao:oque	what is propensity score matching
+# networks
+rede:oque	what is a psychological network
+centralidade:oque	what is centrality in a network
+redeestavel:oque	how do I know whether my network is stable
+redes:oque	how do I compare the networks of men and women
+# time
+antesdepois:oque|antesdepois:quando	how do I compare before and after for the same people
+wilcoxon:oque	what is the wilcoxon test
+did:oque	what are parallel trends
+crescimento:oque	what is a growth curve
+painel:oque	what is a cross-lagged panel
+serie:oque	what is a time series
+sobrevivencia:oque	what is survival analysis
+competitivos:oque	what are competing risks
+cox:ler|cox:oque	what is a hazard ratio
+# tests and studies
+roc:oque|roc:ler	what are sensitivity and specificity
+meta:oque	what is a meta-analysis
+heterogeneidade:oque	what is I²
+funil:oque	how do I read the funnel plot
+# model
+amostra:corte|amostra:oque	how many people do I need for my study
+amostra:corte|amostra:oque	does the ten times rule still hold
+poder:oque	what is statistical power
+micom:oque	what is micom
+invariancia:oque	what is scalar invariance
+fimix:oque	how do I find hidden groups in the data
+arvore:oque	what is pathmox
+plausibilidade:oque	could another model explain my data
+curvas:oque	how do I know whether the relationship is a line or a curve
+copula:oque	what is an omitted variable
+nca:oque	difference between necessary and sufficient

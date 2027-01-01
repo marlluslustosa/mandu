@@ -4,14 +4,13 @@ import { describe, expect, it, vi } from 'vitest'
 vi.stubGlobal('document', { baseURI: 'http://teste/', addEventListener: () => {}, removeEventListener: () => {} })
 vi.stubGlobal('fetch', async (u: URL) => new Response(readFileSync(new URL(`../public${u.pathname}`, import.meta.url))))
 const { openExample } = await import('../src/data/examples.ts')
-const { exampleOf, recipeFor } = await import('../src/data/prefill.ts')
+const { exampleOf } = await import('../src/data/prefill.ts')
 const { reply } = await import('../src/chat/answer.ts')
 const { cards } = await import('../src/chat/cards.ts')
 const { deep } = await import('../src/chat/deep.ts')
 const { guideTo } = await import('../src/chat/guide.ts')
 const { match } = await import('../src/chat/match.ts')
 const { roomOf } = await import('../src/chat/rooms.ts')
-const { seeOf } = await import('../src/chat/see.ts')
 const { welcome } = await import('../src/chat/who.ts')
 import type { Facts } from '../src/chat/numbers.ts'
 
@@ -78,23 +77,15 @@ describe('quem vem da pesquisa qualitativa', () => {
   })
 })
 
-it('todo exemplo oferecido pela conversa tem a receita pronta da análise', async () => {
-  for (const id of Object.keys(cards)) {
-    const see = seeOf(id)
-    if (deep[id] || !see) continue
-    const e = exampleOf(see.example)
-    expect(e, id).toBeDefined()
-    expect(recipeFor(see.run!, await openExample(e!, 'pt', true)), id).toBeDefined()
-  }
-})
-
 it('as perguntas de iniciantes, de qualitativos e sobre os dados recebem a resposta certa', () => {
   for (const lang of ['pt', 'en'] as const) {
-    const rows = ['iniciantes', 'dados'].map((k) => readFileSync(new URL(`chat/${k}.${lang}.tsv`, import.meta.url), 'utf8')).join('\n').split('\n').filter((l) => l.includes('\t')).map((l) => l.split('\t'))
+    const rows = ['iniciantes', 'dados', 'analises'].map((k) => readFileSync(new URL(`chat/${k}.${lang}.tsv`, import.meta.url), 'utf8')).join('\n').split('\n').filter((l) => l.includes('\t')).map((l) => l.split('\t'))
     const wrong = rows.filter(([label, q]) => {
       const m = match(q, { names: [] }, lang)
       const wanted = label.split('|').map((x) => x.split(':')[0])
       // Três botões com o assunto certo em primeiro lugar também servem.
+      // Perguntar a diferença entre dois assuntos recebe a comparação dos dois.
+      if (m.kind === 'difference') return !wanted.includes(m.a) && !wanted.includes(m.b)
       return m.kind === 'choices' ? m.topics[0] !== wanted[0] : m.kind !== 'topic' || !wanted.includes(m.topic)
     }).map(([, q]) => q)
     expect(wrong).toEqual([])

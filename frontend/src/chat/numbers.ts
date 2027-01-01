@@ -62,13 +62,25 @@ export function placesOf(topic: string, card: { section?: string; run?: string }
   return facts.runs.filter((r) => r.analysis === id).reverse().map((r) => ({ section: r.section }))
 }
 
-/** Tira do relatório as linhas do assunto; `null` se ele não está lá. */
-export function mine(facts: Facts, wheres: Where[], names: string[], question: string, lang: Lang, at?: number): Mine | null {
+/** O que um texto cita de uma tabela: os nomes entre aspas e os números com casas decimais. */
+function citedIn(said: string, lang: Lang) {
+  const names = [...said.matchAll(/“([^”]+)”/g)].map((x) => x[1])
+  const read = (text: string) => Number((lang === 'pt' ? text.replaceAll('.', '').replace(',', '.') : text.replaceAll(',', '')).replace(/[^\d.]/g, ''))
+  const values = (said.match(/\d+[.,]\d+/g) ?? []).map((v) => ({ v: read(v), places: v.split(/[.,]/)[1].length }))
+  // O texto pode citar com menos casas do que a tabela.
+  const cell = (c?: Cell) => { const text = c ? cellText(c, lang) : ''; return /^[<−\s]*\d/.test(text) && values.some(({ v, places }) => read(text).toFixed(places) === v.toFixed(places)) }
+  return { name: (x: string) => names.includes(x), cell }
+}
+type Cited = ReturnType<typeof citedIn>
+
+/** Tira do relatório as linhas do assunto; `null` se ele não está lá. Com `said`, as colunas e as linhas que o texto cita vêm antes. */
+export function mine(facts: Facts, wheres: Where[], names: string[], question: string, lang: Lang, at?: number, said?: string): Mine | null {
+  const cited = said ? citedIn(said, lang) : null
   for (const w of wheres) {
     const s = facts.sections.find((x) => x.id === w.section)
     const table = s?.tables[at ?? w.table ?? 0]
     if (!s || !table) continue
-    const all = lift(table, w)
+    const all = lift(table, w, cited)
     if (!all.rows.length) continue
     const has = (head: string, name: string) => head.toLowerCase().split(/ → | – | \(|\)|: /).some((p) => p.trim() === name.toLowerCase())
     const wanted = names.length ? all.rows.filter((r) => names.every((n) => has(r.head, n) || r.cells.some((c) => String(c.v).toLowerCase() === n.toLowerCase()))) : []
@@ -76,7 +88,8 @@ export function mine(facts: Facts, wheres: Where[], names: string[], question: s
     const line = (r: Lifted): Line => ({ head: r.head, values: r.cells.map((c) => cellText(c, lang)), ...(r.status ? { status: r.status, at: Math.max(0, r.cells.findIndex((c) => c.status === r.status)) } : {}) })
     const marked = rows.filter((r) => r.status)
     const order = { bad: 0, warn: 1, ok: 2 }
-    const sorted = [...rows].sort((a, b) => (a.status ? order[a.status] : 3) - (b.status ? order[b.status] : 3))
+    const told = (r: Lifted) => (cited && (cited.name(r.head) || r.cells.some(cited.cell)) ? 0 : 1)
+    const sorted = [...rows].sort((a, b) => told(a) - told(b) || (a.status ? order[a.status] : 3) - (b.status ? order[b.status] : 3))
     let top: Line | null = null
     if (superlative[lang].test(question) && rows.length > 1) {
       // O tamanho de um caminho não depende do sinal.
@@ -96,7 +109,7 @@ export function mine(facts: Facts, wheres: Where[], names: string[], question: s
   return null
 }
 interface Lifted { head: string; cells: Cell[]; status?: Status }
-function lift(table: Table, w: Where): { columns: string[]; rows: Lifted[] } {
+function lift(table: Table, w: Where, cited: Cited | null): { columns: string[]; rows: Lifted[] } {
   const worst = (cells: Cell[]) => (['bad', 'warn', 'ok'] as const).find((s) => cells.some((c) => c.status === s))
   if (w.matrix) {
     // Uma linha por par: "QUAL → COMP". No HTMT a ordem não importa.
@@ -104,7 +117,9 @@ function lift(table: Table, w: Where): { columns: string[]; rows: Lifted[] } {
     const rows = table.rows.flatMap((r) => r.cells.flatMap((c, k) => (typeof c.v === 'number' && r.head !== table.columns[k] ? [{ head: `${r.head}${link}${table.columns[k]}`, cells: [c], ...(c.status ? { status: c.status } : {}) }] : [])))
     return { columns: [table.title ?? ''], rows }
   }
-  const cols = (w.cols ?? table.columns.map((_, k) => k).slice(0, 3)).filter((k) => k < table.columns.length)
+  const every = table.columns.map((_, k) => k)
+  const told = cited ? every.filter((k) => cited.name(table.columns[k]) || table.rows.some((r) => cited.cell(r.cells[k]))) : []
+  const cols = w.cols?.filter((k) => k < every.length) ?? [...new Set([...told, ...every])].slice(0, 3).sort((a, b) => a - b)
   const rows = table.rows.filter((r) => !w.rows || w.rows(r.head, r.cells)).map((r) => {
     const cells = cols.map((k) => r.cells[k])
     const status = worst(cells.filter(Boolean))

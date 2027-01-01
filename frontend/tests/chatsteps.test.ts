@@ -17,6 +17,7 @@ const { reply, tell } = await import('../src/chat/answer.ts')
 const { cards, has } = await import('../src/chat/cards.ts')
 const { deep } = await import('../src/chat/deep.ts')
 const { mapOf } = await import('../src/chat/map.ts')
+const { mine } = await import('../src/chat/numbers.ts')
 const { roomOf } = await import('../src/chat/rooms.ts')
 const { intents } = await import('../src/chat/types.ts')
 const { walk } = await import('../src/chat/store.ts')
@@ -99,6 +100,16 @@ describe('exemplos da conversa', () => {
     expect(r.text[1]).toContain('Procure o maior')
     expect(r.buttons.map((b) => b.label)).toEqual(['O que seria um valor ruim?', 'Como interpreto?', 'Uso 0,85 ou 0,90?'])
   })
+})
+
+it('a tabela da conversa traz primeiro as colunas e as linhas que o texto cita', () => {
+  const columns = ['Casos', 'Antes', 'Depois', 'Mudança']
+  const rows = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((head, i) => ({ head, cells: [10, i, i, i + 0.137].map((v) => ({ v })) }))
+  const at = { ...nothing, sections: [{ id: 'x', title: 'x', tables: [{ columns, rows, corner: '' }] }] } as unknown as Facts
+  const got = mine(at, [{ section: 'x' }], [], '', 'pt', 0, 'a coluna “Mudança”: 7,14 no último grupo')!
+  expect(got.columns).toEqual(['Casos', 'Antes', 'Mudança'])
+  expect(got.lines[0]).toMatchObject({ head: 'h' })
+  expect(mine(at, [{ section: 'x' }], [], '', 'pt')!.columns).toEqual(['Casos', 'Antes', 'Depois'])
 })
 
 describe('botões', () => {

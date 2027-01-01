@@ -504,7 +504,7 @@ export const plsCards = {
     by: ['lamberti2016'], section: 'tree', near: ['grupos', 'fimix'],
   }),
   nca: card({
-    name: ['Condições necessárias (NCA)', 'Necessary conditions (NCA)'], run: 'model:nca', words: [['nca', 'condicao necessaria', 'condicoes necessarias', 'gargalo'], ['nca', 'necessary condition', 'necessary conditions', 'bottleneck']],
+    name: ['Condições necessárias (NCA)', 'Necessary conditions (NCA)'], run: 'model:nca', words: [['nca', 'condicao necessaria', 'condicoes necessarias', 'gargalo', 'necessario e suficiente', 'necessario e o que e suficiente'], ['nca', 'necessary and sufficient', 'necessary condition', 'necessary conditions', 'bottleneck']],
     oque: ['A NCA procura o que não pode faltar: sem um mínimo daquela condição, o resultado não acontece, por mais que o resto seja alto.', 'NCA looks for what cannot be missing: without a minimum of that condition, the outcome does not happen, however high the rest is.'],
     corte: ['Efeito d de 0,1 ou mais, com valor-p abaixo de 0,05. Até 0,3 é médio; até 0,5, grande; acima, muito grande.', 'Effect d of 0.1 or more, with a p value below 0.05. Up to 0.3 is medium; up to 0.5, large; above, very large.'],
     ler: ['Na tabela de gargalos, escolha a linha do resultado que quer alcançar: ela diz o mínimo de cada condição. Quem está abaixo disso não chega lá.', 'In the bottleneck table, choose the row of the outcome you want to reach: it tells the minimum of each condition. Whoever is below it does not get there.'],
@@ -519,7 +519,7 @@ export const plsCards = {
     by: ['ragin2008'], limit: [['ragin2008']], section: 'qca', near: ['nca'],
   }),
   curvas: card({
-    name: ['Relações em curva', 'Curved relationships'], run: 'model:curves', words: [['nao linear', 'nao linearidade', 'relacao em curva', 'curva nos caminhos', 'quadratico', 'linha reta', 'linearidade'], ['nonlinear', 'non linear', 'nonlinearity', 'curved', 'quadratic', 'straight line', 'linearity']],
+    name: ['Relações em curva', 'Curved relationships'], run: 'model:curves', words: [['nao linear', 'nao linearidade', 'relacao em curva', 'curva nos caminhos', 'quadratico', 'linha reta', 'linearidade', 'reta ou uma curva'], ['line or a curve', 'nonlinear', 'non linear', 'nonlinearity', 'curved', 'quadratic', 'straight line', 'linearity']],
     oque: ['Testa se um efeito é mesmo uma reta. Às vezes mais ajuda só até certo ponto, e a relação faz curva.', 'It tests whether an effect is really a straight line. Sometimes more helps only up to a point, and the relationship bends.'],
     corte: ['Valor-p abaixo de 0,05 no termo ao quadrado: a relação não é uma reta.', 'A p value below 0.05 for the squared term: the relationship is not a straight line.'],
     ler: ['Se nenhum termo ao quadrado é significativo, o modelo linear está bem sustentado. Se algum é, veja no gráfico onde o efeito perde força.', 'If no squared term is significant, the linear model is well supported. If one is, see in the plot where the effect loses strength.'],

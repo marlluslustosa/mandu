@@ -3,7 +3,7 @@ import type { Dataset } from '../model/types.ts'
 import { shownLevels } from '../stats/columns.ts'
 import type { Button, Reply } from './answer.ts'
 import { cards } from './cards.ts'
-import { seeOf } from './see.ts'
+import { seeOf } from './deep.ts'
 import type { P } from './types.ts'
 
 /** "Que análise eu faço?": poucas perguntas, respondidas por botões, até a análise certa. */
