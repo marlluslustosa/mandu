@@ -22,7 +22,7 @@ function rebuilt(d: Dataset, columns: Column[], rows: number, from: number[], ou
   const names = new Set(columns.map((c) => c.name))
   const { weight, split: by, ...rest } = d
   const next = { ...rest, columns, rows, ...(weight && names.has(weight.column) ? { weight } : {}), ...(by && names.has(by) ? { split: by } : {}) }
-  return { ...split(next, new Set(from.flatMap((r, i) => (out.has(r) ? [i] : [])))), revision: `${dataOrigin(d)}~${uid('')}`, prepared: [...(d.prepared ?? []), { id: uid('p'), ...entry }] }
+  return { ...split(next, new Set(from.flatMap((r, i) => (out.has(r) ? [i] : [])))), revision: `${dataOrigin(d)}~${uid('')}`, steps: undefined, prepared: [...(d.prepared ?? []), { id: uid('p'), ...entry }] }
 }
 const at = (d: { columns: Column[] }, name: string) => d.columns.find((c) => c.name === name)
 /** Valores de uma coluna nas linhas pedidas; -1 fica em branco. */

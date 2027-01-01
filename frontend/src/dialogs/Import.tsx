@@ -5,6 +5,7 @@ import { recordOpen } from '../audit/record.ts'
 import { dataSheet, guessMissingCodes, parseCodes, readFile, toTable, type Sheet, type Table } from '../data/import.ts'
 import { casesFrom, readMatrix } from '../data/matrix.ts'
 import { tidyNew } from '../data/prepare.ts'
+import { carry, repeatSteps, stepsOf } from '../data/repeat.ts'
 import { fileError } from '../data/fileError.ts'
 import { asks, inspect, tidy } from '../data/tidy.ts'
 import { formatNumber, useT } from '../i18n.ts'
@@ -36,11 +37,26 @@ export function Import() {
   const [busy, setBusy] = useState(false)
   const [over, setOver] = useState(false)
 
-  const accept = (tb: Table) => {
+  // Uma planilha corrigida traz quase as mesmas colunas: o que foi feito na anterior vale para ela.
+  const old = project?.dataset
+  const steps = stepsOf(old)
+  const [again, setAgain] = useState(true)
+  const akin = (tb: Table) => {
+    if (!old || !steps.length || old.matrix) return false
+    const made = new Set(old.prepared?.flatMap((p) => p.made) ?? [])
+    const gone = old.prepared?.flatMap((p) => (p.kind === 'left' || p.kind === 'split' ? (p.from ?? []) : [])) ?? []
+    const own = [...old.columns.map((c) => c.name).filter((n) => !made.has(n)), ...gone]
+    return own.filter((n) => tb.columns.some((c) => c.name === n)).length >= own.length * 0.6
+  }
+  const read = (tb: Table, absent: number[], repeat: boolean) => {
+    const found = inspect(tb.columns, absent, tb.thousands)
+    return repeat && akin(tb) && steps[0].do === 'tidy' ? carry(found, steps[0].findings, tb.columns) : found
+  }
+  const accept = (tb: Table, repeat = again) => {
     const matrix = readMatrix(tb)
-    const absent = guessMissingCodes(tb.columns)
+    const absent = [...new Set([...guessMissingCodes(tb.columns), ...(repeat && akin(tb) ? old!.missingCodes : [])])]
     setTable(tb)
-    work.reset(matrix ? [] : inspect(tb.columns, absent, tb.thousands))
+    work.reset(matrix ? [] : read(tb, absent, repeat))
     setTurn(turn + 1)
     setCases(String(matrix?.n ?? ''))
     setCodes(absent.join(' '))
@@ -132,10 +148,16 @@ export function Import() {
       open(newProject(name || t('Meu projeto', 'My project'), t('Modelo 1', 'Model 1')))
       recordOpen('new')
     }
-    const base: Dataset = matrix ? { revision: uid('d'), name, rows: size, columns: casesFrom(matrix, size), missingCodes: [], matrix: true } : tidyNew({ revision: uid('d'), name, rows: table.rows, columns: table.columns, missingCodes: missing }, findings)
+    let base: Dataset = matrix ? { revision: uid('d'), name, rows: size, columns: casesFrom(matrix, size), missingCodes: [], matrix: true } : tidyNew({ revision: uid('d'), name, rows: table.rows, columns: table.columns, missingCodes: missing }, findings)
     if (!matrix && table.frame && aside.length + beside.length) base.prepared = [{ id: uid('p'), kind: 'frame', made: [], count: aside.length + beside.length, from: [], how: [...aside, ...beside].join('; ') }, ...(base.prepared ?? [])]
     if (!matrix && table.absent?.length) base.prepared = [{ id: uid('p'), kind: 'absent', made: [], count: table.absent.reduce((s, x) => s + x.count, 0), from: table.absent.map((x) => x.column), how: declared(table.absent) }, ...(base.prepared ?? [])]
     if (!matrix && table.weight && weightColumns(base).includes(table.weight)) base.weight = { column: table.weight, kind: guessKind(base, table.weight) }
+    if (!matrix && old && again && akin(table)) {
+      const r = repeatSteps(base, steps[0].do === 'tidy' ? steps.slice(1) : steps, t)
+      const has = (c?: string) => !!c && r.dataset.columns.some((x) => x.name === c)
+      base = { ...r.dataset, ...(!base.weight && has(old.weight?.column) ? { weight: old.weight } : {}), ...(has(old.split) ? { split: old.split } : {}) }
+      if (r.lost.length) toast(t(`Não deu para repetir na planilha nova: ${r.lost.join('; ')}.`, `Could not be repeated in the new spreadsheet: ${r.lost.join('; ')}.`), 'error')
+    }
     setDataset(base)
     set({ dialog: null, view: 'data', ...(useLook.getState().look === 'rstudio' ? { studio: true } : {}) })
     toast(matrix ? t(`Matriz de ${matrix.names.length} variáveis importada.`, `Matrix of ${matrix.names.length} variables imported.`) : t(`${base.rows} casos e ${base.columns.length} colunas importados.`, `${base.rows} cases and ${base.columns.length} columns imported.`), 'ok')
@@ -185,6 +207,8 @@ export function Import() {
           {table.weight && !matrix ? <p className="notice">{guessKind({ rows: table.rows, columns: table.columns, missingCodes: [], name: '', revision: '' }, table.weight) === 'count'
             ? t(`No SPSS, este arquivo pondera os casos por ${table.weight}. As Outras análises que aceitam peso farão o mesmo. Para mudar: Preparar os dados, Ponderar os casos.`, `In SPSS, this file weights the cases by ${table.weight}. The Other analyses that accept weights will do the same. To change it: Prepare the data, Weight the cases.`)
             : t(`No SPSS, este arquivo pondera os casos por ${table.weight}, um peso com casas decimais. Aqui ele entra como correção da amostra: as médias e as porcentagens saem iguais às do SPSS, e os valores-p, um pouco mais cautelosos. Para a mesma conta do SPSS: Preparar os dados, Ponderar os casos.`, `In SPSS, this file weights the cases by ${table.weight}, a weight with decimals. Here it enters as a sample correction: the means and percentages come out the same as in SPSS, and the p-values, a little more cautious. For the same calculation as SPSS: Prepare the data, Weight the cases.`)}</p> : null}
+          {!matrix && akin(table) ? <div className="notice"><label className="check"><input type="checkbox" checked={again} onChange={(e) => { setAgain(e.target.checked); accept(table, e.target.checked) }} />{t('Repetir o que foi feito na planilha anterior', 'Repeat what was done in the previous spreadsheet')}</label>
+            <p>{t('Trocas de respostas, colunas criadas e nomes se refazem sozinhos. Depois de importar, Recalcular tudo atualiza as análises. Valores corrigidos à mão na tabela e casos tirados pelo número da linha não se repetem.', 'Changed answers, created columns and names are redone by themselves. After importing, Recalculate all updates the analyses. Values corrected by hand in the table and cases removed by row number are not repeated.')}</p></div> : null}
           {table.generatedHeader ? <p className="notice warning">{t('A primeira linha já é de respostas, sem o nome das colunas. Por isso elas se chamam V1, V2… Para ter nomes, escreva-os na primeira linha da planilha e importe de novo.', 'The first row already has answers, with no column names. So they are called V1, V2… To have names, write them in the first row of the spreadsheet and import again.')}</p> : null}
           {table.renamed.length ? <p className="notice warning">{t(`Colunas repetidas renomeadas: ${table.renamed.join(', ')}.`, `Repeated columns renamed: ${table.renamed.join(', ')}.`)}</p> : null}
           {table.frame && !matrix ? <div className="notice">

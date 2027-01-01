@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { formatNumber, formatP, useT } from '../i18n.ts'
 import { dimensionOwners, type Construct, type Model, type Path, type Side } from '../model/types.ts'
 import { record } from '../audit/record.ts'
-import { useResults } from '../state/analysis.ts'
+import { reason, useResults } from '../state/analysis.ts'
 import { useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
 import { IssueList, useIssues } from '../ui/CalculateButton.tsx'
@@ -62,7 +62,7 @@ function ModelFields({ model }: { model: Model }) {
         <dt>{t('Caminhos', 'Paths')}</dt><dd>{model.paths.length}</dd>
         {estimate ? <><dt>{t('Casos válidos', 'Valid cases')}</dt><dd>{estimate.n}</dd><dt>{t('Iterações', 'Iterations')}</dt><dd>{estimate.iterations}</dd></> : null}
       </dl>
-      {failure ? <p className="notice error">{t('O modelo não tem solução com estes dados. Procure indicadores repetidos ou redundantes.', 'The model has no solution with these data. Look for repeated or redundant indicators.')}</p> : null}
+      {failure ? <p className="notice error">{reason(failure.code, undefined, t) || t('O modelo não tem solução com estes dados. Procure indicadores repetidos ou redundantes.', 'The model has no solution with these data. Look for repeated or redundant indicators.')}</p> : null}
       {issues.length ? (
         <><h4>{t('Verificações', 'Checks')}</h4><IssueList issues={issues} /></>
       ) : (

@@ -1,4 +1,5 @@
 import { ChartScatter, FileUp, Sparkles, Waypoints, Wrench } from 'lucide-react'
+import { isCode } from '../data/tidy.ts'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { shown } from '../audit/phrases.ts'
 import { record } from '../audit/record.ts'
@@ -147,8 +148,11 @@ export function DataView() {
   const pages = Math.ceil(dataset.rows / size)
   const at = Math.min(page, pages - 1)
   const n = (v: number | null, d = 3) => formatNumber(v, lang, d)
+  /** De um código de categoria não se tira média. */
+  const code = (c: Describe) => c.scale !== 'text' && c.distinct > 1 && c.distinct <= 30 && isCode(c.name)
   const scale = (c: Describe) =>
     c.scale === 'text' ? t('Texto', 'Text')
+    : code(c) ? t('Categoria', 'Category')
     : c.distinct < 2 ? t('Constante', 'Constant')
     : c.scale === 'binary' ? t('Binária', 'Binary')
     : c.scale === 'ordinal' ? t(`Ordinal, ${c.min} a ${c.max}`, `Ordinal, ${c.min} to ${c.max}`)
@@ -207,7 +211,7 @@ export function DataView() {
               </tr>
             </thead>
             <tbody>
-              {stats.map((c) => (
+              {stats.map((x) => (code(x) ? { ...x, mean: null, median: null, sd: null, kurtosis: null, skewness: null } : x)).map((c) => (
                 <tr key={c.name}>
                   <th scope="row"><Name text={c.name} />{labels.get(c.name) ? <small className="question">{labels.get(c.name)}</small> : null}{answers.get(c.name) ? <small className="question">{answers.get(c.name)}</small> : null}</th>
                   <td>{scale(c)}</td>

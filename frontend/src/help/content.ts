@@ -34,7 +34,7 @@ export const help: Record<string, HelpTopic> = {
     tips: [
       { pt: 'As contas precisam de números. Se as respostas vierem em palavras, como as do Google Forms, a importação reconhece a escala e mostra o que não combina com ela, para você decidir. Também dá para colar direto do Excel, com Ctrl+V.', en: 'The calculations need numbers. If the answers come in words, like those from Google Forms, the import recognizes the scale and shows what does not match it, for you to decide. You can also paste directly from Excel, with Ctrl+V.' },
       { pt: 'Assimetria ou curtose em excesso além de ±2 indica distribuição distante da normal. O PLS-SEM tolera, mas vale relatar.', en: 'Skewness or excess kurtosis beyond ±2 indicates a distribution far from normal. PLS-SEM tolerates it, but it is worth reporting.' },
-      { pt: 'Para trocar o arquivo sem perder o desenho, use Substituir dados. Os nomes das colunas precisam ser os mesmos.', en: 'To change the file without losing the drawing, use Replace data. Column names must be the same.' },
+      { pt: 'Para trocar o arquivo sem perder o desenho, use Substituir dados. Os nomes das colunas precisam ser os mesmos. As correções e as colunas criadas se repetem na planilha nova.', en: 'To change the file without losing the drawing, use Replace data. Column names must be the same. The corrections and created columns are repeated in the new spreadsheet.' },
     ],
   },
   model: {

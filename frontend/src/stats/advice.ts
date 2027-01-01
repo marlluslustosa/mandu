@@ -1,4 +1,4 @@
-import { plain } from '../data/scales.ts'
+import { isCode } from '../data/tidy.ts'
 import type { T } from '../i18n.ts'
 import type { Dataset } from '../model/types.ts'
 import { levelsOf } from './columns.ts'
@@ -8,7 +8,6 @@ import type { DataOptions } from './types.ts'
 
 export interface Advice { id: 'words' | 'codes' | 'order'; text: string; /** O que o botão ao lado faz. */ act?: 'tidy' | 'spearman' }
 
-const CODE = /^(?:sexo|genero|raca|cor|etnia|estado civil|regiao|estado|uf|cidade|curso|profissao|ocupacao|setor|religiao|turma|escola|grupo|tipo|categoria|id|codigo|sex|gender|race|ethnicity|marital status|region|state|city|course|major|occupation|industry|sector|religion|class|school|group|type|category|code)(?: \d+)?$/
 const some = (names: string[], t: T) => (names.length > 4 ? `${names.slice(0, 3).join(', ')} ${t(`e mais ${names.length - 3}`, `and ${names.length - 3} more`)}` : names.length > 1 ? `${names.slice(0, -1).join(', ')} ${t('e', 'and')} ${names.at(-1)}` : names[0])
 
 /** O que a pessoa precisa saber sobre o tipo das colunas nesta análise. */
@@ -25,7 +24,7 @@ export function advise(id: DataAnalysisId, roles: Role[], o: DataOptions, d: Dat
     `${some(words, t)} ${words.length > 1 ? 'estão' : 'está'} em palavras e não ${words.length > 1 ? 'aparecem' : 'aparece'} onde a conta precisa de números. Respostas com ordem, como “pouco” e “muito”, podem virar números. Categorias sem ordem, como curso, servem para comparar grupos.`,
     `${some(words, t)} ${words.length > 1 ? 'are' : 'is'} in words and ${words.length > 1 ? 'do' : 'does'} not appear where the calculation needs numbers. Answers with an order, such as “little” and “a lot”, can become numbers. Categories without an order, such as course, are for comparing groups.`) })
   const chosen = numbers.flatMap((r) => o.roles[r.key] ?? []).filter((n) => !o.categorical?.includes(n))
-  const codes = chosen.filter((n) => { const l = levels.get(n) ?? []; return l.length > 2 && l.length <= 30 && l.every((v) => Number.isInteger(Number(v))) && CODE.test(plain(n)) })
+  const codes = chosen.filter((n) => { const l = levels.get(n) ?? []; return l.length > 1 && l.join() !== '0,1' && l.length <= 30 && l.every((v) => Number.isInteger(Number(v))) && isCode(n) })
   if (codes.length) out.push({ id: 'codes', text: t(
     `${some(codes, t)} ${codes.length > 1 ? 'parecem códigos' : 'parece código'} de categoria. A média de códigos não quer dizer nada: 1 e 2 são só nomes. Use para comparar grupos.`,
     `${some(codes, t)} ${codes.length > 1 ? 'look like category codes' : 'looks like a category code'}. The mean of codes means nothing: 1 and 2 are only names. Use it to compare groups.`) })

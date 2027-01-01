@@ -142,6 +142,9 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 .issues li.warning { border-color: #d59a2c; }
 .issues .link { color: inherit; }
 .notice { padding: 8px 12px; border-radius: 5px; background: var(--ground); font-size: 13.5px; }
+.in-words { padding-left: 12px; border-left: 3px solid var(--accent); }
+.code-names { display: grid; gap: 8px; max-width: 460px; }
+.code-names label { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 10px; }
 .notice .check { display: flex; align-items: center; gap: 8px; min-height: 26px; font-weight: 600; }
 .notice.ok { background: var(--ok-soft); color: var(--ok); }
 .notice.warning { background: var(--warn-soft); color: var(--warn); }

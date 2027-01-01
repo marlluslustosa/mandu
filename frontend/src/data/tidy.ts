@@ -40,12 +40,14 @@ export interface RepeatedFinding { kind: 'repeated'; id: string; columns: string
 export interface OddFinding { kind: 'odd'; id: string; columns: string[]; counts: Record<string, number>; map: Record<string, number | null>; open: Doubt[]; why: 'age' | 'far'; /** Menor e maior dos outros. */ range: [number, number] }
 /** Células mescladas: o nome do grupo só veio na primeira linha dele. */
 export interface MergedFinding { kind: 'merged'; id: string; columns: string[]; sample: string; blanks: number; on: boolean | null }
+/** Números que são só nomes: 1 é Masculino, 2 é Feminino. */
+export interface CodesFinding { kind: 'codes'; id: string; columns: string[]; counts: Record<string, number>; names: Record<string, string>; /** `false`: são números de verdade. */ on: boolean | null }
 export interface PlainFinding { kind: 'metric' | 'text' | 'constant'; id: string; columns: string[] }
-export type Finding = ScaleFinding | NumberFinding | ThousandFinding | CategoryFinding | ManyFinding | OutFinding | RepeatedFinding | OddFinding | MergedFinding | PlainFinding
+export type Finding = ScaleFinding | NumberFinding | ThousandFinding | CategoryFinding | ManyFinding | OutFinding | RepeatedFinding | OddFinding | MergedFinding | CodesFinding | PlainFinding
 
 /** Falta uma decisão da pessoa. */
 export const asks = (f: Finding): boolean =>
-  f.kind === 'scale' || f.kind === 'category' || f.kind === 'odd' ? f.open.length > 0 : f.kind === 'number' ? f.on && f.open.length > 0 : (f.kind === 'thousand' || f.kind === 'repeated' || f.kind === 'merged') && f.on === null
+  f.kind === 'scale' || f.kind === 'category' || f.kind === 'odd' ? f.open.length > 0 : f.kind === 'number' ? f.on && f.open.length > 0 : (f.kind === 'codes' && f.on !== false && Object.keys(f.counts).some((a) => !f.names[a])) || (f.kind === 'thousand' || f.kind === 'repeated' || f.kind === 'merged') && f.on === null
 export const answersIn = (counts: Record<string, number>, of: string[]): number => of.reduce((n, a) => n + (counts[a] ?? 0), 0)
 
 // ------------------------------------------------------------------ reconhecer
@@ -244,6 +246,13 @@ function numericScales(columns: Column[], codes: number[]): ScaleFinding[] {
   return [...scales.values()]
 }
 
+const CODE = new RegExp(`^(?:(?:qual (?:e )?)?(?:(?:o|a) )?(?:(?:seu|sua|your) )?)(?:sexo|genero|raca|cor|etnia|estado civil|regiao|estado|uf|cidade|municipio|bairro|curso|profissao|ocupacao|setor|departamento|religiao|turma|escola|turno|grupo|tipo|categoria|id|codigo|sex|gender|race|ethnicity|marital status|region|state|city|course|major|occupation|industry|sector|department|religion|class|school|shift|group|type|category|code)(?: \\d+| (?:do|da|of) .+)?$`)
+/** O nome da coluna diz que os números dela são rótulos, e não quantidades. */
+export const isCode = (name: string): boolean => CODE.test(plain(name))
+function codesIn(c: Column, t: Map<string, number>): Omit<CodesFinding, 'id'> | null {
+  if (c.kind !== 'number' || c.answers || t.size < 2 || t.size > 12 || !isCode(c.name) || /^(?:id|codigo|code)\b/.test(plain(c.name))) return null
+  return [...t.keys()].every((a) => /^\d{1,3}$/.test(a)) ? { kind: 'codes', columns: [c.name], counts: Object.fromEntries([...t].sort(([a], [b]) => Number(a) - Number(b))), names: {}, on: null } : null
+}
 const AGE = /^(?:(?:qual (?:e )?)?(?:a )?(?:sua )?)?(?:idade|age)(?: (?:em )?(?:anos|years)| (?:do|da|of) .+)?$/
 /** Números impossíveis ou muito longe dos outros, quase sempre erro de digitação. */
 function oddNumbers(c: Column, codes: number[]): Omit<OddFinding, 'id'> | null {
@@ -319,6 +328,7 @@ export function inspect(columns: Column[], codes: number[] = [], thousands: stri
   const free = () => columns.filter((c) => left.has(c.name))
   const merged = mergedCells(free())
   if (merged) { out.push({ ...merged, id: uid('f') }); take(merged.columns) }
+  for (const c of free()) { const found = codesIn(c, tally(c.values.filter((v) => typeof v !== 'number' || !codes.includes(v)))!); if (found) { out.push({ ...found, id: uid('f') }); take([c.name]) } }
   const mixed = numbersAmongWords(free())
   for (const s of wordScales(mixed.columns)) {
     for (const n of s.columns) for (const d of mixed.loose.get(n) ?? []) if (!s.levels.some(([a]) => a === d)) s.levels.push([d, Number(d)])
@@ -487,6 +497,13 @@ export function tidy(columns: Column[], findings: Finding[]): Tidied {
         break
       }
       case 'odd': note('fix', swap(f.columns, (v) => (String(v) in f.map ? f.map[String(v)] : v), 'number'), f.columns, arrow(Object.entries(f.map).filter(([a, v]) => a !== String(v)))); break
+      case 'codes': {
+        const answers = Object.fromEntries(Object.entries(f.names).map(([a, x]) => [a, x.trim()]).filter(([, x]) => x))
+        if (f.on === false || !Object.keys(answers).length) break
+        for (const name of f.columns) next.set(name, { ...next.get(name)!, answers })
+        note('named', Object.keys(answers).length, f.columns, Object.entries(answers).map(([a, x]) => `${a} = ${x}`).join('; '))
+        break
+      }
       case 'merged': {
         if (!f.on) break
         for (const name of f.columns) {

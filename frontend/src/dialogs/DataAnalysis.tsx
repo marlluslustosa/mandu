@@ -9,6 +9,7 @@ import { draftKey, keepDraft, useDraft } from '../state/drafts.ts'
 import { useUi } from '../state/ui.ts'
 import { advise } from '../stats/advice.ts'
 import { levelsOf } from '../stats/columns.ts'
+import { sentence } from '../stats/sentence.ts'
 import { groupsOf, scopeText, splitColumns, weightFor } from '../stats/scope.ts'
 import { cancels } from '../state/analysis.ts'
 import type { DataAnalysisId } from '../stats/compute.ts'
@@ -214,6 +215,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
         {d.fields.filter((f) => f.always).map(number)}
         {split && split === dataset.split ? splitter : null}
         {id === 'chart' && ready ? <><ChartPreview dataset={dataset} options={{ ...o, ...(kept ? { only: kept } : {}), ...(weight ? { weight } : {}) }} /><Colors options={o} onChange={setO} /></> : null}
+        {d.roles.every((r) => o.roles[r.key].length >= r.min) && sentence(id, o, t) ? <p className="in-words" aria-live="polite"><b>{t('Você quer saber', 'You want to know')}</b> {sentence(id, o, t)}</p> : null}
         {plan ? <p className="notice" aria-live="polite">{plan.text}</p> : null}
         {kept || weight ? <p className="notice">{scopeText({ roles: {}, only: kept, weight }, t).join(' ')}</p> : null}
         {advise(id, d.roles, o, dataset, t).map((a) => (

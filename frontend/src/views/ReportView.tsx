@@ -19,7 +19,7 @@ import { FreeChart } from '../report/FreeChart.tsx'
 import { ShapeChart, StackChart } from '../report/ShapeChart.tsx'
 import { SlopeChart } from '../report/SlopeChart.tsx'
 import type { Cell, Criterion, GroupId, Missing, Section, Table } from '../report/types.ts'
-import { saveSegments, useAnalysis, useResults } from '../state/analysis.ts'
+import { reason, saveSegments, useAnalysis, useResults } from '../state/analysis.ts'
 import { zeroLost, zeroNotice } from '../data/import.ts'
 import { runData } from '../state/dataRuns.ts'
 import { isDataAnalysis } from '../stats/compute.ts'
@@ -254,7 +254,7 @@ export function ReportView() {
     return (
       <main className="page empty">
         <h1>{t('O relatório aparece quando o modelo estiver completo', 'The report appears when the model is complete')}</h1>
-        {issues.length ? <IssueList issues={issues} /> : <p>{results.failure ? t('O modelo não tem solução com estes dados. Procure indicadores repetidos ou redundantes.', 'The model has no solution with these data. Look for repeated or redundant indicators.') : t('Calculando…', 'Calculating…')}</p>}
+        {issues.length ? <IssueList issues={issues} /> : <p>{results.failure ? reason(results.failure.code, undefined, t) || t('O modelo não tem solução com estes dados. Procure indicadores repetidos ou redundantes.', 'The model has no solution with these data. Look for repeated or redundant indicators.') : t('Calculando…', 'Calculating…')}</p>}
         <button className="button primary" onClick={() => set({ view: 'model' })}>{t('Voltar ao modelo', 'Back to the model')}</button>
         {dataset ? <button className="button" onClick={() => set({ dialog: { id: 'data-more' } })}>{t('Outras análises, sem modelo', 'Other analyses, without a model')}</button> : null}
       </main>

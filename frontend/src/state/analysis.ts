@@ -18,6 +18,8 @@ import { toEngine, type EngineInput } from '../model/toEngine.ts'
 import type { Model } from '../model/types.ts'
 import { validate } from '../model/validate.ts'
 import { isDataAnalysis, type DataAnalysisId } from '../stats/compute.ts'
+import { gather as gatherData } from '../stats/columns.ts'
+import { diagnose } from '../stats/diagnose.ts'
 import type { DataOptions } from '../stats/types.ts'
 import { sessionStore } from './browserStore.ts'
 import { currentModel, useProject, type BootstrapSummary, type Project, type SavedResult } from './project.ts'
@@ -208,6 +210,20 @@ export function explain(e: unknown, t: T): string {
   return t(`Não foi possível calcular: ${detail}`, `The calculation failed: ${detail}`)
 }
 
+/** A causa nos dados, com o nome das colunas. Sem opções, olha os indicadores do modelo. */
+export function reason(code: string, options: DataOptions | undefined, t: T): string {
+  try {
+    const dataset = useProject.getState().project?.dataset
+    if (options) {
+      if (!dataset) return ''
+      const { variables, data } = gatherData(dataset, options)
+      return diagnose(code, variables.map((v, i) => ({ name: v.name, role: v.role, ...(v.levels ? { levels: v.levels } : {}), values: data[i] })), t)
+    }
+    const { input } = useAnalysis.getState()
+    return input ? diagnose(code, input.spec.indicators.map((name, i) => ({ name, values: input.data[i] })), t) : ''
+  } catch { return '' }
+}
+
 /** Cálculo em andamento, para recomeçar se a página for recarregada no meio. */
 const JOB = 'plsweb.calculo'
 type Pending = { project: string; model: string } & (
@@ -265,7 +281,7 @@ export async function run<R>(task: Task, f: (e: Engine, input: EngineInput, sign
     })
   } catch (e) {
     const cancelled = e instanceof DOMException && e.name === 'AbortError'
-    const detail = cancelled ? '' : explain(e, t)
+    const detail = cancelled ? '' : (e instanceof EngineError && reason(e.code, free ? (task as { options?: DataOptions }).options : undefined, t)) || explain(e, t)
     record({ kind: 'stopped', job: kind, reason: cancelled ? 'cancel' : 'error', detail })
     if (cancelled) useUi.getState().toast(t('Cálculo cancelado.', 'Calculation cancelled.'))
     else if (failed) failed(detail)

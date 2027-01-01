@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'rea
 import type { Doubt } from '../data/scales.ts'
 import {
   addPoint, answersIn, asks, detach, keepAnswer, middleOf, moveAnswer, removePoint, shiftPoint, toScale, valuesIn,
-  type CategoryFinding, type Finding, type ManyFinding, type MergedFinding, type NumberFinding, type OddFinding, type OutFinding, type RepeatedFinding, type ScaleFinding, type ThousandFinding, type Why,
+  type CategoryFinding, type CodesFinding, type Finding, type ManyFinding, type MergedFinding, type NumberFinding, type OddFinding, type OutFinding, type RepeatedFinding, type ScaleFinding, type ThousandFinding, type Why,
 } from '../data/tidy.ts'
 import { parseNumber } from '../data/import.ts'
 import { formatNumber, useT, type T } from '../i18n.ts'
@@ -32,7 +32,7 @@ const group = (columns: string[], t: T) => (columns.length === 1 ? brief(columns
 const points = (f: ScaleFinding) => f.slots.length
 const TAG: Record<string, [string, string]> = { ordinal: ['Ordinal', 'Ordinal'], category: ['Categoria', 'Category'], number: ['Número', 'Number'], many: ['Várias respostas', 'Several answers'], out: ['Fora das análises', 'Out of the analyses'], text: ['Texto livre', 'Free text'], constant: ['Resposta única', 'Single answer'], rows: ['Linhas', 'Rows'] }
 const tagOf = (f: Finding): keyof typeof TAG =>
-  f.kind === 'scale' ? (f.as === 'words' ? 'category' : 'ordinal') : f.kind === 'metric' || f.kind === 'thousand' || f.kind === 'odd' ? 'number' : f.kind === 'merged' ? 'category' : f.kind === 'number' ? (f.on ? 'number' : 'text')
+  f.kind === 'scale' ? (f.as === 'words' ? 'category' : 'ordinal') : f.kind === 'metric' || f.kind === 'thousand' || f.kind === 'odd' ? 'number' : f.kind === 'merged' || (f.kind === 'codes' && f.on !== false) ? 'category' : f.kind === 'codes' ? 'number' : f.kind === 'number' ? (f.on ? 'number' : 'text')
   : f.kind === 'repeated' ? 'rows' : f.kind === 'out' && f.keep.length === f.columns.length ? 'text' : f.kind
 
 function headline(f: Finding, t: T): [string, string] {
@@ -42,6 +42,7 @@ function headline(f: Finding, t: T): [string, string] {
     case 'thousand': return [group(f.columns, t), t('O ponto é de milhar ou decimal?', 'Is the dot for thousands or decimals?')]
     case 'category': return [group(f.columns, t), f.open.length ? t('Respostas quase iguais', 'Almost equal answers') : t(`${Object.keys(f.counts).filter((a) => !(a in f.map)).length} respostas, sem ordem entre elas`, `${Object.keys(f.counts).filter((a) => !(a in f.map)).length} answers, with no order among them`)]
     case 'odd': return [group(f.columns, t), f.open.length ? t(`${f.open.length === 1 ? 'Um valor parece' : `${f.open.length} valores parecem`} erro de digitação`, `${f.open.length === 1 ? 'One value looks' : `${f.open.length} values look`} like a typing error`) : t('Valores conferidos', 'Values checked')]
+    case 'codes': return [group(f.columns, t), asks(f) ? t('O que quer dizer cada número?', 'What does each number mean?') : f.on === false ? '' : Object.entries(f.names).slice(0, 3).map(([a, x]) => `${a} = ${brief(x, 20)}`).join(', ')]
     case 'merged': return [group(f.columns, t), t('Só a primeira linha de cada grupo tem o nome', 'Only the first row of each group has the name')]
     case 'many': return [group(f.columns, t), t(`Quem respondeu podia marcar várias de ${f.options.length} opções`, `People could check several of ${f.options.length} options`)]
     case 'out': return [f.columns.length === 1 ? group(f.columns, t) : t('Dados pessoais e de envio', 'Personal and submission data'), f.columns.map((c) => brief(c, 24)).slice(0, 3).join(', ')]
@@ -97,6 +98,7 @@ function Editor({ f, put, columns, split }: { f: Finding; put: (f: Finding) => v
     case 'scale': return <Scale f={f} put={put} columns={columns} split={split} />
     case 'number': return <Numbers f={f} put={put} columns={columns} />
     case 'odd': return <Odd f={f} put={put} />
+    case 'codes': return <Codes f={f} put={put} />
     case 'merged': return <Merged f={f} put={put} />
     case 'thousand': return <Thousands f={f} put={put} />
     case 'category': return <Categories f={f} put={put} />
@@ -305,6 +307,30 @@ function Odd({ f, put }: { f: OddFinding; put: (f: Finding) => void }) {
         })}</div> : null}
       {Object.keys(f.map).length ? <ul className="split-list">{Object.entries(f.map).map(([a, v]) => <li key={a}><span>{quote(amount(Number(a), lang))} → {show(v)}</span></li>)}</ul> : null}
       <Lesson why={t('Um só valor errado muda a média e pode criar ou esconder uma diferença entre grupos.', 'A single wrong value changes the mean and can create or hide a difference between groups.')} gives={t('Média, correlação e regressão que descrevem as pessoas, e não o erro de digitação.', 'Mean, correlation and regression that describe the people, not the typing error.')} />
+    </>
+  )
+}
+
+function Codes({ f, put }: { f: CodesFinding; put: (f: Finding) => void }) {
+  const { t } = useT()
+  const [typed, setTyped] = useState(f.names)
+  // Desfazer também volta o que está escrito.
+  const [from, setFrom] = useState(f.names)
+  if (from !== f.names) { setFrom(f.names); setTyped(f.names) }
+  const keep = () => { if (Object.keys(f.counts).some((a) => (typed[a] ?? '').trim() !== (f.names[a] ?? ''))) put({ ...f, names: Object.fromEntries(Object.entries(typed).map(([a, x]) => [a, x.trim()]).filter(([, x]) => x)) }) }
+  return (
+    <>
+      <h3>{t(`O que quer dizer cada número em ${names(f.columns, t)}?`, `What does each number in ${names(f.columns, t)} mean?`)}</h3>
+      <fieldset className="segmented"><legend className="sr-only">{t('O que são', 'What they are')}</legend>
+        <label><input type="radio" checked={f.on !== false} onChange={() => put({ ...f, on: null })} />{t('São categorias', 'They are categories')}</label>
+        <label><input type="radio" checked={f.on === false} onChange={() => put({ ...f, on: false })} />{t('São quantidades', 'They are quantities')}</label>
+      </fieldset>
+      {f.on === false ? null : <div className="code-names">
+        {Object.entries(f.counts).map(([a, n]) => <label key={a}><span><b>{a}</b> <small>{times(n, t)}</small></span>
+          <input value={typed[a] ?? ''} aria-label={t(`Nome da resposta ${a}`, `Name of answer ${a}`)} placeholder={t('Nome da resposta', 'Name of the answer')} onChange={(e) => setTyped({ ...typed, [a]: e.target.value })} onBlur={keep} onKeyDown={(e) => { if (e.key === 'Enter') keep() }} />
+        </label>)}
+      </div>}
+      <Lesson why={t('O número aqui é só um apelido da resposta. Se 1 é Masculino e 2 é Feminino, uma média de 1,5 não quer dizer nada.', 'The number here is only a nickname for the answer. If 1 is Male and 2 is Female, a mean of 1.5 means nothing.')} gives={t('Tabelas e gráficos com os nomes no lugar dos números, e comparação entre os grupos.', 'Tables and charts with the names instead of the numbers, and comparison between groups.')} />
     </>
   )
 }

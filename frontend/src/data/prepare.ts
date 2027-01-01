@@ -74,12 +74,14 @@ export function tidyData(d: Dataset, findings: Finding[]): Dataset {
   const { d: full, out } = whole(d)
   const { columns, prepared, away } = tidy(full.columns, findings)
   if (!prepared.length) return d
-  return { ...split({ ...full, columns }, new Set([...out, ...away])), revision: `${dataOrigin(d)}~${uid('')}`, prepared: [...(d.prepared ?? []), ...prepared] }
+  return { ...split({ ...full, columns }, new Set([...out, ...away])), steps: [...(d.steps ?? []), { do: 'tidy', findings: kept(findings) }], revision: `${dataOrigin(d)}~${uid('')}`, prepared: [...(d.prepared ?? []), ...prepared] }
 }
+/** Do que a ferramenta só leu, sem haver o que decidir, não é preciso lembrar. */
+const kept = (f: Finding[]) => f.filter((x) => !['metric', 'text', 'constant'].includes(x.kind)).map((x) => { if (x.kind !== 'scale') return x; const { first: _, ...rest } = x; return rest })
 /** A base que acabou de chegar, com as linhas repetidas fora do cálculo. */
 export const tidyNew = (d: Dataset, findings: Finding[]): Dataset => {
   const { columns, prepared, away } = tidy(d.columns, findings)
-  return { ...split({ ...d, columns }, new Set(away)), ...(prepared.length ? { prepared } : {}) }
+  return { ...split({ ...d, columns }, new Set(away)), steps: [{ do: 'tidy', findings: kept(findings) }], ...(prepared.length ? { prepared } : {}) }
 }
 
 /** Menor e maior resposta destas perguntas. Um valor previsto no preenchimento, como 0,91, não faz parte da escala. */
@@ -218,7 +220,9 @@ export function prepareData(d: Dataset, r: Recipe): { dataset: Dataset; made: st
   const done = split(next, away)
   const names = made.map((c) => c.name)
   const entry: Prepared = { id: uid('p'), kind: r.kind, made: names, count, ...detail(r), ...(used ? { from: (used as { from: string[] }).from } : {}) }
-  return { dataset: { ...done, ...(changes ? { revision: `${dataOrigin(d)}~${uid('')}` } : {}), prepared: [...(d.prepared ?? []), entry] }, made: names, count }
+  // Linhas tiradas pelo número e escores do modelo não servem para outra planilha.
+  const again = r.kind === 'drop' || r.kind === 'restore' || r.kind === 'scores' ? {} : { steps: [...(d.steps ?? []), { do: 'recipe', recipe: r }] }
+  return { dataset: { ...done, ...again, ...(changes ? { revision: `${dataOrigin(d)}~${uid('')}` } : {}), prepared: [...(d.prepared ?? []), entry] }, made: names, count }
 }
 
 /** O que basta para contar depois o que foi feito, sem guardar os dados de novo. */
@@ -260,6 +264,7 @@ export function preparedText(p: Prepared, t: T): string {
     case 'units': return t(`Texto em volta dos números retirado em ${from}${how ? ` (${shown})` : ''}`, `Text around the numbers removed in ${from}${how ? ` (${shown})` : ''}`)
     case 'thousands': return t(`Ponto lido como separador de milhar em ${from}`, `Dot read as the thousands separator in ${from}`)
     case 'fix': return t(`Grafias da mesma resposta reunidas em ${from} (${shown})`, `Spellings of the same answer merged in ${from} (${shown})`)
+    case 'named': return t(`Nomes das respostas em ${from}: ${how}`, `Names of the answers in ${from}: ${how}`)
     case 'merged': return t(`${n} ${p.count === 1 ? 'célula em branco recebeu' : 'células em branco receberam'} o nome do grupo escrito acima, em ${from}`, `${n} blank ${p.count === 1 ? 'cell' : 'cells'} received the name of the group written above, in ${from}`)
     case 'split': return t(`${from}, com várias respostas na mesma célula, separada em 0 e 1: ${made}`, `${from}, with several answers in the same cell, split into 0 and 1: ${made}`)
     case 'left': return t(`${p.count === 1 ? 'Coluna deixada' : 'Colunas deixadas'} de fora: ${from}`, `${p.count === 1 ? 'Column' : 'Columns'} left out: ${from}`)

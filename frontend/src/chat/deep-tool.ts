@@ -299,7 +299,7 @@ const dataToolDeep: Record<string, Deep> = {
   },
   substituir: {
     ask: ['Como troco o arquivo de dados?', 'How do I replace the data file?'], base: ['importar', 'versoes'],
-    doubts: [q('Chegaram mais respostas. Refaço tudo?', 'More answers arrived. Do I redo everything?', 'O desenho não. Baixe a planilha nova, com todas as respostas, e use Substituir dados. Os cálculos precisam ser rodados de novo, e os números do texto, atualizados.', 'Not the drawing. Download the new spreadsheet, with all the answers, and use Replace data. The calculations need to be run again, and the numbers in the text, updated.', 'calcular')],
+    doubts: [q('Chegaram mais respostas. Refaço tudo?', 'More answers arrived. Do I redo everything?', 'O desenho não. Baixe a planilha nova, com todas as respostas, e use Substituir dados. A ferramenta oferece repetir as correções e as colunas que você criou. Depois, Recalcular tudo refaz as análises. Falta só atualizar os números no seu texto.', 'Not the drawing. Download the new spreadsheet, with all the answers, and use Replace data. The tool offers to repeat the corrections and the columns you created. Then Recalculate all redoes the analyses. You only need to update the numbers in your text.', 'calcular')],
   },
 }
 const startToolDeep: Record<string, Deep> = {
