@@ -207,8 +207,10 @@ function yesNo(X: Float64Array[], y: Float64Array, link: 'probit' | 'logit') {
   return { b: applied(A, r.b), V: spread(A, r.V, q), value: r.value }
 }
 /** Efeito médio de cada variável na probabilidade; numa categoria, a mudança dela para a de referência. */
-export function averageEffects(X: Float64Array[], names: Name[], b: Float64Array, V: Float64Array, link: 'probit' | 'logit'): Line[] {
-  const [q, n] = [X.length, X[0].length]
+export function averageEffects(X: Float64Array[], names: Name[], b: Float64Array, V: Float64Array, link: 'probit' | 'logit', w?: Float64Array): Line[] {
+  const [q, rows] = [X.length, X[0].length]
+  const n = w ? w.reduce((s, v) => s + v, 0) : rows
+  const each = (r: number) => (w ? w[r] : 1) / n
   const F = link === 'probit' ? normalCdf : (z: number) => 1 / (1 + Math.exp(-z))
   const d = link === 'probit' ? density : (z: number) => { const p = F(z); return p * (1 - p) }
   const d2 = link === 'probit' ? (z: number) => -z * density(z) : (z: number) => { const p = F(z); return p * (1 - p) * (1 - 2 * p) }
@@ -220,18 +222,18 @@ export function averageEffects(X: Float64Array[], names: Name[], b: Float64Array
     // Uma coluna só com 0 e 1 passa de um ao outro, como uma categoria.
     const jump = x.level !== undefined || X[at].every((v) => v === 0 || v === 1)
     if (!jump) {
-      const slope = eta.map(d)
-      const curve = eta.map(d2)
-      effect = mean(slope) * b[at]
-      X.forEach((z, k) => { g[k] = (b[at] * dot(z, curve)) / n + (k === at ? mean(slope) : 0) })
+      const slope = eta.reduce((s, z, r) => s + d(z) * each(r), 0)
+      const curve = eta.map((z, r) => d2(z) * each(r))
+      effect = slope * b[at]
+      X.forEach((z, k) => { g[k] = b[at] * dot(z, curve) + (k === at ? slope : 0) })
     } else {
       const own = names.flatMap((y, k) => (y.variable === x.variable ? [k] : []))
-      for (let r = 0; r < n; r++) {
+      for (let r = 0; r < rows; r++) {
         let none = eta[r]
         for (const k of own) none -= b[k] * X[k][r]
         const some = none + b[at]
-        effect += (F(some) - F(none)) / n
-        for (let k = 0; k < q; k++) { const other = own.includes(k) ? 0 : X[k][r]; g[k] += (d(some) * (k === at ? 1 : other) - d(none) * other) / n }
+        effect += (F(some) - F(none)) * each(r)
+        for (let k = 0; k < q; k++) { const other = own.includes(k) ? 0 : X[k][r]; g[k] += (d(some) * (k === at ? 1 : other) - d(none) * other) * each(r) }
       }
     }
     let v = 0

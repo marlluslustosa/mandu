@@ -1,0 +1,62 @@
+# written: special regressions, principal components and Stata
+efeitosfixos:oque	what are fixed effects
+efeitosfixos:oque	explain fixed and random effects
+efeitosfixos:oque	what is a panel data regression
+efeitosfixos:oque	what is the hausman test for
+efeitosfixos:corte	what hausman value means I should use fixed effects
+efeitosfixos:ler	how do I interpret the hausman test
+efeitosfixos:quando	when do I use fixed effects
+efeitosfixos:quando	I have 30 companies measured over 8 years, which analysis
+efeitosfixos:fazer	how do I run a panel regression here
+efeitosfixos:relatar	how do I report fixed effects
+efeitosfixos:melhorar	my variable disappeared from the fixed effects
+errosgrupo:oque	what are clustered standard errors
+errosgrupo:corte	how many groups do I need for clustered errors
+errosgrupo:quando	when should I use clustered errors
+errosgrupo:fazer	how do I cluster standard errors by school
+errosgrupo:relatar	how do I report clustered standard errors
+instrumento:oque	what is an instrumental variable
+instrumento:oque	explain two stage least squares
+instrumento:oque	what is endogeneity
+instrumento:corte	what f should the instrument have
+instrumento:ler	how do I read the sargan test
+instrumento:quando	when should I use instrumental variables
+instrumento:fazer	how do I run 2sls
+instrumento:relatar	how do I report instrumental variables
+instrumento:melhorar	my instrument is weak, what do I do
+probit:oque	what is probit
+probit:oque	what is a marginal effect
+probit:ler	how do I read the effect in percentage points
+probit:quando	when do I use probit
+probit:fazer	how do I run a probit
+probit:relatar	how do I report probit
+tobit:oque	what is tobit regression
+tobit:oque	what is censored data in a regression
+tobit:quando	my outcome has many zeros, which regression
+tobit:ler	how do I interpret the tobit
+tobit:fazer	how do I run a tobit
+tobit:relatar	how do I report a tobit
+quantilica:oque	what is quantile regression
+quantilica:oque	what is median regression
+quantilica:quando	when should I use quantile regression
+quantilica:ler	how do I read a quantile regression
+quantilica:fazer	how do I run a regression for the median
+quantilica:relatar	how do I report quantile regression
+heckman:oque	what is the heckman model
+heckman:oque	what is sample selection bias
+heckman:corte	how do I know whether I need the selection correction
+heckman:quando	when do I use heckman
+heckman:ler	how do I read the rho in heckman
+heckman:fazer	how do I run the heckman correction
+heckman:relatar	how do I report the selection correction
+componentes:oque	what are principal components
+componentes:oque	what is pca
+componentes:corte	how many components should I keep
+componentes:ler	how do I read the principal components
+componentes:quando	when do I use principal components instead of factor analysis
+componentes:fazer	how do I run a pca here
+componentes:relatar	how do I report a principal component analysis
+stata:oque	can I use stata commands
+stata:oque	I use stata, will I find my way here
+stata:oque	where do I type stata commands
+stata:oque	does mandu have a screen like stata

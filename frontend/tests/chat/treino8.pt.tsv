@@ -1,0 +1,69 @@
+# escrita: regressões especiais, componentes principais e Stata
+efeitosfixos:oque	o que são efeitos fixos
+efeitosfixos:oque	me explica efeitos fixos e efeitos aleatórios
+efeitosfixos:oque	o que é regressão com dados em painel
+efeitosfixos:oque	pra que serve o teste de hausman
+efeitosfixos:corte	qual valor do hausman manda usar efeitos fixos
+efeitosfixos:ler	como interpreto o hausman
+efeitosfixos:ler	como leio o coeficiente de efeitos fixos
+efeitosfixos:quando	quando uso efeitos fixos
+efeitosfixos:quando	tenho 30 empresas medidas em 8 anos, que análise faço
+efeitosfixos:quando	dados de municípios ano a ano qual regressão
+efeitosfixos:fazer	como faço regressão de painel aqui
+efeitosfixos:relatar	como escrevo o resultado de efeitos fixos no artigo
+efeitosfixos:melhorar	minha variável sumiu dos efeitos fixos
+errosgrupo:oque	o que são erros-padrão por grupo
+errosgrupo:oque	o que é erro clusterizado
+errosgrupo:corte	quantos grupos preciso para erros por grupo
+errosgrupo:quando	quando devo usar erros agrupados
+errosgrupo:fazer	como coloco erro-padrão agrupado por escola
+errosgrupo:relatar	como relato erros-padrão agrupados
+errosgrupo:ler	o erro-padrão por grupo ficou maior, e agora
+instrumento:oque	o que é variável instrumental
+instrumento:oque	me explica mínimos quadrados em dois estágios
+instrumento:oque	o que é endogeneidade
+instrumento:corte	qual f o instrumento precisa ter
+instrumento:corte	como sei se meu instrumento é fraco
+instrumento:ler	como leio o teste de sargan
+instrumento:quando	quando usar variável instrumental
+instrumento:fazer	como rodo 2sls no mandu
+instrumento:relatar	como escrevo variável instrumental na dissertação
+instrumento:melhorar	meu instrumento é fraco, o que faço
+probit:oque	o que é probit
+probit:oque	o que é efeito marginal
+probit:ler	como interpreto o efeito em pontos percentuais
+probit:ler	como leio o resultado do probit
+probit:quando	quando uso probit
+probit:fazer	como faço um probit aqui
+probit:relatar	como relato o probit
+tobit:oque	o que é regressão tobit
+tobit:oque	o que é dado censurado na regressão
+tobit:quando	meu resultado tem muitos zeros, que regressão uso
+tobit:quando	quando uso tobit
+tobit:ler	como interpreto o tobit
+tobit:fazer	como faço tobit
+tobit:relatar	como escrevo o resultado do tobit
+quantilica:oque	o que é regressão quantílica
+quantilica:oque	o que é regressão da mediana
+quantilica:quando	quando usar regressão quantílica
+quantilica:ler	como leio a regressão quantílica
+quantilica:fazer	como faço regressão para a mediana
+quantilica:relatar	como relato a regressão quantílica
+heckman:oque	o que é o modelo de heckman
+heckman:oque	o que é viés de seleção da amostra
+heckman:corte	como sei se preciso da correção de seleção
+heckman:quando	quando uso heckman
+heckman:ler	como leio o rho do heckman
+heckman:fazer	como faço a correção de heckman
+heckman:relatar	como escrevo a correção de seleção
+componentes:oque	o que são componentes principais
+componentes:oque	o que é pca
+componentes:corte	quantos componentes devo manter
+componentes:ler	como leio os componentes principais
+componentes:quando	quando uso componentes principais em vez da fatorial
+componentes:fazer	como faço pca aqui
+componentes:relatar	como relato a análise de componentes principais
+stata:oque	dá para usar comandos do stata
+stata:oque	uso stata, consigo me achar aqui
+stata:oque	onde digito os comandos do stata
+stata:oque	o mandu tem uma tela parecida com a do stata

@@ -1,0 +1,19 @@
+# prova: regressões especiais, componentes principais e Stata
+efeitosfixos:quando	pesquisei 50 bancos durante seis anos, qual conta eu faço
+efeitosfixos:oque	qual a diferença entre efeito fixo e efeito aleatório
+efeitosfixos:ler	meu hausman deu 0,2, o que isso quer dizer
+errosgrupo:quando	entrevistei vários funcionários de cada loja, eles se parecem, como corrijo a regressão
+errosgrupo:oque	que história é essa de erro-padrão clusterizado
+instrumento:oque	para que serve um instrumento na regressão
+instrumento:corte	o f do primeiro passo tem que passar de quanto
+probit:quando|probit:oque	probit ou logística
+probit:ler	o efeito marginal deu 3,2, como digo isso
+tobit:quando	metade da amostra gastou zero, a regressão comum serve
+tobit:oque	tobit é o quê
+quantilica:quando	quero ver o efeito só nos que ganham menos
+quantilica:oque	explica quantílica de um jeito simples
+heckman:quando	só observo a nota de quem fez a prova, e muitos faltaram
+heckman:oque	o que o heckman corrige
+componentes:oque	pca é o quê
+componentes:quando	quero juntar dez indicadores em um índice só
+stata:oque	sempre usei stata, tem como escrever os comandos aqui

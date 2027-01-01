@@ -399,7 +399,7 @@ export const regression = {
       }
     }
     const own = [...new Set(slopes.map((x) => x.variable!))]
-    const margins = family === 'logistic' && !w && !several(o) ? averageEffects(d.X, d.terms, full.b, full.V, 'logit') : undefined
+    const margins = family === 'logistic' && !several(o) ? averageEffects(d.X, d.terms, full.b, full.V, 'logit', w) : undefined
     const imputed = several(o) ? gathered(data, o, rows) : undefined
     const shares = linear && !w && !imputed && own.length > 1 && own.length <= 10 ? dominance(d.X.slice(1), d.y, own.map((v) => slopes.flatMap((x, i) => (x.variable === v ? [i] : [])))) : null
     const names = (role: string) => o.variables.filter((v) => v.role === role).map((v) => v.name)

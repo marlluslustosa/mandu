@@ -1,0 +1,14 @@
+# test: special regressions, principal components and Stata
+efeitosfixos:quando	I studied 50 banks for six years, which calculation do I use
+efeitosfixos:oque	difference between fixed effect and random effect
+efeitosfixos:ler	my hausman gave 0.2, what does it mean
+errosgrupo:oque	what are cluster robust errors
+errosgrupo:quando	I surveyed several employees per store and they are alike, how do I fix the regression
+instrumento:oque	what is an instrument for in regression
+instrumento:corte	how high must the first stage f be
+probit:ler	the marginal effect was 3.2, how do I say that
+tobit:quando	half of the sample spent zero, does ordinary regression work
+quantilica:quando	I want the effect only on those who earn less
+heckman:oque	what does heckman correct
+componentes:oque	explain pca simply
+stata:oque	I have always used stata, can I write the commands here

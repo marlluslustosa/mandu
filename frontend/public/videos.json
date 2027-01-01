@@ -290,5 +290,9 @@
   "chart": {
     "pt": { "title": "Montar um gráfico", "url": "", "duration": "" },
     "en": { "title": "Build a chart", "url": "", "duration": "" }
+  },
+  "special": {
+    "pt": { "title": "Regressão quando os dados têm algo de especial", "url": "", "duration": "" },
+    "en": { "title": "Regression when the data have something special", "url": "", "duration": "" }
   }
 }

@@ -318,6 +318,16 @@ conferir:oque | posso confiar nos números | os números estão certos | como se
 semente:oque | o que é a semente | que número uso na semente | para que serve a semente aleatória
 sumiu:oque | o resultado sumiu | cadê o meu resultado | o relatório sumiu
 salvar:oque | onde está o meu projeto | fechei a aba perdi tudo | perdi o que eu fiz | como guardo o meu projeto
+efeitosfixos:quando | tenho as mesmas empresas em vários anos | acompanhei quarenta escolas durante cinco anos | segui os mesmos clientes por vários meses | dados das mesmas cidades ao longo de dez anos | cada país aparece uma vez por ano | acompanhei as mesmas pessoas por vários anos e quero explicar o salário
+efeitosfixos:ler | o teste de hausman deu 0,03 | hausman não significativo | fixo ou aleatório
+errosgrupo:quando | alunos da mesma escola se parecem | várias pessoas de cada empresa responderam e elas se parecem | meus casos não são independentes porque vêm das mesmas turmas | pacientes do mesmo hospital na regressão
+instrumento:quando | a causa e o efeito podem estar misturados | tenho endogeneidade no modelo | quem estuda mais ganharia mais de qualquer jeito
+probit:ler | quero o efeito em pontos percentuais | quanto aumenta a probabilidade de sim | o que é efeito marginal
+tobit:quando | quase metade das pessoas marcou zero no gasto | muitos gastaram zero, a regressão linear serve | muita gente tirou a nota máxima | a maioria parou no limite da escala
+quantilica:quando | quero explicar a mediana e não a média | o efeito só em quem tem as notas mais baixas | o efeito é diferente para quem ganha pouco e quem ganha muito | efeito nos mais pobres e nos mais ricos
+heckman:quando | só tenho salário de quem trabalha | só vejo o resultado de quem compareceu | o resultado só existe para uma parte das pessoas | quem entrou na amostra é diferente de quem ficou de fora
+componentes:quando | quero montar um índice com várias colunas | juntar vários indicadores em um índice | reduzir muitas colunas a poucas | resumir várias variáveis em uma
+stata:oque | uso stata | sei usar o stata e quero fazer aqui | digitar comandos como no stata | abrir arquivo dta do stata
 `,
   en: `
 importar:oque | what should my spreadsheet look like | how do I organize my spreadsheet | what format does the spreadsheet need
@@ -651,5 +661,15 @@ conferir:oque | can I trust the numbers | are the numbers right | how do I know 
 semente:oque | what is the seed | what number do I use for the seed | what is the random seed for
 sumiu:oque | the result vanished | where did my result go | the report is gone
 salvar:oque | where is my project | I closed the tab did I lose everything | I lost what I did | how do I keep my project
+efeitosfixos:quando | I have the same companies over several years | I followed forty schools for five years | data on the same cities over ten years | each country appears once a year | I followed the same people for years and want to explain wages
+efeitosfixos:ler | the hausman test gave 0.03 | hausman not significant | fixed or random
+errosgrupo:quando | students in the same school are alike | several people from each company answered and they are alike | my cases are not independent because they come from the same classes | patients of the same hospital in the regression
+instrumento:quando | cause and effect may be mixed | I have endogeneity in the model | those who study more would earn more anyway
+probit:ler | I want the effect in percentage points | how much the probability of yes goes up | what is a marginal effect
+tobit:quando | almost half of the people have zero spending | many spent zero, does linear regression work | many people got the top score | most stopped at the limit of the scale
+quantilica:quando | I want to explain the median and not the mean | the effect only for those with the lowest scores | the effect differs for low and high earners | effect on the poorest and the richest
+heckman:quando | I only have wages for those who work | the outcome only exists for some people | those in the sample differ from those left out
+componentes:quando | I want to build an index from several columns | reduce many columns to a few | sum up several variables in one
+stata:oque | I use stata | I know stata and want to do it here | type commands like in stata | open a stata dta file
 `,
 }

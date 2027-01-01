@@ -1,4 +1,5 @@
 import type { Key } from '../data/recipes.ts'
+import { specialDeep } from './cards-special.ts'
 import { dataDeep } from './deep-data.ts'
 import { toolDeep } from './deep-tool.ts'
 import { moreDeep } from './deep-more.ts'
@@ -517,7 +518,7 @@ const modelDeep: Record<string, Deep> = {
   },
 }
 
-export const deep: Record<string, Deep> = { ...modelDeep, ...startDeep, ...dataDeep, ...moreDeep, ...toolDeep }
+export const deep: Record<string, Deep> = { ...modelDeep, ...startDeep, ...dataDeep, ...moreDeep, ...specialDeep, ...toolDeep }
 for (const [id, quali] of Object.entries(withInterviews)) deep[id] = { ...deep[id], quali }
 
 /** O exemplo de um assunto. */

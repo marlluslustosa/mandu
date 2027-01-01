@@ -126,13 +126,15 @@ describe('o pedido em uma frase', () => {
   it.each(dataAnalysisIds.filter((id) => id !== 'chart'))('%s', (id) => {
     for (const lang of ['pt', 'en'] as const) {
       const d = dataDefinition(id, translator(lang))
-      for (const all of [false, true]) {
-        const roles = Object.fromEntries(d.roles.map((r) => [r.key, Array.from({ length: all ? Math.min(r.max, 5) : id === 'process' && r.key === 'mediators' ? 1 : r.min }, (_, i) => `${r.key}${i + 1}`)]))
-        const s = sentence(id, { ...d.defaults, roles }, translator(lang))
+      const methods = id === 'special' ? d.choices!.find((c) => c.key === 'method')!.options.map((x) => ({ method: x.value })) : [{}]
+      for (const all of [false, true]) for (const more of methods) {
+        const shown = d.roles.filter((r) => id !== 'special' || !r.when || r.when({ ...d.defaults, ...more, roles: {} }))
+        const roles = Object.fromEntries(shown.map((r) => [r.key, Array.from({ length: all ? Math.min(r.max, 5) : id === 'process' && r.key === 'mediators' ? 1 : r.min }, (_, i) => `${r.key}${i + 1}`)]))
+        const s = sentence(id, { ...d.defaults, ...more, roles }, translator(lang))
         expect(s).toMatch(/^\p{Ll}.+\.$/u)
         expect(s).not.toMatch(/undefined| {2}|\(\)| ,|\s\.$/)
         // Toda coluna obrigatória aparece, ou pelo menos quantas são.
-        for (const r of d.roles) if (roles[r.key].length && !r.more) expect(s.includes(`${r.key}1`) || /\d+ (?:perguntas|questions)/.test(s), `${s} sem ${r.key}`).toBe(true)
+        for (const r of shown) if (roles[r.key].length && !r.more) expect(s.includes(`${r.key}1`) || /\d+ (?:perguntas|questions)/.test(s), `${s} sem ${r.key}`).toBe(true)
       }
     }
   })
