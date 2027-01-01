@@ -24,3 +24,19 @@ save("traffic", data.frame(state = as.character(f$state), year = as.integer(as.c
 data("PSID1976", package = "AER"); w <- PSID1976
 paid <- w$participation == "yes"
 save("women", data.frame(works = yes(paid), hours = w$hours, wage = ifelse(paid, round(w$wage, 2), NA), lwage = ifelse(paid, round(log(w$wage), 3), NA), education = w$education, experience = w$experience, age = w$age, youngkids = w$youngkids, oldkids = w$oldkids, other = round((w$fincome - w$hours * w$wage) / 1000, 2), meducation = w$meducation, feducation = w$feducation, city = yes(w$city == "yes")))
+# Regressões para dados com forma própria. Artigos: muitos doutores não publicam nenhum. Viagem: cada pessoa escolhe um de quatro meios.
+data("bioChemists", package = "pscl"); b <- bioChemists
+save("articles", data.frame(art = b$art, sex = factor(ifelse(b$fem == "Women", "female", "male")), married = yes(b$mar == "Married"), kids = b$kid5, prestige = round(b$phd, 2), mentor = b$ment))
+data("TravelMode", package = "AER"); v <- TravelMode
+save("trips", data.frame(traveler = as.integer(v$individual), mode = factor(v$mode, c("air", "train", "bus", "car")), chosen = yes(v$choice == "yes"), wait = v$wait, cost = v$vcost, travel = v$travel, income = v$income))
+data("CASchools", package = "AER"); z <- CASchools
+save("districts", data.frame(lunch = round(z$lunch, 2), income = round(z$income, 2), english = round(z$english, 2), students = z$students, ratio = round(z$students / z$teachers, 2), expenditure = round(z$expenditure), read = round(z$read, 1), math = round(z$math, 1)))
+p <- carData::Salaries
+save("professors", data.frame(salary = p$salary, rank = factor(c(AsstProf = "assistant", AssocProf = "associate", Prof = "full")[as.character(p$rank)], c("assistant", "associate", "full")), field = factor(ifelse(p$discipline == "A", "theory", "applied"), c("theory", "applied")), phd = p$yrs.since.phd, service = p$yrs.service, sex = factor(ifelse(p$sex == "Female", "female", "male"))))
+k <- MASS::bacteria
+save("otitis", data.frame(child = as.character(k$ID), bacteria = yes(k$y == "y"), week = k$week, drug = yes(k$trt != "placebo"), help = yes(k$trt == "drug+")))
+data("EmplUK", package = "plm"); e <- EmplUK
+save("firms", data.frame(firm = e$firm, year = e$year, lemp = round(log(e$emp), 4), lwage = round(log(e$wage), 4), lcapital = round(log(e$capital), 4), loutput = round(log(e$output), 4)))
+# Eleições para o Senado americano, de 1914 a 2010: o arquivo vem do pacote rdrobust.
+s <- if (requireNamespace("rdrobust", quietly = TRUE)) { data("rdrobust_RDsenate", package = "rdrobust"); rdrobust_RDsenate } else read.csv(Sys.getenv("RDSENATE"))
+save("senate", data.frame(state = as.character(s$state), year = s$year, margin = round(s$margin, 3), vote = round(s$vote, 3), population = round(s$population / 1e6, 3), before = round(s$demvoteshlag1, 3)))

@@ -1,6 +1,8 @@
 import type { T } from '../i18n.ts'
-import type { Cell, Criterion, Section, Table } from '../report/types.ts'
+import type { Cell, Criterion, ScatterPlot, Section, Table } from '../report/types.ts'
 import { list2r, text2r, tick } from './columns.ts'
+import { rareColumns, rareNames, rareScript, rareSection, rareShorts } from './rare.report.ts'
+import { isRare, PAST, type RareMethod } from './rare.compute.ts'
 import type { Line, Method, Special, SpecialOptions } from './special.ts'
 import { cases, coef, from, mark, num, percent, pvalue, range95 } from './text.ts'
 
@@ -12,13 +14,14 @@ export const methodName = (m: Method, t: T): string => ({
   limit: t('Muitas respostas paradas no mínimo ou no máximo, como zero horas (tobit)', 'Many answers stuck at the minimum or maximum, such as zero hours (tobit)'),
   quantile: t('Interessam a mediana ou as pontas, e não a média (quantis)', 'The median or the ends matter, not the mean (quantiles)'),
   selection: t('O resultado só existe para uma parte das pessoas (seleção de Heckman)', 'The outcome only exists for some of the people (Heckman selection)'),
+  ...rareNames(t),
   instrument: t('Causa e efeito podem estar misturados, e tenho uma variável que ajuda a separar (variável instrumental)', 'Cause and effect may be mixed, and I have a variable that helps separate them (instrumental variable)'),
 })[m]
 export const methodShort = (m: Method, t: T): string => ({
   panel: t('regressão para painel', 'panel regression'), cluster: t('regressão com erros por grupo', 'regression with errors by group'), binary: t('efeito em pontos percentuais', 'effect in percentage points'),
-  limit: t('regressão tobit', 'tobit regression'), quantile: t('regressão quantílica', 'quantile regression'), selection: t('regressão com seleção', 'regression with selection'), instrument: t('regressão com variável instrumental', 'instrumental variable regression'),
+  limit: t('regressão tobit', 'tobit regression'), quantile: t('regressão quantílica', 'quantile regression'), selection: t('regressão com seleção', 'regression with selection'), ...rareShorts(t), instrument: t('regressão com variável instrumental', 'instrumental variable regression'),
 })[m]
-export const lineName = (x: Line, t: T): string => (!x.variable ? t('(constante)', '(intercept)') : x.level ? t(`${x.variable}: ${x.level} (em relação a ${x.reference})`, `${x.variable}: ${x.level} (compared with ${x.reference})`) : x.variable)
+export const lineName = (x: Line, t: T): string => (!x.variable ? t('(constante)', '(intercept)') : x.variable === PAST ? t('O resultado no momento anterior', 'The outcome at the previous moment') : x.level ? t(`${x.variable}: ${x.level} (em relação a ${x.reference})`, `${x.variable}: ${x.level} (compared with ${x.reference})`) : x.variable)
 /** "na mediana", "nos 10% mais baixos": o lugar da fila que um quantil aponta. */
 export const place = (tau: number, t: T): string => (tau === 0.5 ? t('Mediana', 'Median') : t(`${num(100 * tau, t, 0)}% de baixo`, `Lowest ${num(100 * tau, t, 0)}%`))
 
@@ -48,12 +51,16 @@ export function specialSection(r: Special, t: T): Section {
   const tables: Table[] = []
   const advice: string[] = []
   let lead = ''
+  let scatters: ScatterPlot[] | undefined
   const found = (v: Line[]) => {
     const [yes, no] = [slopes(v).filter(sig), slopes(v).filter((x) => !sig(x))]
     advice.push(yes.length ? t(`Com efeito que dificilmente é acaso: ${names(yes)}.`, `With an effect that is hardly chance: ${names(yes)}.`) + (no.length ? t(` Sem evidência de efeito: ${names(no)}.`, ` No evidence of an effect: ${names(no)}.`) : '') : t('Nenhuma variável mostrou efeito que se separe do acaso.', 'No variable showed an effect that stands apart from chance.'))
   }
 
-  if (r.panel) {
+  if (r.rare) {
+    const x = rareSection(r, r.rare, { t, effects, beside, checks, sizes, count, found, slopes, sig, common, bold, still })
+    lead = x.lead; criteria.push(...x.criteria); tables.push(...x.tables); advice.unshift(...x.first); advice.push(...x.advice); scatters = x.scatters
+  } else if (r.panel) {
     const p = r.panel
     const fixed = p.chosen === 'fixed'
     const own = t(`cada ${p.group}`, `each ${p.group}`)
@@ -182,8 +189,8 @@ export function specialSection(r: Special, t: T): Section {
     if (c.groups < 20) advice.push(t(`São só ${c.groups} grupos. Com tão poucos, estes erros-padrão ainda saem pequenos demais; leia com cautela.`, `There are only ${c.groups} groups. With so few, these standard errors still come out too small; read with caution.`))
     advice.push(t(`Para saber quanto ${c.group} pesa no resultado, use “O grupo pesa no resultado?” (regressão multinível).`, `To find out how much ${c.group} weighs on the outcome, use “Does the group weigh on the outcome?” (multilevel regression).`))
   }
-  if (r.method !== 'instrument' && r.method !== 'panel') advice.push(t('A regressão mostra associação. Para falar em causa, é preciso apoio da teoria e do desenho da pesquisa.', 'Regression shows association. To speak of cause, you need support from theory and research design.'))
-  return { id: 'special', group: 'data', title: t(`${methodShort(r.method, t).replace(/^./, (x) => x.toUpperCase())}: ${r.outcome}`, `${methodShort(r.method, t).replace(/^./, (x) => x.toUpperCase())}: ${r.outcome}`), lead: `${lead} ${cases(r.n, r.excluded, t)}`, criteria, tables, advice }
+  if (!['instrument', 'panel', 'cutoff', 'dynamic'].includes(r.method)) advice.push(t('A regressão mostra associação. Para falar em causa, é preciso apoio da teoria e do desenho da pesquisa.', 'Regression shows association. To speak of cause, you need support from theory and research design.'))
+  return { id: 'special', group: 'data', title: t(`${methodShort(r.method, t).replace(/^./, (x) => x.toUpperCase())}: ${r.outcome}`, `${methodShort(r.method, t).replace(/^./, (x) => x.toUpperCase())}: ${r.outcome}`), lead: `${lead} ${cases(r.n, r.excluded, t)}`, criteria, tables, advice, ...(scatters ? { scatters } : {}) }
 }
 
 /** O mesmo cálculo em R. */
@@ -194,9 +201,9 @@ export function specialScript(r: Special, o: Partial<SpecialOptions>, t: T, all:
   const y = tick(r.outcome)
   const group = own('group')[0]
   const time = own('time')[0]
-  const refs = new Map([...r.terms, ...(r.panel?.random ?? []), ...(r.selection?.equation ?? [])].flatMap((l) => (l.level ? [[l.variable!, l.reference!]] : [])) as [string, string][])
-  const need: Record<Method, string[]> = { panel: [group, time], cluster: [group], binary: [], limit: [], quantile: [], selection: own('select'), instrument: [...own('endogenous'), ...own('instruments')] }
-  const columns = [r.outcome, ...x, ...need[r.method].filter(Boolean)]
+  const refs = new Map([...r.terms, ...(r.rare?.kind === 'zeros' ? r.rare.always : []), ...(r.panel?.random ?? []), ...(r.selection?.equation ?? [])].flatMap((l) => (l.level ? [[l.variable!, l.reference!]] : [])) as [string, string][])
+  const need: Record<Exclude<Method, RareMethod>, string[]> = { panel: [group, time], cluster: [group], binary: [], limit: [], quantile: [], selection: own('select'), instrument: [...own('endogenous'), ...own('instruments')] }
+  const columns = [r.outcome, ...x, ...(isRare(r.method) ? rareColumns(own) : need[r.method].filter(Boolean))]
   const start = `# ${methodShort(r.method, t)}: ${r.outcome.replace(/\s+/g, ' ')}
 d <- ${all}[${list2r(columns)}]
 d <- d[complete.cases(d${r.selection ? '[-1]' : ''}), ]
@@ -207,7 +214,8 @@ ${body.trim().split('\n').map((l) => `  ${l}`).join('\n')}
 }
 `
   const right = sum(x)
-  switch (r.method) {
+  if (r.rare) return rareScript(r, r.rare, { start, needs, right, y, own, sum, columns, t })
+  switch (r.method as Exclude<Method, RareMethod>) {
     case 'panel': {
       // O plm não lê nomes com espaço ou sinais: nesse caso, entram nomes curtos.
       const plain = columns.every((v) => /^\p{L}[\p{L}\p{N}._]*$/u.test(v))

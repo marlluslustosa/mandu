@@ -871,6 +871,61 @@ const list = {
     full: 'HECKMAN, James J. Sample selection bias as a specification error. **Econometrica**, v. 47, n. 1, p. 153-161, 1979. DOI: 10.2307/1912352.',
     link: 'https://doi.org/10.2307/1912352',
   },
+  lambert1992: {
+    names: ['Lambert'], year: 1992,
+    full: 'LAMBERT, Diane. Zero-inflated Poisson regression, with an application to defects in manufacturing. **Technometrics**, v. 34, n. 1, p. 1-14, 1992. DOI: 10.2307/1269547.',
+    link: 'https://doi.org/10.2307/1269547',
+  },
+  mcfadden1974: {
+    names: ['McFadden'], year: 1974,
+    full: 'McFADDEN, Daniel. Conditional logit analysis of qualitative choice behavior. In: ZAREMBKA, Paul (ed.). **Frontiers in econometrics**. New York: Academic Press, 1974. p. 105-142.',
+    link: 'https://eml.berkeley.edu/reprints/mcfadden/zarembka.pdf',
+  },
+  papke1996: {
+    names: ['Papke', 'Wooldridge'], year: 1996,
+    full: 'PAPKE, Leslie E.; WOOLDRIDGE, Jeffrey M. Econometric methods for fractional response variables with an application to 401(k) plan participation rates. **Journal of Applied Econometrics**, v. 11, n. 6, p. 619-632, 1996. DOI: 10.1002/(SICI)1099-1255(199611)11:6<619::AID-JAE418>3.0.CO;2-1.',
+    link: 'https://doi.org/10.1002/(SICI)1099-1255(199611)11:6%3C619::AID-JAE418%3E3.0.CO;2-1',
+  },
+  mccullagh1989: {
+    names: ['McCullagh', 'Nelder'], year: 1989,
+    full: 'McCULLAGH, Peter; NELDER, John A. **Generalized linear models**. 2. ed. London: Chapman and Hall, 1989. DOI: 10.1007/978-1-4899-3242-6.',
+    link: 'https://doi.org/10.1007/978-1-4899-3242-6',
+  },
+  pinheiro1995: {
+    names: ['Pinheiro', 'Bates'], year: 1995,
+    full: 'PINHEIRO, José C.; BATES, Douglas M. Approximations to the log-likelihood function in the nonlinear mixed-effects model. **Journal of Computational and Graphical Statistics**, v. 4, n. 1, p. 12-35, 1995. DOI: 10.1080/10618600.1995.10474663.',
+    link: 'https://doi.org/10.1080/10618600.1995.10474663',
+  },
+  arellano1991: {
+    names: ['Arellano', 'Bond'], year: 1991,
+    full: 'ARELLANO, Manuel; BOND, Stephen. Some tests of specification for panel data: Monte Carlo evidence and an application to employment equations. **The Review of Economic Studies**, v. 58, n. 2, p. 277-297, 1991. DOI: 10.2307/2297968.',
+    link: 'https://doi.org/10.2307/2297968',
+  },
+  hansen1982: {
+    names: ['Hansen'], year: 1982,
+    full: 'HANSEN, Lars Peter. Large sample properties of generalized method of moments estimators. **Econometrica**, v. 50, n. 4, p. 1029-1054, 1982. DOI: 10.2307/1912775.',
+    link: 'https://doi.org/10.2307/1912775',
+  },
+  windmeijer2005: {
+    names: ['Windmeijer'], year: 2005,
+    full: 'WINDMEIJER, Frank. A finite sample correction for the variance of linear efficient two-step GMM estimators. **Journal of Econometrics**, v. 126, n. 1, p. 25-51, 2005. DOI: 10.1016/j.jeconom.2004.02.005.',
+    link: 'https://doi.org/10.1016/j.jeconom.2004.02.005',
+  },
+  thistlethwaite1960: {
+    names: ['Thistlethwaite', 'Campbell'], year: 1960,
+    full: 'THISTLETHWAITE, Donald L.; CAMPBELL, Donald T. Regression-discontinuity analysis: an alternative to the ex post facto experiment. **Journal of Educational Psychology**, v. 51, n. 6, p. 309-317, 1960. DOI: 10.1037/h0044319.',
+    link: 'https://doi.org/10.1037/h0044319',
+  },
+  calonico2014: {
+    names: ['Calonico', 'Cattaneo', 'Titiunik'], year: 2014,
+    full: 'CALONICO, Sebastian; CATTANEO, Matias D.; TITIUNIK, Rocío. Robust nonparametric confidence intervals for regression-discontinuity designs. **Econometrica**, v. 82, n. 6, p. 2295-2326, 2014. DOI: 10.3982/ECTA11757.',
+    link: 'https://doi.org/10.3982/ECTA11757',
+  },
+  mccrary2008: {
+    names: ['McCrary'], year: 2008,
+    full: 'McCRARY, Justin. Manipulation of the running variable in the regression discontinuity design: a density test. **Journal of Econometrics**, v. 142, n. 2, p. 698-714, 2008. DOI: 10.1016/j.jeconom.2007.05.005.',
+    link: 'https://doi.org/10.1016/j.jeconom.2007.05.005',
+  },
   cameron2013: {
     names: ['Cameron', 'Trivedi'], year: 2013,
     full: 'CAMERON, A. Colin; TRIVEDI, Pravin K. **Regression analysis of count data**. 2. ed. Cambridge: Cambridge University Press, 2013. DOI: 10.1017/CBO9781139013567.',

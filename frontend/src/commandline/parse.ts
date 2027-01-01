@@ -253,6 +253,82 @@ export function parse(line: string, d: Dataset | null, t: T, clock?: Clock | nul
       notes.push(t('Os erros-padrão aceitam variação desigual; os do Stata, sem vce(robust), não. Os coeficientes são os mesmos.', 'The standard errors accept unequal spread; those of Stata, without vce(robust), do not. The coefficients are the same.'))
       return run('special', { outcome: [y], predictors }, { method: 'quantile', tau })
     }
+    case 'zip': case 'zinb': {
+      const { y, predictors } = model(body)
+      const z = value('inflate', 'inf')
+      if (!predictors.length) throw usage()
+      const always = !z || z === '_cons' ? [] : terms(z, 'c').map((v) => v.name)
+      if (z === '_cons' || !z) notes.push(t('Na equação dos zeros entram as mesmas explicações. Para escolher outras, use inflate().', 'The zero equation uses the same explanations. To choose others, use inflate().'))
+      has('irr', 'vuong', 'zip')
+      return run('special', { outcome: [y], predictors, always: always.length === predictors.length && always.every((v) => predictors.includes(v)) ? [] : always }, { method: 'zeros', counts: word.name === 'zip' ? 'poisson' : 'negbin' })
+    }
+    case 'fracreg': {
+      const [kind, ...x] = pieces(body)
+      if (kind !== 'logit') throw new Refusal(198, t('O Mandu calcula fracreg logit.', 'Mandu calculates fracreg logit.'))
+      const { y, predictors } = model(x.join(' '))
+      if (!predictors.length) throw usage()
+      robust()
+      return run('special', { outcome: [y], predictors }, { method: 'share' })
+    }
+    case 'glm': {
+      const { y, predictors } = model(body)
+      const [family, link] = [value('family', 'f'), value('link', 'l')]
+      if (!/^gam/.test(family ?? '') || link !== 'log') throw new Refusal(198, t('Aqui, o glm é o gama com ligação log: family(gamma) link(log). Para os outros, use regress, logit ou poisson.', 'Here, glm is the gamma with a log link: family(gamma) link(log). For the others, use regress, logit or poisson.'))
+      if (!predictors.length) throw usage()
+      has('eform')
+      notes.push(t('Os valores-p usam a distribuição t, como no R; o Stata usa a normal.', 'The p-values use the t distribution, as in R; Stata uses the normal.'))
+      return run('special', { outcome: [y], predictors }, { method: 'positive' })
+    }
+    case 'clogit': {
+      const { y, predictors } = model(body)
+      const g = value('group', 'strata')
+      if (!g || !predictors.length) throw usage()
+      has('or')
+      return run('special', { outcome: [y], predictors, group: [one(g)] }, { method: 'matched' })
+    }
+    case 'melogit': case 'mepoisson': {
+      const m = shaped(body, /^(.*?)\s*\|\|\s*(.+?)\s*:\s*(.*)$/)
+      if (!m) throw usage()
+      if (m[3]) throw new Refusal(198, t('Aqui cada grupo tem o seu ponto de partida, mas o mesmo efeito. Deixe vazio depois dos dois-pontos.', 'Here each group has its own starting point, but the same effect. Leave it empty after the colon.'))
+      const { y, predictors } = model(m[1]!)
+      if (!predictors.length) throw usage()
+      has('or', 'irr')
+      const k = value('intpoints', 'intp')
+      if (k !== '15') notes.push(t('O Mandu usa 15 pontos de integração; o Stata usa 7 quando não se diz nada.', 'Mandu uses 15 integration points; Stata uses 7 when nothing is said.'))
+      const two = count(y) === 2
+      if (two !== (word.name === 'melogit')) throw new Refusal(198, two ? t(`${y} tem duas respostas: use melogit.`, `${y} has two answers: use melogit.`) : t(`${y} tem ${count(y)} respostas diferentes, e o melogit pede duas.`, `${y} has ${count(y)} different answers, and melogit needs two.`))
+      return run('special', { outcome: [y], predictors, group: [one(m[2])] }, { method: 'mixed' })
+    }
+    case 'rdrobust': {
+      const c = some(body, 2)
+      if (c.length !== 2) throw usage()
+      const at = value('c')
+      if (at !== undefined && !Number.isFinite(Number(at))) throw usage()
+      const got = value('fuzzy')
+      for (const k of ['kernel', 'bwselect', 'p', 'h', 'b', 'covs', 'masspoints']) if (o.has(k) && !(k === 'p' && o.get(k) === '1') && !(k === 'kernel' && /^tri/.test(o.get(k)!)) && !(k === 'bwselect' && o.get(k) === 'mserd')) throw new Refusal(198, t(`O Mandu usa os padrões do rdrobust; ${k}() não muda aqui.`, `Mandu uses the rdrobust defaults; ${k}() does not change here.`))
+      for (const k of ['kernel', 'bwselect', 'p', 'all']) has(k)
+      return run('special', { outcome: [c[0]], running: [c[1]], treated: got ? [one(got)] : [] }, { method: 'cutoff', cut: Number(at ?? 0) })
+    }
+    case 'xtlogit': case 'xtpoisson': case 'xtabond': {
+      if (!panel) throw new Refusal(459, t('Diga antes quem se repete e em que momento: xtset pessoa ano', 'First say who repeats and at which moment: xtset person year'))
+      const { y, predictors } = model(body)
+      if (!predictors.length) throw usage()
+      if (word.name === 'xtabond') {
+        if (!panel.time) throw new Refusal(459, t('O xtabond precisa do momento: xtset pessoa ano', 'xtabond needs the moment: xtset person year'))
+        const lags = value('lags', 'lag', 'l')
+        if (lags && lags !== '1') throw new Refusal(198, t('O Mandu usa um momento anterior: lags(1).', 'Mandu uses one previous moment: lags(1).'))
+        if (!has('twostep', 'two')) notes.push(t('O relatório traz dois passos, e um passo para comparar.', 'The report brings two steps, and one step to compare.'))
+        if (!has('noconstant')) notes.push(t('O Mandu não inclui a constante; no Stata, é a opção noconstant.', 'Mandu does not include the constant; in Stata, it is the noconstant option.'))
+        robust()
+        return run('special', { outcome: [y], predictors, group: [panel.group], moment: [panel.time] }, { method: 'dynamic' })
+      }
+      if (word.name === 'xtpoisson' && !has('normal')) throw new Refusal(198, t('O Mandu calcula xtpoisson com a opção normal.', 'Mandu calculates xtpoisson with the normal option.'))
+      const fixed = has('fe')
+      if (fixed && word.name === 'xtpoisson') throw usage()
+      has('re', 'or'); has('irr'); has('or')
+      if (!fixed) notes.push(t('O Mandu usa 15 pontos de integração; o Stata usa 12.', 'Mandu uses 15 integration points; Stata uses 12.'))
+      return run('special', { outcome: [y], predictors, group: [panel.group] }, { method: fixed ? 'matched' : 'mixed' })
+    }
     case 'heckman': {
       const { y, predictors } = model(body)
       const s = value('select', 'sel')
@@ -478,6 +554,13 @@ export function commandOf(id: DataAnalysisId, o: DataOptions, d: Dataset | null)
         case 'binary': return say(`probit ${y}`)
         case 'limit': return say(`tobit ${y}`, o.side === 'both' ? 'll ul' : o.side === 'high' ? 'ul' : 'll')
         case 'quantile': return say(`qreg ${y}`, `quantile(${String(o.tau).replace(/^0/, '')})`)
+        case 'zeros': return o.counts === 'auto' || !o.counts ? null : say(`${o.counts === 'poisson' ? 'zip' : 'zinb'} ${y}`, `inflate(${r('always').length ? model('always') : model('predictors')})`)
+        case 'share': return say(`fracreg logit ${y}`)
+        case 'positive': return say(`glm ${y}`, 'family(gamma) link(log)')
+        case 'matched': return say(`clogit ${y}`, `group(${all('group')}) or`)
+        case 'mixed': return `${say(`${levels(r('outcome')[0]) === 2 ? 'melogit' : 'mepoisson'} ${y}`)} || ${all('group')}:, intpoints(15)`
+        case 'dynamic': return null
+        case 'cutoff': return say(`rdrobust ${all('outcome')} ${all('running')}`, `c(${String(o.cut)})${r('treated').length ? ` fuzzy(${all('treated')})` : ''}`)
         default: return say(`heckman ${y}`, `select(${model('select', 'predictors')})`)
       }
     }

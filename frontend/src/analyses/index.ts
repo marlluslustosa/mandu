@@ -31,6 +31,8 @@ export interface NumberField {
   decimal?: boolean
   /** Fica à vista, fora de Mais opções. */
   always?: boolean
+  /** Só aparece com estas escolhas. */
+  when?(o: Record<string, unknown>): boolean
 }
 /** Como uma análise aparece: nome, janela de opções e parte do relatório. */
 interface Definition<O, R> {

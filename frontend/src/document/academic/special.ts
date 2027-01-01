@@ -1,12 +1,14 @@
 import type { Line as Effect, Special } from '../../stats/special.ts'
 import type { Kit, Line, Value } from './kit.ts'
+import { rare } from './rare.ts'
+import { PAST } from '../../stats/rare.compute.ts'
 import { cases, type Writer } from './writer.ts'
 
 const limits = (k: Kit): [string, string] => [k.t('IC 95% (limite inferior)', '95% CI (lower limit)'), k.t('IC 95% (limite superior)', '95% CI (upper limit)')]
 
 export const special: Writer<Special> = (k, r, s) => {
   const { t, n, f, say, see, list, tab, stat, pct, pv, ci, explain } = k
-  const name = (x: Effect) => (!x.variable ? t('(constante)', '(intercept)') : x.level ? t(`${x.variable}: ${x.level} (referência: ${x.reference})`, `${x.variable}: ${x.level} (reference: ${x.reference})`) : x.variable)
+  const name = (x: Effect) => (!x.variable ? t('(constante)', '(intercept)') : x.variable === PAST ? t(`${r.outcome} no momento anterior`, `${r.outcome} at the previous moment`) : x.level ? t(`${x.variable}: ${x.level} (referência: ${x.reference})`, `${x.variable}: ${x.level} (reference: ${x.reference})`) : x.variable)
   const slopes = (v: Effect[]) => v.filter((x) => x.variable)
   const ends = [t('Valor-p', 'p-value'), ...limits(k)]
   const main = `${s.key}#b`
@@ -33,7 +35,8 @@ export const special: Writer<Special> = (k, r, s) => {
     ? t(`Em relação à regressão comum, ${k.s(v.length, 'muda a conclusão sobre', 'mudam as conclusões sobre')} ${list(v.map(name))} (${see(key)}).`, `Compared with the ordinary regression, the ${k.s(v.length, 'conclusion', 'conclusions')} about ${list(v.map(name))} ${k.s(v.length, 'changes', 'change')} (${see(key)}).`)
     : t(`As conclusões são as mesmas da regressão comum (${see(key)}).`, `The conclusions are the same as those of the ordinary regression (${see(key)}).`))
 
-  if (r.panel) {
+  if (r.rare) rare(k, r, s, r.rare, { name, slopes, ends, main, table, told, about, each, se })
+  else if (r.panel) {
     const p = r.panel
     const fixed = p.chosen === 'fixed'
     const shown = `${s.key}#two`

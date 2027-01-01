@@ -193,7 +193,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
         {d.choices?.filter((c) => c.first).map(choice)}
         {roles.filter((r) => !r.more).map(field)}
         {d.choices?.filter((c) => c.when?.(o, dataset)).map(choice)}
-        {d.fields.filter((f) => f.always).map(number)}
+        {d.fields.filter((f) => f.always && (f.when?.(o) ?? true)).map(number)}
         {split && split === dataset.split ? splitter : null}
         {id === 'chart' && ready ? <><ChartPreview dataset={dataset} options={{ ...o, ...(kept ? { only: kept } : {}), ...(weight ? { weight } : {}) }} /><Colors options={o} onChange={setO} /></> : null}
         {roles.every((r) => o.roles[r.key].length >= r.min) && sentence(id, o, t) ? <p className="in-words" aria-live="polite"><b>{t('Você quer saber', 'You want to know')}</b> {sentence(id, o, t)}</p> : null}
