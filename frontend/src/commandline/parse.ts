@@ -72,10 +72,17 @@ export function columnsOf(word: string, d: Dataset, t: T): Column[] {
     : t(`Não há coluna “${name}”. Nomes com espaço vão entre aspas.`, `There is no column “${name}”. Names with spaces go between quotes.`))
 }
 
+/** Casa um formato com parênteses sem olhar o que está entre aspas: um nome pode ser "Renda (mil)". */
+function shaped(s: string, form: RegExp): (string | undefined)[] | null {
+  const kept: string[] = []
+  const m = form.exec(s.replace(/"[^"]*"/g, (x) => `\uE000${kept.push(x) - 1}\uE001`))
+  return m && [...m].map((x) => x?.replace(/\uE000(\d+)\uE001/g, (_, i) => kept[Number(i)]))
+}
+
 /** Separa as opções: `by(grupo) welch` vira `{ by: 'grupo', welch: '' }`. */
 function options(s: string): Map<string, string> {
   const out = new Map<string, string>()
-  for (const p of pieces(s.replace(/([\w])\s+\(/g, '$1('))) {
+  for (const p of pieces(s.replace(/"[^"]*"|(\w)\s+\(/g, (x, w?: string) => (w ? `${w}(` : x)))) {
     const m = /^([a-zA-Z_]\w*)(?:\((.*)\))?$/s.exec(p)
     out.set(m ? m[1].toLowerCase() : p, m?.[2]?.trim() ?? '')
   }
@@ -207,13 +214,13 @@ export function parse(line: string, d: Dataset | null, t: T, clock?: Clock | nul
       return run('special', { outcome: [y], predictors, group: [panel.group], time: time ? [panel.time!] : [] }, { method: 'panel', effects: fixed ? 'fixed' : 'random', errors: grouped || robust() ? 'cluster' : 'usual' })
     }
     case 'ivregress': {
-      const m = /^(?:(\w+)\s+)?(.*?)\(\s*(.+?)\s*=\s*(.+?)\s*\)(.*)$/.exec(body)
+      const m = shaped(body, /^(?:(\w+)\s+)?(.*?)\(\s*(.+?)\s*=\s*(.+?)\s*\)(.*)$/)
       if (!m) throw usage()
       if (m[1] !== '2sls') throw new Refusal(198, t('O Mandu calcula ivregress 2sls.', 'Mandu calculates ivregress 2sls.'))
       const { y, predictors } = model(`${m[2]} ${m[5]}`)
       if (!has('small')) notes.push(t('Os valores-p usam a distribuição t, como no Stata com a opção small.', 'The p-values use the t distribution, as in Stata with the small option.'))
       has('first')
-      return run('special', { outcome: [y], endogenous: cols(m[3]), instruments: terms(m[4], 'c').map((v) => v.name), controls: predictors }, { method: 'instrument' })
+      return run('special', { outcome: [y], endogenous: cols(m[3]!), instruments: terms(m[4]!, 'c').map((v) => v.name), controls: predictors }, { method: 'instrument' })
     }
     case 'probit': {
       const { y, predictors } = model(body)
@@ -383,7 +390,7 @@ export function parse(line: string, d: Dataset | null, t: T, clock?: Clock | nul
     case 'kap': if (has('wgt')) throw new Refusal(198, t('Para o kappa com pesos, use Concordância, no menu Estatísticas, e diga que as respostas têm ordem.', 'For the weighted kappa, use Agreement, in the Statistics menu, and say that the answers are ordered.')); return run('agreement', { raters: some(body, 2) }, { scale: 'category' })
     case 'roctab': case 'roccomp': { const c = some(body, 2); has('graph', 'summary', 'detail'); return run('roc', { outcome: [c[0]], tests: c.slice(1) }) }
     case 'mcc': { const c = some(body, 2); if (c.length !== 2) throw usage(); return run('change', { before: [c[0]], after: [c[1]] }) }
-    case 'canon': { const m = /^\((.+?)\)\s*\((.+?)\)$/.exec(body); if (!m) throw usage(); return run('canonical', { first: some(m[1], 2), second: some(m[2], 2) }) }
+    case 'canon': { const m = shaped(body, /^\((.+?)\)\s*\((.+?)\)$/); if (!m) throw usage(); return run('canonical', { first: some(m[1]!, 2), second: some(m[2]!, 2) }) }
     case 'discrim': { const [kind, ...x] = pieces(body); if (kind !== 'lda') throw usage(); return run('discriminant', { group: [one(value('group', 'g'))], predictors: some(x.join(' '), 1) }) }
     case 'cluster': {
       const [kind, ...x] = pieces(body)
@@ -404,7 +411,7 @@ export function parse(line: string, d: Dataset | null, t: T, clock?: Clock | nul
     }
     case 'plssem': {
       const quoted = (name: string) => `"${bare(name)}"`
-      const blocks = body.match(/\([^()]*\)/g) ?? []
+      const blocks = body.match(/\((?:"[^"]*"|[^()"])*\)/g) ?? []
       const paths = value('structural', 'struct', 'str')
       if (!blocks.length || !paths) throw usage()
       const measured = blocks.map((b) => {

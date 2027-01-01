@@ -163,7 +163,7 @@ export function DataView() {
       <header className="page-head">
         <div>
           <h1>{dataset.name}</h1>
-          <p>{t(`${dataset.rows} casos, ${dataset.columns.length} colunas, ${missing} células ausentes (${n((missing / cells) * 100, 1)}%).`, `${dataset.rows} cases, ${dataset.columns.length} columns, ${missing} missing cells (${n((missing / cells) * 100, 1)}%).`)}</p>
+          <p>{t(`${dataset.rows} casos, ${dataset.columns.length} colunas, ${missing} ${missing === 1 ? 'célula ausente' : 'células ausentes'} (${n((missing / cells) * 100, 1)}%).`, `${dataset.rows} cases, ${dataset.columns.length} columns, ${missing} missing ${missing === 1 ? 'cell' : 'cells'} (${n((missing / cells) * 100, 1)}%).`)}</p>
         </div>
         <label className="field narrow">{t('Códigos de ausente', 'Missing value codes')}
           <input value={text} placeholder="-99" onChange={(e) => setCodes(e.target.value)} onBlur={saveCodes} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />

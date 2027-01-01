@@ -355,6 +355,8 @@ test.describe('em inglês', () => {
           await app.getByRole('button', { name: 'Back to Mandu' }).click()
           continue
         }
+        // Esc antes de a janela aparecer não fecha nada.
+        await app.getByRole('dialog').first().waitFor({ timeout: 1500 }).catch(() => {}) // alguns itens abrem o seletor de arquivos
         await check()
         await app.keyboard.press('Escape')
       }

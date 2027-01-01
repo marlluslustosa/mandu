@@ -73,6 +73,15 @@ describe('linha de comando', () => {
     expect(run('pca q1 q2 q3').options).toMatchObject({ extraction: 'pca', rotation: 'none' })
     for (const s of ['margins', 'hausman', 'svy: mean nota']) expect(refuse(s), s).toBe(199)
   })
+  it('nomes com parênteses, entre aspas, não atrapalham', () => {
+    const d2 = { ...d, columns: d.columns.map((c) => (c.name === 'Renda familiar' ? { ...c, name: 'Renda (mil)' } : c)) }
+    const r = (s: string) => parse(s, d2, t) as Run
+    expect(r('ivregress 2sls "Renda (mil)" idade (q1 = q2 q3)').options.roles).toMatchObject({ outcome: ['Renda (mil)'], controls: ['idade'], endogenous: ['q1'] })
+    expect(r('ivregress 2sls nota (q1 = "Renda (mil)")').options.roles.instruments).toEqual(['Renda (mil)'])
+    expect(r('heckman nota idade, select("Renda (mil)" q1)').options.roles.select).toEqual(['Renda (mil)', 'q1'])
+    expect(r('canon (q1 "Renda (mil)") (q3 nota)').options.roles.first).toEqual(['q1', 'Renda (mil)'])
+    expect(parse('plssem (A > "Renda (mil)" q2) (B > q3 nota), structural(B A)', d2, t)).toMatchObject({ text: expect.stringContaining('"A" =~ "Renda (mil)" + "q2"') })
+  })
   it('plssem vira o desenho', () => {
     expect(parse('plssem (A > q1 q2) (B < q3 nota), structural(B A)', d, t)).toEqual({ do: 'model', text: '"A" =~ "q1" + "q2"\n"B" <~ "q3" + "nota"\n"B" ~ "A"' })
   })

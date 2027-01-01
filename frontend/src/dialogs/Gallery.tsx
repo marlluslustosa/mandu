@@ -16,8 +16,8 @@ function Ready({ id }: { id: Key }) {
     <li>
       <h4>{d.question}</h4>
       <p>{d.name}</p>
-      {recipes[id].map((r) => (
-        <button key={r.example} data-recipe={`${id} ${r.example}`} onClick={() => void startRecipe(id, r)}>
+      {recipes[id].map((r, i, all) => (
+        <button key={r.ask.pt} data-recipe={`${id} ${r.example}${all.slice(0, i).some((y) => y.example === r.example) ? ` ${i}` : ''}`} onClick={() => void startRecipe(id, r)}>
           <b>{x(r.ask)}</b><small>{x(exampleOf(r.example)!.title)}</small>
         </button>
       ))}

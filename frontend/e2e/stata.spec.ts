@@ -59,3 +59,19 @@ test('aparência Stata-like no celular: a linha fica à mão e as sugestões ser
   await expect(app.locator('.report-body')).toContainText('cusa')
   expect(await app.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
 })
+
+test('aparência Stata-like: o painel pede o xtset, guarda quem se repete e calcula', async ({ app }) => {
+  await app.getByRole('radio', { name: /^Stata-like/ }).check()
+  await app.locator('[data-recipe="data:special traffic"]').evaluate((b: HTMLElement) => b.click())
+  await app.getByRole('dialog').getByRole('button', { name: 'Fechar' }).first().click()
+  const line = app.getByLabel('Comando', { exact: true })
+  const said = app.locator('.command-said')
+  const send = async (s: string) => { await line.fill(s); await line.press('Enter') }
+  await send('xtreg "Mortes por 10 mil habitantes" "Desemprego (%)" i.Ano, fe vce(robust)')
+  await expect(said).toContainText('r(459)')
+  await send('xtset Estado Ano')
+  await expect(said).toContainText('Agora use xtreg')
+  await send('xtreg "Mortes por 10 mil habitantes" "Desemprego (%)" i.Ano, fe vce(robust)')
+  await expect(app.locator('.report-body')).toContainText('efeitos fixos')
+  await expect(app.locator('.report-body')).toContainText('48 unidades')
+})
