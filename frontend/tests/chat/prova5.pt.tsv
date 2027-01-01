@@ -104,7 +104,7 @@ normalidade:melhorar	os dados não passaram no shapiro, o que uso no lugar?
 ausentes:quando	posso trocar resposta em branco pela média?
 ausentes:relatar	como relato o tratamento dos dados ausentes
 atipicos:corte	a partir de que valor é considerado outlier?
-descritivas:fazer	quero só as médias e os desvios das perguntas
+descritivas:fazer|media:fazer|dispersao:fazer	quero só as médias e os desvios das perguntas
 fatorial:oque	análise fatorial faz o quê com as perguntas?
 fatorial:ler	como leio as cargas da análise fatorial
 nfatores:corte|nfatores:fazer	com quantos fatores eu fico?

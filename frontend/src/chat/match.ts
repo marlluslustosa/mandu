@@ -30,7 +30,7 @@ interface Index { byFirst: Map<string, Phrase[]>; vocabulary: Set<string>; bag: 
 
 /** Assuntos amplos: perdem para um assunto específico na mesma pergunta. */
 const cap: Record<string, number> = { relatorio: 0.5, pls: 0.75, sem: 0.7, constructo: 0.7, indicador: 0.7, caminho: 0.85, hipotese: 1, valorp: 0.95, padronizado: 0.8, efeito: 0.95, normalidade: 1, likert: 0.95, amostra: 0.9, grupos: 1, comparar: 0.9, descritivas: 1, controle: 1, modelos: 1, exame: 0.8, qualteste: 0.6 }
-const broad = new Set(['constructo', 'indicador', 'caminho', 'hipotese', 'pls', 'sem', 'relatorio', 'comparar', 'descritivas', 'sinal', 'efeito', 'valorp', 'modelos', 'grupos', 'amostra', 'normalidade', 'likert', 'padronizado', 'qualteste', 'exame', 'controle'])
+const broad = new Set(['constructo', 'indicador', 'caminho', 'hipotese', 'pls', 'sem', 'relatorio', 'comparar', 'descritivas', 'sinal', 'efeito', 'valorp', 'modelos', 'grupos', 'amostra', 'normalidade', 'likert', 'padronizado', 'qualteste', 'exame', 'controle', 'variavel', 'tiposvariavel', 'causaresultado', 'media', 'dispersao', 'populacao', 'analogias', 'entrevistas', 'codigos', 'parametrico', 'causalidade', 'graus', 'erropadrao', 'estatistica'])
 /** Verbos e lugares da ferramenta: só valem quando não há assunto de estatística. */
 const tool = new Set(['aparencia', 'refazer', 'importar', 'palavras', 'desenhar', 'conectar', 'apagar', 'desfazer', 'renomear', 'montar', 'organizar', 'figura', 'calcular', 'bloqueado', 'sumiu', 'exportar', 'relatorioanalise', 'passos', 'replicacao', 'salvar', 'privacidade', 'seminternet', 'instalar', 'celular', 'idioma', 'videos', 'guiada', 'exemplos', 'codigor', 'conferir', 'citar', 'sobre', 'oquefaz', 'demora', 'configurar', 'editardado', 'contato', 'versoes', 'substituir'])
 
@@ -259,6 +259,9 @@ export function match(question: string, context: Context, lang: Lang): Match {
   const p = likely.find((x) => x.topic === m.topic)?.p ?? 0
   const read: Read = { ...m, trust: { topic: p, intent: m.trust?.intent ?? 1 } }
   if (p >= 0.6 || m.topic === context.topic) return read
+  // A pergunta é, palavra por palavra, uma das que o banco já responde.
+  const [same] = situate(question, lang)
+  if (same?.topic === m.topic && same.score > 0.97) return read
   // Abaixo disso o assunto sai errado uma vez em cada três. Pergunta curta que cita o nome da ficha acerta mais: responde e diz como entendeu.
   const others = likely.filter((x) => x.topic !== m.topic && x.topic !== 'nada')
   const asked = ` ${normalize(question)} `
@@ -393,6 +396,8 @@ function attempt(question: string, context: Context, lang: Lang, forced?: string
     score.set(h.topic, Math.max(score.get(h.topic) ?? 0, h.weight * (h.from === first ? 1.2 : aside ? 0.6 : 1)))
   }
   if (phrase) score.set(phrase[1], 9)
+  // "A idade media ou modera?": aqui "media" é do verbo mediar.
+  if (score.has('media') && /\bmedia\b.*\bmoder\w+|\bmoder\w+ .*\bmedia\b/.test(normal)) { score.delete('media'); score.set('mediacao', Math.max(3, score.get('mediacao') ?? 0)) }
   const solid = [...score.keys()].filter((k) => !broad.has(k) && !tool.has(k))
   if (!phrase && !solid.length) {
     if (/\b(homens|mulheres|genero|sexo|grupos|men|women|gender|groups)\b.*\b(modelo|model|caminhos?|paths?)\b/.test(normal)) score.set('grupos', 5)

@@ -136,11 +136,11 @@ contagem:ler	razão de taxas de 1,3 é o quê?
 processo:fazer	mediação sem desenhar modelo
 processo:fazer	fazer o PROCESS do Hayes aqui
 processo:oque	PROCESS do Hayes é o quê?
-descritivas:fazer	onde vejo média e desvio-padrão
+descritivas:fazer|media:fazer|dispersao:fazer	onde vejo média e desvio-padrão
 descritivas:fazer	quero gráfico das respostas
 descritivas:relatar	tabela 1 do artigo, como descrevo a amostra?
-descritivas:relatar	como apresento média e desvio
-descritivas:ler	desvio-padrão alto quer dizer o quê?
+descritivas:relatar|media:relatar|dispersao:relatar	como apresento média e desvio
+descritivas:ler|dispersao:ler|dispersao:oque|dispersao:corte	desvio-padrão alto quer dizer o quê?
 kmo:oque	KMO mede o quê?
 kmo:oque	para que serve o Bartlett?
 kmo:corte	KMO de 0,6 dá?

@@ -919,6 +919,47 @@ const list = {
     names: ['Falk', 'Miller'], year: 1992,
     full: 'FALK, R. Frank; MILLER, Nancy B. **A primer for soft modeling**. Akron: University of Akron Press, 1992.',
   },
+  altman2005: {
+    names: ['Altman', 'Bland'], year: 2005,
+    full: 'ALTMAN, Douglas G.; BLAND, J. Martin. Standard deviations and standard errors. **BMJ**, v. 331, n. 7521, p. 903, 2005. DOI: 10.1136/bmj.331.7521.903.',
+    link: 'https://doi.org/10.1136/bmj.331.7521.903',
+  },
+  bardin2011: {
+    names: ['Bardin'], year: 2011,
+    full: 'BARDIN, Laurence. **Análise de conteúdo**. São Paulo: Edições 70, 2011.',
+  },
+  braun2006: {
+    names: ['Braun', 'Clarke'], year: 2006,
+    full: 'BRAUN, Virginia; CLARKE, Victoria. Using thematic analysis in psychology. **Qualitative Research in Psychology**, v. 3, n. 2, p. 77-101, 2006. DOI: 10.1191/1478088706qp063oa.',
+    link: 'https://doi.org/10.1191/1478088706qp063oa',
+  },
+  creswell2018: {
+    names: ['Creswell', 'Plano Clark'], year: 2018,
+    full: 'CRESWELL, John W.; PLANO CLARK, Vicki L. **Designing and conducting mixed methods research**. 3. ed. Thousand Oaks: Sage, 2018.',
+  },
+  denzin1978: {
+    names: ['Denzin'], year: 1978,
+    full: 'DENZIN, Norman K. **The research act**: a theoretical introduction to sociological methods. 2. ed. New York: McGraw-Hill, 1978.',
+  },
+  glaser1967: {
+    names: ['Glaser', 'Strauss'], year: 1967,
+    full: 'GLASER, Barney G.; STRAUSS, Anselm L. **The discovery of grounded theory**: strategies for qualitative research. Chicago: Aldine, 1967.',
+  },
+  saunders2018: {
+    names: ['Saunders', 'Sim', 'Kingstone', 'Baker', 'Waterfield', 'Bartlam', 'Burroughs', 'Jinks'], year: 2018,
+    full: 'SAUNDERS, Benjamin; SIM, Julius; KINGSTONE, Tom; BAKER, Shula; WATERFIELD, Jackie; BARTLAM, Bernadette; BURROUGHS, Heather; JINKS, Clare. Saturation in qualitative research: exploring its conceptualization and operationalization. **Quality & Quantity**, v. 52, n. 4, p. 1893-1907, 2018. DOI: 10.1007/s11135-017-0574-8.',
+    link: 'https://doi.org/10.1007/s11135-017-0574-8',
+  },
+  stevens1946: {
+    names: ['Stevens'], year: 1946,
+    full: 'STEVENS, S. S. On the theory of scales of measurement. **Science**, v. 103, n. 2684, p. 677-680, 1946. DOI: 10.1126/science.103.2684.677.',
+    link: 'https://doi.org/10.1126/science.103.2684.677',
+  },
+  wasserstein2016: {
+    names: ['Wasserstein', 'Lazar'], year: 2016,
+    full: 'WASSERSTEIN, Ronald L.; LAZAR, Nicole A. The ASA statement on p-values: context, process, and purpose. **The American Statistician**, v. 70, n. 2, p. 129-133, 2016. DOI: 10.1080/00031305.2016.1154108.',
+    link: 'https://doi.org/10.1080/00031305.2016.1154108',
+  },
   cohen1988: {
     names: ['Cohen'], year: 1988,
     full: 'COHEN, Jacob. **Statistical power analysis for the behavioral sciences**. 2. ed. Hillsdale: Lawrence Erlbaum, 1988.',

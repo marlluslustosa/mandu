@@ -6,6 +6,8 @@ import type { P } from './types.ts'
 interface Group { id: string; title: P; topics: string[] }
 const groups: Group[] = [
   { id: 'inicio', title: ['Primeiros passos', 'First steps'], topics: ['guiada', 'qualteste', 'importar', 'exemplos', 'desenhar', 'bloqueado', 'relatorio', 'oquefaz'] },
+  { id: 'quali', title: ['Venho da pesquisa qualitativa', 'I come from qualitative research'], topics: ['qualitativo', 'entrevistas', 'analogias', 'codigos', 'misto', 'lerartigo'] },
+  { id: 'basico', title: ['O básico de estatística', 'The basics of statistics'], topics: ['estatistica', 'variavel', 'tiposvariavel', 'causaresultado', 'media', 'dispersao', 'populacao', 'erropadrao', 'graus', 'causalidade', 'parametrico'] },
   { id: 'desenhar', title: ['Montar um modelo de pesquisa', 'Build a research model'], topics: ['sem', 'constructo', 'indicador', 'hipotese', 'reflexivo', 'formativo', 'itemunico', 'quantositens', 'ordem', 'pls', 'cbsem', 'plsc'] },
   { id: 'medir', title: ['Ver se as perguntas medem bem', 'See whether the questions measure well'], topics: ['carga', 'peso', 'alfa', 'rhoa', 'rhoc', 'ave', 'convergente', 'htmt', 'discriminante', 'fornell', 'cruzada', 'vies', 'cta', 'redundancia'] },
   { id: 'setas', title: ['Ler as setas e testar hipóteses', 'Read the arrows and test hypotheses'], topics: ['caminho', 'padronizado', 'bootstrap', 'valorp', 'valort', 'ic', 'vif', 'controle', 'indireto', 'total', 'mediacao', 'pcm', 'moderacao'] },
@@ -25,9 +27,9 @@ export function mapOf(lang: Lang): { id: string; title: string; topics: string[]
   const written = groups.map(({ id, title, topics }) => ({ id, title: title[lang === 'pt' ? 0 : 1], topics }))
   const themes = dataTopics(t).map(({ title, ids }, k) => ({
     id: `dados${k}`, title,
-    topics: ids.flatMap((id) => [...Object.keys(cards).filter((c) => cards[c].run === `data:${id}`), ...(extra[id] ?? [])]),
+    topics: ids.flatMap((id) => [...Object.keys(cards).filter((c) => cards[c].run === `data:${id}` && !groups.some((g) => g.topics.includes(c))), ...(extra[id] ?? [])]),
   }))
-  return [...written.slice(0, 6), ...themes, ...written.slice(6)]
+  return [...written.slice(0, 8), ...themes, ...written.slice(8)]
 }
 /** Os assuntos do mesmo grupo, começando pelo seguinte. */
 export function groupOf(topic: string): string[] {

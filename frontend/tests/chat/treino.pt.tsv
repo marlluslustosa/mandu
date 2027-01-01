@@ -209,7 +209,7 @@ ausentes:fazer	como tratar respostas em branco
 ausentes:corte	quantos dados faltantes posso ter
 atipicos:melhorar	devo remover os outliers?
 atipicos:fazer	como encontro outliers
-descritivas:fazer	como vejo média e desvio padrão
+descritivas:fazer|media:fazer|dispersao:fazer	como vejo média e desvio padrão
 descritivas:fazer	quero um histograma
 fatorial:oque	para que serve a análise fatorial exploratória
 fatorial:fazer	como faço afe

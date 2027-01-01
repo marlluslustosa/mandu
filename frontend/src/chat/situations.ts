@@ -4,6 +4,28 @@
  */
 export const situations: Record<'pt' | 'en', string> = {
   pt: `
+qualitativo:oque | sou pesquisador qualitativo | sou pesquisadora qualitativa isso serve para mim | faço pesquisa qualitativa | trabalho com pesquisa qualitativa | qual a diferença entre pesquisa qualitativa e quantitativa | diferença entre quali e quanti | minha pesquisa é qualitativa | esse site é só para pesquisa quantitativa | nunca fiz pesquisa quantitativa sempre qualitativa
+qualitativo:quando | quando usar pesquisa qualitativa ou quantitativa | minha pesquisa deve ser qualitativa ou quantitativa
+entrevistas:oque | posso analisar entrevistas aqui | dá para analisar entrevista aqui | analisa entrevistas | ele transcreve entrevistas | o mandu transcreve entrevistas | transcreve áudio | dá para fazer análise de conteúdo aqui | dá para fazer análise temática | isso substitui o nvivo | é igual ao atlas ti | como analiso um grupo focal | fiz entrevistas e não sei como analisar | tenho textos para analisar | o mandu codifica textos | funciona como o iramuteq | tenho respostas abertas para analisar
+codigos:oque | já codifiquei minhas entrevistas e agora | tenho os códigos das entrevistas o que faço com eles | como conto os temas das entrevistas | contar em quantas entrevistas o tema apareceu | passar os códigos do nvivo para cá | já tenho as categorias da análise de conteúdo | transformar os códigos em planilha | como uso aqui as entrevistas que codifiquei
+analogias:oque | o que é saturação teórica | o que é triangulação | o que na estatística parece com a análise temática | isso equivale a quê na pesquisa qualitativa | explica a estatística para quem é de qualitativa | o que é teoria fundamentada
+misto:oque | quero juntar entrevista e questionário | o que são métodos mistos | fiz entrevistas e também um questionário | combinar dados qualitativos e quantitativos | pesquisa quali quanti
+misto:oque | como transformo as falas em perguntas de questionário | como crio um questionário a partir das entrevistas
+lerartigo:oque | como ler um artigo com números | não entendo os números dos artigos | como leio um artigo quantitativo | não entendo a parte de resultados dos artigos | o que significam as letras nos artigos
+estatistica:oque | não entendo nada de estatística | sou leigo em estatística me ajuda | sou iniciante em estatística me ajuda | não sei nada de estatística | sou de humanas e tenho medo de estatística | nunca estudei estatística | quero aprender estatística do zero | estatística para quem não sabe nada | sou péssimo em matemática consigo usar | não entendo esses números | odeio estatística
+variavel:oque | o que é uma variável | não sei o que é variável | o que quer dizer variável | o que é um caso | diferença entre pergunta e variável
+tiposvariavel:oque | quais são os tipos de variável | como sei o tipo da minha variável | o que é variável categórica | diferença entre nominal e ordinal
+causaresultado:oque | o que é variável independente e dependente | qual é a minha variável dependente | como sei qual é a dependente | diferença entre variável dependente e independente
+media:oque | diferença entre média e mediana | o que é média mediana e moda | o que é moda em estatística | o que é média em estatística
+media:quando | quando uso mediana em vez de média | é melhor usar média ou mediana | uso média ou mediana | a média pode enganar
+dispersao:oque | o que é desvio padrão | me explica variância | para que serve o desvio padrão | o que são quartis
+populacao:oque | qual a diferença entre população e amostra | minha amostra é por conveniência posso generalizar | posso generalizar meus resultados | preciso ouvir todo mundo | minha amostra não é aleatória | posso falar em nome de todos
+erropadrao:oque | diferença entre erro padrão e desvio padrão | o que é margem de erro da pesquisa | para mais ou para menos o que é
+causalidade:oque | correlação é causa | correlação não é causalidade | posso dizer que uma coisa causa a outra | como provo que é causa | uma variável pode causar a outra
+graus:oque | o que é esse gl na tabela | o que são graus de liberdade | o que é esse f na tabela
+parametrico:oque | o que é teste não paramétrico | diferença entre teste paramétrico e não paramétrico
+parametrico:quando | quando usar teste não paramétrico | devo usar teste paramétrico ou não paramétrico
+sobrevivencia:ler | o que é tempo mediano | tempo mediano até acontecer
 comparar:fazer | quero comparar a nota de meninos e meninas | comparar homens e mulheres | comparar dois grupos | ver se a média é diferente entre homens e mulheres | saber se um grupo é maior que o outro | comparar escolas públicas e privadas | comparar turma a com turma b | ver diferença entre grupos | existe diferença entre os cursos | comparar satisfação por gênero | comparar as médias dos grupos
 testet:quando | comparar a média de dois grupos que teste usar | tenho dois grupos qual teste uso | dois grupos independentes qual teste | que teste para comparar duas turmas
 anova:quando | tenho três grupos qual teste uso | tenho 3 turmas qual teste uso | tenho quatro grupos para comparar | comparar mais de dois grupos que teste | comparar cinco regiões que teste faço
@@ -78,7 +100,7 @@ instalar | preciso baixar alguma coisa | tem versão para computador | roda no m
 celular | abre no iphone | funciona no android | usar no tablet | dá para usar pelo celular
 idioma | mudar para inglês | está em inglês quero português | relatório em inglês | trocar a língua
 videos | tem vídeo ensinando | tem aula em vídeo | onde assisto
-guiada | nunca usei isso | sou leigo em estatística me ajuda | não sei nada de estatística | por onde eu começo | me ensina a usar | estou perdido | me mostra como faz | sou iniciante | não sei mexer aqui | é minha primeira vez
+guiada | nunca usei isso | por onde eu começo | me ensina a usar | estou perdido | me mostra como faz | sou iniciante | não sei mexer aqui | é minha primeira vez
 exemplos | tem um exemplo pronto | dados para eu treinar | quero ver funcionando antes | mostrar um modelo de exemplo
 smartpls | diferença daqui para o smartpls | uso smartpls vale trocar | abre meu projeto do smartpls | substitui o smartpls | sou usuário do smartpls
 codigor | exportar o script para o r | pegar o código da análise | continuar a análise no r | repetir isso no rstudio | ver o comando do r
@@ -238,6 +260,28 @@ atipicos:melhorar | respondente marcou tudo igual | caso muito fora dos outros
 ordem:oque | constructo feito de outros constructos | constructo com dimensões
 `,
   en: `
+qualitativo:oque | I am a qualitative researcher | I do qualitative research | what is the difference between qualitative and quantitative research | is this only for quantitative research | my research is qualitative | qualitative versus quantitative
+qualitativo:quando | should my research be qualitative or quantitative | when to use qualitative research
+entrevistas:oque | can I analyze interviews here | does it transcribe interviews | does it code texts | can I do thematic analysis here | can I do content analysis here | does this replace nvivo | how do I analyze a focus group | I have interviews and do not know how to analyze them | I have open ended answers to analyze
+codigos:oque | I already coded my interviews what now | what do I do with my interview codes | how do I count the themes of my interviews | count how many interviews mention a theme | bring my codes from nvivo | turn codes into a spreadsheet
+analogias:oque | what is theoretical saturation | what is triangulation | what in statistics is like thematic analysis | explain statistics to a qualitative researcher | what is grounded theory
+misto:oque | what are mixed methods | I want to combine interviews and a questionnaire | combine qualitative and quantitative data | I did interviews and also a survey
+misto:oque | how do I turn statements into survey questions | how do I build a questionnaire from interviews
+lerartigo:oque | how do I read a paper with numbers | I do not understand the numbers in papers | how to read a quantitative paper | what do the letters in papers mean
+estatistica:oque | I know nothing about statistics | I do not understand statistics | I am new to statistics | I am afraid of statistics | I never studied statistics | I want to learn statistics from scratch | I am bad at math can I use this
+variavel:oque | what is a variable | what does variable mean | what is a case | difference between question and variable
+tiposvariavel:oque | what are the types of variable | how do I know the type of my variable | what is a categorical variable | difference between nominal and ordinal
+causaresultado:oque | what are independent and dependent variables | which is my dependent variable | difference between dependent and independent variable
+media:oque | difference between mean and median | what are mean median and mode
+media:quando | when do I use the median instead of the mean | should I use mean or median | can the mean mislead
+dispersao:oque | what is standard deviation | explain variance | what are quartiles
+populacao:oque | difference between population and sample | my sample is a convenience sample can I generalize | can I generalize my results | do I need to hear everyone | my sample is not random
+erropadrao:oque | difference between standard error and standard deviation | what is the margin of error of a survey | what does plus or minus mean
+causalidade:oque | does correlation mean causation | correlation is not causation | can I say one thing causes the other | how do I prove causation
+graus:oque | what is this df in the table | what are degrees of freedom | what is this f in the table
+parametrico:oque | what is a nonparametric test | difference between parametric and nonparametric tests
+parametrico:quando | when to use a nonparametric test | should I use a parametric or nonparametric test
+sobrevivencia:ler | what is median time | median time until it happens
 comparar:fazer | compare the scores of boys and girls | compare men and women | compare two groups | is the average different between men and women | see if one group is higher than another | differences in subscales by gender | compare public and private schools | do groups differ
 testet:quando | which test to compare two groups | I have two groups which test | test for two independent groups
 anova:quando | I have three groups which test | compare more than two groups which test | I have four groups to compare
@@ -310,7 +354,7 @@ instalar | do I need to download anything | is there a desktop version | does it
 celular | does it open on iphone | does it work on android | use on a tablet
 idioma | switch to portuguese | report in english
 videos | is there a video tutorial | video lessons
-guiada | I have never used this | I know nothing about statistics | where do I begin | teach me how to use it | I am lost | this is my first time
+guiada | I have never used this | where do I begin | teach me how to use it | I am lost | this is my first time
 exemplos | is there a ready example | data to practice with
 smartpls | difference between this and smartpls | open my smartpls project | does it replace smartpls
 codigor | export an r script | get the code of the analysis | continue in rstudio

@@ -185,6 +185,7 @@ export const recipes: Record<Key, Recipe[]> = {
   'data:crosstab': [
     r('titanic', 'A classe da passagem mudou a chance de sobreviver?', 'Did the ticket class change the chance of surviving?', { row: ['class'], column: ['survived'] }),
     r('release', 'Quem recebeu ajuda voltou menos à prisão?', 'Did those who received aid return to prison less?', { row: ['fin'], column: ['arrest'] }),
+    r('interviews', 'Quem saiu da universidade fala mais de solidão?', 'Do those who left university talk more about loneliness?', { row: ['status'], column: ['alone'] }),
   ],
   'data:change': [
     r('approval', 'A aprovação do governo caiu entre as duas pesquisas?', 'Did approval of the government fall between the two surveys?', { before: ['first'], after: ['second'] }),
@@ -303,6 +304,7 @@ export const recipes: Record<Key, Recipe[]> = {
   'data:agreement': [
     r('wine', 'Os nove juízes concordam sobre o amargor?', 'Do the nine judges agree on the bitterness?', { raters: seq('j', 9) }, { options: { scale: 'number' } }),
     r('selfreport', 'O peso que a pessoa informa é o peso medido?', 'Is the weight people report the weight measured?', { raters: ['wm', 'wr'] }, { options: { scale: 'number' } }),
+    r('interviews', 'As duas pessoas que codificaram as entrevistas viram o mesmo tema?', 'Did the two people who coded the interviews see the same theme?', { raters: ['alone_a', 'alone_b'] }, { options: { scale: 'category' } }),
   ],
   'data:roc': [
     r('birth', 'O peso da mãe aponta o bebê com baixo peso?', 'Does the mother’s weight point to the low-weight baby?', { outcome: ['low'], tests: ['lwt', 'age'] }),

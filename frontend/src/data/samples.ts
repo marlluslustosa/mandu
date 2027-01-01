@@ -12,6 +12,7 @@ export const answers = words({
   control: ['sem terapia', 'control'], cbt: ['terapia cognitivo-comportamental', 'therapy, cognitive-behavioral'], ft: ['terapia familiar', 'therapy, family'], left: ['esquerda', 'left'], center: ['centro', 'center'], right: ['direita', 'right'], conservative: ['conservador', 'Conservative'], labour: ['trabalhista', 'Labour'], libdem: ['liberal-democrata', 'Liberal Democrat'], bush: ['Bush', 'Bush'], gore: ['Gore', 'Gore'], orchestra: ['orquestra ou grupo', 'orchestra or ensemble'], student: ['universitário', 'student'], freelance: ['autônomo', 'freelance'], amateur: ['amador', 'amateur'],
   ...Object.fromEntries('Australia:Austrália Austria:Áustria Belgium:Bélgica Bolivia:Bolívia Brazil:Brasil Canada:Canadá Colombia:Colômbia Denmark:Dinamarca Dominican_Republic:República_Dominicana Ecuador:Equador Egypt:Egito Finland:Finlândia France:França Greece:Grécia India:Índia Iraq:Iraque Ireland:Irlanda Italy:Itália Japan:Japão Libya:Líbia Luxembourg:Luxemburgo Netherlands:Países_Baixos New_Zealand:Nova_Zelândia Nicaragua:Nicarágua Norway:Noruega Panama:Panamá Philippines:Filipinas Poland:Polônia South_Vietnam:Vietnã_do_Sul Spain:Espanha Sweden:Suécia Switzerland:Suíça United_Kingdom:Reino_Unido United_States:Estados_Unidos Uruguay:Uruguai West_Germany:Alemanha_Ocidental Yugoslavia:Iugoslávia'.split(' ').map((c): [string, [string, string]] => { const [en, pt] = c.replaceAll('_', ' ').split(':'); return [en, [pt, en]] })),
   alive: ['vivo, em observação', 'alive, under observation'], cancer: ['câncer', 'cancer'], died: ['morreu antes', 'died before'],
+  stayed: ['ficou', 'continued'], dropped: ['saiu', 'dropped out'], day: ['dia', 'day'], night: ['noite', 'night'],
   cold: ['fria', 'cold'], warm: ['quente', 'warm'],
   public: ['pública', 'public'], private: ['privada', 'private'], bachelor: ['bacharelado', 'bachelor’s'], doctor: ['doutorado', 'doctorate'], master: ['mestrado', 'master’s'],
   students: ['assuntos acadêmicos', 'academic affairs'], finance: ['finanças e pessoas', 'finance and HR'], governance: ['governança', 'governance'], it: ['informática', 'information technology'], marketing: ['marketing', 'marketing'], research: ['pesquisa', 'research'],
@@ -26,6 +27,8 @@ export const sample = (id: string, title: [string, string], about: [string, stri
   id, title: { pt: title[0], en: title[1] }, about: { pt: about[0], en: about[1] }, source: { pt: source[0], en: source[1] }, link,
   file: `${id}.json`, dataName: title[0], missingCodes: [], models: [], onData: true, labels: words(labels), ...more,
 })
+
+const themes: [string, string, string][] = [['alone', 'Solidão', 'Loneliness'], ['money', 'Dinheiro', 'Money'], ['time', 'Falta de tempo', 'Lack of time'], ['course', 'Dúvida com o curso', 'Doubts about the course'], ['support', 'Apoio dos professores', 'Support from teachers']]
 
 export const samples: Example[] = [
   sample('school', ['Modelo de desempenho escolar', 'School performance model'],
@@ -180,4 +183,9 @@ export const samples: Example[] = [
     ['180 duplas · dados simulados para esta ferramenta', '180 pairs · data simulated for this tool'], '',
     { sup1: ['Apoio do amigo 1', 'Support of friend 1'], sup2: ['Apoio do amigo 2', 'Support of friend 2'], well1: ['Bem-estar do amigo 1', 'Well-being of friend 1'], well2: ['Bem-estar do amigo 2', 'Well-being of friend 2'], GIVEN: ['Apoio 1', 'Support 1'], RETURNED: ['Apoio 2', 'Support 2'], ONE: ['Bem-estar 1', 'Well-being 1'], TWO: ['Bem-estar 2', 'Well-being 2'] },
     { onData: false, drawn: true, models: [{ name: { pt: 'Apoio e bem-estar na dupla', en: 'Support and well-being in the pair' }, constructs: [['GIVEN', 'A', ['sup1'], 0, 0, 'left'], ['RETURNED', 'A', ['sup2'], 0, 280, 'left'], ['ONE', 'A', ['well1'], 440, 0, 'right'], ['TWO', 'A', ['well2'], 440, 280, 'right']], paths: [['GIVEN', 'ONE'], ['RETURNED', 'ONE'], ['GIVEN', 'TWO'], ['RETURNED', 'TWO']] }] }),
+  // Simulados aqui, em scripts/exemplos-entrevistas.R: o título e a fonte avisam.
+  sample('interviews', ['Entrevistas codificadas (dados simulados)', 'Coded interviews (simulated data)'],
+    ['Por que alguns estudantes deixam a universidade? Cada linha é uma entrevista, e cada tema está marcado como sim ou não. Duas pessoas codificaram tudo, em separado, e depois chegaram a um acordo.', 'Why do some students leave university? Each row is an interview, and each theme is marked yes or no. Two people coded everything, separately, and then reached an agreement.'],
+    ['60 entrevistas inventadas para ensinar · nenhuma destas pessoas existe', '60 interviews made up for teaching · none of these people exist'], '',
+    { id: ['Entrevista', 'Interview'], status: ['Situação', 'Status'], shift: ['Turno', 'Shift'], ...Object.assign({}, ...themes.map(([k, pt, en]) => ({ [k]: [pt, en], [`${k}_a`]: [`${pt} (codificador A)`, `${en} (coder A)`], [`${k}_b`]: [`${pt} (codificador B)`, `${en} (coder B)`] }))) }),
 ]

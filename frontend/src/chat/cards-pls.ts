@@ -512,7 +512,7 @@ export const plsCards = {
     by: ['dul2016'], limit: [['dul2016'], ['dul2020']], section: 'nca', near: ['qca', 'ipma'],
   }),
   qca: card({
-    name: ['Combinações que bastam (fsQCA)', 'Sufficient combinations (fsQCA)'], run: 'model:qca', words: [['fsqca', 'qca', 'combinacoes que bastam', 'configuracoes'], ['fsqca', 'qca', 'sufficient combinations', 'configurations']],
+    name: ['Combinações que bastam (fsQCA)', 'Sufficient combinations (fsQCA)'], run: 'model:qca', words: [['fsqca', 'qca', 'analise qualitativa comparativa', 'combinacoes que bastam', 'configuracoes'], ['fsqca', 'qca', 'qualitative comparative analysis', 'sufficient combinations', 'configurations']],
     oque: ['O fsQCA procura combinações de condições que levam ao resultado. Pode haver mais de uma receita para o mesmo resultado.', 'fsQCA looks for combinations of conditions that lead to the outcome. There can be more than one recipe for the same outcome.'],
     corte: ['Cada linha da tabela conta como receita com consistência de 0,75 ou mais e PRI de 0,50 ou mais. Uma condição é necessária com consistência acima de 0,90 e cobertura acima de 0,60.', 'Each row of the table counts as a recipe with consistency of 0.75 or more and PRI of 0.50 or more. A condition is necessary with consistency above 0.90 and coverage above 0.60.'],
     ler: ['Cada linha é uma receita. Consistência diz com que frequência ela leva ao resultado; cobertura, quantos casos ela explica.', 'Each row is a recipe. Consistency tells how often it leads to the outcome; coverage, how many cases it explains.'],

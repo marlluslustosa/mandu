@@ -142,7 +142,8 @@ describe('botões', () => {
             const on = r.buttons.filter((x) => x.ask || x.see)
             expect(new Set(r.buttons.map((x) => x.label)).size, `${start}/${choose}/${i}: rótulo repetido`).toBe(r.buttons.length)
             expect(on.length, `${start}/${choose}/${i}: poucos botões em ${idOf(b)}`).toBeGreaterThanOrEqual(3)
-            expect(on.length).toBeLessThanOrEqual(5)
+            // Uma porta de entrada mostra tudo o que abre.
+            expect(on.length, `${start}/${choose}/${i}`).toBeLessThanOrEqual(deep[b.see ?? b.ask!.topic]?.menu ? 13 : 5)
             expect(on.map(idOf).filter((k) => seen.has(k)), `${start}/${choose}/${i}: já lido`).toEqual([])
             // Sai do modelo de caminhos só para fichas que têm os botões de antes.
             const next = on.filter((x) => x.see || deep[x.ask!.topic])

@@ -69,7 +69,7 @@ describe('fichas', () => {
           const r = reply({ kind: 'topic', topic: id, intent, values: [], names: [], sure: true, masked: '' }, '', nothing, lang)
           expect(r.text.join('').length, `${id}:${intent}`).toBeGreaterThan(10)
           expect(r.text.join(' '), `${id}:${intent}`).not.toMatch(/undefined|NaN|\[object/)
-          expect(r.buttons.every((b) => b.label && (b.go || b.ask || b.see)), `${id}:${intent}`).toBe(true)
+          expect(r.buttons.every((b) => b.label && (b.go || b.ask || b.see || b.who || b.guide)), `${id}:${intent}`).toBe(true)
         }
   })
 })

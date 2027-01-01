@@ -33,7 +33,7 @@ testet:relatar	como interpreto o teste t? >> agora como escrevo
 painel:quando	CLPM ou RI-CLPM?
 tirarindicador	como removo uma pergunta ruim sem apagar da planilha
 idioma	preciso do relatório em inglês pro artigo
-anova:corte	F grande é quanto?
+anova:corte|graus:oque|graus:ler|graus:corte	F grande é quanto?
 normalidade:ler	shapiro deu p < 0,001 em todas as perguntas
 dif:sobrevivencia+cox	kaplan meier e cox, faço os dois?
 q2predict:oque	esse Q²predict é o mesmo Q² de antes?
@@ -45,12 +45,12 @@ mann:ler	U = 312 e p = 0,04, e aí?
 anova:ler	F(3, 196) = 5,2 significa que todos são diferentes?
 chat	de onde você tira essas respostas
 relatorio:melhorar	tem um monte de vermelho no relatório, to desesperada
-nada	análise de conteúdo de bardin, como faço?
+entrevistas:oque|entrevistas:fazer|entrevistas:quando	análise de conteúdo de bardin, como faço?
 did:oque	diff-in-diff que os economistas usam
 serie:ler	a faixa da previsão vai abrindo cada vez mais
 formativo:fazer	como mudo o sentido das setas do constructo pros itens
 qca:corte	consistência 0,78 serve no fsqca?
-descritivas:ler	o que é curtose negativa
+descritivas:ler|dispersao:ler|dispersao:oque	o que é curtose negativa
 hipotese:fazer	onde escrevo H1, H2 na ferramenta
 copula:fazer	como testo endogeneidade no pls
 dif:alfa+omega	me falaram pra largar o alfa e usar o ômega, qual a diferença?
@@ -77,7 +77,7 @@ atalhos	tem atalho pra não ficar indo no menu?
 ic:melhorar	meu intervalo de confiança ficou enorme, por que?
 htmt:fazer	não to achando o htmt na tela
 efeito:relatar	relato tamanho de efeito mesmo se não deu significativo?
-amostra:quando	amostra não probabilística, posso generalizar?
+amostra:quando|populacao:quando|populacao:oque|populacao:ler	amostra não probabilística, posso generalizar?
 dif_item:oque	questão que é mais fácil pra menino do que pra menina com o mesmo nível
 desfazer	apaguei tudo, volta!
 alfa:corte	alfa de crombach 0,68 dá pra passar?
@@ -92,7 +92,7 @@ carga:ler	carga 0,82 significa que o item é bom?
 itemunico:melhorar|itemunico:ler	constructo com um item aparece alfa 1,000, tá certo?
 odds:relatar	escrever que fumantes têm 3 vezes a chance
 htmt:melhorar	qual o limite do htmt? >> o meu passou, e agora
-amostra:relatar	como justifico amostra por conveniência de 120 alunos
+amostra:relatar|populacao:relatar	como justifico amostra por conveniência de 120 alunos
 rede:relatar	como descrevo uma rede no artigo
 codigor	dá pra ver o script do que ele calculou?
 logistica:fazer	quero saber o que faz o aluno evadir ou ficar

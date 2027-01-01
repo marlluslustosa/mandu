@@ -14,7 +14,8 @@ import { dataDefinition, runSection } from '../stats/index.ts'
 import type { DataOptions } from '../stats/types.ts'
 import { openProject } from '../ui/files.ts'
 import { countRun, discard, estimated, keepAway, startedWith, useAway } from './away.ts'
-import { deep, type See } from './deep.ts'
+import type { See } from './deep.ts'
+import { seeOf } from './see.ts'
 
 /** Calcula o que o assunto pede e devolve a parte do relatório; nulo se não terminou. */
 async function calculate(see: See): Promise<string | null> {
@@ -38,7 +39,8 @@ async function calculate(see: See): Promise<string | null> {
 /** Abre o exemplo do assunto, calcula e leva à tabela. Falso se não deu certo ou se a pessoa cancelou. */
 export async function practice(topic: string): Promise<boolean> {
   if (useAway.getState().busy) return false
-  const { see } = deep[topic]
+  const see = seeOf(topic)
+  if (!see) return false
   const { lang } = useLangStore.getState()
   const t = translator(lang)
   if (useAnalysis.getState().job) {
@@ -53,10 +55,12 @@ export async function practice(topic: string): Promise<boolean> {
     const inside = !!away && away.example === now
     const from = inside ? away.from : { ...here(), dialog: null }
     const e = exampleOf(see.example)!
-    const wanted = e.models[see.model ?? 0].name[lang]
-    const same = inside && away.of === see.example ? useProject.getState().project!.models.find((m) => m.name === wanted) : undefined
+    // Os exemplos só de dados não têm modelo desenhado.
+    const wanted = e.models[see.model ?? 0]?.name[lang]
+    const again = inside && away.of === see.example
+    const same = again ? useProject.getState().project!.models.find((m) => m.name === wanted) : undefined
     if (same) useProject.getState().selectModel(same.id)
-    else {
+    else if (!again || wanted) {
       const project = await openExample(e, lang, true, see.model ?? 0)
       openProject(project, 'example')
       if (inside) discard()
@@ -68,7 +72,8 @@ export async function practice(topic: string): Promise<boolean> {
     useUi.setState({ studio: false, dialog: null, plan: false, view: 'model' })
     // Os números citados nos textos são do núcleo próprio.
     if (engine !== 'core') setEngine('core')
-    if (!(await estimated())) return false
+    // Uma análise feita só com os dados não espera o modelo, que pode nem estar ligado.
+    if (!see.run?.startsWith('data:') && !(await estimated())) return false
     const section = await calculate(see)
     if (section === null || useProject.getState().project?.id !== example) return false
     useUi.setState(section ? { view: 'report', section, dialog: null } : { view: 'model', dialog: null })

@@ -4,6 +4,7 @@ import { cards, has } from './cards.ts'
 import { deep } from './deep.ts'
 import type { Facts } from './numbers.ts'
 import { mine, placesOf } from './numbers.ts'
+import { askWho, openers } from './who.ts'
 import { askAbout, key, mineName, type Talk } from './steps.ts'
 
 /** Do que cada tela trata, do assunto principal para os vizinhos. */
@@ -18,7 +19,7 @@ const rooms: Record<string, string[]> = {
   'modelo:calculado': ['caminho', 'r2', 'constructo'], 'modelo:pronto': ['sem', 'constructo', 'hipotese'], 'modelo:solto': ['hipotese', 'constructo', 'sem'], 'modelo:vazio': ['constructo', 'indicador', 'sem'],
   'janela:bootstrap': ['bootstrap', 'valorp', 'ic'], 'janela:predict': ['plspredict', 'r2'], 'janela:settings': ['plsc', 'pls'],
 }
-export interface Room { /** Assunto principal da tela. */ topic?: string; text: string; buttons: Button[] }
+export interface Room { /** Assunto principal da tela. */ topic?: string; text: string; buttons: Button[]; /** O que também dá para fazer, sem responder à pergunta do alto. */ also?: Button[] }
 
 /** O assunto de uma tela sem entrada própria: o da análise aberta nela. */
 function subjects(place: string | null): string[] {
@@ -31,12 +32,18 @@ function subjects(place: string | null): string[] {
 }
 
 /** Como a conversa começa nesta tela: do que ela trata, como estão os números e o que dá para perguntar. */
-export function roomOf(place: string | null, facts: Facts, lang: Lang, { seen, practice }: Talk): Room {
+export function roomOf(place: string | null, facts: Facts, lang: Lang, { seen, practice, who }: Talk): Room {
   const t = translator(lang)
   const at = lang === 'pt' ? 0 : 1
   const list = subjects(place)
   const [topic] = list
-  if (!topic) return { text: '', buttons: starters(facts, lang) }
+  if (!topic) {
+    // Quem já calculou quer falar do resultado; antes disso, a primeira dúvida é por onde entrar.
+    if (facts.calculated) return { text: '', buttons: starters(facts, lang) }
+    const own = starters(facts, lang)
+    if (!who) return { text: t('Você é um pesquisador qualitativo? Com isso eu escolho os exemplos das explicações.', 'Are you a qualitative researcher? That lets me choose the examples in the explanations.'), buttons: askWho(lang), also: [...own, ...openers('quant', lang, seen).filter((b) => b.ask?.topic === 'estatistica')] }
+    return { text: t('Por onde quer começar?', 'Where would you like to start?'), buttons: facts.data ? [...own, ...openers(who, lang, seen).filter((b) => !own.some((o) => o.ask?.topic === b.ask?.topic))].slice(0, 6) : openers(who, lang, seen, 6) }
+  }
   const name = cards[topic].name[at]
   const section = place!.startsWith('relatorio:') ? facts.sections.find((s) => s.id === place!.slice(10)) : undefined
   // Na tela da confiabilidade, a AVE e as três medidas de coerência dividem a mesma tabela.

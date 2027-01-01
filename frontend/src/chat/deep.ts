@@ -1,8 +1,9 @@
 import type { Key } from '../data/recipes.ts'
+import { startDeep, withInterviews } from './deep-start.ts'
 import type { P } from './types.ts'
 
 /** Uma dúvida própria do assunto, dita como a pessoa a diria, com a resposta. */
-export interface Doubt { q: P; a: P }
+export interface Doubt { q: P; a: P; /** O assunto que ela abre em seguida. */ to?: string }
 /** O exemplo que mostra o assunto na prática. */
 export interface See {
   /** Depois de "Carregar um exemplo e": o que vai acontecer. */
@@ -29,12 +30,16 @@ export interface Deep {
   base: string[]
   doubts: Doubt[]
   see: See
+  /** O assunto é uma porta de entrada: depois dele vêm todas as dúvidas, ou todos os assuntos de base. */
+  menu?: 'doubts' | 'base'
+  /** A mesma ideia com entrevistas e temas, para quem vem da pesquisa qualitativa. Continua a frase "Com entrevistas:". */
+  quali?: P
 }
 const q = (pt: string, en: string, aPt: string, aEn: string): Doubt => ({ q: [pt, en], a: [aPt, aEn] })
 const corp = (does: P, section: string, look: P, more: Partial<See> = {}): See => ({ does, example: 'corp', section, look, ...more })
 
 /** Modelo de caminhos: desenhar, medir, ler e concluir. */
-export const deep: Record<string, Deep> = {
+const modelDeep: Record<string, Deep> = {
   // ------------------------------------------------------------ as ideias de base
   correlacao: {
     ask: ['O que é correlação?', 'What is correlation?'],
@@ -497,3 +502,6 @@ export const deep: Record<string, Deep> = {
     see: corp(['abrir um relatório pronto', 'open a ready report'], 'summary', ['Comece por aqui. A segunda tabela diz quantos valores atendem a cada critério. Clique, na lista à esquerda, na parte que tiver ! ou ✕.', 'Start here. The second table tells how many values meet each criterion. In the list on the left, click the part marked ! or ✕.']),
   },
 }
+
+export const deep: Record<string, Deep> = { ...modelDeep, ...startDeep }
+for (const [id, quali] of Object.entries(withInterviews)) deep[id] = { ...deep[id], quali }

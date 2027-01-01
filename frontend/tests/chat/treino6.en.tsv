@@ -113,10 +113,10 @@ contagem:quando	I want to explain how many times a person went to the doctor
 contagem:ler	a rate ratio of 1.3 is what?
 processo:fazer	mediation without drawing a model
 processo:fazer	do Hayes PROCESS here
-descritivas:fazer	where do I see mean and standard deviation
+descritivas:fazer|media:fazer|dispersao:fazer	where do I see mean and standard deviation
 descritivas:fazer	I want a chart of the answers
 descritivas:relatar	table 1 of the paper, how do I describe the sample?
-descritivas:ler	high standard deviation means what?
+descritivas:ler|dispersao:ler|dispersao:oque|dispersao:corte	high standard deviation means what?
 kmo:oque	what does KMO measure?
 kmo:oque	what is Bartlett's test for?
 kmo:corte	is a KMO of 0.6 ok?

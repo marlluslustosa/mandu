@@ -209,7 +209,7 @@ ausentes:corte	quantos % de dados faltando é aceitável
 ausentes:fazer	-99 é resposta em branco, como aviso
 atipicos:fazer	como achar outliers
 atipicos:melhorar	devo tirar os outliers?
-descritivas:fazer	como tirar média e desvio padrão das perguntas
+descritivas:fazer|media:fazer|dispersao:fazer	como tirar média e desvio padrão das perguntas
 descritivas:fazer	quero um gráfico com a distribuição das respostas
 fatorial:oque	o que é análise fatorial exploratória
 fatorial:fazer	como fazer afe

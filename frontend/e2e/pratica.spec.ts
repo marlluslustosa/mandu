@@ -122,7 +122,8 @@ test('Mudar de tela muda os botões e mantém a conversa', async ({ app: page })
 })
 
 // Cada exemplo prometido abre, calcula e chega ao resultado.
-for (const [lang, group] of [['pt', 1], ['pt', 2], ['pt', 3], ['pt', 4], ['en', 1], ['en', 3]] as const)
+// 1 e 2: quem vem da qualitativa e o básico; 3 a 6: o modelo; 8 em diante: os temas de análise só com os dados.
+for (const [lang, group, least] of [['pt', 1, 6], ['pt', 2, 11], ['pt', 3, 10], ['pt', 4, 10], ['pt', 5, 10], ['pt', 6, 10], ['pt', 8, 1], ['pt', 9, 1], ['pt', 10, 1], ['pt', 11, 1], ['pt', 12, 1], ['pt', 13, 1], ['en', 1, 6], ['en', 2, 11], ['en', 3, 10], ['en', 5, 10]] as const)
   test(`Todo “Ver na prática” do grupo ${group} em ${lang} chega ao resultado`, async ({ app: page }) => {
     test.setTimeout(240_000)
     if (lang === 'en') await page.getByRole('button', { name: 'Mudar para inglês' }).click()
@@ -148,5 +149,5 @@ for (const [lang, group] of [['pt', 1], ['pt', 2], ['pt', 3], ['pt', 4], ['en', 
       await expect(page.locator('.report-table.is-pointed, .canvas').first(), name).toBeVisible()
       await expect(page.locator('.missing'), name).toHaveCount(0)
     }
-    expect(seen).toBeGreaterThan(9)
+    expect(seen).toBeGreaterThanOrEqual(least)
   })

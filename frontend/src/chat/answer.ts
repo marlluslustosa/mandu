@@ -8,9 +8,12 @@ import type { Match, Read } from './match.ts'
 import { mine, placesOf, type Facts, type Mine } from './numbers.ts'
 import { normalize } from './text.ts'
 import { deep } from './deep.ts'
+import { guideTo, type Answers } from './guide.ts'
+import { seeOf } from './see.ts'
 import { steps, type Talk } from './steps.ts'
 import type { Card, Go, Intent, P } from './types.ts'
 import { verdict } from './verdict.ts'
+import { switchWho, versusOf, withThemes, type Versus, type Who } from './who.ts'
 
 /** O que mais se pode pedir de um assunto: outra explicação, a leitura do exemplo, a volta a ele ou uma das suas dúvidas. */
 export type Way = Intent | 'plain' | 'look' | 'back' | 'home' | `d${number}`
@@ -25,11 +28,17 @@ export interface Button {
   home?: true
   /** Abre o mapa de assuntos, inteiro ou em um grupo. */
   map?: string
+  /** Conta se a pessoa vem da pesquisa qualitativa. */
+  who?: Who
+  /** Uma resposta de "Que análise eu faço?". */
+  guide?: Answers
 }
 export interface Reply {
   text: string[]
   /** Números do projeto, copiados do relatório. */
   numbers?: Mine
+  /** Duas formas de pesquisar, lado a lado. */
+  versus?: Versus
   /** Avisos da própria tela, quando é por eles que a pessoa pergunta. */
   issues?: string[]
   source?: string
@@ -57,28 +66,40 @@ const fresh: Talk = { seen: new Set(), practice: false }
 export function tell(topic: string, way: Exclude<Way, Intent>, facts: Facts, lang: Lang, talk: Talk = fresh): Reply {
   const t = translator(lang)
   const at = lang === 'pt' ? 0 : 1
-  const d = deep[topic]
   const name = cards[topic].name[at]
   const buttons = steps(topic, way, facts, lang, talk)
-  if (way === 'plain') return { text: [t('Vamos de outro jeito.', 'Let us try another way.'), d.plain[at]], buttons }
+  if (way === 'plain') return { text: [t('Vamos de outro jeito.', 'Let us try another way.'), deep[topic].plain[at]], buttons }
   if (way === 'back') return { text: [t(`Voltamos a ${name}. O que você quer saber agora?`, `Back to ${name}. What would you like to know now?`)], buttons }
   if (way === 'home') return { text: [t('Você voltou ao seu projeto, na mesma tela em que estava.', 'You are back in your project, on the same screen as before.')], buttons }
   if (way === 'look') {
-    const numbers = d.see.section || d.see.run?.startsWith('data:') ? mine(facts, placesOf(topic, cards[topic], facts).filter((w) => !d.see.section || w.section === d.see.section), [], '', lang) : null
+    const see = seeOf(topic)!
+    const free = !!see.run?.startsWith('data:')
+    const numbers = see.section || free ? mine(facts, placesOf(topic, free ? { run: see.run } : cards[topic], facts).filter((w) => !see.section || w.section === see.section), [], '', lang, see.table) : null
     return {
-      text: [t('Pronto: este é o exemplo, já calculado.', 'Done: this is the example, already calculated.') + (talk.own ? t(' O seu projeto está guardado, e você pode voltar quando quiser.', ' Your project is safe, and you can go back whenever you want.') : ''), `${t('O que olhar primeiro:', 'What to look at first:')} ${d.see.look[at]}`],
+      text: [t('Pronto: este é o exemplo, já calculado.', 'Done: this is the example, already calculated.') + (talk.own ? t(' O seu projeto está guardado, e você pode voltar quando quiser.', ' Your project is safe, and you can go back whenever you want.') : ''), `${t('O que olhar primeiro:', 'What to look at first:')} ${see.look[at]}`],
       ...(numbers ? { numbers } : {}), buttons,
     }
   }
-  return { text: [d.doubts[Number(way.slice(1))].a[at]], buttons }
+  return { text: [deep[topic].doubts[Number(way.slice(1))].a[at]], buttons }
 }
 
 export function reply(m: Match, question: string, facts: Facts, lang: Lang, talk: Talk = fresh): Reply {
+  if (m.kind === 'topic' && m.topic === 'qualteste') return guideTo([], facts.dataset ?? null, lang)
   const r = compose(m, question, facts, lang)
+  if (m.kind === 'topic' && m.intent === 'oque') {
+    const quali = deep[m.topic]?.quali
+    if (quali && withThemes(talk.who)) r.text.push(`${translator(lang)('Com entrevistas:', 'With interviews:')} ${quali[lang === 'pt' ? 0 : 1]}`)
+    if (m.topic === 'qualitativo') r.versus = versusOf(lang)
+  }
+  if (m.kind === 'topic' && !deep[m.topic] && !cards[m.topic].only && !talk.practice && !talk.seen.has(`${m.topic}:see`)) {
+    const see = seeOf(m.topic)
+    if (see) r.buttons = [...r.buttons.slice(0, 4), { label: translator(lang)(`Carregar um exemplo e ${see.does[0]}`, `Load an example and ${see.does[1]}`), see: m.topic }]
+  }
   if (m.kind === 'topic' && deep[m.topic]) {
     // Primeiro o que leva a algum lugar, depois os passos da conversa.
     const go = r.buttons.filter((b) => b.go)
-    r.buttons = [...go, ...steps(m.topic, m.intent, facts, lang, talk)].slice(0, 5)
+    r.buttons = [...go, ...steps(m.topic, m.intent, facts, lang, talk)].slice(0, deep[m.topic].menu ? 12 : 5)
+    if (m.topic === 'qualitativo') r.buttons.push(switchWho(talk.who, lang))
   }
   if (m.kind !== 'topic' || !m.doubt?.length) return r
   const at = lang === 'pt' ? 0 : 1

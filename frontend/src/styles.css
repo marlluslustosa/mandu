@@ -719,6 +719,10 @@ dl.legend dd { margin: 0; }
 .chat-table thead th { background: var(--ground); font-weight: 600; }
 .chat-table tr:last-child > * { border-bottom: 0; }
 .chat-table .hint { padding: 5px 9px; border-top: 1px solid var(--line); }
+.chat-versus table { table-layout: fixed; }
+.chat-versus td, .chat-versus td:not(:last-child) { white-space: normal; }
+.chat-versus tbody th { padding-bottom: 0; border-bottom: 0; color: var(--muted); font-size: 12px; }
+.chat-versus tbody:not(:last-child) tr:last-child > * { border-bottom: 1px solid var(--line); }
 .chat > form { display: flex; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); flex: none; }
 .chat > form input { flex: 1; min-width: 0; }
 @media (min-width: 1000px) {

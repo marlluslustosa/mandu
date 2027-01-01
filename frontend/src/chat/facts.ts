@@ -22,7 +22,7 @@ export function useFacts(): Facts {
     const runs = project?.dataRuns ?? []
     const free = dataReport(runs, dataset, translator(lang))
     return {
-      open: !!project, data: !!dataset, constructs: model?.constructs.length ?? 0, calculated: ready,
+      open: !!project, data: !!dataset, dataset, constructs: model?.constructs.length ?? 0, calculated: ready,
       issues: issues.filter((i) => i.level === 'error').map((i) => i.message),
       sections: [...own.sections, ...free.sections], missing: [...own.missing, ...free.missing],
       runs: runs.map((r) => ({ analysis: r.id, section: runSection(r.uid) })),

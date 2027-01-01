@@ -122,7 +122,7 @@ ausentes:fazer	o que faço com respostas em branco na planilha
 ausentes:corte	quantos por cento de dado faltante é tolerável
 atipicos:fazer	como acho outliers
 atipicos:melhorar	devo apagar os outliers?
-descritivas:fazer	onde vejo média e desvio padrão
+descritivas:fazer|media:fazer|dispersao:fazer	onde vejo média e desvio padrão
 fatorial:quando	quando faço análise fatorial exploratória
 nfatores:corte|nfatores:fazer	como decido quantos fatores ficam?
 kmo:corte	kmo 0,62 serve

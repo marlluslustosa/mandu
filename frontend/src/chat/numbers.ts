@@ -1,5 +1,6 @@
 import type { Lang } from '../i18n.ts'
 import { cellText } from '../report/render.ts'
+import type { Dataset } from '../model/types.ts'
 import type { Cell, Missing, Section, Status, Table } from '../report/types.ts'
 
 /**
@@ -18,6 +19,8 @@ export interface Facts {
   missing: Missing[]
   /** Análises só com os dados já feitas, da mais antiga para a mais nova. */
   runs: { analysis: string; section: string }[]
+  /** Os dados abertos, para não perguntar o que as colunas já dizem. */
+  dataset?: Dataset | null
 }
 export interface Line { head: string; values: string[]; status?: Status }
 export interface Mine { section: string; title: string; columns: string[]; lines: Line[]; /** Linhas que ficaram de fora. */ more: number; judged: { ok: number; warn: Line[]; bad: Line[] } | null; /** Do bootstrapping: o que o relatório chamou de não significativo. */ weak: { total: number; lines: Line[] } | null; top: Line | null; named: boolean }
@@ -60,10 +63,10 @@ export function placesOf(topic: string, card: { section?: string; run?: string }
 }
 
 /** Tira do relatório as linhas do assunto; `null` se ele não está lá. */
-export function mine(facts: Facts, wheres: Where[], names: string[], question: string, lang: Lang): Mine | null {
+export function mine(facts: Facts, wheres: Where[], names: string[], question: string, lang: Lang, at?: number): Mine | null {
   for (const w of wheres) {
     const s = facts.sections.find((x) => x.id === w.section)
-    const table = s?.tables[w.table ?? 0]
+    const table = s?.tables[at ?? w.table ?? 0]
     if (!s || !table) continue
     const all = lift(table, w)
     if (!all.rows.length) continue

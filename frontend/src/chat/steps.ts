@@ -3,6 +3,8 @@ import type { Ask, Button, Way } from './answer.ts'
 import { cards, has } from './cards.ts'
 import { deep } from './deep.ts'
 import { groupOf } from './map.ts'
+import { seeOf } from './see.ts'
+import type { Who } from './who.ts'
 import { mine, placesOf, type Facts } from './numbers.ts'
 import type { Intent, P } from './types.ts'
 
@@ -14,6 +16,8 @@ export interface Talk {
   practice: boolean
   /** Há um projeto da pessoa esperando. */
   own?: boolean
+  /** De onde a pessoa vem; muda os exemplos das explicações. */
+  who?: Who | null
 }
 type Role = Way | 'doubt' | 'base' | 'see' | 'limit'
 
@@ -26,13 +30,13 @@ const after: Record<Exclude<Way, `d${number}`> | 'doubt', Role[]> = {
   meu: ['ler', 'doubt', 'melhorar', 'relatar'],
   melhorar: ['doubt', 'relatar', 'meu', 'see'],
   relatar: ['fonte', 'doubt', 'meu', 'see'],
-  quando: ['see', 'doubt', 'limit', 'base'],
+  quando: ['see', 'doubt', 'limit', 'fonte', 'base'],
   fonte: ['relatar', 'limit', 'see', 'doubt'],
   fazer: ['see', 'ler', 'doubt', 'base'],
   look: ['limit', 'ler', 'doubt'],
   back: ['limit', 'meu', 'doubt', 'see'],
   home: ['meu', 'melhorar', 'relatar', 'doubt'],
-  doubt: ['doubt', 'meu', 'see', 'base'],
+  doubt: ['doubt', 'meu', 'see', 'quando', 'relatar', 'base'],
 }
 /** O que ainda vale oferecer quando os papéis da vez já foram lidos. */
 const rest: Role[] = ['oque', 'limit', 'ler', 'doubt', 'base', 'doubt', 'doubt', 'melhorar', 'quando', 'relatar', 'see', 'fazer', 'fonte', 'plain', 'base', 'base']
@@ -70,12 +74,15 @@ export function steps(topic: string, way: Way, facts: Facts, lang: Lang, { seen,
   const t = translator(lang)
   const at = lang === 'pt' ? 0 : 1
   const d = deep[topic]
+  const see = seeOf(topic)
   const now = key(topic, way)
   const out: Button[] = []
-  const taken = new Set<string>([now])
+  const taken = new Set<string>([now, ...(way === 'look' ? [key(topic, 'see')] : [])])
   const bad = !practice && failing(topic, facts, lang)
+  // Uma porta de entrada mostra tudo o que abre.
+  const most = d?.menu && !/^d\d/.test(way) ? 12 : MOST
   const put = (k: string, b: Button) => {
-    if (out.length >= MOST || taken.has(k) || seen.has(k)) return false
+    if (out.length >= most || taken.has(k) || seen.has(k)) return false
     taken.add(k)
     out.push(b)
     return true
@@ -93,13 +100,21 @@ export function steps(topic: string, way: Way, facts: Facts, lang: Lang, { seen,
       case 'quando': return ask('quando', t('Quando uso?', 'When do I use it?'))
       case 'fazer': return ask('fazer', t('Como faço aqui?', 'How do I do it here?'))
       case 'fonte': return ask('fonte', t('Qual é a fonte?', 'What is the source?'))
-      case 'plain': return put(key(topic, 'plain'), { label: t('Ainda não entendi', 'I still do not get it'), ask: { topic, intent: 'oque', way: 'plain' } })
-      case 'see': return put(key(topic, 'see'), { label: t(`Carregar um exemplo e ${d.see.does[0]}`, `Load an example and ${d.see.does[1]}`), see: topic })
-      case 'doubt': return d.doubts.some(({ q }, i) => put(key(topic, `d${i}`), { label: q[at], ask: { topic, intent: 'oque', way: `d${i}` } }))
-      case 'base': return d.base.some(about)
+      case 'plain': return d && put(key(topic, 'plain'), { label: t('Ainda não entendi', 'I still do not get it'), ask: { topic, intent: 'oque', way: 'plain' } })
+      case 'see': return see && put(key(topic, 'see'), { label: t(`Carregar um exemplo e ${see.does[0]}`, `Load an example and ${see.does[1]}`), see: topic })
+      case 'doubt': return d?.doubts.some(({ q }, i) => put(key(topic, `d${i}`), { label: q[at], ask: { topic, intent: 'oque', way: `d${i}` } }))
+      case 'base': return d?.base.some(about)
     }
   }
   if (bad && way !== 'plain') add('melhorar')
+  if (d?.menu && most > MOST) {
+    for (let i = 0; i < 10; i++) add(d.menu === 'base' ? 'base' : 'doubt')
+    add('see')
+    add('plain')
+    add('fonte')
+  }
+  // A dúvida que fala de outro assunto abre a porta para ele.
+  if (/^d\d/.test(way)) { const { to } = d.doubts[Number(way.slice(1))]; if (to) about(to) }
   for (const r of after[/^d\d/.test(way) ? 'doubt' : (way as Exclude<Way, `d${number}`>)]) add(r)
   for (const r of rest) if (out.length < 3) add(r)
   for (const id of [...(cards[topic].near ?? []), ...groupOf(topic)]) if (out.length < 3 && cards[id]) about(id)

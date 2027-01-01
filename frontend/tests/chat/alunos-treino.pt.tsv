@@ -142,7 +142,7 @@ bayes:oque	bayesiano é outra religião da estatística? o que é o fator de Bay
 itemunico:quando	intenção de voto medida com uma pergunta só, posso?
 roc:ler	AUC 0,5
 conectar	não consigo fazer a flecha
-descritivas:ler	desvio padrão de 1,8 numa escala de 1 a 5
+descritivas:ler|dispersao:ler|dispersao:corte	desvio padrão de 1,8 numa escala de 1 a 5
 rede:quando	rede com 150 pessoas e 20 itens, dá?
 efeito:quando	qual tamanho de efeito vai com cada teste?
 testet:quando	dá pra usar teste t com nota de 0 a 10?
@@ -362,11 +362,11 @@ indireto:fazer	onde vejo a significância do efeito indireto
 carga:melhorar	carga maior que 1, como pode?
 funil:quando	com 6 estudos faço funil?
 sobrevivencia:fazer	quanto tempo o cliente fica até cancelar
-descritivas:quando|likert:quando	em likert relato média ou mediana?
+descritivas:quando|likert:quando|media:quando|media:relatar	em likert relato média ou mediana?
 correlacao:ler	se sorvete e afogamento têm correlação, um causa o outro?
 ajusteexato:oque	o que são aqueles d_ULS e d_G que ninguém explica
 ipma:ler	no IPMA um constructo ficou embaixo à direita, faço o quê?
-descritivas:fazer	média, moda, mediana e desvio, tudo de uma vez
+descritivas:fazer|media:fazer|dispersao:fazer	média, moda, mediana e desvio, tudo de uma vez
 serie:relatar	escrever a previsão no relatório
 discriminanteanalise:oque	análise discriminante é a mesma da validade discriminante?
 tri:fazer	analisar as questões de uma prova minha
@@ -676,7 +676,7 @@ moderacao:ler	com a interação no modelo o efeito direto mudou de sinal
 odds:ler	OR 0,4, protege ou prejudica?
 micom:melhorar	não passei no passo 3 do MICOM, posso comparar mesmo assim?
 carga:oque	carga externa é a correlação do item com o constructo?
-nada	como transcrever entrevistas?
+entrevistas:oque|entrevistas:fazer|entrevistas:quando	como transcrever entrevistas?
 likert:fazer	como analiso pergunta de 1 a 5
 concordancia:quando	eu mesmo codifiquei duas vezes, meço o quê?
 peso:melhorar	o peso não foi significativo mas a carga é alta, tiro o indicador?

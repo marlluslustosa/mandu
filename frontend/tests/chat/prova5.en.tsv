@@ -76,7 +76,7 @@ normalidade:corte	what skewness and kurtosis are acceptable?
 ausentes:quando	can I replace blank answers with the mean?
 ausentes:relatar	how do I report how I handled missing data
 atipicos:corte	above what value is something an outlier?
-descritivas:fazer	I just want the means and standard deviations of the questions
+descritivas:fazer|media:fazer|dispersao:fazer	I just want the means and standard deviations of the questions
 fatorial:ler	how do I read the factor loadings of the EFA
 kmo:corte	what should KMO be?
 omega:fazer	where do I calculate omega

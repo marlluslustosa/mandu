@@ -15,11 +15,13 @@ import { canGo, goTo } from './go.ts'
 import { match, type Match } from './match.ts'
 import { mapOf } from './map.ts'
 import type { Mine } from './numbers.ts'
+import { guideTo } from './guide.ts'
 import { practice } from './practice.ts'
 import { roomOf } from './rooms.ts'
 import { askAbout, key, questionOf, type Talk } from './steps.ts'
 import { useChat } from './store.ts'
 import { intents, type Intent } from './types.ts'
+import { switchWho, useWho, welcome, type Versus } from './who.ts'
 
 const icon = { ok: '✓', warn: '!', bad: '✕' }
 function Numbers({ of, t }: { of: Mine; t: (pt: string, en: string) => string }) {
@@ -42,6 +44,17 @@ function Numbers({ of, t }: { of: Mine; t: (pt: string, en: string) => string })
   )
 }
 
+function Sides({ of }: { of: Versus }) {
+  return (
+    <div className="chat-table chat-versus">
+      <table>
+        <thead><tr>{of.heads.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
+        {of.rows.map(([aspect, a, b]) => <tbody key={aspect}><tr><th colSpan={2} scope="rowgroup">{aspect}</th></tr><tr><td>{a}</td><td>{b}</td></tr></tbody>)}
+      </table>
+    </div>
+  )
+}
+
 export function Chat() {
   const { t, lang } = useT()
   const set = useUi((s) => s.set)
@@ -49,6 +62,7 @@ export function Chat() {
   const practicing = useInExample()
   const { away, busy } = useAway()
   const facts = useFacts()
+  const { who, choose } = useWho()
   const model = useModel()
   const project = useProject((s) => s.project)
   const dataset = project?.dataset
@@ -56,7 +70,7 @@ export function Chat() {
   const calculated = !!useResults().estimate
   const blocked = useIssues().some((i) => i.level === 'error')
   const place = placeOf({ project, studio, dialog, view, dataTab, section, blocked, calculated })
-  const talk: Talk = { seen, practice: practicing, own: !!away?.from.project }
+  const talk: Talk = { seen, practice: practicing, own: !!away?.from.project, who }
   const names = useMemo(() => [...new Set([...(model?.constructs.map((c) => c.name) ?? []), ...(dataset?.columns.map((c) => c.name) ?? [])])], [model, dataset])
   const [text, setText] = useState('')
   const input = useRef<HTMLInputElement>(null)
@@ -85,11 +99,17 @@ export function Chat() {
   const press = (b: Button) => {
     if (b.home) return void goHome()
     if (b.see) return void open(b)
+    if (b.who) {
+      const from = who
+      choose(b.who)
+      return say(from === null ? { quali: t('Sim, faço pesquisa qualitativa', 'Yes, I do qualitative research'), both: t('Uso os dois métodos', 'I use both methods'), quant: t('Não faço pesquisa qualitativa', 'I do not do qualitative research') }[b.who] : b.label, welcome(b.who, from, lang, seen), b.who === 'quali' ? { topic: 'qualitativo', intent: 'oque' } : {})
+    }
+    if (b.guide) return say(b.label, guideTo(b.guide, dataset ?? null, lang), { topic: 'qualteste', intent: 'oque', follows: true })
     if (b.map !== undefined) {
       const group = mapOf(lang).find((g) => g.id === b.map)
       return say(b.label, group
         ? { text: [t(`Estes são os assuntos de “${group.title}”. Escolha um.`, `These are the subjects in “${group.title}”. Choose one.`)], buttons: group.topics.map((id) => ({ ...askAbout(id, lang), label: cards[id].name[lang === 'pt' ? 0 : 1] })) }
-        : { text: [t('Escolha um tema para ver os assuntos dele.', 'Choose a theme to see its subjects.')], buttons: mapOf(lang).map((g) => ({ label: g.title, map: g.id })) })
+        : { text: [t('Escolha um tema para ver os assuntos dele.', 'Choose a theme to see its subjects.')], buttons: [...mapOf(lang).map((g) => ({ label: g.title, map: g.id })), switchWho(who, lang)] })
     }
     if (b.ask) {
       const { topic: of, intent: what, way, read, question } = b.ask
@@ -108,7 +128,7 @@ export function Chat() {
     useChat.setState({ pending: null })
     press(pending)
   })
-  const room = useMemo(() => roomOf(place, facts, lang, { seen, practice: practicing }), [place, facts, lang, seen, practicing])
+  const room = useMemo(() => roomOf(place, facts, lang, { seen, practice: practicing, who }), [place, facts, lang, seen, practicing, who])
   // Mudou de tela, e ela trata de outro assunto: os botões acompanham, e a conversa fica onde está.
   const before = turns.at(-1)?.place
   const moved = !busy && before !== undefined && before !== place && !!room.topic && room.topic !== topic && room.buttons.length > 0
@@ -132,13 +152,14 @@ export function Chat() {
       ) : null}
       <div className="chat-list" ref={list} role="log" aria-live="polite">
         <p className="chat-hello">{t('Pergunte do seu jeito: o que é uma medida, qual o limite, como ficou no seu projeto ou onde fica algo na tela. As respostas foram escritas antes, com fonte, e nada do que você digita sai deste aparelho.', 'Ask in your own words: what a measure is, what the limit is, how it turned out in your project or where something is on the screen. The answers were written beforehand, with sources, and nothing you type leaves this device.')}</p>
-        {turns.length ? null : <>{room.text ? <p>{room.text}</p> : null}{row(room.buttons)}</>}
+        {turns.length ? null : <>{room.text ? <p>{room.text}</p> : null}{row(room.buttons)}{room.also ? <><p>{t('Ou comece por aqui:', 'Or start here:')}</p>{row(room.also)}</> : null}</>}
         {turns.map(({ id, question, reply: r }) => (
           <div className="chat-turn" key={id}>
             <p className="chat-question"><span className="sr-only">{t('Você:', 'You:')} </span>{question}</p>
             <div className="chat-answer">
               {r.text.map((p, k) => <p key={k}>{p}</p>)}
               {r.issues ? <ul>{r.issues.map((i) => <li key={i}>{i}</li>)}</ul> : null}
+              {r.versus ? <Sides of={r.versus} /> : null}
               {r.numbers ? <Numbers of={r.numbers} t={t} /> : null}
               {r.source ? <p className="hint">{t('Fonte do limite:', 'Source of the limit:')} {r.source}</p> : null}
               {row(shown(r))}
