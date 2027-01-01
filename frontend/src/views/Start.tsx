@@ -53,6 +53,7 @@ export function Start() {
             ))}
             <p className="hint">{looksNotice(t)}</p>
           </fieldset>
+          <p className="aside">{t('Usa Stata?', 'Do you use Stata?')} <button className="link" onClick={() => set({ dialog: { id: 'stata' } })}>{t('Veja os comandos que funcionam aqui', 'See the commands that work here')}</button></p>
           {look !== 'sheet' ? <p className="aside">{t('Usa SmartPLS?', 'Do you use SmartPLS?')} <button className="link" onClick={() => set({ dialog: { id: 'smartpls' } })}>{t('Veja onde fica cada comando', 'See where each command is')}</button></p> : null}
         </section>
         <section>

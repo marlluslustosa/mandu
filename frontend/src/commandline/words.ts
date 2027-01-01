@@ -1,0 +1,70 @@
+import type { Text } from '../i18n.ts'
+
+/** Um comando do Stata que o Mandu entende. `min` é a menor abreviação aceita, como lá. */
+export interface Word { name: string; min?: number; /** Como se escreve. */ form: Text; what: Text }
+const w = (name: string, min: number | undefined, pt: string, en: string, doesPt: string, doesEn: string): Word => ({ name, ...(min ? { min } : {}), form: { pt, en }, what: { pt: doesPt, en: doesEn } })
+
+/** Na ordem em que a ajuda os mostra. Comandos que só abrem uma janela vêm em `windows`. */
+export const words: Word[] = [
+  w('summarize', 2, 'summarize colunas', 'summarize columns', 'Médias, desvios e distribuição', 'Means, deviations and distribution'),
+  w('tabulate', 2, 'tabulate linha coluna', 'tabulate row column', 'Frequências de uma coluna ou tabela cruzada de duas', 'Frequencies of one column or a crosstab of two'),
+  w('inspect', 3, 'inspect colunas', 'inspect columns', 'Valores estranhos e respostas em branco', 'Odd values and blank answers'),
+  w('ttest', undefined, 'ttest y, by(grupo)   ·   ttest antes == depois   ·   ttest y == 5', 'ttest y, by(group)   ·   ttest before == after   ·   ttest y == 5', 'Teste t: grupos, pares ou um valor', 't-test: groups, pairs or a value'),
+  w('ranksum', undefined, 'ranksum y, by(grupo)', 'ranksum y, by(group)', 'Mann-Whitney, junto com a comparação das médias', 'Mann-Whitney, along with the comparison of means'),
+  w('oneway', undefined, 'oneway y grupo, bonferroni', 'oneway y group, bonferroni', 'ANOVA de um fator', 'One-way ANOVA'),
+  w('kwallis', undefined, 'kwallis y, by(grupo)', 'kwallis y, by(group)', 'Kruskal-Wallis, junto com a comparação das médias', 'Kruskal-Wallis, along with the comparison of means'),
+  w('anova', undefined, 'anova y grupo1##grupo2 c.idade', 'anova y group1##group2 c.age', 'ANOVA de dois fatores e ANCOVA', 'Two-way ANOVA and ANCOVA'),
+  w('signrank', undefined, 'signrank antes = depois', 'signrank before = after', 'Wilcoxon, junto com a comparação das médias', 'Wilcoxon, along with the comparison of means'),
+  w('correlate', 3, 'correlate colunas', 'correlate columns', 'Correlação de Pearson', 'Pearson correlation'),
+  w('pwcorr', undefined, 'pwcorr colunas, sig', 'pwcorr columns, sig', 'Correlação de Pearson, com os valores-p', 'Pearson correlation, with p-values'),
+  w('spearman', undefined, 'spearman colunas', 'spearman columns', 'Correlação de Spearman', 'Spearman correlation'),
+  w('ktau', undefined, 'ktau colunas', 'ktau columns', 'Correlação de Kendall', 'Kendall correlation'),
+  w('regress', 3, 'regress y x1 x2 i.categoria', 'regress y x1 x2 i.category', 'Regressão linear', 'Linear regression'),
+  w('logit', undefined, 'logit y x1 x2', 'logit y x1 x2', 'Regressão logística', 'Logistic regression'),
+  w('logistic', 5, 'logistic y x1 x2', 'logistic y x1 x2', 'Regressão logística, com razões de chances', 'Logistic regression, with odds ratios'),
+  w('ologit', 4, 'ologit y x1 x2', 'ologit y x1 x2', 'Regressão ordinal', 'Ordinal regression'),
+  w('mlogit', 4, 'mlogit y x1 x2', 'mlogit y x1 x2', 'Regressão multinomial', 'Multinomial regression'),
+  w('poisson', undefined, 'poisson y x1 x2', 'poisson y x1 x2', 'Regressão de contagem', 'Count regression'),
+  w('mixed', undefined, 'mixed y x1 || turma: x1', 'mixed y x1 || class: x1', 'Modelo multinível', 'Multilevel model'),
+  w('stset', undefined, 'stset tempo, failure(evento)', 'stset time, failure(event)', 'Diz qual é o tempo e qual é o acontecimento', 'Says which is the time and which is the event'),
+  w('stcox', undefined, 'stcox x1 x2', 'stcox x1 x2', 'Regressão de Cox, depois do stset', 'Cox regression, after stset'),
+  w('sts', undefined, 'sts test grupo   ·   sts graph', 'sts test group   ·   sts graph', 'Kaplan-Meier e log-rank, depois do stset', 'Kaplan-Meier and log-rank, after stset'),
+  w('alpha', undefined, 'alpha colunas', 'alpha columns', 'Alfa de Cronbach e confiabilidade', 'Cronbach’s alpha and reliability'),
+  w('factor', 3, 'factor colunas, factors(3)', 'factor columns, factors(3)', 'Análise fatorial', 'Factor analysis'),
+  w('irt', undefined, 'irt 2pl colunas', 'irt 2pl columns', 'Teoria de resposta ao item', 'Item response theory'),
+  w('kap', undefined, 'kap avaliador1 avaliador2', 'kap rater1 rater2', 'Concordância (kappa)', 'Agreement (kappa)'),
+  w('roctab', undefined, 'roctab doente exame', 'roctab ill test', 'Curva ROC', 'ROC curve'),
+  w('roccomp', undefined, 'roccomp doente exame1 exame2', 'roccomp ill test1 test2', 'Compara curvas ROC', 'Compares ROC curves'),
+  w('mcc', undefined, 'mcc antes depois', 'mcc before after', 'McNemar', 'McNemar'),
+  w('canon', undefined, 'canon (a1 a2) (b1 b2)', 'canon (a1 a2) (b1 b2)', 'Correlação canônica', 'Canonical correlation'),
+  w('discrim', undefined, 'discrim lda x1 x2, group(grupo)', 'discrim lda x1 x2, group(group)', 'Análise discriminante', 'Discriminant analysis'),
+  w('cluster', undefined, 'cluster kmeans x1 x2, k(3)', 'cluster kmeans x1 x2, k(3)', 'Agrupamentos', 'Clusters'),
+  w('histogram', 4, 'histogram coluna', 'histogram column', 'Histograma', 'Histogram'),
+  w('scatter', 2, 'scatter y x', 'scatter y x', 'Gráfico de dispersão', 'Scatter plot'),
+  w('graph', 2, 'graph bar y, over(grupo)', 'graph bar y, over(group)', 'Gráfico das médias por grupo', 'Chart of the means by group'),
+  w('plssem', undefined, 'plssem (A > a1 a2) (B > b1 b2), structural(B A)', 'plssem (A > a1 a2) (B > b1 b2), structural(B A)', 'Desenha e calcula o modelo PLS-SEM', 'Draws and calculates the PLS-SEM model'),
+]
+/** Abrem a tela ou a janela que faz aquilo no Mandu. */
+export const windows = {
+  browse: ['viewRows', 2], edit: ['viewRows', 2], list: ['viewRows', 1], describe: ['viewColumns', 1], codebook: ['viewColumns', undefined], use: ['import', 1], import: ['import', 3], insheet: ['import', undefined], sysuse: ['examples', undefined], webuse: ['examples', undefined],
+  save: ['save', 2], generate: ['formula', 1], replace: ['formula', undefined], egen: ['combine', undefined], recode: ['values', undefined], keep: ['cases', undefined], drop: ['cases', undefined], label: ['labels', 2], merge: ['join', 3], append: ['join', 3], reshape: ['reshape', undefined],
+  power: ['sample', undefined], help: ['stata', 1], undo: ['undo', undefined],
+} as const
+export type WindowWord = keyof typeof windows
+/** O que mais se digita e aqui não existe como comando. */
+export const elsewhere: Record<string, Text> = {
+  predict: { pt: 'Os resíduos e as verificações já vêm no relatório de cada regressão.', en: 'The residuals and the checks already come in the report of each regression.' },
+  estat: { pt: 'As verificações do modelo já vêm no relatório, junto com os resultados.', en: 'The model checks already come in the report, along with the results.' },
+  probit: { pt: 'O Mandu não calcula o probit. Para um resultado de sim ou não, use logit.', en: 'Mandu does not calculate the probit. For a yes or no outcome, use logit.' },
+  nbreg: { pt: 'O Mandu não calcula a binomial negativa com este comando. Use poisson: o relatório avisa se a variação passa do esperado.', en: 'Mandu does not calculate the negative binomial with this command. Use poisson: the report warns if the variation is larger than expected.' },
+  pca: { pt: 'O Mandu não calcula componentes principais. Para achar os assuntos por trás das perguntas, use factor.', en: 'Mandu does not calculate principal components. To find the subjects behind the questions, use factor.' },
+  sem: { pt: 'Desenhe o modelo na tela Modelo e peça CB-SEM no menu Estatísticas, ou use plssem.', en: 'Draw the model on the Model screen and ask for CB-SEM in the Statistics menu, or use plssem.' },
+  do: { pt: 'Copie as linhas do seu do-file e cole aqui: o Mandu roda uma por uma.', en: 'Copy the lines of your do-file and paste them here: Mandu runs them one by one.' },
+  ssc: { pt: 'Não há pacotes do Stata aqui. Para pacotes do R, use a tela RStudio-like, no menu R.', en: 'There are no Stata packages here. For R packages, use the RStudio-like screen, in the R menu.' },
+}
+elsewhere.margins = elsewhere.predict
+elsewhere.test = elsewhere.estat
+
+const short = (name: string, min: number | undefined, typed: string) => name === typed || (!!min && typed.length >= min && name.startsWith(typed))
+export const findWord = (typed: string): Word | undefined => words.find((x) => short(x.name, x.min, typed))
+export const findWindow = (typed: string): WindowWord | undefined => (Object.keys(windows) as WindowWord[]).find((k) => short(k, windows[k][1], typed))

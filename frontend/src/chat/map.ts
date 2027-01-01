@@ -17,7 +17,7 @@ const groups: Group[] = [
   { id: 'desenho', title: ['Mexer no desenho', 'Work on the drawing'], topics: ['montar', 'conectar', 'renomear', 'apagar', 'tirarindicador', 'organizar', 'rotulos', 'figura', 'modelotexto', 'versoes', 'desfazer'] },
   { id: 'guardar', title: ['Calcular, guardar e entregar', 'Calculate, save and deliver'], topics: ['calcular', 'configurar', 'semente', 'demora', 'sumiu', 'sinal', 'relatorioanalise', 'exportar', 'salvar', 'passos', 'refazer', 'replicacao', 'codigor', 'conferir', 'rlocal', 'citar'] },
   { id: 'escrita', title: ['Escrever e responder à banca', 'Write up and answer reviewers'], topics: ['escrever', 'revisor', 'naodeu'] },
-  { id: 'ferramenta', title: ['Sobre a ferramenta', 'About the tool'], topics: ['privacidade', 'seminternet', 'instalar', 'celular', 'idioma', 'aparencia', 'atalhos', 'videos', 'spss', 'smartpls', 'rstudio', 'sobre', 'mandu', 'contato', 'chat'] },
+  { id: 'ferramenta', title: ['Sobre a ferramenta', 'About the tool'], topics: ['privacidade', 'seminternet', 'instalar', 'celular', 'idioma', 'aparencia', 'atalhos', 'videos', 'spss', 'smartpls', 'stata', 'rstudio', 'sobre', 'mandu', 'contato', 'chat'] },
 ]
 /** Fichas sem análise própria que pertencem a um tema de análise. */
 const extra: Record<string, string[]> = { compare: ['efeito'], reliability: ['likert'] }

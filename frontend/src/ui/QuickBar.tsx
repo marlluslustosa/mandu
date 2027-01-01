@@ -1,4 +1,4 @@
-import { FilePenLine, FolderKanban, ListFilter, Redo2, Save, Sigma, Tags, Undo2, Upload } from 'lucide-react'
+import { FilePenLine, FolderKanban, ListFilter, ListTree, Redo2, Save, Sigma, Table2, Tags, Undo2, Upload } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useT } from '../i18n.ts'
 import { CalculateButton } from './CalculateButton.tsx'
@@ -6,17 +6,19 @@ import { useCommands, type Command, type CommandId } from './commands.ts'
 import { frameOf, useLook } from './look.ts'
 import { Tip } from './Tip.tsx'
 import { Transfer } from './Transfer.tsx'
+import { ViewTabs } from './ViewTabs.tsx'
 
 const groups = {
   sheet: [['projects', 'import', 'save'], ['undo', 'redo'], ['labels', 'cases', 'values', 'dataMore']],
   diagram: [['projects', 'import', 'save']],
+  command: [['projects', 'import', 'save'], ['undo', 'redo'], ['viewRows', 'viewColumns', 'dataMore']],
 } satisfies Record<string, CommandId[][]>
 const icons: Partial<Record<CommandId, ReactNode>> = {
-  projects: <FolderKanban />, import: <Upload />, save: <Save />, undo: <Undo2 />, redo: <Redo2 />, labels: <Tags />, cases: <ListFilter />, values: <FilePenLine />, dataMore: <Sigma />,
+  projects: <FolderKanban />, import: <Upload />, save: <Save />, undo: <Undo2 />, redo: <Redo2 />, labels: <Tags />, cases: <ListFilter />, values: <FilePenLine />, dataMore: <Sigma />, viewRows: <Table2 />, viewColumns: <ListTree />,
 }
 
 /** Os botões logo abaixo do menu. No diagrama levam o nome embaixo; na planilha, só o desenho. */
-export function QuickButtons({ look }: { look: 'sheet' | 'diagram' }) {
+export function QuickButtons({ look }: { look: 'sheet' | 'diagram' | 'command' }) {
   const { t } = useT()
   const commands: Record<CommandId, Command> = useCommands()
   const short: Partial<Record<CommandId, string>> = { projects: t('Projetos', 'Projects'), import: t('Dados', 'Data'), save: t('Salvar', 'Save') }
@@ -42,6 +44,7 @@ export function QuickBar() {
     <div className="toolbar quick" role="toolbar" aria-label={t('Atalhos', 'Shortcuts')}>
       <QuickButtons look={look} />
       <Transfer />
+      {look === 'command' ? <ViewTabs /> : null}
       <span className="spacer" />
       {look === 'diagram' ? <CalculateButton /> : null}
     </div>

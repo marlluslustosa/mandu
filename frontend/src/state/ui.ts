@@ -32,6 +32,7 @@ export type DialogId =
   | { id: 'help'; screen: string }
   | { id: 'videos' }
   | { id: 'smartpls' }
+  | { id: 'stata' }
   | { id: 'shortcuts' }
   | { id: 'rcode' }
   | { id: 'console' }

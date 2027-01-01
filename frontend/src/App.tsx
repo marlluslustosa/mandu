@@ -1,3 +1,4 @@
+import { CommandLine, HistoryPane, VariablesPane } from './commandline/CommandLine.tsx'
 import { ReactFlowProvider } from '@xyflow/react'
 import { Tooltip } from 'radix-ui'
 import { lazy, Suspense, useEffect } from 'react'
@@ -123,9 +124,11 @@ export function App() {
         <MenuBar />
         {!open ? <><Start /><HintPlace /></> : (
           <>
-            {look === 'sheet' || (look === 'diagram' && view !== 'model') ? <QuickBar /> : null}
+            {look === 'sheet' || look === 'command' || (look === 'diagram' && view !== 'model') ? <QuickBar /> : null}
             {look === 'diagram' && view !== 'model' ? <ViewTabs /> : null}
-            {view === 'data' ? <DataView /> : view === 'report' ? <ReportView /> : (
+            {view !== 'model' ? (look === 'command'
+              ? <div className="desk"><HistoryPane />{view === 'data' ? <DataView /> : <ReportView />}<VariablesPane /></div>
+              : view === 'data' ? <DataView /> : <ReportView />) : (
               <ReactFlowProvider>
                 <Toolbar />
                 {look === 'diagram' ? <ViewTabs /> : null}
@@ -133,6 +136,7 @@ export function App() {
               </ReactFlowProvider>
             )}
             {look === 'sheet' ? <ViewTabs /> : null}
+            {look === 'command' ? <CommandLine /> : null}
             <HintPlace />
             <PlanCard />
             <ReplicaCard />

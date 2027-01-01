@@ -8,7 +8,7 @@ const lit = (page: Page) => page.locator('[data-guide-on]')
 /** Uma de cada tipo de caminho. Todas, em uns 18 minutos: `GUIA=todas npx playwright test guia-aparencias`. */
 const some = ['data:compare', 'data:regression', 'data:loglinear', 'model:pls', 'model:bootstrap', 'model:sample', 'model:ipma', 'model:groups', 'model:formative', 'model:moderation', 'model:higher'] satisfies Key[]
 const keys = process.env.GUIA === 'todas' ? (Object.keys(recipes) as Key[]) : some
-const looks = ['SPSS-like', 'SmartPLS-like'] as const
+const looks = ['SPSS-like', 'SmartPLS-like', 'Stata-like'] as const
 
 /** Segue o guia como quem só clica no destaque, até o fim, e devolve os títulos dos passos. */
 async function walk(page: Page): Promise<string[]> {
@@ -49,7 +49,7 @@ for (const look of looks) test.describe(`análise guiada na aparência ${look}`,
     const steps = await walk(app)
     // Quem chega pelo menu não passa pela lista de perguntas, salvo onde o menu leva a ela.
     if (look === 'SPSS-like') expect(steps.join()).not.toMatch(/Abra (Outras|Mais) análises/)
-    expect(await app.locator('html').getAttribute('data-look')).toBe(look === 'SPSS-like' ? 'sheet' : 'diagram')
+    expect(await app.locator('html').getAttribute('data-look')).toBe({ 'SPSS-like': 'sheet', 'SmartPLS-like': 'diagram', 'Stata-like': 'command' }[look])
   })
 })
 

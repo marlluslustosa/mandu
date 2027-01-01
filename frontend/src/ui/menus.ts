@@ -10,7 +10,7 @@ export interface Menu { label: string; entries: Entry[] }
 
 const helpMenu = (t: T, look: Look): Menu => ({
   label: t('Ajuda', 'Help'),
-  entries: ['help', 'ask', 'hints', 'videos', 'guide', 'replica', 'plan', 'tutorial', ...(look !== 'sheet' ? ['smartpls' as const] : []), 'shortcuts', '-', 'offline', 'install', 'mandu', 'about'],
+  entries: ['help', 'ask', 'hints', 'videos', 'guide', 'replica', 'plan', 'tutorial', ...(look === 'command' ? ['stata' as const] : look !== 'sheet' ? ['smartpls' as const] : []), 'shortcuts', '-', 'offline', 'install', 'mandu', 'about'],
 })
 
 const mandu = (t: T): Menu[] => [
@@ -94,9 +94,66 @@ const diagram = (t: T): Menu[] => [
   { label: t('Idioma', 'Language'), entries: [{ choice: 'language' }] },
 ]
 
+/** Na ordem do menu Statistics: resumos, modelos lineares, respostas por tipo, tempo, medidas. */
+const command = (t: T): Menu[] => [
+  { label: t('Arquivo', 'File'), entries: ['home', 'blank', 'projects', 'examples', '-', 'import', 'open', '-', 'save'] },
+  { label: t('Editar', 'Edit'), entries: ['undo', 'redo', '-', 'copy', 'paste', 'selectAll', 'remove'] },
+  {
+    label: t('Dados', 'Data'),
+    entries: [
+      'viewRows', 'viewColumns', 'labels', '-',
+      { label: t('Criar ou mudar dados', 'Create or change data'), entries: ['formula', 'combine', 'values', 'reverse', 'fill', 'scores'] },
+      { label: t('Combinar e reestruturar', 'Combine and restructure'), entries: ['join', 'reshape'] },
+      '-', 'cases', 'split', 'weight', '-', 'tidy', 'prepare',
+    ],
+  },
+  { label: t('Gráficos', 'Graphics'), entries: ['data:chart', '-', 'figure', 'svg', 'png'] },
+  {
+    label: t('Estatísticas', 'Statistics'),
+    entries: [
+      {
+        label: t('Resumos, tabelas e testes', 'Summaries, tables, and tests'),
+        entries: [
+          'data:describe', 'data:inspect', 'data:crosstab', '-', 'data:compare', 'data:reference', 'data:repeated', 'data:change', '-', 'data:relate',
+          { label: t('Não paramétricos: Mann-Whitney e Kruskal-Wallis…', 'Nonparametric: Mann-Whitney and Kruskal-Wallis…'), open: 'data:compare' },
+          { label: t('Não paramétricos: Wilcoxon e Friedman…', 'Nonparametric: Wilcoxon and Friedman…'), open: 'data:repeated' },
+        ],
+      },
+      {
+        label: t('Modelos lineares e relacionados', 'Linear models and related'),
+        entries: [
+          'data:regression', { label: t('ANOVA e ANCOVA…', 'ANOVA and ANCOVA…'), open: 'data:compare' }, 'data:process', 'data:surface', 'data:loglinear',
+        ],
+      },
+      {
+        label: t('Resultados binários, ordinais e contagens', 'Binary, ordinal, and count outcomes'),
+        entries: [
+          { label: t('Logística, ordinal, multinomial e Poisson…', 'Logistic, ordinal, multinomial, and Poisson…'), open: 'data:regression' }, 'data:roc',
+        ],
+      },
+      { label: t('Modelos multinível', 'Multilevel models'), entries: ['data:multilevel', 'data:growth', 'data:dyads'] },
+      { label: t('Dados longitudinais e séries', 'Longitudinal data and series'), entries: ['data:panel', 'data:stability', 'data:series'] },
+      { label: t('Sobrevivência', 'Survival analysis'), entries: ['data:survival'] },
+      { label: t('Efeitos de tratamento', 'Treatment effects'), entries: ['data:causal', 'data:did'] },
+      { label: t('Meta-análise', 'Meta-analysis'), entries: ['data:meta'] },
+      { label: t('Análise multivariada', 'Multivariate analysis'), entries: ['data:factor', 'data:canonical', 'data:discriminant', 'data:clusters', 'data:types'] },
+      { label: t('Escalas e itens (TRI)', 'Scales and items (IRT)'), entries: ['data:reliability', 'data:items', 'data:dif', 'data:agreement', 'data:careless'] },
+      { label: t('Árvores e redes neurais', 'Trees and neural networks'), entries: ['data:rules', 'data:neural'] },
+      { label: t('Redes psicológicas', 'Psychological networks'), entries: ['data:network', 'data:networks'] },
+      '-',
+      { label: t('Equações estruturais: montar', 'Structural equations: build'), entries: ['viewModel', 'fromData', 'modelText', 'organize', 'versions'] },
+      { label: t('Equações estruturais: calcular', 'Structural equations: calculate'), entries: ['pls', 'bootstrap', 'predict', 'ipma', '-', ...modelAnalyses, '-', 'settings'] },
+      '-',
+      { label: t('Poder e tamanho da amostra', 'Power and sample size'), entries: ['sample', 'model:simulation'] },
+    ],
+  },
+  { label: 'R', entries: ['studio', 'rcode', 'console', 'verify', '-', { choice: 'engine' }] },
+  { label: t('Janela', 'Window'), entries: ['viewModel', 'viewReport', '-', { choice: 'look' }, '-', { choice: 'language' }] },
+]
+
 /** Sem projeto aberto só cabe a ajuda: os outros menus não teriam sobre o que agir. */
 export const menusOf = (look: Look, t: T, open: boolean): Menu[] =>
-  [...(open ? { mandu, sheet, diagram }[frameOf(look)](t) : []), helpMenu(t, look)]
+  [...(open ? { mandu, sheet, diagram, command }[frameOf(look)](t) : []), helpMenu(t, look)]
 
 /** Comandos que a análise guiada também cita pelo nome. */
 export const commandLabels = (t: T) => ({

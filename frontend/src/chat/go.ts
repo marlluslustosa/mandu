@@ -11,7 +11,7 @@ import type { DataAnalysisId } from '../stats/compute.ts'
 import type { Go } from './types.ts'
 
 /** Janelas que abrem sem nenhum projeto. */
-const anywhere: DialogId['id'][] = ['import', 'examples', 'guide', 'videos', 'help', 'smartpls', 'shortcuts', 'about', 'offline', 'mandu', 'projects', 'sample']
+const anywhere: DialogId['id'][] = ['import', 'examples', 'guide', 'videos', 'help', 'smartpls', 'stata', 'shortcuts', 'about', 'offline', 'mandu', 'projects', 'sample']
 
 /** Diz se o botão leva a algum lugar agora; se não, ele não aparece. */
 export function canGo(go: Go, open: boolean, data: boolean): boolean {

@@ -1,3 +1,4 @@
+import { FromStata } from '../commandline/CommandLine.tsx'
 import { lazy, Suspense } from 'react'
 import { useUi } from '../state/ui.ts'
 import { AnalysisDialog, MoreAnalyses } from './Analysis.tsx'
@@ -49,6 +50,7 @@ export function Dialogs() {
     case 'help': return <Help key={d.screen} screen={d.screen} />
     case 'videos': return <Videos />
     case 'smartpls': return <SmartPls />
+    case 'stata': return <FromStata />
     case 'shortcuts': return <Shortcuts />
     case 'rcode': return <RCode />
     case 'console': return <RConsole />

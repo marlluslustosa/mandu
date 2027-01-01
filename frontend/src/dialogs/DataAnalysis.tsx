@@ -1,19 +1,18 @@
+import { launch } from '../state/launch.ts'
 import { Lightbulb } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { prefill, readyFor } from '../data/prefill.ts'
 import { useT, type T } from '../i18n.ts'
 import type { Dataset } from '../model/types.ts'
 import { useModel, useProject } from '../state/project.ts'
-import { runData } from '../state/dataRuns.ts'
 import { draftKey, keepDraft, useDraft } from '../state/drafts.ts'
 import { useUi } from '../state/ui.ts'
 import { advise } from '../stats/advice.ts'
 import { levelsOf } from '../stats/columns.ts'
 import { sentence } from '../stats/sentence.ts'
 import { groupsOf, scopeText, splitColumns, weightFor } from '../stats/scope.ts'
-import { cancels } from '../state/analysis.ts'
 import type { DataAnalysisId } from '../stats/compute.ts'
-import { dataDefinition, fits, runSection, type Choice, type NumberField, type Role } from '../stats/index.ts'
+import { dataDefinition, fits, type Choice, type NumberField, type Role } from '../stats/index.ts'
 import type { DataOptions } from '../stats/types.ts'
 import { Modal } from '../ui/Modal.tsx'
 import { NumberInput } from '../ui/NumberInput.tsx'
@@ -73,7 +72,6 @@ function useColumns(dataset: Dataset) {
 export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: string }) {
   const { t } = useT()
   const set = useUi((s) => s.set)
-  const toast = useUi((s) => s.toast)
   const dataset = useProject((s) => s.project!.dataset!)
   const before = useProject((s) => s.project!.dataRuns?.find((r) => r.uid === run))
   const constructs = useModel()?.constructs ?? []
@@ -177,26 +175,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
     // A análise refeita passa a ser a referência: não sobra rascunho dela.
     if (run && draft) keepDraft(draft, undefined)
     const whole = { ...clean, ...(blocks ? { blocks } : {}) }
-    if (split) {
-      const [made, out]: [string[], string[]] = [[], []]
-      const { count } = cancels
-      for (const only of groupsOf(dataset, split)) {
-        const at = await runData(id, { ...whole, only }, undefined, (why) => out.push(`${only.label}: ${why}`))
-        if (cancels.count > count) break
-        if (at) made.push(at)
-      }
-      if (made.length) {
-        set({ view: 'report', section: runSection(made[0]) })
-        toast(t(`${d.name}: ${made.length} ${made.length === 1 ? 'grupo concluído' : 'grupos concluídos'}.`, `${d.name}: ${made.length} ${made.length === 1 ? 'group' : 'groups'} finished.`), 'ok')
-      }
-      if (out.length) toast(t(`Sem resultado em: ${out.join(' ')}`, `No result in: ${out.join(' ')}`), 'error')
-      return
-    }
-    const at = await runData(id, whole, run)
-    if (at) {
-      set({ view: 'report', section: runSection(at) })
-      toast(t(`${d.name}: concluído.`, `${d.name}: finished.`), 'ok')
-    }
+    await launch(id, whole, { split: split || undefined, run })
   }
   return (
     <Modal

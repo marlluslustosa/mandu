@@ -45,6 +45,15 @@ const writeDeep: Record<string, Deep> = {
   },
 }
 const comeDeep: Record<string, Deep> = {
+  stata: {
+    ask: ['Eu usava o Stata. Meus comandos servem?', 'I used Stata. Do my commands work?'], base: ['aparencia', 'importar', 'codigor'],
+    doubts: [
+      q('Posso rodar o meu do-file?', 'Can I run my do-file?', 'Copie as linhas e cole na linha de comando: o Mandu roda uma por uma e para na primeira que não conhece, dizendo por quê. Laços e macros do Stata não funcionam aqui.', 'Copy the lines and paste them in the command line: Mandu runs them one by one and stops at the first one it does not know, saying why. Stata loops and macros do not work here.'),
+      q('Os números saem iguais aos do Stata?', 'Are the numbers the same as in Stata?', 'Nas contas iguais, sim: o teste t supõe variâncias iguais e a regressão de Cox usa Breslow, como lá. Quando o Mandu calcula de outro jeito, ele avisa ao lado do comando.', 'For the same calculations, yes: the t-test assumes equal variances and the Cox regression uses Breslow, as there. When Mandu calculates in another way, it says so next to the command.'),
+      q('E se eu preferir os menus?', 'What if I prefer the menus?', 'O menu Estatísticas segue a ordem do Stata. Cada análise feita pelos menus aparece no histórico já escrita como comando.', 'The Statistics menu follows the order of Stata. Each analysis run from the menus appears in the history already written as a command.'),
+    ],
+    see: { does: ['explicar um resultado', 'explain an outcome'], example: 'sat', run: 'data:regression', look: ['Olhe os coeficientes e os valores-p: a tabela traz as mesmas colunas que você já lia no Stata.', 'Look at the coefficients and the p values: the table has the same columns you used to read in Stata.'] },
+  },
   spss: {
     ask: ['Eu usava o SPSS. Onde fica tudo?', 'I used SPSS. Where is everything?'], base: ['aparencia', 'importar', 'codigor'],
     doubts: [
@@ -348,7 +357,7 @@ const aboutDeep: Record<string, Deep> = {
     doubts: [q('Escrevo o artigo em outro idioma', 'I write my paper in another language', 'Mude o idioma antes de exportar: tabelas, texto e casas decimais saem no padrão da língua escolhida, com vírgula em português e ponto em inglês.', 'Change the language before exporting: tables, text and decimals follow the chosen language, with a comma in Portuguese and a point in English.', 'exportar')],
   },
   aparencia: {
-    ask: ['Posso mudar a cara do Mandu?', 'Can I change how Mandu looks?'], base: ['spss', 'smartpls', 'rstudio'],
+    ask: ['Posso mudar a cara do Mandu?', 'Can I change how Mandu looks?'], base: ['spss', 'stata', 'smartpls', 'rstudio'],
     doubts: [q('Qual aparência eu escolho?', 'Which appearance do I choose?', 'Se você é novo nisso, fique na original, que foi feita para quem começa. Se já usou outro programa, escolha a parecida com ele: os menus estarão onde a sua mão procura.', 'If you are new to this, stay with the original, made for beginners. If you have used another program, choose the one that resembles it: the menus will be where your hand looks for them.')],
   },
   atalhos: {
