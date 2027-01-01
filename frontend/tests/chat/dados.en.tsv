@@ -1,0 +1,47 @@
+# escrita: trazer, descrever, medir e comparar
+importar:oque	what should my spreadsheet look like
+palavras:oque	should I remove the neutral option
+palavras:oque	which number does strongly agree become
+inverter:oque	what is a reverse worded question
+inverter:oque	I forgot to reverse a question
+ausentes:oque|imputacao:oque	what is multiple imputation
+ausentes:oque	can I replace missing values with the mean
+ausentes:oque	how much missing data is too much
+atipicos:oque	can I remove an outlier
+desatencao:oque	people who answered without reading
+juntar:oque	sum or mean of the questions
+trocarvalores:oque	how do I create age groups
+ponderar:oque	what are sampling weights
+arquivos:oque	I have two spreadsheets of the same students
+descritivas:oque	which numbers describe my sample
+normalidade:oque	my data are not normal, what now
+graficoavulso:oque	which chart should I choose
+graficoavulso:oque|descritivas:oque	how do I read a boxplot
+graficoavulso:oque|descritivas:oque	what is a histogram
+likert:oque	can I take the mean of a likert scale
+likert:oque	five or seven points
+omega:oque	what is reliability
+fatorial:oque	what is a factor
+fatorial:oque	what is rotation in factor analysis
+kmo:oque	my kmo is low
+nfatores:oque	what is an eigenvalue
+nfatores:oque	how many factors should I keep
+tri:oque	what is item response theory
+tri:oque	what is item discrimination
+dif_item:oque	is this question unfair to women
+concordancia:oque	what is bland-altman
+testet:oque|levene:oque	why use welch
+anova:oque	why not run several t tests
+anova:oque	what is the sum of squares
+posthoc:oque	tukey or holm
+posthoc:oque	what is games-howell
+levene:oque	levene is significant
+mann:oque	does mann-whitney compare means
+ancova:oque|controle:oque	what is a covariate
+manova:oque	what is pillai's trace
+umaamostra:oque	compare with the national average
+quiquadrado:oque	what is an expected count
+quiquadrado:oque|efeito:oque	what is cramer's v
+fisher:oque	when do I use fisher
+loglinear:oque	how do I look at three categorical variables together
+bayes:oque	can I prove there is no difference

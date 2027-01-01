@@ -80,9 +80,9 @@ describe('exemplos da conversa', () => {
     for (const id of topics) {
       const { see } = deep[id]
       const e = exampleOf(see.example)
-      expect(e?.models[see.model ?? 0] ?? (see.run?.startsWith('data:') || undefined), id).toBeDefined()
+      expect(e?.models[see.model ?? 0] ?? (see.view || see.run?.startsWith('data:') || undefined), id).toBeDefined()
       const project = await openExample(e!, lang, true, see.model ?? 0)
-      if (see.run && !['model:bootstrap', 'model:predict'].includes(see.run)) expect(recipeFor(see.run, project), `${id}: receita`).toBeDefined()
+      if (see.run && !see.roles && !['model:bootstrap', 'model:predict'].includes(see.run)) expect(recipeFor(see.run, project), `${id}: receita`).toBeDefined()
       const own = see.run && !['model:bootstrap', 'model:predict'].includes(see.run)
       if (own) { if (!see.run!.startsWith('data:')) expect(see.section, id).toBe(sectionOf[see.run!.slice(6) as never]); continue }
       if (!see.section) continue
@@ -170,7 +170,7 @@ describe('botões', () => {
         seen.add(idOf(b))
         queue.unshift(...r.buttons.filter((x) => (x.see ?? x.ask?.topic) === id))
       }
-      const wanted = [`${id}:plain`, `${id}:see`, ...deep[id].doubts.map((_, i) => `${id}:d${i}`), ...intents.filter((k) => k !== 'meu' && has(id, k)).map((k) => `${id}:${k}`)]
+      const wanted = [`${id}:plain`, `${id}:see`, ...deep[id].doubts.map((_, i) => `${id}:d${i}`), ...intents.filter((k) => k !== 'meu' && (cards[id].only ? k === 'oque' : has(id, k))).map((k) => `${id}:${k}`)]
       expect(wanted.filter((k) => !seen.has(k)), id).toEqual([])
     }
   })

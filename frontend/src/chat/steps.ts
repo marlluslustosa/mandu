@@ -23,7 +23,7 @@ type Role = Way | 'doubt' | 'base' | 'see' | 'limit'
 
 /** Os papéis que cada resposta pede, em ordem: o que aprofunda, o que mostra e o que ajuda quem não entendeu. */
 const after: Record<Exclude<Way, `d${number}`> | 'doubt', Role[]> = {
-  oque: ['limit', 'meu', 'see', 'plain'],
+  oque: ['limit', 'meu', 'see', 'plain', 'doubt'],
   plain: ['base', 'base', 'see', 'limit'],
   corte: ['meu', 'ler', 'see', 'doubt'],
   ler: ['meu', 'doubt', 'see', 'relatar'],
@@ -52,11 +52,23 @@ export const askAbout = (topic: string, lang: Lang): Button => ({ label: askName
 const effects = new Set(['caminho', 'hipotese', 'valorp', 'valort', 'ic', 'bootstrap', 'indireto', 'total', 'mediacao', 'moderacao', 'controle', 'correlacao'])
 const concepts = new Set(['sem', 'constructo', 'indicador', 'reflexivo', 'formativo', 'itemunico', 'ordem', 'pls', 'cbsem', 'plsc', 'convergente', 'discriminante', 'vies', 'relatorio', 'ajusteexato', 'cta'])
 const noMinimum = new Set(['caminho', 'total', 'indireto', 'padronizado', 'controle', 'pcm', 'ipma'])
+const differs = new Set(['comparar', 'testet', 'anova', 'mann', 'kruskal', 'ancova', 'manova', 'umaamostra', 'bayes'])
+/** Assuntos em que o limite responde a uma pergunta própria. */
+const own: Record<string, P> = {
+  quiquadrado: ['Como sei se há relação?', 'How do I know whether there is a relationship?'], fisher: ['Como sei se há relação?', 'How do I know whether there is a relationship?'],
+  loglinear: ['Como sei que ligações contam?', 'How do I know which links count?'], levene: ['Como sei se variam igual?', 'How do I know whether they vary equally?'],
+  normalidade: ['Como sei se é normal?', 'How do I know whether it is normal?'], likert: ['Quantos pontos uso?', 'How many points do I use?'],
+  atipicos: ['Como sei quem é atípico?', 'How do I know who is atypical?'], desatencao: ['O que é um sinal forte?', 'What is a strong sign?'], exame: ['O que pede atenção?', 'What needs attention?'],
+  ausentes: ['Qual é o limite?', 'What is the limit?'], nfatores: ['Como decido o número?', 'How do I decide the number?'], dif_item: ['Como sei se a pergunta muda?', 'How do I know whether the question changes?'],
+  descritivas: ['Existe um valor mínimo?', 'Is there a minimum value?'],
+}
 /** O botão do limite, com o nome do que a resposta traz. */
 function judge(topic: string): P | undefined {
   if (topic === 'bootstrap') return ['Quantas subamostras uso?', 'How many subsamples do I use?']
   if (topic === 'hipotese') return ['Como sei se ela foi suportada?', 'How do I know whether it was supported?']
   if (topic === 'correlacao') return ['Que valor é alto?', 'What is a high value?']
+  if (differs.has(topic)) return ['Como sei se há diferença?', 'How do I know whether there is a difference?']
+  if (own[topic]) return own[topic]
   if (noMinimum.has(topic)) return ['Existe um valor mínimo?', 'Is there a minimum value?']
   if (['mediacao', 'moderacao', 'ic'].includes(topic)) return ['Como sei se o efeito existe?', 'How do I know whether the effect exists?']
   return concepts.has(topic) ? ['Como sei se está bom?', 'How do I know whether it is good?'] : undefined
@@ -87,11 +99,13 @@ export function steps(topic: string, way: Way, facts: Facts, lang: Lang, { seen,
     out.push(b)
     return true
   }
-  const ask = (intent: Intent, label: string) => has(topic, intent) && put(key(topic, intent), { label, ask: { topic, intent } })
+  // Um assunto da ferramenta tem uma resposta só: o que aprofunda são as dúvidas dele.
+  const only = !!cards[topic].only
+  const ask = (intent: Intent, label: string) => !only && has(topic, intent) && put(key(topic, intent), { label, ask: { topic, intent } })
   const about = (id: string) => put(key(id, 'oque'), askAbout(id, lang))
   const add = (role: Role): unknown => {
     switch (role) {
-      case 'limit': return has(topic, 'corte') ? ask('corte', judge(topic)?.[at] ?? (way === 'look' ? t('O que seria um valor ruim?', 'What would a bad value be?') : t('Que valor é bom?', 'What is a good value?'))) : ask('ler', t('Como interpreto?', 'How do I read it?'))
+      case 'limit': return !only && has(topic, 'corte') ? ask('corte', judge(topic)?.[at] ?? (way === 'look' ? t('O que seria um valor ruim?', 'What would a bad value be?') : t('Que valor é bom?', 'What is a good value?'))) : ask('ler', t('Como interpreto?', 'How do I read it?'))
       case 'oque': return about(topic)
       case 'ler': return ask('ler', t('Como interpreto?', 'How do I read it?'))
       case 'meu': return facts.calculated && !practice && ask('meu', mineName(topic)[at])
@@ -115,6 +129,7 @@ export function steps(topic: string, way: Way, facts: Facts, lang: Lang, { seen,
   }
   // A dúvida que fala de outro assunto abre a porta para ele.
   if (/^d\d/.test(way)) { const { to } = d.doubts[Number(way.slice(1))]; if (to) about(to) }
+  if (only && way === 'oque') for (const r of ['doubt', 'doubt', 'see', 'plain'] as const) add(r)
   for (const r of after[/^d\d/.test(way) ? 'doubt' : (way as Exclude<Way, `d${number}`>)]) add(r)
   for (const r of rest) if (out.length < 3) add(r)
   for (const id of [...(cards[topic].near ?? []), ...groupOf(topic)]) if (out.length < 3 && cards[id]) about(id)

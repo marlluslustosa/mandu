@@ -27,12 +27,12 @@ export function modelFor(recipe: Recipe, project: Project): string | undefined {
 }
 
 /** Opções da janela com os nomes que estão nos dados abertos. Vazio quando não há receita ou quando o usuário já mudou os dados. */
-export function prefill(key: Key, project: Project | null): Record<string, unknown> {
+export function prefill(key: Key, project: Project | null, given?: Recipe): Record<string, unknown> {
   // Em um estudo que se refaz, valem as opções do autor.
-  const step = pendingFor(key, project)
+  const step = given ? undefined : pendingFor(key, project)
   if (step) return step.options
-  const recipe = project && recipeFor(key, project)
-  if (!recipe || !project.dataset) return {}
+  const recipe = given ?? (project && recipeFor(key, project))
+  if (!recipe || !project?.dataset) return {}
   const e = exampleOf(recipe.example)!
   const there = new Set(project.dataset.columns.map((c) => c.name))
   const column = (id: string) => faces(e, id).find((n) => there.has(n))

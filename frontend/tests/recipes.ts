@@ -26,7 +26,7 @@ export async function follow(key: Key, recipe: Recipe, lang: 'pt' | 'en'): Promi
   const project = await openExample(exampleOf(recipe.example)!, lang, true, recipe.model)
   const dataset = project.dataset!
   const problems: string[] = []
-  const filled = prefill(key, project)
+  const filled = prefill(key, project, recipe)
   const id = key.slice(key.indexOf(':') + 1)
   if ((recipe.roles || recipe.options) && !Object.keys(filled).length) return { problems: ['não preencheu'], sections: [], value: null }
   if (key.startsWith('data:')) {

@@ -121,9 +121,26 @@ test('Mudar de tela muda os botões e mantém a conversa', async ({ app: page })
   await expect(page.locator('.chat-here')).toHaveCount(0)
 })
 
+test('Arrumar os dados: as dúvidas viram botões, e a janela abre sobre o exemplo', async ({ app: page }) => {
+  await page.getByRole('button', { name: 'Perguntar' }).click()
+  await panel(page).getByRole('textbox').fill('esqueci de inverter uma pergunta')
+  await page.keyboard.press('Enter')
+  await expect(last(page).getByRole('button', { name: 'Como sei quais são?' })).toBeVisible()
+  await photo(page, '11-inverter')
+  await press(page, 'O que acontece se eu esquecer?')
+  await expect(last(page)).toContainText('As perguntas brigam entre si')
+  await press(page, 'Carregar um exemplo e ver uma pergunta ao contrário')
+  await expect(last(page)).toContainText('a linha A1', { timeout: 30_000 })
+  await expect(title(page)).toContainText('Confiabilidade')
+  await photo(page, '12-inverter-exemplo')
+  await press(page, 'Abrir')
+  await expect(page.getByRole('dialog')).toContainText('Inverter a escala')
+  await photo(page, '13-inverter-janela')
+})
+
 // Cada exemplo prometido abre, calcula e chega ao resultado.
-// 1 e 2: quem vem da qualitativa e o básico; 3 a 6: o modelo; 8 em diante: os temas de análise só com os dados.
-for (const [lang, group, least] of [['pt', 1, 6], ['pt', 2, 11], ['pt', 3, 10], ['pt', 4, 10], ['pt', 5, 10], ['pt', 6, 10], ['pt', 8, 1], ['pt', 9, 1], ['pt', 10, 1], ['pt', 11, 1], ['pt', 12, 1], ['pt', 13, 1], ['en', 1, 6], ['en', 2, 11], ['en', 3, 10], ['en', 5, 10]] as const)
+// 1 e 2: quem vem da qualitativa e o básico; 3 a 6: o modelo; 8 a 13: os temas de análise só com os dados; 14: arrumar os dados.
+for (const [lang, group, least] of [['pt', 1, 6], ['pt', 2, 11], ['pt', 3, 10], ['pt', 4, 10], ['pt', 5, 10], ['pt', 6, 10], ['pt', 0, 1], ['pt', 8, 13], ['pt', 9, 14], ['pt', 10, 1], ['pt', 11, 1], ['pt', 12, 1], ['pt', 13, 4], ['pt', 14, 9], ['en', 1, 6], ['en', 2, 11], ['en', 3, 10], ['en', 5, 10], ['en', 8, 13], ['en', 9, 14], ['en', 13, 4], ['en', 14, 9]] as const)
   test(`Todo “Ver na prática” do grupo ${group} em ${lang} chega ao resultado`, async ({ app: page }) => {
     test.setTimeout(240_000)
     if (lang === 'en') await page.getByRole('button', { name: 'Mudar para inglês' }).click()
@@ -146,7 +163,7 @@ for (const [lang, group, least] of [['pt', 1, 6], ['pt', 2, 11], ['pt', 3, 10], 
       await see.click()
       await expect(last(page), name).toContainText(lang === 'pt' ? 'O que olhar primeiro' : 'What to look at first', { timeout: 60_000 })
       // No relatório, a tabela apontada; no desenho, o modelo calculado.
-      await expect(page.locator('.report-table.is-pointed, .canvas').first(), name).toBeVisible()
+      await expect(page.locator('.report-table.is-pointed, table.data.is-pointed, table.data .is-pointed, .canvas').first(), name).toBeVisible()
       await expect(page.locator('.missing'), name).toHaveCount(0)
     }
     expect(seen).toBeGreaterThanOrEqual(least)

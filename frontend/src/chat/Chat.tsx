@@ -34,7 +34,7 @@ function Numbers({ of, t }: { of: Mine; t: (pt: string, en: string) => string })
           {of.lines.map((l) => (
             <tr key={l.head}>
               <th scope="row">{l.head}</th>
-              {l.values.map((v, k) => <td key={k}>{v}{k === 0 && l.status ? <span className={`mark ${l.status}`} title={says[l.status]}><i aria-hidden="true">{icon[l.status]}</i><span className="sr-only">{says[l.status]}</span></span> : null}</td>)}
+              {l.values.map((v, k) => <td key={k}>{v}{k === (l.at ?? 0) && l.status ? <span className={`mark ${l.status}`} title={says[l.status]}><i aria-hidden="true">{icon[l.status]}</i><span className="sr-only">{says[l.status]}</span></span> : null}</td>)}
             </tr>
           ))}
         </tbody>

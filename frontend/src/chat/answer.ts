@@ -73,11 +73,14 @@ export function tell(topic: string, way: Exclude<Way, Intent>, facts: Facts, lan
   if (way === 'home') return { text: [t('Você voltou ao seu projeto, na mesma tela em que estava.', 'You are back in your project, on the same screen as before.')], buttons }
   if (way === 'look') {
     const see = seeOf(topic)!
+    // Nos assuntos de arrumar os dados, a janela da tarefa abre sobre o exemplo, para praticar.
+    const { only, go } = cards[topic]
+    const hands: Button[] = only && go && 'dialog' in go && go.dialog.id !== 'import' ? [{ label: openLabel(go, lang), go }] : []
     const free = !!see.run?.startsWith('data:')
     const numbers = see.section || free ? mine(facts, placesOf(topic, free ? { run: see.run } : cards[topic], facts).filter((w) => !see.section || w.section === see.section), [], '', lang, see.table) : null
     return {
-      text: [t('Pronto: este é o exemplo, já calculado.', 'Done: this is the example, already calculated.') + (talk.own ? t(' O seu projeto está guardado, e você pode voltar quando quiser.', ' Your project is safe, and you can go back whenever you want.') : ''), `${t('O que olhar primeiro:', 'What to look at first:')} ${see.look[at]}`],
-      ...(numbers ? { numbers } : {}), buttons,
+      text: [(see.view ? t('Pronto: estes são os dados do exemplo.', 'Done: these are the example data.') : t('Pronto: este é o exemplo, já calculado.', 'Done: this is the example, already calculated.')) + (talk.own ? t(' O seu projeto está guardado, e você pode voltar quando quiser.', ' Your project is safe, and you can go back whenever you want.') : ''), `${t('O que olhar primeiro:', 'What to look at first:')} ${see.look[at]}`],
+      ...(numbers ? { numbers } : {}), buttons: [...hands, ...buttons],
     }
   }
   return { text: [deep[topic].doubts[Number(way.slice(1))].a[at]], buttons }
@@ -143,6 +146,8 @@ function compose(m: Match, question: string, facts: Facts, lang: Lang): Reply {
     const issues = topic === 'bloqueado' && facts.open ? facts.issues : []
     if (topic === 'bloqueado' && facts.open && !issues.length) text.push(t('Neste momento não há nada impedindo o cálculo.', 'Right now nothing prevents the calculation.'))
     if (issues.length) text.push(t('Falta resolver isto antes de calcular:', 'Fix this before calculating:'))
+    const lead = deep[topic]?.lead
+    if (lead) text.push(pick(lead))
     text.push(...(issues.length ? [] : [pick(c.only)]))
     if (c.go) buttons.push({ label: openLabel(c.go, lang), go: c.go })
     return { text, ...(issues.length ? { issues } : {}), buttons: [...buttons, ...(c.near ?? []).filter((id) => cards[id]).slice(0, 3).map(about)] }

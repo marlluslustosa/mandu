@@ -709,7 +709,8 @@ dl.legend dd { margin: 0; }
 .chat-here { flex: 1 0 100%; display: grid; gap: 5px; padding-bottom: 2px; }
 .away { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 7px 12px 7px 18px; background: var(--accent-soft); border-top: 2px solid var(--accent); font-size: 13.5px; }
 .away p { flex: 1 1 200px; }
-.report-table.is-pointed { outline: 3px solid var(--accent); outline-offset: 6px; border-radius: 4px; }
+.report-table.is-pointed, table.data.is-pointed, table.data .is-pointed { outline: 3px solid var(--accent); outline-offset: 6px; border-radius: 4px; }
+table.data.is-pointed, table.data .is-pointed { outline-offset: -3px; }
 .chat-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
 .chat-table table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 .chat-table th, .chat-table td { padding: 5px 9px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: normal; }

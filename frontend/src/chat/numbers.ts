@@ -22,7 +22,7 @@ export interface Facts {
   /** Os dados abertos, para não perguntar o que as colunas já dizem. */
   dataset?: Dataset | null
 }
-export interface Line { head: string; values: string[]; status?: Status }
+export interface Line { head: string; values: string[]; status?: Status; /** A posição do valor que recebeu o sinal. */ at?: number }
 export interface Mine { section: string; title: string; columns: string[]; lines: Line[]; /** Linhas que ficaram de fora. */ more: number; judged: { ok: number; warn: Line[]; bad: Line[] } | null; /** Do bootstrapping: o que o relatório chamou de não significativo. */ weak: { total: number; lines: Line[] } | null; top: Line | null; named: boolean }
 
 /** De que tabela e colunas sai cada assunto; sem entrada, vale a primeira tabela da parte. */
@@ -73,7 +73,7 @@ export function mine(facts: Facts, wheres: Where[], names: string[], question: s
     const has = (head: string, name: string) => head.toLowerCase().split(/ → | – | \(|\)|: /).some((p) => p.trim() === name.toLowerCase())
     const wanted = names.length ? all.rows.filter((r) => names.every((n) => has(r.head, n) || r.cells.some((c) => String(c.v).toLowerCase() === n.toLowerCase()))) : []
     const rows = wanted.length ? wanted : all.rows
-    const line = (r: Lifted): Line => ({ head: r.head, values: r.cells.map((c) => cellText(c, lang)), ...(r.status ? { status: r.status } : {}) })
+    const line = (r: Lifted): Line => ({ head: r.head, values: r.cells.map((c) => cellText(c, lang)), ...(r.status ? { status: r.status, at: Math.max(0, r.cells.findIndex((c) => c.status === r.status)) } : {}) })
     const marked = rows.filter((r) => r.status)
     const order = { bad: 0, warn: 1, ok: 2 }
     const sorted = [...rows].sort((a, b) => (a.status ? order[a.status] : 3) - (b.status ? order[b.status] : 3))

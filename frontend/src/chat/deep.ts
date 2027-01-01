@@ -1,4 +1,5 @@
 import type { Key } from '../data/recipes.ts'
+import { dataDeep } from './deep-data.ts'
 import { startDeep, withInterviews } from './deep-start.ts'
 import type { P } from './types.ts'
 
@@ -13,6 +14,13 @@ export interface See {
   model?: number
   /** O que calcular além do modelo. */
   run?: Key
+  /** Colunas e opções da análise, quando não são as da receita do exemplo. */
+  roles?: Record<string, string[]>
+  options?: Record<string, string | number | string[]>
+  /** Abre a tela Dados nesta aba, sem calcular nada. */
+  view?: 'stats' | 'rows'
+  /** A coluna de que o texto fala, que pode estar fora da vista. */
+  column?: string
   /** Parte do relatório a abrir; sem ela, abre o desenho. */
   section?: string
   /** Tabela da parte a apontar, a partir de zero. */
@@ -26,6 +34,8 @@ export interface Deep {
   ask: P
   /** Segunda explicação, sem sigla e com um caso do dia a dia. */
   plain: P
+  /** Nos assuntos da ferramenta, o que a palavra quer dizer, antes do passo a passo. */
+  lead?: P
   /** O que convém saber antes, do mais importante para o menos. */
   base: string[]
   doubts: Doubt[]
@@ -165,6 +175,7 @@ const modelDeep: Record<string, Deep> = {
     doubts: [
       q('0,65 serve?', 'Is 0.65 enough?', 'Só em pesquisa exploratória, quando o tema é novo e a escala está nascendo. Fora disso, o mínimo usual é 0,70. Veja também a confiabilidade composta: com poucas perguntas, o alfa costuma sair baixo demais.', 'Only in exploratory research, when the topic is new and the scale is being born. Otherwise the usual minimum is 0.70. Also see composite reliability: with few questions, alpha tends to come out too low.'),
       q('Alfa alto demais é problema?', 'Is too high an alpha a problem?', 'Acima de 0,95, sim. As perguntas devem estar quase iguais, e a pessoa responde a mesma coisa várias vezes. O questionário fica mais longo sem medir melhor.', 'Above 0.95, yes. The questions are probably almost the same, and the person answers the same thing several times. The questionnaire gets longer without measuring better.'),
+      q('Tiro uma pergunta para ele subir?', 'Do I remove a question to raise it?', 'Só se a pergunta também parecer fora do lugar quando você a lê. Um ganho de 0,01 não compensa perder parte do conceito. Se a escala é publicada, tirar perguntas impede a comparação com outros estudos.', 'Only if the question also looks out of place when you read it. A gain of 0.01 is not worth losing part of the concept. If the scale is published, removing questions prevents comparison with other studies.'),
       q('Por que há quatro medidas parecidas?', 'Why are there four similar measures?', 'Alfa, ρA e ρC medem a coerência das perguntas com contas diferentes: o alfa costuma ser o valor mais baixo, a ρC, o mais alto, e a ρA fica no meio. A AVE é outra pergunta: quanto do que varia nas respostas vem do conceito.', 'Alpha, ρA and ρC measure the consistency of the questions with different calculations: alpha is usually the lowest value, ρC the highest, and ρA lies in between. AVE is another question: how much of what varies in the answers comes from the concept.'),
     ],
     see: corp(['calcular o alfa', 'calculate alpha'], 'reliability', ['Olhe a primeira coluna de números. O alfa de cada conceito deve ficar entre 0,70 e 0,95. CUSA não entra nessa leitura, porque tem uma pergunta só.', 'Look at the first column of numbers. The alpha of each concept should be between 0.70 and 0.95. CUSA is left out of this reading, because it has a single question.']),
@@ -503,5 +514,5 @@ const modelDeep: Record<string, Deep> = {
   },
 }
 
-export const deep: Record<string, Deep> = { ...modelDeep, ...startDeep }
+export const deep: Record<string, Deep> = { ...modelDeep, ...startDeep, ...dataDeep }
 for (const [id, quali] of Object.entries(withInterviews)) deep[id] = { ...deep[id], quali }

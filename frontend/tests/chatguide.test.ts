@@ -88,12 +88,14 @@ it('todo exemplo oferecido pela conversa tem a receita pronta da análise', asyn
   }
 })
 
-it('as perguntas de iniciantes e de qualitativos recebem a resposta certa', () => {
+it('as perguntas de iniciantes, de qualitativos e sobre os dados recebem a resposta certa', () => {
   for (const lang of ['pt', 'en'] as const) {
-    const rows = readFileSync(new URL(`chat/iniciantes.${lang}.tsv`, import.meta.url), 'utf8').split('\n').filter((l) => l.includes('\t')).map((l) => l.split('\t'))
+    const rows = ['iniciantes', 'dados'].map((k) => readFileSync(new URL(`chat/${k}.${lang}.tsv`, import.meta.url), 'utf8')).join('\n').split('\n').filter((l) => l.includes('\t')).map((l) => l.split('\t'))
     const wrong = rows.filter(([label, q]) => {
       const m = match(q, { names: [] }, lang)
-      return m.kind !== 'topic' || !label.split('|').some((x) => x.split(':')[0] === m.topic)
+      const wanted = label.split('|').map((x) => x.split(':')[0])
+      // Três botões com o assunto certo em primeiro lugar também servem.
+      return m.kind === 'choices' ? m.topics[0] !== wanted[0] : m.kind !== 'topic' || !wanted.includes(m.topic)
     }).map(([, q]) => q)
     expect(wrong).toEqual([])
   }

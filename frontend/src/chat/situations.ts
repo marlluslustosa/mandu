@@ -26,6 +26,34 @@ graus:oque | o que é esse gl na tabela | o que são graus de liberdade | o que 
 parametrico:oque | o que é teste não paramétrico | diferença entre teste paramétrico e não paramétrico
 parametrico:quando | quando usar teste não paramétrico | devo usar teste paramétrico ou não paramétrico
 sobrevivencia:ler | o que é tempo mediano | tempo mediano até acontecer
+importar:oque | como a planilha deve estar | como organizo a minha planilha | como monto a planilha para usar aqui | que formato a planilha precisa ter
+palavras:oque | devo tirar o ponto do meio | tiro o ponto neutro da escala | tiro o nem concordo nem discordo | concordo totalmente vale quanto | como passo as respostas de texto para número
+inverter:oque | como sei quais perguntas inverter | esqueci de inverter uma pergunta | o que é uma pergunta negativa no questionário | por que inverter uma pergunta
+ausentes:melhorar | posso colocar a média onde falta resposta | trocar resposta vazia pela média | apago quem não respondeu tudo | tiro quem deixou pergunta sem resposta
+ausentes:corte | quantas respostas em branco é demais | quanto pode faltar de resposta
+atipicos:melhorar | tem um valor absurdo nos meus dados | tem um número impossível na planilha | uma pessoa com idade de 3 anos | alguém muito diferente dos outros posso tirar
+desatencao:oque | gente que respondeu sem ler | gente que marcou tudo igual | pessoas que marcaram 3 em tudo | respondeu qualquer coisa só para terminar | respostas no automático | respondente que marcou tudo igual
+juntar:oque | faço a soma ou a média das perguntas | uso soma ou média para juntar perguntas
+trocarvalores:oque | como crio faixas de idade | agrupar idade em faixas | separar por faixa etária
+formato:oque | tenho a mesma pergunta em três meses como organizo a planilha | uma linha por pessoa ou por momento | a pessoa aparece em várias linhas | formato longo ou largo
+arquivos:oque | tenho duas planilhas dos mesmos alunos | as notas estão em outra planilha | juntar planilhas pela matrícula
+descritivas:relatar | que números coloco para descrever a amostra | como descrevo minha amostra no trabalho
+graficoavulso:quando | que gráfico escolho | qual gráfico usar | que gráfico combina com meus dados | gráfico de barras ou de pizza
+likert:quando | posso fazer média de escala likert | cinco ou sete pontos na escala
+omega:oque | o que é confiabilidade | o que quer dizer uma escala confiável
+fatorial:oque | o que é um fator | o que é um fator na análise fatorial
+fatorial:ler | como dou nome ao fator | como escolho o nome dos fatores
+dif_item:oque | essa pergunta é injusta com as mulheres | a prova favorece os homens | pergunta injusta para um grupo
+testet:quando | os grupos têm tamanhos diferentes tem problema | um grupo tem mais gente que o outro | posso comparar grupos de tamanho desigual
+anova:quando | por que não fazer vários testes t | posso fazer vários testes t em vez de anova
+anova:ler | o que é soma dos quadrados | o que é quadrado médio | o que é a estatística f da anova
+ancova:oque | o que é descontar o efeito de outra variável | o que é covariável na ancova | descontar a nota inicial
+manova:ler | o que é o traço de pillai | o que é lambda de wilks
+umaamostra:quando | comparar com a média nacional | minha média é maior que a nota de corte | de onde tiro o valor de referência
+quiquadrado:ler | leio a linha ou a coluna da tabela | leio a porcentagem da linha ou da coluna | o que é valor esperado na tabela | o que são os casos esperados
+loglinear:quando | tenho três categorias como vejo junto | cruzar três perguntas de categoria ao mesmo tempo
+loglinear:ler | o que é g² | o que é g ao quadrado
+bayes:quando | posso provar que não há diferença | quero mostrar que os grupos são iguais | como provo que os grupos são iguais
 comparar:fazer | quero comparar a nota de meninos e meninas | comparar homens e mulheres | comparar dois grupos | ver se a média é diferente entre homens e mulheres | saber se um grupo é maior que o outro | comparar escolas públicas e privadas | comparar turma a com turma b | ver diferença entre grupos | existe diferença entre os cursos | comparar satisfação por gênero | comparar as médias dos grupos
 testet:quando | comparar a média de dois grupos que teste usar | tenho dois grupos qual teste uso | dois grupos independentes qual teste | que teste para comparar duas turmas
 anova:quando | tenho três grupos qual teste uso | tenho 3 turmas qual teste uso | tenho quatro grupos para comparar | comparar mais de dois grupos que teste | comparar cinco regiões que teste faço
@@ -64,7 +92,7 @@ moderacao:quando | o efeito é mais forte para quem é mais velho | uma variáve
 nca:quando | sem isso o resultado não acontece | condição obrigatória para o resultado | o mínimo que precisa ter para dar certo
 modelos:fazer | qual dos meus modelos é melhor | comparar meus dois modelos | escolher entre os modelos que fiz
 ausentes:fazer | tem um monte de célula vazia na planilha | muita gente não respondeu algumas perguntas | gente que pulou perguntas | o que fazer com quem não respondeu tudo | o 99 é sem resposta como aviso a ferramenta | código de não resposta | respostas incompletas
-atipicos:fazer | achar respostas estranhas | tem uma pessoa com 150 anos nos dados | valores absurdos nos dados | respondente que marcou tudo igual | gente que respondeu sem ler
+atipicos:fazer | achar respostas estranhas | tem uma pessoa com 150 anos nos dados | valores absurdos nos dados
 descritivas:fazer | quero ver a porcentagem de cada resposta | gráfico das respostas | resumo do perfil dos respondentes | tabela com o perfil da amostra | caracterizar a amostra | quantos homens e mulheres tenho
 amostra:corte | 80 respostas dá | 100 questionários é suficiente | consegui 120 respostas está bom | quantos questionários preciso aplicar | quanta gente preciso entrevistar | número mínimo de respondentes | quantas pessoas preciso | é pouca gente | 200 casos bastam | minha amostra é suficiente
 quantositens | dá para ter constructo com 2 itens | constructo com duas perguntas | quantas perguntas em cada constructo | três perguntas por constructo é pouco | posso ter só dois indicadores
@@ -260,6 +288,34 @@ atipicos:melhorar | respondente marcou tudo igual | caso muito fora dos outros
 ordem:oque | constructo feito de outros constructos | constructo com dimensões
 `,
   en: `
+importar:oque | what should my spreadsheet look like | how do I organize my spreadsheet | what format does the spreadsheet need
+palavras:oque | should I remove the neutral option | should I remove the midpoint | remove neither agree nor disagree | how do I turn text answers into numbers
+inverter:oque | how do I know which questions to reverse | I forgot to reverse a question | what is a negatively worded question | why reverse a question
+ausentes:melhorar | can I put the mean where an answer is missing | replace empty answers with the mean | do I delete people who did not answer everything
+ausentes:corte | how many blank answers are too many | how much can be missing
+atipicos:melhorar | there is an absurd value in my data | there is an impossible number in the spreadsheet | a person aged 3 in my data | someone very different from the others can I remove them
+desatencao:oque | people who answered without reading | people who marked the same answer everywhere | answered anything just to finish | respondent who ticked the same for everything
+juntar:oque | sum or mean of the questions | do I use sum or mean to combine questions
+trocarvalores:oque | how do I create age groups | group age into ranges
+formato:oque | I asked the same question in three months how do I organize the sheet | one row per person or per moment | the person appears in several rows | long or wide format
+arquivos:oque | I have two spreadsheets of the same students | the grades are in another spreadsheet | join spreadsheets by student id
+descritivas:relatar | which numbers describe my sample | how do I describe my sample in the paper
+graficoavulso:quando | which chart should I choose | which chart to use | what chart suits my data | bar chart or pie chart
+likert:quando | can I take the mean of a likert scale | five or seven points on the scale
+omega:oque | what is reliability | what does a reliable scale mean
+fatorial:oque | what is a factor | what is a factor in factor analysis
+fatorial:ler | how do I name the factor | how do I choose the names of the factors
+dif_item:oque | is this question unfair to women | the test favors men | question unfair to a group
+testet:quando | the groups have different sizes is that a problem | one group has more people than the other | can I compare groups of unequal size
+anova:quando | why not run several t tests | can I run several t tests instead of anova
+anova:ler | what is the sum of squares | what is the mean square | what is the f statistic in anova
+ancova:oque | what is discounting the effect of another variable | what is a covariate in ancova | adjust for the initial score
+manova:ler | what is pillai's trace | what is wilks lambda
+umaamostra:quando | compare with the national average | is my mean above the cutoff score | where do I get the reference value
+quiquadrado:ler | do I read the row or the column of the table | do I read the row percentage or the column percentage | what is an expected value in the table
+loglinear:quando | how do I look at three categorical variables together | cross three categorical questions at the same time
+loglinear:ler | what is g squared in the log linear model
+bayes:quando | can I prove there is no difference | I want to show that the groups are equal | how do I prove the groups are equal
 qualitativo:oque | I am a qualitative researcher | I do qualitative research | what is the difference between qualitative and quantitative research | is this only for quantitative research | my research is qualitative | qualitative versus quantitative
 qualitativo:quando | should my research be qualitative or quantitative | when to use qualitative research
 entrevistas:oque | can I analyze interviews here | does it transcribe interviews | does it code texts | can I do thematic analysis here | can I do content analysis here | does this replace nvivo | how do I analyze a focus group | I have interviews and do not know how to analyze them | I have open ended answers to analyze
@@ -318,7 +374,7 @@ mediacao:ler | indirect effect significant but direct is not | both direct and i
 moderacao:quando | the effect is stronger for older people | the effect depends on age
 modelos:fazer | which of my models is better | compare my two models
 ausentes:fazer | many empty cells in the spreadsheet | people skipped questions | incomplete answers | 99 means no answer how do I tell the tool
-atipicos:fazer | find strange answers | someone aged 150 in the data | respondent who ticked the same for everything
+atipicos:fazer | find strange answers | someone aged 150 in the data
 descritivas:fazer | percentage of each answer | chart of the answers | profile of the respondents | describe my sample
 amostra:corte | is 80 responses enough | is 100 questionnaires enough | I got 120 answers is that ok | how many people do I need to survey | minimum number of respondents | is my sample big enough
 quantositens | can a construct have two items | construct with two questions | how many questions per construct

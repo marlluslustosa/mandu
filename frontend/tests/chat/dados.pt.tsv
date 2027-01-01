@@ -1,0 +1,69 @@
+# escrita: trazer, descrever, medir e comparar
+importar:oque	como a planilha deve estar
+importar:oque	qual o formato da planilha
+palavras:oque	concordo totalmente vira que número
+palavras:oque	devo tirar o ponto do meio da escala
+palavras:oque	tiro o nem concordo nem discordo
+inverter:oque	o que é uma pergunta invertida
+inverter:oque	como sei quais perguntas inverter
+inverter:oque	esqueci de inverter uma pergunta
+ausentes:oque	posso colocar a média onde falta resposta
+ausentes:oque|imputacao:oque	o que é imputação múltipla
+ausentes:oque	quantas respostas em branco é demais
+ausentes:oque	apago quem não respondeu tudo
+atipicos:oque	posso tirar um outlier
+atipicos:oque	tem um valor absurdo na minha planilha
+desatencao:oque	gente que respondeu sem ler
+desatencao:oque	tem gente que marcou tudo 3
+juntar:oque	faço a soma ou a média das perguntas
+trocarvalores:oque	como crio faixas de idade
+trocarvalores:oque	quero separar por faixa etária
+filtrar:oque	quero analisar só as mulheres
+ponderar:oque	o que é ponderar
+formato:oque	tenho a mesma pergunta em três meses, como organizo
+arquivos:oque	tenho duas planilhas dos mesmos alunos
+descritivas:oque	que números coloco para descrever a amostra
+descritivas:oque	como descrevo minha amostra
+normalidade:oque	deu não normal e agora
+normalidade:oque	preciso de dados normais
+graficoavulso:oque	que gráfico escolho
+graficoavulso:oque|descritivas:oque	como leio um boxplot
+graficoavulso:oque|descritivas:oque	o que é um histograma
+likert:oque	posso fazer média de escala likert
+likert:oque	melhor 5 ou 7 pontos
+omega:oque	o que é confiabilidade
+escala:oque	posso somar as perguntas
+fatorial:oque	o que é um fator
+fatorial:oque	o que é rotação varimax
+fatorial:oque	como dou nome ao fator
+kmo:oque	meu kmo deu baixo
+nfatores:oque	o que é autovalor
+nfatores:oque	quantos fatores devo usar
+nfatores:oque	o que é scree plot
+tri:oque	o que é teoria de resposta ao item
+tri:oque	o que é discriminação do item
+dif_item:oque	essa pergunta é injusta com as mulheres
+concordancia:oque	o que é bland-altman
+icc:oque	o que é icc
+testet:oque|levene:oque	por que usar welch
+testet:oque	os grupos têm tamanhos diferentes, tem problema
+anova:oque	por que não fazer vários testes t
+anova:oque	o que é soma dos quadrados
+anova:oque	o que é a estatística f
+posthoc:oque	tukey ou holm
+posthoc:oque	o que é games-howell
+levene:oque	levene deu significativo
+mann:oque	mann-whitney compara médias
+kruskal:oque	kruskal wallis compara medianas
+ancova:oque|controle:oque	o que é covariável
+ancova:oque	o que é descontar o efeito
+manova:oque	o que é o traço de pillai
+umaamostra:oque	comparar com a média nacional
+quiquadrado:oque	leio a linha ou a coluna da tabela
+quiquadrado:oque	o que é valor esperado
+quiquadrado:oque|efeito:oque	o que é v de cramér
+fisher:oque	quando uso fisher
+loglinear:oque	tenho três categorias como vejo junto
+loglinear:oque	o que é g²
+bayes:oque	posso provar que não há diferença
+bayes:oque	fator de bayes ou valor-p

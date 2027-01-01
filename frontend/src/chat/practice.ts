@@ -24,7 +24,7 @@ async function calculate(see: See): Promise<string | null> {
   if (!see.run) return see.section ?? ''
   const id = idOf(see.run)
   if (see.run.startsWith('data:')) {
-    const options = { ...dataDefinition(id as DataAnalysisId, t).defaults, ...prefill(see.run, project) } as DataOptions
+    const options = { ...dataDefinition(id as DataAnalysisId, t).defaults, ...prefill(see.run, project, see.roles ? { example: see.example, ask: { pt: '', en: '' }, roles: see.roles, options: see.options } : undefined) } as DataOptions
     countRun()
     const uid = await runData(id as DataAnalysisId, options)
     return uid && runSection(uid)
@@ -72,6 +72,12 @@ export async function practice(topic: string): Promise<boolean> {
     useUi.setState({ studio: false, dialog: null, plan: false, view: 'model' })
     // Os números citados nos textos são do núcleo próprio.
     if (engine !== 'core') setEngine('core')
+    if (see.view) {
+      useUi.setState({ view: 'data', dataTab: see.view, dialog: null })
+      if (see.column) show(see.column)
+      else point(0, '.page table.data')
+      return true
+    }
     // Uma análise feita só com os dados não espera o modelo, que pode nem estar ligado.
     if (!see.run?.startsWith('data:') && !(await estimated())) return false
     const section = await calculate(see)
@@ -88,11 +94,21 @@ export async function practice(topic: string): Promise<boolean> {
   }
 }
 
+/** Na tela Dados, traz à vista a linha ou a coluna de que a conversa fala. */
+function show(column: string) {
+  setTimeout(() => {
+    const th = [...document.querySelectorAll<HTMLElement>('.page table.data th')].find((x) => x.textContent === column)
+    const el = th?.closest<HTMLElement>('tbody tr') ?? th
+    el?.scrollIntoView({ block: 'center', inline: 'center' })
+    el?.classList.add('is-pointed')
+    setTimeout(() => el?.classList.remove('is-pointed'), 4000)
+  }, 150)
+}
 /** Mostra a tabela de que a conversa fala, mesmo recolhida, e a destaca por um instante. */
-function point(table: number) {
+function point(table: number, where = '.report-body .report-table') {
   let tries = 0
   const find = () => {
-    const el = document.querySelectorAll<HTMLElement>('.report-body .report-table')[table]
+    const el = document.querySelectorAll<HTMLElement>(where)[table]
     if (!el) { if (++tries < 40) setTimeout(find, 50); return }
     const fold = el.closest('details')
     if (fold) fold.open = true
