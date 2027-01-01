@@ -1,4 +1,4 @@
-import { Eraser, LayoutGrid, LoaderCircle, SendHorizontal, Undo2, X } from 'lucide-react'
+import { BookA, Eraser, LayoutGrid, LoaderCircle, SendHorizontal, Undo2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useT } from '../i18n.ts'
 import { useModel, useProject } from '../state/project.ts'
@@ -15,6 +15,7 @@ import { canGo, goTo } from './go.ts'
 import { match, type Match } from './match.ts'
 import { mapOf } from './map.ts'
 import type { Mine } from './numbers.ts'
+import { listTerms, tellTerm, termAsked, termsAt, type Term } from './glossary.ts'
 import { guideTo } from './guide.ts'
 import { practice } from './practice.ts'
 import { roomOf } from './rooms.ts'
@@ -72,6 +73,7 @@ export function Chat() {
   const place = placeOf({ project, studio, dialog, view, dataTab, section, blocked, calculated })
   const talk: Talk = { seen, practice: practicing, own: !!away?.from.project, who }
   const names = useMemo(() => [...new Set([...(model?.constructs.map((c) => c.name) ?? []), ...(dataset?.columns.map((c) => c.name) ?? [])])], [model, dataset])
+  const terms = useMemo(() => termsAt(place, facts.sections.find((s) => s.id === section), lang), [place, facts, section, lang])
   const [text, setText] = useState('')
   const input = useRef<HTMLInputElement>(null)
   const list = useRef<HTMLDivElement>(null)
@@ -82,10 +84,16 @@ export function Chat() {
 
   const say = (question: string, r: Reply, about: { topic?: string; intent?: Intent; way?: Way; follows?: boolean } = {}) => add(question, r, { ...about, place })
   const answer = (question: string, m: Match, asked = question, follows = false) => say(question, reply(m, asked, facts, lang, talk), m.kind === 'topic' ? { topic: m.topic, intent: m.intent, follows } : {})
+  const explain = (question: string, term: Term) => {
+    say(question, tellTerm(term, terms, seen, lang))
+    useChat.getState().saw(term.says)
+  }
   const send = () => {
     const question = text.trim()
     if (!question) return
     setText('')
+    const term = termAsked(question, place, lang)
+    if (term) return explain(question, term)
     answer(question, match(question, { topic, intent, names }, lang))
   }
   const open = async (b: Button) => {
@@ -98,6 +106,8 @@ export function Chat() {
   }
   const press = (b: Button) => {
     if (b.home) return void goHome()
+    if (b.term) return explain(t(`O que é “${b.label}”?`, `What is “${b.label}”?`), b.term)
+    if (b.terms) return say(b.label, listTerms(terms, lang))
     if (b.see) return void open(b)
     if (b.who) {
       const from = who
@@ -172,6 +182,7 @@ export function Chat() {
       <div className="chat-foot">
         {moved ? <div className="chat-here"><p className="hint">{t(`Nesta tela: ${cards[room.topic!].name[0]}`, `On this screen: ${cards[room.topic!].name[1]}`)}</p>{row(room.buttons.slice(0, 2))}</div> : null}
         {practicing ? <button className="button small primary" disabled={busy} onClick={() => press({ label: '', home: true })}><Undo2 />{away!.from.project ? t('Voltar ao meu projeto', 'Back to my project') : t('Voltar ao início', 'Back to the start')}</button> : null}
+        {terms.length ? <button className="button small" disabled={busy} onClick={() => press({ label: t('Termos desta tela', 'Terms on this screen'), terms: true })}><BookA />{t('Termos desta tela', 'Terms on this screen')}</button> : null}
         <button className="button small" disabled={busy} onClick={() => press({ label: t('Outros assuntos', 'Other subjects'), map: '' })}><LayoutGrid />{t('Outros assuntos', 'Other subjects')}</button>
       </div>
       <form onSubmit={(e) => { e.preventDefault(); send() }}>

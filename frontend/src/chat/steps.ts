@@ -129,7 +129,7 @@ export function steps(topic: string, way: Way, facts: Facts, lang: Lang, { seen,
       case 'quando': return ask('quando', t('Quando uso?', 'When do I use it?'))
       case 'fazer': return ask('fazer', t('Como faço aqui?', 'How do I do it here?'))
       case 'fonte': return ask('fonte', t('Qual é a fonte?', 'What is the source?'))
-      case 'plain': return d && put(key(topic, 'plain'), { label: t('Ainda não entendi', 'I still do not get it'), ask: { topic, intent: 'oque', way: 'plain' } })
+      case 'plain': return d?.plain && put(key(topic, 'plain'), { label: t('Ainda não entendi', 'I still do not get it'), ask: { topic, intent: 'oque', way: 'plain' } })
       case 'see': return see && put(key(topic, 'see'), { label: t(`Carregar um exemplo e ${see.does[0]}`, `Load an example and ${see.does[1]}`), see: topic })
       case 'doubt': return d?.doubts.some(({ q }, i) => put(key(topic, `d${i}`), { label: q[at], ask: { topic, intent: 'oque', way: `d${i}` } }))
       case 'base': return d?.base.some(about)

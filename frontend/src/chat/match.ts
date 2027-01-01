@@ -32,13 +32,21 @@ interface Index { byFirst: Map<string, Phrase[]>; vocabulary: Set<string>; bag: 
 const cap: Record<string, number> = { relatorio: 0.5, pls: 0.75, sem: 0.7, constructo: 0.7, indicador: 0.7, caminho: 0.85, hipotese: 1, valorp: 0.95, padronizado: 0.8, efeito: 0.95, normalidade: 1, likert: 0.95, amostra: 0.9, grupos: 1, comparar: 0.9, descritivas: 1, controle: 1, modelos: 1, exame: 0.8, qualteste: 0.6 }
 const broad = new Set(['constructo', 'indicador', 'caminho', 'hipotese', 'pls', 'sem', 'relatorio', 'comparar', 'descritivas', 'sinal', 'efeito', 'valorp', 'modelos', 'grupos', 'amostra', 'normalidade', 'likert', 'padronizado', 'qualteste', 'exame', 'controle', 'variavel', 'tiposvariavel', 'causaresultado', 'media', 'dispersao', 'populacao', 'analogias', 'entrevistas', 'codigos', 'parametrico', 'causalidade', 'graus', 'erropadrao', 'estatistica'])
 /** Verbos e lugares da ferramenta: só valem quando não há assunto de estatística. */
-const tool = new Set(['aparencia', 'refazer', 'importar', 'palavras', 'desenhar', 'conectar', 'apagar', 'desfazer', 'renomear', 'montar', 'organizar', 'figura', 'calcular', 'bloqueado', 'sumiu', 'exportar', 'relatorioanalise', 'passos', 'replicacao', 'salvar', 'privacidade', 'seminternet', 'instalar', 'celular', 'idioma', 'videos', 'guiada', 'exemplos', 'codigor', 'conferir', 'citar', 'sobre', 'oquefaz', 'demora', 'configurar', 'editardado', 'contato', 'versoes', 'substituir'])
+const tool = new Set(['aparencia', 'refazer', 'importar', 'palavras', 'desenhar', 'conectar', 'apagar', 'desfazer', 'renomear', 'montar', 'organizar', 'figura', 'calcular', 'bloqueado', 'sumiu', 'exportar', 'relatorioanalise', 'passos', 'replicacao', 'salvar', 'privacidade', 'seminternet', 'instalar', 'celular', 'idioma', 'videos', 'guiada', 'exemplos', 'codigor', 'conferir', 'citar', 'sobre', 'oquefaz', 'demora', 'configurar', 'editardado', 'contato', 'versoes', 'substituir', 'escrever', 'revisor', 'naodeu', 'spss', 'smartpls', 'rstudio', 'semente'])
 
 /** Dependem do assunto que os acompanha: "alfa em constructo formativo" é sobre o alfa. */
 const setting = new Set(['formativo', 'reflexivo', 'ordem', 'rede', 'moderacao', 'regressao', 'fatorial', 'bootstrap'])
 /** Pedidos de uso da ferramenta que só se reconhecem pela frase inteira. */
 const phrasings: Record<Lang, [RegExp, string][]> = {
   pt: [
+    [/\b(nenhuma|minhas?) hipoteses? (falh\w+|(nao )?(foi|foram|se) \w+|deu certo)\b|\b(meu|meus|o|os) resultados? nao (deu|deram) (em )?(nada|certo)\b/, 'naodeu'],
+    [/\b(prepar\w+|respond\w+|resposta)\b.*\b(banca|defesa|qualificacao|revisor\w*|parecer\w*)\b/, 'revisor'],
+    [/\b(escrev\w+|redig\w+|redacao|faltar|obrigatorio)\b.*\b(parte|secao|capitulo|redacao|n?os?|d?os) (d[eo]s? )?resultados( d[aeo] .*)?$|\bnao pode faltar .*\b(artigo|tese|dissertacao)\b|\bquantas tabelas .*\b(artigo|tese|trabalho)\b/, 'escrever'],
+    [/\b(fechei|atualizei|recarreguei|perdi)\b.*\b(perdi|trabalho|projeto|tudo)\b/, 'salvar'],
+    [/\b(programo|escrevo|digito|uso) (o |codigo )?(em |no )?r\b.*\b(onde|digito|escrevo)\b/, 'rstudio'],
+    [/\bsem (wifi|wi fi|rede|conexao|sinal de internet)\b/, 'seminternet'],
+    [/\b(x|xis) vermelho\b|\bsinal (verde|amarelo|vermelho)\b/, 'sinal'],
+    [/\bmandu nas? (referencias?|bibliografia)\b/, 'citar'],
     [/\b(nao (acaba|termina|para|sai do lugar)( nunca)?|travou|congel\w+|demora\w*|lent[oa]|muito tempo)\b/, 'demora'],
     [/\b(sumi\w+|desaparec\w+|cade)\b/, 'sumiu'],
     [/\b(calcular|botao|rodar|calculo)\b.*\b(cinza|apagad[oa]|desativad[oa]|desabilitad[oa]|bloquead[oa]|travad[oa]|nao (clica|funciona|responde|libera|vai|abre))\b|\bnao (consigo|deixa|da para|quer) (eu )?(calcular|rodar|executar)( o modelo| nada)?$/, 'bloqueado'],
@@ -59,6 +67,14 @@ const phrasings: Record<Lang, [RegExp, string][]> = {
     [/\b(apaguei|deletei|exclui|errei|fiz errado)\b.*\b(sem querer|voltar?|volto|recuper\w+)\b/, 'desfazer'],
   ],
   en: [
+    [/\b(none|no|my) (of my )?hypothes[ie]s (was|were|is|are)? ?(not )?(failed|confirmed|supported|worked)\b/, 'naodeu'],
+    [/\b(prepare|answer|reply|respond)\b.*\b(committee|defen[sc]e|reviewers?|referees?)\b/, 'revisor'],
+    [/\b(missing|mandatory|required) .*\bresults\b.*\b(paper|thesis|article)\b|\bhow many tables .*\b(paper|thesis|article)\b/, 'escrever'],
+    [/\b(closed|reloaded|refreshed)\b.*\b(lose|lost|gone)\b/, 'salvar'],
+    [/\b(program|code|write|type) in r\b.*\bwhere\b/, 'rstudio'],
+    [/\bwithout (wi ?fi|a connection|signal)\b/, 'seminternet'],
+    [/\b(red|green|yellow) (x|cross|check|mark|sign)\b/, 'sinal'],
+    [/\bmandu in the (references|bibliography)\b/, 'citar'],
     [/\b(never (finishes|ends)|frozen?|stuck|taking (too long|forever)|so slow|too slow)\b/, 'demora'],
     [/\b(disappear\w*|vanish\w*)\b|\bwhere did .* go\b/, 'sumiu'],
     [/\b(calculate|button|run)\b.*\b(gr[ea]y(ed)?|disabled|blocked|locked|unavailable)\b|\b(cannot|will not let me|unable to|does not) (calculate|run)( the model| anything)?$/, 'bloqueado'],
@@ -319,8 +335,8 @@ function clean(normal: string, hits: Hit[], plain: string[]): string {
 
 /** Pedidos de outro mundo que usam palavras daqui: tempo, peso, equação, celular. */
 const outside: Record<Lang, RegExp> = {
-  pt: /\b(previsao do tempo|vai chover|clima (de|em|para)|perder peso|emagrec\w+|senha d[oa]|wi ?fi|resolv\w+ (essa |esta |a |uma )?(equacao|conta)|quanto e [\d.]+ (x|vezes|mais|menos|dividido)|(melhor|comprar|qual) (um )?(celular|carro|notebook|time)|receita de|piada|poema|horoscopo|futebol|presidente|capital d[aeo]|sentido da vida|prova de (historia|matematica|portugues|geografia|quimica|fisica|biologia)|cotacao|dolar|traduz\w*|wordpress|(minha|a) tese (para|pra) mim|instal\w+ o (windows|office|linux)|convolucional|convolucionais|machine learning|deep learning|aprendizado de maquina|lasso|ridge|naive bayes|random forest|florestas? aleatorias?|svm|xgboost|python|cadeias? de markov)\b/,
-  en: /\b(weather|lose weight|wifi|password|solve [\dxy]|solve (this |the |an )?equation|what is \d+ (plus|times|minus|divided)|(best|buy) (a |an )?(phone|car|laptop|team)|recipe|joke|poem|horoscope|football|soccer|president|capital of|meaning of life|exchange rate|stock price|translate|convolutional|machine learning|deep learning|lasso|ridge|naive bayes|random forests?|svm|svd|xgboost|keras|python|markov chain|gaussian process|multi class|classifiers?|recommender)\b/,
+  pt: /\b(previsao do tempo|vai chover|clima (de|em|para)|perder peso|emagrec\w+|senha d[oa]|resolv\w+ (essa |esta |a |uma )?(equacao|conta)|quanto e [\d.]+ (x|vezes|mais|menos|dividido)|(melhor|comprar|qual) (um )?(celular|carro|notebook|time)|receita de|piada|poema|horoscopo|futebol|presidente|capital d[aeo]|sentido da vida|prova de (historia|matematica|portugues|geografia|quimica|fisica|biologia)|cotacao|dolar|traduz\w*|wordpress|(minha|a) tese (para|pra) mim|instal\w+ o (windows|office|linux)|convolucional|convolucionais|machine learning|deep learning|aprendizado de maquina|lasso|ridge|naive bayes|random forest|florestas? aleatorias?|svm|xgboost|python|cadeias? de markov)\b/,
+  en: /\b(weather|lose weight|password|solve [\dxy]|solve (this |the |an )?equation|what is \d+ (plus|times|minus|divided)|(best|buy) (a |an )?(phone|car|laptop|team)|recipe|joke|poem|horoscope|football|soccer|president|capital of|meaning of life|exchange rate|stock price|translate|convolutional|machine learning|deep learning|lasso|ridge|naive bayes|random forests?|svm|svd|xgboost|keras|python|markov chain|gaussian process|multi class|classifiers?|recommender)\b/,
 }
 /**
  * Três leituras, da mais segura para a mais aberta: o nome do assunto, uma
@@ -332,6 +348,8 @@ function byWords(question: string, context: Context, lang: Lang): Match {
   if (own.kind === 'hello' || own.kind === 'thanks' || own.kind === 'difference' || question.length > 400) return own
   const named = own.kind === 'topic' ? own.topic : ''
   const follows = !!named && named === context.topic
+  // "Sem wifi" traz a palavra "sem", que também é a sigla de um método.
+  if (named === 'seminternet') return own
   // "O que é valor-p": a pergunta inteira é o pedido e o nome do assunto.
   if (own.kind === 'topic' && !tool.has(named) && strong[lang].some(([k, re]) => k === 'oque' && re.test(own.masked))) return own
   // "Como rodo isso", depois de falar do teste t, ainda é sobre o teste t.
@@ -396,6 +414,9 @@ function attempt(question: string, context: Context, lang: Lang, forced?: string
     score.set(h.topic, Math.max(score.get(h.topic) ?? 0, h.weight * (h.from === first ? 1.2 : aside ? 0.6 : 1)))
   }
   if (phrase) score.set(phrase[1], 9)
+  // "Sem wifi" não é a sigla SEM, e "what does the red x mean" não é sobre a média.
+  if (phrase?.[1] === 'seminternet') score.delete('sem')
+  if (phrase?.[1] === 'sinal') score.delete('media')
   // "A idade media ou modera?": aqui "media" é do verbo mediar.
   if (score.has('media') && /\bmedia\b.*\bmoder\w+|\bmoder\w+ .*\bmedia\b/.test(normal)) { score.delete('media'); score.set('mediacao', Math.max(3, score.get('mediacao') ?? 0)) }
   const solid = [...score.keys()].filter((k) => !broad.has(k) && !tool.has(k))

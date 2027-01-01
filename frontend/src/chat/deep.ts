@@ -1,5 +1,6 @@
 import type { Key } from '../data/recipes.ts'
 import { dataDeep } from './deep-data.ts'
+import { toolDeep } from './deep-tool.ts'
 import { moreDeep } from './deep-more.ts'
 import { startDeep, withInterviews } from './deep-start.ts'
 import type { P } from './types.ts'
@@ -34,13 +35,14 @@ export interface Deep {
   /** O botão que pergunta por ele. */
   ask: P
   /** Segunda explicação, sem sigla e com um caso do dia a dia. */
-  plain: P
+  plain?: P
   /** Nos assuntos da ferramenta, o que a palavra quer dizer, antes do passo a passo. */
   lead?: P
   /** O que convém saber antes, do mais importante para o menos. */
   base: string[]
   doubts: Doubt[]
-  see: See
+  /** Falta nos assuntos em que não há o que mostrar, como a privacidade. */
+  see?: See
   /** O assunto é uma porta de entrada: depois dele vêm todas as dúvidas, ou todos os assuntos de base. */
   menu?: 'doubts' | 'base'
   /** A mesma ideia com entrevistas e temas, para quem vem da pesquisa qualitativa. Continua a frase "Com entrevistas:". */
@@ -515,7 +517,7 @@ const modelDeep: Record<string, Deep> = {
   },
 }
 
-export const deep: Record<string, Deep> = { ...modelDeep, ...startDeep, ...dataDeep, ...moreDeep }
+export const deep: Record<string, Deep> = { ...modelDeep, ...startDeep, ...dataDeep, ...moreDeep, ...toolDeep }
 for (const [id, quali] of Object.entries(withInterviews)) deep[id] = { ...deep[id], quali }
 
 /** O exemplo de um assunto. */

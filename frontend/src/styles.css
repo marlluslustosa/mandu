@@ -228,6 +228,12 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
 .modal > header h2 { flex: 1; min-width: 0; font-size: 18px; font-weight: 600; }
 .modal > header .trail { margin-left: -8px; }
 .modal > footer .restart { margin-right: auto; background: none; border: 0; padding: 0; }
+.field-help-open { flex: none; gap: 5px; color: var(--accent); font-size: 13px; }
+.field-help { flex: none; max-height: 36dvh; overflow-y: auto; margin: 10px 22px 0; padding: 8px 14px 10px; background: var(--ground); border-radius: 8px; }
+.field-help p { font-size: 13.5px; line-height: 1.5; }
+.field-help > p { margin-bottom: 4px; color: var(--muted); }
+.field-help summary { padding: 5px 0; cursor: pointer; font-weight: 500; }
+.field-help details > p { padding: 0 0 6px 17px; }
 .modal-lead { padding: 4px 22px 0; color: var(--muted); }
 .modal-body { padding: 16px 22px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
 /* Sem isto, as tabelas com rolagem encolhem em vez de a janela rolar. */
@@ -565,6 +571,8 @@ body:has(.modal) .toasts { right: auto; left: 16px; }
   .steps .is-now button { font-size: inherit; gap: 6px; }
 }
 @media (max-width: 760px) {
+  .field-help { margin: 10px 14px 0; }
+  .field-help-open span { display: none; }
   .app { height: auto; min-height: 100dvh; overflow: visible; }
   .topbar { grid-template-columns: minmax(0, 1fr); height: auto; padding: 6px; }
   .topbar-start { gap: 8px; }

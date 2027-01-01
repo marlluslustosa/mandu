@@ -308,6 +308,16 @@ competitivos:oque | a pessoa pode morrer de outra causa antes | e se outra coisa
 mcnemar:quando | sim ou não antes e depois com as mesmas pessoas | quantas pessoas mudaram de opinião | a mesma pessoa aprovava e agora não aprova
 copula:oque | variável que ficou de fora do modelo | esqueci uma variável importante no modelo | o revisor falou em endogeneidade
 funil:oque | estudos que não foram publicados | os estudos que não deram certo ficam na gaveta
+escrever:oque | como escrevo os resultados | o que é obrigatório informar no artigo | que tabelas vão no artigo | quantas tabelas eu uso | posso copiar o texto do mandu | o que vai em resultados e o que vai em discussão | como redijo o capítulo de resultados | não sei escrever os resultados | o que tenho que relatar no artigo
+revisor:oque | como respondo ao revisor | o revisor pediu para justificar o método | o revisor questionou a minha amostra | o revisor reclamou do limite que usei | como me preparo para a banca | o que a banca costuma perguntar | recebi o parecer e agora | o revisor pediu outra análise | o avaliador do artigo perguntou | como justifico o método para a banca
+naodeu:oque | o resultado não deu certo | minha hipótese não se confirmou | nada deu significativo | posso esconder a hipótese que falhou | troco de método até dar certo | deu o contrário do que eu esperava | nenhuma hipótese deu certo | não deu significativo e agora | como escrevo que a hipótese não foi confirmada | tenho vergonha do meu resultado | o resultado veio ao contrário
+spss:oque | eu usava o spss | vim do spss | estou acostumado com o spss | onde fica o menu analisar do spss | o que muda do spss para cá | como faço aqui o que fazia no spss
+smartpls:oque | eu usava o smartpls | vim do smartpls | estou acostumado com o smartpls | o que muda do smartpls para cá
+rstudio:oque | eu usava o r | onde escrevo código em r | meu script roda aqui
+conferir:oque | posso confiar nos números | os números estão certos | como sei que a conta está certa
+semente:oque | o que é a semente | que número uso na semente | para que serve a semente aleatória
+sumiu:oque | o resultado sumiu | cadê o meu resultado | o relatório sumiu
+salvar:oque | onde está o meu projeto | fechei a aba perdi tudo | perdi o que eu fiz | como guardo o meu projeto
 `,
   en: `
 importar:oque | what should my spreadsheet look like | how do I organize my spreadsheet | what format does the spreadsheet need
@@ -631,5 +641,15 @@ amostra:corte | ten times rule | is the ten times rule still valid
 logistica:quando | what makes a person quit or not | what makes a student drop out
 contagem:quando | regression for the number of times something happened | regression for number of absences
 funil:oque | studies that were never published | studies that did not work stay in the drawer
+escrever:oque | how do I write the results | what is mandatory to report | which tables go in the paper | how many tables do I use | can I copy the text from mandu | what goes in results and what goes in discussion | I do not know how to write the results | what do I have to report in the paper
+revisor:oque | how do I answer the reviewer | the reviewer asked me to justify the method | the reviewer questioned my sample | the reviewer complained about the cutoff | how do I prepare for the committee | what does the committee usually ask | I got the reviews what now | the reviewer asked for another analysis
+naodeu:oque | the result did not work out | my hypothesis was not supported | nothing came out significant | can I hide the hypothesis that failed | do I change the method until it works | it came out the opposite of what I expected | no hypothesis worked | it is not significant what now | how do I write that the hypothesis was not supported | I am ashamed of my result
+spss:oque | I used to use spss | I come from spss | I am used to spss | where is the analyze menu from spss | what changes from spss to here | how do I do here what I did in spss
+smartpls:oque | I used to use smartpls | I came from smartpls | I am used to smartpls | what changes from smartpls to here
+rstudio:oque | I used to use r | where do I write r code | does my script run here
+conferir:oque | can I trust the numbers | are the numbers right | how do I know the calculation is right
+semente:oque | what is the seed | what number do I use for the seed | what is the random seed for
+sumiu:oque | the result vanished | where did my result go | the report is gone
+salvar:oque | where is my project | I closed the tab did I lose everything | I lost what I did | how do I keep my project
 `,
 }

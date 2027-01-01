@@ -7,6 +7,7 @@ import { pathTo, sayPath } from '../ui/menus.ts'
 import type { Match, Read } from './match.ts'
 import { mine, placesOf, type Facts, type Mine } from './numbers.ts'
 import { normalize } from './text.ts'
+import type { Term } from './glossary.ts'
 import { deep, seeOf } from './deep.ts'
 import { guideTo, type Answers } from './guide.ts'
 import { steps, type Talk } from './steps.ts'
@@ -25,6 +26,10 @@ export interface Button {
   see?: string
   /** Volta ao projeto de onde a pessoa saiu. */
   home?: true
+  /** Explica um termo da tela. */
+  term?: Term
+  /** Lista os termos da tela. */
+  terms?: true
   /** Abre o mapa de assuntos, inteiro ou em um grupo. */
   map?: string
   /** Conta se a pessoa vem da pesquisa qualitativa. */
@@ -67,7 +72,7 @@ export function tell(topic: string, way: Exclude<Way, Intent>, facts: Facts, lan
   const at = lang === 'pt' ? 0 : 1
   const name = cards[topic].name[at]
   const buttons = steps(topic, way, facts, lang, talk)
-  if (way === 'plain') return { text: [t('Vamos de outro jeito.', 'Let us try another way.'), deep[topic].plain[at]], buttons }
+  if (way === 'plain') return { text: [t('Vamos de outro jeito.', 'Let us try another way.'), deep[topic].plain![at]], buttons }
   if (way === 'back') return { text: [t(`Voltamos a ${name}. O que você quer saber agora?`, `Back to ${name}. What would you like to know now?`)], buttons }
   if (way === 'home') return { text: [t('Você voltou ao seu projeto, na mesma tela em que estava.', 'You are back in your project, on the same screen as before.')], buttons }
   if (way === 'look') {
@@ -269,7 +274,7 @@ function own(topic: string, c: Card, m: Extract<Match, { kind: 'topic' }>, quest
   const show = (l: Mine['lines'][number]) => `${l.head} (${l.values[0]})`
   if (m.names.length && !got.named) text.push(t(`Não encontrei ${m.names.join(', ')} nesta parte do relatório. Veja os valores que existem:`, `I did not find ${m.names.join(', ')} in this part of the report. These are the values available:`))
   if (got.top) text.push(/\b(menor|frac|baix|pior|low|small|weak|worst)/.test(q) ? t(`O menor é ${show(got.top)}.`, `The lowest is ${show(got.top)}.`) : t(`O maior é ${show(got.top)}.`, `The highest is ${show(got.top)}.`))
-  if (/\bh ?\d+\b/.test(q)) text.push(t('A ferramenta não numera as hipóteses: cada seta do desenho é uma. Procure a sua na lista.', 'The tool does not number the hypotheses: each arrow of the drawing is one. Look for yours in the list.'))
+  if (/\bh ?\d+\b/.test(q)) text.push(t('O número da hipótese é o da aba Hipóteses, ao lado do desenho, e segue a ordem em que as setas foram criadas. Confira se é a mesma ordem do seu trabalho.', 'The number of the hypothesis is the one in the Hypotheses tab, beside the drawing, and follows the order in which the arrows were created. Check whether it is the same order as in your paper.'))
   if (got.weak) {
     const { total, lines } = got.weak
     const kind = topic === 'hipotese' ? t('Hipóteses com efeito significativo', 'Hypotheses with a significant effect') : t('Efeitos significativos', 'Significant effects')

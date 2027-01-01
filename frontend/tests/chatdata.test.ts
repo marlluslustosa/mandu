@@ -21,6 +21,7 @@ const spoken: Record<string, string[]> = { inverter: ['sou indiferente aos senti
 describe('exemplos dos assuntos de dados e dos avançados', () => {
   it.each(([['dados', dataDeep], ['avançados', moreDeep]] as const).flatMap(([name, list]) => (['pt', 'en'] as const).map((lang) => [name, lang, list] as const)))('%s em %s calculam sem aviso, têm a tabela apontada, e cada número citado está nela', async (_name, lang, list) => {
     for (const [id, { see }] of Object.entries(list)) {
+      if (!see) continue
       // O que já vem no relatório do modelo é conferido nos botões da conversa.
       if (!see.run && !see.view) continue
       const e = exampleOf(see.example)!

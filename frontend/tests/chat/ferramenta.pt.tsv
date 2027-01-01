@@ -1,0 +1,35 @@
+# escrever e responder
+escrever:oque	como escrevo a parte de resultados da minha tese
+escrever:oque	o que não pode faltar nos resultados do artigo
+escrever:oque	quantas tabelas coloco no artigo
+escrever:oque	como faço a redação dos resultados
+revisor:oque|pls:oque	o parecerista perguntou por que usei PLS
+revisor:oque	o que respondo para o revisor
+revisor:oque	a banca vai me perguntar o quê
+revisor:oque	me ajuda a me preparar para a defesa
+naodeu:oque|hipotese:melhorar	nenhuma hipótese foi confirmada e agora
+naodeu:oque	minha hipótese falhou
+naodeu:oque|valorp:melhorar	meu resultado não deu nada
+naodeu:oque	posso esconder um resultado ruim
+# vindo de outra ferramenta
+spss:oque	sempre usei o SPSS
+spss:oque	onde está o que eu fazia no SPSS
+smartpls:oque	venho do SmartPLS
+rstudio:oque	eu programo em R onde digito
+codigor:oque	o que eu faço com o código R
+conferir:oque	os números daqui são confiáveis
+# uso
+exportar:oque	quero passar as tabelas para o Word
+semente:oque	o que é semente aleatória
+semente:oque	que número coloco na semente
+bloqueado:oque	o botão de calcular está apagado
+sumiu:oque	meu resultado desapareceu
+salvar:oque|sumiu:oque	fechei a página perdi meu trabalho
+salvar:oque	onde fica guardado o meu projeto
+sinal:oque	o que quer dizer o x vermelho
+citar:oque	como coloco o Mandu nas referências
+figura:oque	como baixo a imagem do modelo
+demora:oque	está demorando demais
+privacidade:oque	alguém vê os meus dados
+celular:oque	dá para usar no telefone
+seminternet:oque	funciona sem wifi

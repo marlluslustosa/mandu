@@ -55,12 +55,15 @@ const said = (b: Button, f: Facts, lang: 'pt' | 'en', seen: Set<string>, practic
 const idOf = (b: Button) => (b.see ? `${b.see}:see` : `${b.ask!.topic}:${b.ask!.way ?? b.ask!.intent}`)
 
 describe('textos próprios dos assuntos', () => {
-  it('todo assunto tem explicação mais simples, dúvida, base e exemplo, nos dois idiomas', () => {
+  it('todo assunto tem dúvida e base; os de estatística, também explicação mais simples e exemplo, nos dois idiomas', () => {
+    // "Que análise eu faço?" responde com perguntas próprias.
+    expect(Object.keys(cards).filter((id) => !deep[id])).toEqual(['qualteste'])
+    expect(topics.filter((id) => !cards[id].only && !(deep[id].plain && deep[id].see))).toEqual([])
     for (const [id, d] of Object.entries(deep)) {
       expect(cards[id], id).toBeDefined()
       expect(d.base.filter((b) => !cards[b] || b === id), id).toEqual([])
       expect(d.doubts.length, id).toBeGreaterThan(0)
-      for (const [pt, en] of [d.ask, d.plain, d.see.does, d.see.look, ...d.doubts.flatMap((x) => [x.q, x.a])]) {
+      for (const [pt, en] of [d.ask, ...(d.plain ? [d.plain] : []), ...(d.see ? [d.see.does, d.see.look] : []), ...d.doubts.flatMap((x) => [x.q, x.a])]) {
         expect(pt, id).not.toBe(en)
         // Vírgula nos decimais em português, ponto em inglês.
         expect(pt, id).not.toMatch(/\b0\.\d/)
@@ -80,6 +83,7 @@ describe('exemplos da conversa', () => {
   it.each(['pt', 'en'] as const)('em %s, cada exemplo existe, tem a receita da análise e chega à parte e à tabela prometidas', async (lang) => {
     for (const id of topics) {
       const { see } = deep[id]
+      if (!see) continue
       const e = exampleOf(see.example)
       expect(e?.models[see.model ?? 0] ?? (see.view || see.run?.startsWith('data:') || undefined), id).toBeDefined()
       const project = await openExample(e!, lang, true, see.model ?? 0)
@@ -90,6 +94,8 @@ describe('exemplos da conversa', () => {
       const f = await facts(see.example, lang, see.model ?? 0)
       const section = f.sections.find((s) => s.id === see.section)
       expect(section, `${id}: ${see.section}`).toBeDefined()
+      // O texto dos resultados é só texto.
+      if (see.section === 'writeup') continue
       expect(section!.tables[see.table ?? 0], `${id}: tabela`).toBeDefined()
     }
   })
@@ -181,7 +187,7 @@ describe('botões', () => {
         seen.add(idOf(b))
         queue.unshift(...r.buttons.filter((x) => (x.see ?? x.ask?.topic) === id))
       }
-      const wanted = [`${id}:plain`, `${id}:see`, ...deep[id].doubts.map((_, i) => `${id}:d${i}`), ...intents.filter((k) => k !== 'meu' && (cards[id].only ? k === 'oque' : has(id, k))).map((k) => `${id}:${k}`)]
+      const wanted = [...(deep[id].plain ? [`${id}:plain`] : []), ...(deep[id].see ? [`${id}:see`] : []), ...deep[id].doubts.map((_, i) => `${id}:d${i}`), ...intents.filter((k) => k !== 'meu' && (cards[id].only ? k === 'oque' : has(id, k))).map((k) => `${id}:${k}`)]
       expect(wanted.filter((k) => !seen.has(k)), id).toEqual([])
     }
   })

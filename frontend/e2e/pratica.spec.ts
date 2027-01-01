@@ -139,8 +139,8 @@ test('Arrumar os dados: as dúvidas viram botões, e a janela abre sobre o exemp
 })
 
 // Cada exemplo prometido abre, calcula e chega ao resultado.
-// 1 e 2: quem vem da qualitativa e o básico; 3 a 6: o modelo; 7: as análises além dele; 8 a 13: os temas de análise só com os dados; 14: arrumar os dados.
-for (const [group, least] of [[0, 2], [1, 6], [2, 11], [3, 11], [4, 14], [5, 13], [6, 11], [7, 15], [8, 13], [9, 19], [10, 16], [11, 4], [12, 10], [13, 9], [14, 9]] as const) for (const lang of ['pt', 'en'] as const)
+// 1 e 2: quem vem da qualitativa e o básico; 3 a 6: o modelo; 7: as análises além dele; 8 a 13: os temas de análise só com os dados; 14: arrumar os dados; 15 a 18: o desenho, os resultados, a escrita e a ferramenta.
+for (const [group, least] of [[0, 3], [1, 6], [2, 11], [3, 11], [4, 14], [5, 13], [6, 11], [7, 15], [8, 13], [9, 19], [10, 16], [11, 4], [12, 10], [13, 9], [14, 9], [15, 1], [16, 6], [17, 3], [18, 2]] as const) for (const lang of ['pt', 'en'] as const)
   test(`Todo “Ver na prática” do grupo ${group} em ${lang} chega ao resultado`, async ({ app: page }) => {
     test.setTimeout(240_000)
     if (lang === 'en') await page.getByRole('button', { name: 'Mudar para inglês' }).click()
@@ -168,3 +168,45 @@ for (const [group, least] of [[0, 2], [1, 6], [2, 11], [3, 11], [4, 14], [5, 13]
     }
     expect(seen).toBe(least)
   })
+
+test('Os termos da tela: a lista, a explicação, o próximo e a pergunta escrita', async ({ app: page }) => {
+  await example(page, 'influenciadores digitais')
+  await page.getByRole('button', { name: 'Relatório', exact: true }).first().click()
+  await page.locator('[data-section=reliability]').click()
+  await page.getByRole('button', { name: 'Perguntar' }).click()
+  await page.locator('.chat-foot').getByRole('button', { name: 'Termos desta tela' }).click()
+  await expect(last(page)).toContainText('Estes são os termos das tabelas desta tela')
+  await photo(page, 't1-lista')
+  await press(page, 'Alfa de Cronbach')
+  await expect(last(page)).toContainText('O quanto as perguntas de uma escala andam juntas')
+  await expect(last(page).getByRole('button', { name: 'Ver todos os termos' })).toBeVisible()
+  await photo(page, 't2-termo')
+  await panel(page).getByRole('textbox').fill('o que é cobertura única?')
+  await panel(page).getByRole('textbox').press('Enter')
+  await expect(last(page)).toContainText('só esta receita explica')
+})
+
+test('Os campos de uma janela têm explicação ali mesmo', async ({ app: page }) => {
+  await example(page, 'influenciadores digitais')
+  await page.getByRole('button', { name: 'Escolher cálculo' }).click()
+  await page.getByRole('menuitem', { name: /Bootstrapping/ }).click()
+  await page.getByRole('button', { name: 'O que é cada campo' }).click()
+  const help = page.locator('.field-help')
+  await help.getByText('Semente aleatória').click()
+  await expect(help).toContainText('faz o sorteio sair sempre igual')
+  await photo(page, 't3-janela')
+  await page.setViewportSize({ width: 390, height: 780 })
+  expect(await page.locator('.modal').evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0)
+  await photo(page, 't5-janela-celular')
+})
+
+test('No celular, os termos da tela cabem na largura', async ({ app: page }) => {
+  await example(page, 'influenciadores digitais')
+  await page.getByRole('button', { name: 'Relatório', exact: true }).first().click()
+  await page.locator('[data-section=paths]').click()
+  await page.setViewportSize({ width: 390, height: 780 })
+  await page.getByRole('button', { name: 'Perguntar' }).click()
+  await page.locator('.chat-foot').getByRole('button', { name: 'Termos desta tela' }).click()
+  expect(await panel(page).evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0)
+  await photo(page, 't4-celular')
+})

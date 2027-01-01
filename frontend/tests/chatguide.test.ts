@@ -79,7 +79,7 @@ describe('quem vem da pesquisa qualitativa', () => {
 
 it('as perguntas de iniciantes, de qualitativos e sobre os dados recebem a resposta certa', () => {
   for (const lang of ['pt', 'en'] as const) {
-    const rows = ['iniciantes', 'dados', 'analises'].map((k) => readFileSync(new URL(`chat/${k}.${lang}.tsv`, import.meta.url), 'utf8')).join('\n').split('\n').filter((l) => l.includes('\t')).map((l) => l.split('\t'))
+    const rows = ['iniciantes', 'dados', 'analises', 'ferramenta'].map((k) => readFileSync(new URL(`chat/${k}.${lang}.tsv`, import.meta.url), 'utf8')).join('\n').split('\n').filter((l) => l.includes('\t')).map((l) => l.split('\t'))
     const wrong = rows.filter(([label, q]) => {
       const m = match(q, { names: [] }, lang)
       const wanted = label.split('|').map((x) => x.split(':')[0])

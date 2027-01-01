@@ -1,7 +1,7 @@
 import { translator, type Lang } from '../i18n.ts'
 import { starters, type Button } from './answer.ts'
 import { cards, has } from './cards.ts'
-import { deep } from './deep.ts'
+import { deep, seeOf } from './deep.ts'
 import type { Facts } from './numbers.ts'
 import { mine, placesOf } from './numbers.ts'
 import { askWho, openers } from './who.ts'
@@ -15,7 +15,7 @@ const rooms: Record<string, string[]> = {
   'relatorio:fit': ['srmr', 'nfi'], 'relatorio:bias': ['vies', 'vif'], 'relatorio:boot-paths': ['hipotese', 'valorp', 'ic'], 'relatorio:boot-indirect': ['indireto', 'ic', 'mediacao'], 'relatorio:boot-totals': ['total', 'valorp'],
   'relatorio:boot-measurement': ['bootstrap', 'valorp', 'carga'], 'relatorio:boot-htmt': ['htmt', 'ic', 'constructo'], 'relatorio:boot-r2': ['r2', 'ic'], 'relatorio:mediation': ['mediacao', 'indireto', 'ic'], 'relatorio:moderation': ['moderacao', 'caminho'],
   'relatorio:predict-items': ['plspredict', 'q2predict', 'cvpat'], 'relatorio:ipma': ['ipma', 'total'], 'relatorio:cbsem': ['cbsem', 'pls'], 'relatorio:cta': ['cta', 'reflexivo'], 'relatorio:redundancy': ['redundancia', 'formativo'], 'relatorio:pcm': ['pcm', 'mediacao'], 'relatorio:exact-fit': ['ajusteexato', 'srmr'],
-  'relatorio:sample': ['amostra', 'hipotese', 'valorp'], 'relatorio:config': ['pls', 'bootstrap', 'plsc'], 'relatorio:writeup': ['relatorio', 'pls', 'caminho'], 'relatorio:checklist': ['relatorio', 'pls', 'caminho'],
+  'relatorio:sample': ['amostra', 'hipotese', 'valorp'], 'relatorio:config': ['pls', 'bootstrap', 'plsc'], 'relatorio:writeup': ['escrever', 'revisor', 'citar'], 'relatorio:checklist': ['relatorio', 'revisor', 'sinal'],
   'modelo:calculado': ['caminho', 'r2', 'constructo'], 'modelo:pronto': ['sem', 'constructo', 'hipotese'], 'modelo:solto': ['hipotese', 'constructo', 'sem'], 'modelo:vazio': ['constructo', 'indicador', 'sem'],
   'janela:bootstrap': ['bootstrap', 'valorp', 'ic'], 'janela:predict': ['plspredict', 'r2'], 'janela:settings': ['plsc', 'pls'],
 }
@@ -61,7 +61,8 @@ export function roomOf(place: string | null, facts: Facts, lang: Lang, { seen, p
   else put(key(topic, 'oque'), { label: t(`${name}: o que é?`, `${name}: what is it?`), ask: { topic, intent: 'oque' } })
   if (section && facts.calculated && !practice) ask('meu', mineName(topic)[at])
   for (const id of list.slice(1)) put(key(id, 'oque'), askAbout(id, lang))
-  if (deep[topic] && !practice) put(key(topic, 'see'), { label: t(`Carregar um exemplo e ${deep[topic].see.does[0]}`, `Load an example and ${deep[topic].see.does[1]}`), see: topic })
+  const see = seeOf(topic)
+  if (see && !practice) put(key(topic, 'see'), { label: t(`Carregar um exemplo e ${see.does[0]}`, `Load an example and ${see.does[1]}`), see: topic })
   ask('ler', t('Como interpreto?', 'How do I read it?'))
   if (!section) ask('quando', t('Quando uso?', 'When do I use it?'))
   return { topic, text, buttons }
