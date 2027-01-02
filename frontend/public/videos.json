@@ -319,6 +319,10 @@
     "pt": { "title": "Diferenças em diferenças, com datas diferentes", "url": "https://videos-mandu.marllus.com/pt/waves.mp4", "duration": "3:32" },
     "en": { "title": "Difference in differences, with different dates", "url": "https://videos-mandu.marllus.com/en/waves.mp4", "duration": "3:27" }
   },
+  "synthetic": {
+    "pt": { "title": "Controle sintético", "url": "", "duration": "" },
+    "en": { "title": "Synthetic control", "url": "", "duration": "" }
+  },
   "survey": {
     "pt": { "title": "Pesquisa com plano amostral", "url": "https://videos-mandu.marllus.com/pt/survey.mp4", "duration": "3:40" },
     "en": { "title": "Survey with a sampling design", "url": "https://videos-mandu.marllus.com/en/survey.mp4", "duration": "3:24" }

@@ -695,6 +695,18 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'No gráfico, veja se antes da entrada os pontos ficam perto de zero. Só então interprete o que vem depois.', en: 'In the chart, see whether the points stay close to zero before the entry. Only then interpret what comes after.' },
     ],
   },
+  synthetic: {
+    title: { pt: 'Controle sintético', en: 'Synthetic control' },
+    intro: { pt: 'Para medir o efeito de uma lei, crise ou programa que aconteceu em um lugar só.', en: 'To measure the effect of a law, crisis or program that happened in a single place.' },
+    steps: [
+      { pt: 'Deixe uma linha por lugar e por ano. Quanto mais anos antes da mudança, melhor.', en: 'Keep one row per place and per year. The more years before the change, the better.' },
+      { pt: 'Em Dados, clique em Fazer um teste e escolha “E se a mudança aconteceu em um lugar só?”.', en: 'In Data, click Run a test and choose “What if the change happened in a single place?”.' },
+      { pt: 'Marque o resultado, o lugar e o ano. Depois diga onde e quando foi a mudança.', en: 'Check the outcome, the place and the year. Then say where and when the change happened.' },
+      { pt: 'Em Mais opções, tire os lugares que passaram por algo parecido.', en: 'In More options, take out the places that went through something similar.' },
+      { pt: 'No primeiro gráfico, as duas linhas devem andar juntas antes da mudança. A distância depois é o efeito.', en: 'In the first chart, the two lines should move together before the change. The distance afterwards is the effect.' },
+      { pt: 'No segundo gráfico, veja se a linha do lugar se destaca das cinzas. Se não, pode ser acaso.', en: 'In the second chart, see whether the line of the place stands out from the gray ones. If not, it may be chance.' },
+    ],
+  },
   survey: {
     title: { pt: 'Pesquisa com plano amostral', en: 'Survey with a sampling design' },
     intro: { pt: 'Para dados de pesquisas grandes, como a PNAD e a PNS, em que as pessoas foram sorteadas em etapas e cada uma representa muitas outras.', en: 'For data from large surveys, in which people were drawn in stages and each one represents many others.' },

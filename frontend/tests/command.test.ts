@@ -114,7 +114,16 @@ describe('linha de comando', () => {
     expect(run('teffects psmatch (nota) (sexo idade)')).toMatchObject({ id: 'causal', options: { how: 'pairs' }, notes: [expect.stringContaining('par só')] })
     expect(run('dca passou nota idade')).toMatchObject({ id: 'roc', options: { roles: { tests: ['nota', 'idade'] } } })
     for (const s of ['lasso logit nota q1', 'lasso linear nota q1, selection(bic)', 'teffects ra (nota) (sexo)', 'teffects ipw (nota) (sexo)', 'cs passou']) expect(refuse(s), s).toBe(198)
-    for (const s of ['stepwise', 'prtest', 'synth']) expect(refuse(s), s).toBe(199)
+    for (const s of ['stepwise', 'prtest']) expect(refuse(s), s).toBe(199)
+  })
+  it('synth lê o lugar e a data, e volta igual', () => {
+    const ask = (s: string) => parse(s, d, t, null, { group: 'região', time: 'grupo' }) as Run
+    const line = 'synth nota idade q1, trunit(N) trperiod(2)'
+    expect(ask(line)).toMatchObject({ id: 'synthetic', notes: [], options: { place: 'N', since: '2', roles: { outcome: ['nota'], unit: ['região'], time: ['grupo'], covariates: ['idade', 'q1'] } } })
+    expect(commandOf('synthetic', { ...dataDefinition('synthetic', t).defaults, ...ask(line).options }, d)).toBe(line)
+    expect(ask('synth nota idade(1970(1)1980) nota(1975), trunit(N) trperiod(2)')).toMatchObject({ options: { roles: { covariates: ['idade'] } }, notes: [expect.stringContaining('média')] })
+    expect(refuse('synth nota, trunit(N) trperiod(2)')).toBe(459)
+    expect(() => ask('synth nota, trunit(Norte) trperiod(2)')).toThrow(); expect(() => ask('synth nota')).toThrow()
   })
   it('xtreg pede o xtset, e o momento tem lugar próprio', () => {
     expect(refuse('xtreg nota idade, fe')).toBe(459)

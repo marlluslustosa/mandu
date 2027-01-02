@@ -403,6 +403,17 @@ export function dataIntro(id: DataAnalysisId, lang: Lang, c: Cite): Intro {
       R`Each entry group is compared with those who had not entered yet ${c(['callaway2021'])}, because the calculation with a single effect mixes comparisons that can reverse the result ${c(['goodmanbacon2021'])}.`,
       R`In the paper, it supports the evaluation of laws and programs rolled out little by little.`,
     ]),
+    synthetic: () => intro(lang, () => [
+      'Controle sintético',
+      R`Este passo estima o efeito de algo que aconteceu em um lugar só.`,
+      R`Uma mistura de outros lugares, com pesos que somam 1, imita o lugar da mudança antes dela ${c(['abadie2003', 'abadie2010'])}. A distância entre os dois depois da mudança é o efeito. Para saber se é acaso, a conta se repete em cada um dos outros ${c(['abadie2021'])}.`,
+      R`No trabalho, sustenta a avaliação de uma lei, de uma crise ou de um programa em uma única cidade, estado ou empresa.`,
+    ], () => [
+      'Synthetic control',
+      R`This step estimates the effect of something that happened in a single place.`,
+      R`A mixture of other places, with weights that sum to 1, imitates the place of the change before it ${c(['abadie2003', 'abadie2010'])}. The distance between the two after the change is the effect. To know whether it is chance, the calculation is repeated in each of the others ${c(['abadie2021'])}.`,
+      R`In the paper, it supports the evaluation of a law, a crisis or a program in a single city, state or company.`,
+    ]),
     did: () => intro(lang, () => [
       'Diferenças em diferenças',
       R`Este passo compara a mudança de quem participou com a de quem não participou.`,

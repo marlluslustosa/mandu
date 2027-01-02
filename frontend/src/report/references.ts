@@ -518,6 +518,21 @@ const list = {
     full: 'HECKERMAN, David; GEIGER, Dan; CHICKERING, David M. Learning Bayesian networks: the combination of knowledge and statistical data. **Machine Learning**, v. 20, p. 197-243, 1995. DOI: 10.1007/BF00994016.',
     link: 'https://doi.org/10.1007/BF00994016',
   },
+  abadie2003: {
+    names: ['Abadie', 'Gardeazabal'], year: 2003,
+    full: 'ABADIE, Alberto; GARDEAZABAL, Javier. The economic costs of conflict: a case study of the Basque Country. **American Economic Review**, v. 93, n. 1, p. 113-132, 2003. DOI: 10.1257/000282803321455188.',
+    link: 'https://doi.org/10.1257/000282803321455188',
+  },
+  abadie2010: {
+    names: ['Abadie', 'Diamond', 'Hainmueller'], year: 2010,
+    full: 'ABADIE, Alberto; DIAMOND, Alexis; HAINMUELLER, Jens. Synthetic control methods for comparative case studies: estimating the effect of California’s tobacco control program. **Journal of the American Statistical Association**, v. 105, n. 490, p. 493-505, 2010. DOI: 10.1198/jasa.2009.ap08746.',
+    link: 'https://doi.org/10.1198/jasa.2009.ap08746',
+  },
+  abadie2021: {
+    names: ['Abadie'], year: 2021,
+    full: 'ABADIE, Alberto. Using synthetic controls: feasibility, data requirements, and methodological aspects. **Journal of Economic Literature**, v. 59, n. 2, p. 391-425, 2021. DOI: 10.1257/jel.20191450.',
+    link: 'https://doi.org/10.1257/jel.20191450',
+  },
   callaway2021: {
     names: ['Callaway', 'Sant’Anna'], year: 2021,
     full: 'CALLAWAY, Brantly; SANT’ANNA, Pedro H. C. Difference-in-differences with multiple time periods. **Journal of Econometrics**, v. 225, n. 2, p. 200-230, 2021. DOI: 10.1016/j.jeconom.2020.12.001.',

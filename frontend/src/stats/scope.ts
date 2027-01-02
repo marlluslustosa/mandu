@@ -8,9 +8,9 @@ import type { WeightOption } from './weights.ts'
 /** Têm as fórmulas com peso, inteiro ou não. */
 const WEIGHTED: ReadonlySet<string> = new Set(['describe', 'chart', 'reference', 'compare', 'crosstab', 'relate', 'regression'] satisfies DataAnalysisId[])
 /** Olham linha por linha, ou já têm um peso próprio: repetir as linhas inventaria pessoas iguais. */
-const BY_ROW: ReadonlySet<string> = new Set(['inspect', 'careless', 'types', 'clusters', 'text', 'meta', 'neural', 'series', 'causal', 'network', 'networks', 'multilevel', 'growth', 'dyads', 'special', 'lasso', 'forest', 'mapping', 'arrows', 'waves'])
+const BY_ROW: ReadonlySet<string> = new Set(['inspect', 'careless', 'types', 'clusters', 'text', 'meta', 'neural', 'series', 'causal', 'network', 'networks', 'multilevel', 'growth', 'dyads', 'special', 'lasso', 'forest', 'mapping', 'arrows', 'waves', 'synthetic'])
 /** Ligam o resultado a cada linha da base, ou não são sobre pessoas. */
-const WHOLE: ReadonlySet<string> = new Set(['inspect', 'careless', 'types', 'clusters', 'meta', 'survey', 'waves'])
+const WHOLE: ReadonlySet<string> = new Set(['inspect', 'careless', 'types', 'clusters', 'meta', 'survey', 'waves', 'synthetic'])
 const MOST_ROWS = 300000
 /** Quantos grupos cabem em uma análise repetida. */
 export const MOST_GROUPS = 12

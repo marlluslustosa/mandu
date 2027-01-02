@@ -565,6 +565,22 @@ export function parse(line: string, d: Dataset | null, t: T, clock?: Clock | nul
       if (way && !/^(dripw|drimp|reg|stdipw|ipw)$/.test(way)) throw usage()
       return run('waves', { outcome: [one(y)], unit: [one(value('ivar'))], time: [one(value('time'))], start: [one(value('gvar'))] }, { against: has('notyet') ? 'later' : 'never' })
     }
+    case 'synth': {
+      if (!panel?.time) throw new Refusal(459, t('Diga antes quem se repete e em que momento: xtset estado ano', 'First say who repeats and at which moment: xtset state year'))
+      const [y, ...x] = pieces(body.replace(/\(\s*[\d()&\s]*\)/g, ''))
+      const outcome = one(y)
+      const covariates = x.length ? cols(x.join(' ')).filter((v) => v !== outcome) : []
+      if (/\(/.test(body)) notes.push(t('O Mandu usa a média de cada característica em todo o período antes da mudança, e não só nos anos entre parênteses.', 'Mandu uses the mean of each characteristic over the whole period before the change, and not only in the years in parentheses.'))
+      if (o.has('counit')) throw new Refusal(198, t('Para tirar lugares da comparação, use a janela do Controle sintético, em Mais opções.', 'To take places out of the comparison, use the Synthetic control window, in More options.'))
+      const said = (k: string) => bare((value(k) ?? '').trim())
+      const levels = (name: string) => { const c = d.columns.find((x) => x.name === name)!; return levelsOf(d, c).map((l) => answersOf(c)?.[l] ?? l) }
+      const [place, since] = [said('trunit'), said('trperiod')]
+      if (!place || !since) throw usage()
+      if (!levels(panel.group).includes(place)) throw new Refusal(198, t(`${panel.group} não tem “${place}”.`, `${panel.group} has no “${place}”.`))
+      if (!levels(panel.time).includes(since)) throw new Refusal(198, t(`${panel.time} não tem ${since}.`, `${panel.time} has no ${since}.`))
+      has('nested', 'figure')
+      return run('synthetic', { outcome: [outcome], unit: [panel.group], time: [panel.time], covariates }, { place, since, apart: [] })
+    }
     case 'lasso': case 'elasticnet': {
       const [kind, ...x] = pieces(body)
       if (!/^(linear|logit)$/.test(kind ?? '')) throw usage()
@@ -700,6 +716,7 @@ export function commandOf(id: DataAnalysisId, o: DataOptions, d: Dataset | null)
     case 'risk': return o.target === 'first' || o.side === 'first' || (r('time').length && r('strata').length) ? null : r('time').length ? say(`ir ${all('event')} ${all('exposure')} ${all('time')}`) : say(`cs ${all('event')} ${all('exposure')}`, r('strata').length ? `by(${all('strata')})` : '')
     case 'causal': return o.target === 'first' || (o.how ?? 'pairs') === 'pairs' ? null : say(`teffects ${o.how === 'ipw' ? `ipw (${all('outcome')})` : `aipw (${all('outcome')} ${model('covariates')})`} (${all('treatment')} ${model('covariates')})`)
     case 'waves': return o.against === 'auto' ? null : say(`csdid ${all('outcome')}`, `ivar(${all('unit')}) time(${all('time')}) gvar(${all('start')})${o.against === 'never' ? '' : ' notyet'}`)
+    case 'synthetic': return (o.apart as string[] | undefined)?.length || !o.place || !o.since ? null : say(`synth ${all('outcome')}${r('covariates').length ? ` ${all('covariates')}` : ''}`, `trunit(${/^[\p{L}\p{N}_.-]+$/u.test(String(o.place)) ? String(o.place) : `"${String(o.place)}"`}) trperiod(${String(o.since)})`)
     case 'lasso': return say(`${o.mix === '1' ? 'lasso' : 'elasticnet'} ${levels(r('outcome')[0]) === 2 ? 'logit' : 'linear'} ${all('outcome')} ${model('predictors')}`, `selection(cv${o.size === 'lean' ? ', serule' : ''}) folds(${String(o.folds)}) rseed(${String(o.seed)})`)
     case 'forest': return say(`rforest ${all('outcome')} ${model('predictors')}`, `type(${levels(r('outcome')[0]) === 2 || o.categorical?.includes(r('outcome')[0]) || d?.columns.some((c) => c.name === r('outcome')[0] && c.kind === 'text') ? 'class' : 'reg'}) iterations(${String(o.trees)}) lsize(${String(o.least)}) seed(${String(o.seed)})`)
     case 'mapping': return o.map === 'cases' ? (o.distance === 'ready' ? null : say(`mds ${all('numbers')}`, `${r('label').length ? `id(${all('label')}) ` : ''}std${o.distance === 'city' ? ' measure(L1)' : ''}`)) : say(`${o.map === 'pair' ? 'ca' : 'mca'} ${all(o.map === 'pair' ? 'pair' : 'items')}`)

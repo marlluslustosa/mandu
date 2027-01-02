@@ -336,6 +336,7 @@ correspondencia:fazer | ver em um mapa que respostas se parecem | desenhar gosto
 escalonamento:fazer | desenhar um mapa a partir de distâncias | ver quem se parece com quem em um mapa
 redecausas:fazer | descobrir a ordem das causas sem ter um modelo | deixar os dados dizerem o que influencia o quê
 datasdiferentes:fazer | a lei começou em cada cidade em um ano | os lugares entraram no programa aos poucos
+controlesintetico:fazer | a lei mudou em um estado só | aconteceu em uma cidade só e quero saber o efeito | só um país passou pela crise | quero comparar um município com uma mistura de outros
 curvadecisao:fazer | compensa usar este teste para tratar as pessoas | o teste ajuda mesmo a decidir
 `,
   en: `
@@ -688,6 +689,7 @@ correspondencia:fazer | see on a map which answers are alike | draw tastes and p
 escalonamento:fazer | draw a map from distances | see who resembles whom on a map
 redecausas:fazer | find the order of causes without having a model | let the data say what influences what
 datasdiferentes:fazer | the law started in each city in a different year | the places entered the program little by little
+controlesintetico:fazer | the law changed in only one state | it happened in a single city and i want the effect | only one country went through the crisis | compare one town with a mixture of others
 curvadecisao:fazer | does it pay to use this test to treat people | does the test really help to decide
 `,
 }

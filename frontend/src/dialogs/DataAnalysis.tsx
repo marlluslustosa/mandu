@@ -100,6 +100,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
   const ready = roles.every((r) => o.roles[r.key].length >= r.min) && !plan?.blocked
   const used = (d.categories ?? []).flatMap((k) => o.roles[k])
   const codes = d.categories ? columns.filter(({ c, levels }) => c.kind === 'number' && levels > (id === 'types' ? 1 : 2) && levels <= 12 && used.includes(c.name)).map(({ c }) => c.name) : []
+  const marks = o.roles.unit?.length || !d.marks ? d.marks?.list(o, dataset) ?? [] : []
   const field = (role: Role) => {
     // O resultado já escolhido não aparece entre as explicações.
     const single = roles.filter((r) => r.max === 1 && r.key !== role.key).flatMap((r) => o.roles[r.key])
@@ -207,9 +208,10 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
             </span>
           </p>
         ))}
-        {d.fields.some((f) => !f.always && (f.when?.(o) ?? true)) || d.choices?.some((c) => !c.first && !c.when && !c.hidden?.(o, dataset)) || codes.length || splits.length || roles.some((r) => r.more) ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>
+        {d.fields.some((f) => !f.always && (f.when?.(o) ?? true)) || d.choices?.some((c) => !c.first && !c.when && !c.hidden?.(o, dataset)) || codes.length || splits.length || roles.some((r) => r.more) || marks.length ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>
           {d.choices?.filter((c) => !c.first && !c.when && !c.hidden?.(o, dataset)).map(choice)}
           {roles.filter((r) => r.more).map(field)}
+          {marks.length ? <Checks role={{ key: d.marks!.key, label: d.marks!.label, hint: d.marks!.hint, kind: 'any', min: 0, max: marks.length }} columns={marks} chosen={(Array.isArray(o[d.marks!.key]) ? (o[d.marks!.key] as string[]) : []).filter((x) => marks.includes(x))} onChange={(v) => setO({ ...o, [d.marks!.key]: v })} /> : null}
           {codes.length ? (
             <Checks
               role={{ key: 'categorical', label: t('Números que são códigos de categorias', 'Numbers that are category codes'), hint: t('Marque se 1, 2, 3… são só rótulos, como região ou curso.', 'Check if 1, 2, 3… are only labels, such as region or course.'), kind: 'any', min: 0, max: 99 }}

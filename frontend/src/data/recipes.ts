@@ -279,6 +279,10 @@ export const recipes: Record<Key, Recipe[]> = {
     r('minimum', 'O aumento do salário mínimo reduziu o emprego de adolescentes?', 'Did raising the minimum wage reduce teen employment?', { outcome: ['lemp'], unit: ['county'], time: ['year'], start: ['start'] }),
     r('traffic', 'Proibir a bebida antes dos 21 anos reduziu as mortes de jovens no trânsito?', 'Did banning drinking before age 21 reduce youth traffic deaths?', { outcome: ['youth'], unit: ['state'], time: ['year'], start: ['law'] }),
   ],
+  'data:synthetic': [
+    r('smoking', 'A campanha contra o cigarro funcionou na Califórnia?', 'Did the anti-smoking campaign work in California?', { outcome: ['packs'], unit: ['state'], time: ['year'], covariates: [] }, { options: { place: 'California', since: '1989' } }),
+    r('basque', 'O terrorismo custou caro à economia do País Basco?', 'Did terrorism cost the economy of the Basque Country dearly?', { outcome: ['gdp'], unit: ['region'], time: ['year'], covariates: ['invest'] }, { options: { place: 'País Vasco', since: '1970' } }),
+  ],
   'data:process': [
     r('protest', 'Protestar agrada por parecer a reação adequada? E para quem?', 'Is protesting liked because it seems appropriate? And for whom?', { predictor: ['prot2'], outcome: ['liking'], mediators: ['respappr'], moderator: ['sexism'], controls: [] }),
     r('jobs', 'O curso reduz a depressão por dar confiança para buscar emprego?', 'Does the course reduce depression by giving confidence to look for a job?', { predictor: ['treat'], outcome: ['depress2'], mediators: ['job_seek'], moderator: [], controls: ['depress1', 'econ_hard', 'age', 'sex'] }),

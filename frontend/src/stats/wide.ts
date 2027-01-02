@@ -11,11 +11,12 @@ import { mappingScript, mappingSection } from './mapping.report.ts'
 import { MOST_CASES } from './mapping.ts'
 import { riskScript, riskSection } from './risk.report.ts'
 import { surveyScript, surveySection } from './survey.report.ts'
+import { syntheticScript, syntheticSection } from './synthetic.report.ts'
 import { wavesScript, wavesSection } from './waves.report.ts'
 import type { DataOptions } from './types.ts'
 
 /** Análises que vieram depois das gerais, cada uma com a sua janela. */
-export const wideIds = ['survey', 'risk', 'lasso', 'forest', 'mapping', 'arrows', 'waves'] as const
+export const wideIds = ['survey', 'risk', 'lasso', 'forest', 'mapping', 'arrows', 'waves', 'synthetic'] as const
 export type WideId = (typeof wideIds)[number]
 const column = (d: Dataset, name?: string) => d.columns.find((c) => c.name === name)
 const numbers = (d: Dataset, name?: string) => { const c = column(d, name); return c ? valuesOf(d, c).filter((v): v is number => typeof v === 'number') : [] }
@@ -28,6 +29,8 @@ export function wide(t: T): { [K in WideId]: Definition<DataOptionsOf<K>, DataRe
   const first = { value: 'first', label: t('A primeira, em ordem', 'The first one, in order') }
   /** As respostas de uma coluna, com nome, e quantas são. */
   const answers = (d: Dataset, name?: string) => { const c = column(d, name); return c ? shownLevels(d, c) : [] }
+  /** Momentos que deixam ao menos três antes. */
+  const dates = (d: Dataset, name?: string) => { const c = column(d, name); return c ? levelsOf(d, c).slice(3) : [] }
   const isWord = (o: DataOptions, d: Dataset, n: string) => column(d, n)?.kind === 'text' || !!o.categorical?.includes(n)
   const filled = (d: Dataset, names: string[]) => { const v = names.flatMap((n) => { const c = column(d, n); return c ? [valuesOf(d, c)] : [] }); let n = 0; for (let r = 0; r < d.rows; r++) if (v.every((x) => x[r] !== null)) n++; return n }
   /** O que vale para lasso e floresta: poucas categorias, casos bastantes. */
@@ -250,6 +253,57 @@ export function wide(t: T): { [K in WideId]: Definition<DataOptionsOf<K>, DataRe
       },
       title: (o) => t(`Entradas em datas diferentes: ${o.roles.outcome?.[0] ?? ''}`, `Entries on different dates: ${o.roles.outcome?.[0] ?? ''}`),
       sections: (r) => [wavesSection(r, t)], script: (r, _o, all) => wavesScript(r, t, all),
+    },
+    synthetic: {
+      theme: 'time',
+      name: t('Controle sintético', 'Synthetic control'),
+      question: t('E se a mudança aconteceu em um lugar só?', 'What if the change happened in a single place?'),
+      lead: t('Para uma lei, uma crise ou um programa em uma cidade, um estado ou uma empresa. Mistura outros lugares até obter um que andava igual antes, e vê se os dois se separam depois.', 'For a law, a crisis or a program in one city, state or company. Mixes other places until it gets one that moved the same way before, and sees whether the two part afterwards.'),
+      roles: [
+        { key: 'outcome', label: t('Resultado', 'Outcome'), hint: '', kind: 'number', min: 1, max: 1 },
+        { key: 'unit', label: t('Lugar', 'Place'), hint: t('O nome da cidade, estado, escola ou empresa. Uma linha por momento.', 'The name of the city, state, school or company. One row per period.'), kind: 'any', min: 1, max: 1 },
+        { key: 'time', label: t('Momento de cada medida', 'Moment of each measure'), hint: t('Um número, como o ano.', 'A number, such as the year.'), kind: 'number', min: 1, max: 1 },
+        { key: 'covariates', label: t('Características para comparar (opcional)', 'Characteristics to compare (optional)'), hint: t('Sem nenhuma, a mistura acompanha só o resultado, e isso costuma bastar. Exemplo: renda e preço.', 'With none, the mixture follows only the outcome, and that is usually enough. Example: income and price.'), kind: 'number', min: 0, max: 12, more: true },
+      ],
+      defaults: { roles: {}, place: '', since: '', apart: [] }, fields: [],
+      choices: [
+        { key: 'place', label: t('Onde aconteceu a mudança', 'Where the change happened'), when: (o) => !!o.roles.unit?.length, options: [], list: (o, d) => [{ value: '', label: t('Escolha o lugar', 'Choose the place') }, ...answers(d, o.roles.unit?.[0]).map((value) => ({ value, label: value }))], value: (o, d) => (answers(d, o.roles.unit?.[0]).includes(String(o.place)) ? String(o.place) : '') },
+        { key: 'since', label: t('Primeiro momento com a mudança', 'First period with the change'), when: (o) => !!o.roles.time?.length, options: [], list: (o, d) => [{ value: '', label: t('Escolha o momento', 'Choose the period') }, ...dates(d, o.roles.time?.[0]).map((value) => ({ value, label: value }))], value: (o, d) => (dates(d, o.roles.time?.[0]).includes(String(o.since)) ? String(o.since) : '') },
+      ],
+      marks: {
+        key: 'apart', label: t('Lugares que não servem de comparação', 'Places that do not serve as a comparison'), hint: t('Marque os que passaram por algo parecido ou que sentiram o efeito da mudança, como os vizinhos.', 'Check those that went through something similar or felt the effect of the change, such as neighbors.'),
+        list: (o, d) => answers(d, o.roles.unit?.[0]).filter((x) => x !== o.place),
+      },
+      plan(o, d) {
+        const names = ['outcome', 'unit', 'time'].map((k) => o.roles[k]?.[0])
+        if (names.some((n) => !n)) return null
+        const places = answers(d, names[1])
+        if (!places.includes(String(o.place))) return no('Escolha onde aconteceu a mudança.', 'Choose where the change happened.')
+        if (!dates(d, names[2]).length) return no(`${names[2]} tem poucos momentos. São precisos pelo menos três antes da mudança e um depois.`, `${names[2]} has few periods. At least three are needed before the change and one after.`)
+        if (!dates(d, names[2]).includes(String(o.since))) return no('Escolha o primeiro momento com a mudança.', 'Choose the first period with the change.')
+        const [y, unit, time] = names.map((n) => valuesOf(d, column(d, n)!))
+        const shown = new Map(levelsOf(d, column(d, names[1])!).map((l, i) => [l, places[i]]))
+        const seen = new Map<string, Set<number>>()
+        for (let r = 0; r < d.rows; r++) {
+          if (unit[r] === null || time[r] === null) continue
+          const [k, m] = [shown.get(String(unit[r]))!, Number(time[r])]
+          const own = seen.get(k) ?? new Set<number>()
+          if (own.has(m)) return no(`“${k}” aparece mais de uma vez em ${names[2]} ${m}. É preciso uma linha por lugar e por momento.`, `“${k}” appears more than once in ${names[2]} ${m}. One row per place and per period is needed.`)
+          if (y[r] !== null) own.add(m)
+          seen.set(k, own)
+        }
+        const moments = [...(seen.get(String(o.place)) ?? [])]
+        const before = moments.filter((m) => m < Number(o.since)).length
+        if (before < 3 || before === moments.length) return no(`${o.place} tem ${before} ${before === 1 ? 'momento medido' : 'momentos medidos'} antes de ${o.since} e ${moments.length - before} a partir daí. São precisos pelo menos três antes e um depois.`, `${o.place} has ${before} measured ${before === 1 ? 'period' : 'periods'} before ${o.since} and ${moments.length - before} from then on. At least three are needed before and one after.`)
+        const apart = Array.isArray(o.apart) ? (o.apart as string[]) : []
+        const J = [...seen].filter(([k, own]) => k !== o.place && !apart.includes(k) && moments.every((m) => own.has(m))).length
+        if (J < 2) return no(`${J ? 'Só um lugar tem' : 'Nenhum outro lugar tem'} medida em todos os momentos de ${o.place}. São precisos pelo menos dois para misturar.`, `${J ? 'Only one place has' : 'No other place has'} a measure in all the periods of ${o.place}. At least two are needed to mix.`)
+        const most = o.roles.covariates?.length ? 150 : 400
+        if (J > most) return no(`São ${J} lugares para comparar, e aqui cabem ${most}. Deixe só os mais parecidos com ${o.place}: é também o que dá o melhor resultado.`, `There are ${J} places to compare, and ${most} fit here. Keep only those most similar to ${o.place}: that is also what gives the best result.`)
+        return { text: t(`${before} momentos antes, ${moments.length - before} depois e ${J} lugares para misturar.${J < 19 ? ' Com menos de 19, o valor-p não chega a ficar abaixo de 0,05.' : ''}${o.roles.covariates?.length ? ' Com características, a conta demora mais.' : ''}`, `${before} periods before, ${moments.length - before} after and ${J} places to mix.${J < 19 ? ' With fewer than 19, the p-value cannot fall below 0.05.' : ''}${o.roles.covariates?.length ? ' With characteristics, the calculation takes longer.' : ''}`) }
+      },
+      title: (o) => t(`Controle sintético: ${o.roles.outcome?.[0] ?? ''} em ${String(o.place)}`, `Synthetic control: ${o.roles.outcome?.[0] ?? ''} in ${String(o.place)}`),
+      sections: (r) => [syntheticSection(r, t)], script: (r, _o, all) => syntheticScript(r, t, all),
     },
   }
 }

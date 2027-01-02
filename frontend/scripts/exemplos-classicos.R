@@ -72,3 +72,9 @@ data(marks, package = "bnlearn")
 save("exams", data.frame(mechanics = marks$MECH, vectors = marks$VECT, algebra = marks$ALG, analysis = marks$ANL, statistics = marks$STAT))
 a <- mtcars
 save("cars", data.frame(model = rownames(a), kml = round(a$mpg * 0.425144, 2), cylinders = a$cyl, engine = round(a$disp * 0.0163871, 2), power = a$hp, axle = a$drat, weight = round(a$wt * 0.453592, 3), sprint = a$qsec, manual = yes(a$am == 1), gears = a$gear, carbs = a$carb))
+# Controle sintético: cigarros nos Estados Unidos e as regiões da Espanha (sem a linha do país inteiro).
+s <- as.data.frame(tidysynth::smoking); s <- s[order(s$state, s$year), ]
+save("smoking", data.frame(state = s$state, year = as.integer(s$year), packs = round(s$cigsale, 1), price = round(s$retprice, 1), income = round(s$lnincome, 4), youth = round(100 * s$age15to24, 2), beer = round(s$beer, 1)))
+data(basque, package = "Synth"); b <- basque[basque$regionno != 1, ]
+nomes <- c("Andalucía", "Aragón", "Asturias", "Baleares", "Canarias", "Cantabria", "Castilla y León", "Castilla-La Mancha", "Cataluña", "Comunidad Valenciana", "Extremadura", "Galicia", "Madrid", "Murcia", "Navarra", "País Vasco", "La Rioja")
+save("basque", data.frame(region = nomes[b$regionno - 1], year = as.integer(b$year), gdp = round(b$gdpcap, 4), invest = round(b$invest, 2)))

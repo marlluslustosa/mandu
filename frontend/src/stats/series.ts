@@ -66,13 +66,13 @@ export function holtWinters(x: number[], f: number, [alpha, beta, gamma]: number
   return { fitted, residuals, level, slope, season, sse: residuals.reduce((s, r) => s + r * r, 0) }
 }
 /** Nelder-Mead dentro da caixa [0, 1]. */
-function minimize(f: (x: number[]) => number, start: number[]): number[] {
+export function minimize(f: (x: number[]) => number, start: number[], near = 1e-10): number[] {
   const clip = (x: number[]) => x.map((v) => Math.min(1, Math.max(0, v)))
   const q = start.length
   let S = [start, ...start.map((_, i) => start.map((v, j) => (i === j ? (v > 0.5 ? v - 0.25 : v + 0.25) : v)))].map((x) => ({ x, f: f(x) }))
   for (let it = 0; it < 800; it++) {
     S = S.sort((a, b) => a.f - b.f)
-    if (Math.max(...S.slice(1).flatMap((s) => s.x.map((v, j) => Math.abs(v - S[0].x[j])))) < 1e-10) break
+    if (Math.max(...S.slice(1).flatMap((s) => s.x.map((v, j) => Math.abs(v - S[0].x[j])))) < near) break
     const c = start.map((_, j) => S.slice(0, q).reduce((s, v) => s + v.x[j], 0) / q)
     const at = (k: number) => { const x = clip(c.map((v, j) => v + k * (v - S[q].x[j]))); return { x, f: f(x) } }
     const r = at(1)

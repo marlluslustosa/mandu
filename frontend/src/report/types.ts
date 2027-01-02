@@ -67,7 +67,7 @@ export interface ScatterPlot {
   x: string
   y: string
   points: { x: number; y: number; name?: string; /** Uma cor e uma forma por grupo. */ group?: string }[]
-  lines?: { name: string; points: [number, number][]; /** Traços curtos sobre a linha: quem deixou de ser acompanhado ali. */ marks?: [number, number][] }[]
+  lines?: { name: string; points: [number, number][]; /** Linha de fundo, fina e cinza. */ faint?: boolean; /** Traços curtos sobre a linha: quem deixou de ser acompanhado ali. */ marks?: [number, number][] }[]
   /** Uma linha de números por grupo, debaixo das marcas do eixo horizontal. */
   under?: { title: string; rows: { name: string; values: number[] }[] }
   /** Divide o gráfico em quatro partes; `zone` nomeia a de baixo, à direita. */

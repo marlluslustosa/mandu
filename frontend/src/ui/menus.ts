@@ -38,7 +38,7 @@ const sheet = (t: T): Menu[] => [
       { label: t('Análise de poder', 'Power analysis'), entries: ['sample', 'model:simulation'] },
       { label: t('Meta-análise', 'Meta-analysis'), entries: ['data:meta'] },
       { label: t('Estatísticas descritivas', 'Descriptive statistics'), entries: ['data:describe', 'data:inspect', 'data:crosstab', 'data:risk', 'data:survey'] },
-      { label: t('Comparar médias', 'Compare means'), entries: ['data:compare', 'data:reference', 'data:repeated', 'data:did', 'data:waves'] },
+      { label: t('Comparar médias', 'Compare means'), entries: ['data:compare', 'data:reference', 'data:repeated', 'data:did', 'data:waves', 'data:synthetic'] },
       {
         label: t('Modelo linear geral', 'General linear model'),
         entries: [
@@ -137,7 +137,7 @@ const command = (t: T): Menu[] => [
       { label: t('Dados longitudinais e séries', 'Longitudinal data and series'), entries: [{ label: t('Painel: efeitos fixos e aleatórios…', 'Panel: fixed and random effects…'), open: 'data:special' }, { label: t('Painel dinâmico: Arellano-Bond…', 'Dynamic panel: Arellano-Bond…'), open: 'data:special' }, 'data:panel', 'data:stability', 'data:series'] },
       { label: t('Sobrevivência', 'Survival analysis'), entries: ['data:survival'] },
       { label: t('Epidemiologia', 'Epidemiology and related'), entries: ['data:risk'] },
-      { label: t('Efeitos de tratamento', 'Treatment effects'), entries: ['data:causal', 'data:did', 'data:waves', { label: t('Regressão descontínua…', 'Regression discontinuity…'), open: 'data:special' }] },
+      { label: t('Efeitos de tratamento', 'Treatment effects'), entries: ['data:causal', 'data:did', 'data:waves', 'data:synthetic', { label: t('Regressão descontínua…', 'Regression discontinuity…'), open: 'data:special' }] },
       { label: t('Pesquisas com plano amostral', 'Survey data analysis'), entries: ['data:survey'] },
       { label: t('Meta-análise', 'Meta-analysis'), entries: ['data:meta'] },
       { label: t('Análise multivariada', 'Multivariate analysis'), entries: ['data:factor', 'data:canonical', 'data:discriminant', 'data:clusters', 'data:types', 'data:mapping'] },

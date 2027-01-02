@@ -76,6 +76,8 @@ export interface Definition<O, R> {
   choices?: Choice[]
   /** Papéis cujas colunas de poucos números podem ser lidas como categorias. */
   categories?: string[]
+  /** Respostas de uma coluna que se podem marcar, em Mais opções. */
+  marks?: { key: string; label: string; hint: string; list(o: DataOptions, d: Dataset): string[] }
   /** O que vai ser feito com as colunas escolhidas, ou por que não dá. */
   plan?(o: DataOptions, d: Dataset): { text: string; blocked?: boolean } | null
   title(o: DataOptions): string

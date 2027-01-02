@@ -12,11 +12,14 @@ const M = { left: 54, right: 24, top: 16, bottom: 46 }
 const LINES = [{ color: '#1f6f7d', dash: undefined }, { color: '#9a5b13', dash: '7 4' }, { color: '#9a5b13', dash: '7 4' }]
 /** Azul-petróleo, laranja, roxo, verde, vermelho e cinza; o traço também muda, para impressão em preto e branco. */
 const GROUPS = [['#1f6f7d', undefined], ['#c2691c', '7 4'], ['#6a4c93', '2 3'], ['#3f7d3a', '10 3 2 3'], ['#a8323e', '4 2'], ['#5b6770', '12 5']].map(([color, dash]) => ({ color: color!, dash }))
-const styleOf = (plot: ScatterPlot, i: number) => {
+const styleOf = (plot: ScatterPlot, i: number): { color: string; dash?: string } => {
+  if (plot.lines![i].faint) return FAINT
   // Uma linha sem nome continua a anterior, como a outra ponta de uma faixa.
   if (plot.distinct) while (i && !plot.lines![i].name) i--
   return plot.distinct ? GROUPS[i % GROUPS.length] : LINES[i % LINES.length]
 }
+
+const FAINT = { color: '#b9c3c8' }
 
 /** Os grupos dos pontos, na ordem em que aparecem. */
 const teams = (plot: ScatterPlot) => [...new Set(plot.points.flatMap((q) => (q.group ? [q.group] : [])))]
@@ -89,7 +92,7 @@ export function Scatter({ plot, lang }: { plot: ScatterPlot; lang: Lang }) {
       ) : null}
       {plot.cross?.y !== undefined && plot.zone ? <text x={W - M.right - 6} y={H - M.bottom - 8} textAnchor="end" fontSize="11" fill="#9a5b13">{plot.zone}</text> : null}
       {plot.points.map((q, i) => <Dot key={i} plot={plot} q={q} x={px(q.x)} y={py(q.y)} r={many && !q.name ? 2.6 : many ? 3.4 : 5} faint={many && !q.name} title={q.name ? `${q.name}: ${formatNumber(q.x, lang, 3)}; ${formatNumber(q.y, lang, 1)}` : undefined} />)}
-      {plot.lines?.map((l, i) => <polyline key={i} points={l.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="none" stroke={styleOf(plot, i).color} strokeWidth="2" strokeDasharray={styleOf(plot, i).dash} />)}
+      {plot.lines?.map((l, i) => ({ l, i })).sort((a, b) => Number(!!b.l.faint) - Number(!!a.l.faint)).map(({ l, i }) => <polyline key={i} points={l.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="none" stroke={styleOf(plot, i).color} strokeWidth={l.faint ? 1 : 2} strokeDasharray={styleOf(plot, i).dash} />)}
       {plot.lines?.flatMap((l, i) => (l.marks ?? []).map(([x, y], k) => <line key={`${i} ${k}`} x1={px(x)} x2={px(x)} y1={py(y) - 4} y2={py(y) + 4} stroke={styleOf(plot, i).color} strokeWidth="1.2" />))}
       {labels.map(({ q, at }, i) => (Math.abs(at.d) > 15 ? <line key={i} x1={px(q.x)} y1={py(q.y) + Math.sign(at.d) * 6} x2={at.x} y2={at.y - Math.sign(at.d) * 7} stroke={muted} strokeWidth="0.8" /> : null))}
       {labels.map(({ q, at }, i) => <text key={i} x={at.x} y={at.y + 4} textAnchor={at.anchor} fontSize="11.5" fill={ink} stroke="#fff" strokeWidth="3" paintOrder="stroke">{tag(q)}</text>)}

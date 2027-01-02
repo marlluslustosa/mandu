@@ -23,6 +23,7 @@ import { forest } from './forest.ts'
 import { lasso } from './lasso.ts'
 import { mapping } from './mapping.ts'
 import { risk } from './risk.ts'
+import { synthetic } from './synthetic.ts'
 import { staggered } from './waves.ts'
 import { series } from './series.ts'
 import { causal, did } from './causal.ts'
@@ -38,7 +39,7 @@ import type { DataCompute, DataOptions } from './types.ts'
 
 /** Análises que usam só os dados, sem modelo desenhado. Ficam à parte: quem percorre `computes` supõe um modelo. */
 export const dataComputes = {
-  describe: describeColumns, chart, inspect, careless, reliability: withCopies(reliability, asks.reliability), factor, items: itemsModel, dif, compare: withCopies(compare, asks.compare), reference, crosstab: withCopies(crosstab, asks.crosstab), change, loglinear, discriminant, types, clusters, rules, neural, causal, multilevel, network, networks, relate: withCopies(relate, asks.relate), regression, special, survey, risk, lasso, forest, mapping, arrows, waves: staggered, process: withCopies(process, asks.process), canonical, surface, dyads, repeated: withCopies(repeated, asks.repeated), did, growth, panel, stability, series, survival, agreement, roc, meta,
+  describe: describeColumns, chart, inspect, careless, reliability: withCopies(reliability, asks.reliability), factor, items: itemsModel, dif, compare: withCopies(compare, asks.compare), reference, crosstab: withCopies(crosstab, asks.crosstab), change, loglinear, discriminant, types, clusters, rules, neural, causal, multilevel, network, networks, relate: withCopies(relate, asks.relate), regression, special, survey, risk, lasso, forest, mapping, arrows, waves: staggered, synthetic, process: withCopies(process, asks.process), canonical, surface, dyads, repeated: withCopies(repeated, asks.repeated), did, growth, panel, stability, series, survival, agreement, roc, meta,
 } satisfies Record<string, DataCompute<never, unknown>>
 export type DataAnalysisId = keyof typeof dataComputes
 export type DataOptionsOf<K extends DataAnalysisId> = Omit<Parameters<(typeof dataComputes)[K]['total']>[0], 'variables'>

@@ -103,6 +103,7 @@ const cases: [DataAnalysisId, Record<string, string[]>, object?][] = [
   ['forest', { outcome: ['cusa'], predictors: ['comp_1', 'like_1', 'cidade "A"'] }, { trees: 50 }], ['forest', { outcome: ['cidade "A"'], predictors: ['cusa', 'idade'] }, { trees: 50 }], ['forest', { outcome: ['nota A'], predictors: ['comp_1', 'sexo'] }, { trees: 50 }],
   ['mapping', { items: ['cidade "A"', 'sexo', 'nota A'] }], ['mapping', { pair: ['qual_1', 'qual_2'] }, { map: 'pair' }], ['mapping', { numbers: ['cusa', 'comp_1', 'like_1'], label: ['lugar'] }, { map: 'cases' }],
   ['arrows', { items: ['cusa', 'comp_1', 'like_1'], last: ['qual_1'] }, { samples: 50 }], ['arrows', { items: ['cidade "A"', 'cusa', 'nota A'], first: ['sexo'] }, { samples: 50 }],
+  ['synthetic', { outcome: ['cusa'], unit: ['lugar'], time: ['ano'], covariates: [] }, { place: 'Lugar 7', since: '2004' }], ['synthetic', { outcome: ['cusa'], unit: ['lugar'], time: ['ano'], covariates: ['comp_1', 'like_1'] }, { place: 'Lugar 2', since: '2005', apart: ['Lugar 3', 'Lugar 9'] }],
   ['waves', { outcome: ['cusa'], unit: ['lugar'], time: ['ano'], start: ['entrada'] }],
   ['survival', { time: ['tempo'], event: ['status'], group: ['genero'], covariates: ['idade'] }, { form: 'auto' }], ['survival', { time: ['tempo'], event: ['status'], group: [], covariates: ['idade'] }, { form: 'gompertz' }],
   ['meta', { effect: ['efeito'], precision: ['erro'], study: [] }], ['meta', { effect: ['r'], precision: ['pessoas'], study: ['estudo'] }, { kind: 'r' }],
