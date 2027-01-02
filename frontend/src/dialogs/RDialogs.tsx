@@ -21,6 +21,7 @@ import { useUi } from '../state/ui.ts'
 import { download } from '../ui/files.ts'
 import { preparedNote } from '../data/prepare.ts'
 import { Modal } from '../ui/Modal.tsx'
+import { StaleNotice } from '../ui/StaleNotice.tsx'
 
 /** Aviso de que o código demora no navegador, com o caminho para o R do computador. */
 function Slow({ code }: { code: string }) {
@@ -65,6 +66,7 @@ export function RCode() {
         </>
       }
     >
+      <StaleNotice code />
       <Slow code={code} />
       {code ? <pre className="code">{code}</pre> : <p>{t('Complete o modelo para gerar o código.', 'Complete the model to generate the code.')}</p>}
       {code ? (
