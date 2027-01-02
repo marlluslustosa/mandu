@@ -2,7 +2,7 @@ import { ChevronDown, ChevronRight, Download, FolderOpen } from 'lucide-react'
 import { DropdownMenu } from 'radix-ui'
 import type { ReactNode } from 'react'
 import { useT } from '../i18n.ts'
-import { exportFigure, exportHtml, exportProject, exportOther, exportReplication, exportScores, exportWord, exportWorkbook } from '../report/export.tsx'
+import { exportData, exportFigure, exportHtml, exportProject, exportOther, exportReplication, exportScores, exportWord, exportWorkbook } from '../report/export.tsx'
 import { useResults } from '../state/analysis.ts'
 import { useModel, useProject } from '../state/project.ts'
 import { useUi } from '../state/ui.ts'
@@ -63,6 +63,15 @@ export function Transfer() {
           <Entry onSelect={() => exportFigure('png')} disabled={!drawn}>{t('Figura em PNG', 'Figure in PNG')}</Entry>
           <Entry onSelect={() => set({ dialog: { id: 'figure' } })} disabled={!drawn}>{t('Figura para revista…', 'Figure for a journal…')}</Entry>
           <Entry onSelect={exportScores} disabled={!estimate}>{t('Escores dos constructos (CSV)', 'Construct scores (CSV)')}</Entry>
+          <DropdownMenu.Sub>
+            <DropdownMenu.SubTrigger className="menu-item" disabled={!project.dataset}><span>{t('Base de dados', 'Data')}</span><ChevronRight className="caret" /></DropdownMenu.SubTrigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.SubContent className="menu">
+                <Entry onSelect={() => void exportData('xlsx')}>{t('Em Excel', 'In Excel')}</Entry>
+                <Entry onSelect={() => void exportData('csv')}>{t('Em CSV', 'In CSV')}</Entry>
+              </DropdownMenu.SubContent>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Sub>
           <Entry onSelect={() => set({ dialog: { id: 'rcode' } })} disabled={!input && !extra}>{t('Código R e dados…', 'R code and data…')}</Entry>
           <Entry onSelect={() => void exportReplication()} disabled={!estimate && !extra} about={t('Para refazer no R: dados, código, relatório e instruções, em um .zip', 'To redo it in R: data, code, report and instructions, in a .zip')}>{t('Pacote de replicação', 'Replication package')}</Entry>
           <Entry onSelect={() => set({ dialog: { id: 'replica-file' } })} disabled={!estimate && !extra} about={t('Outra pessoa abre aqui, refaz os seus cálculos e confere os números', 'Another person opens it here, redoes your calculations and checks the numbers')}>{t('Arquivo de replicação (.mandu)…', 'Replication file (.mandu)…')}</Entry>

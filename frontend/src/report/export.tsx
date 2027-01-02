@@ -7,7 +7,7 @@ import { toEngine } from '../model/toEngine.ts'
 import { validate } from '../model/validate.ts'
 import { currentResults, type Results } from '../state/analysis.ts'
 import { preparedNote } from '../data/prepare.ts'
-import { allData } from '../stats/columns.ts'
+import { allData, valuesOf } from '../stats/columns.ts'
 import { allName, dataReport, dataScript } from '../stats/index.ts'
 import { TOOL } from '../document/tool.ts'
 import { toFile } from '../state/fileText.ts'
@@ -221,6 +221,29 @@ export function exportScores(): void {
   record({ kind: 'file', what: 'scores', name: file })
   download(file, `\uFEFF${lines.join('\r\n')}`, 'text/csv;charset=utf-8')
   toast(t('Escores salvos em CSV na pasta de downloads.', 'Scores saved as CSV to the downloads folder.'), 'ok')
+}
+
+/** A base inteira como está agora, depois de arrumada e preparada. O CSV segue o separador do idioma, para abrir direto no Excel. */
+export async function exportData(kind: 'xlsx' | 'csv'): Promise<void> {
+  const { lang } = useLangStore.getState()
+  const t = translator(lang)
+  const { project } = useProject.getState()
+  const d = project?.dataset
+  if (!project || !d) return
+  const columns = d.columns.map((c) => valuesOf(d, c))
+  const file = `${safeName(project.name)} - ${t('base de dados', 'data')}.${kind}`
+  if (kind === 'xlsx') {
+    const { default: write } = await import('write-excel-file/browser')
+    const rows = Array.from({ length: d.rows }, (_, r) => columns.map((c) => { const v = c[r]; return v === null ? null : typeof v === 'number' ? { value: v, type: Number } : { value: v, type: String } }))
+    download(file, await write([{ sheet: t('Dados', 'Data'), data: [d.columns.map((c) => ({ value: c.name, type: String, fontWeight: 'bold' as const })), ...rows] }]).toBlob())
+  } else {
+    const [sep, dec] = lang === 'pt' ? [';', ','] : [',', '.']
+    const quote = (s: string) => `"${s.replaceAll('"', '""')}"`
+    const lines = [d.columns.map((c) => quote(c.name)), ...Array.from({ length: d.rows }, (_, r) => columns.map((c) => { const v = c[r]; return v === null ? '' : typeof v === 'number' ? String(v).replace('.', dec) : quote(v) }))]
+    download(file, `\uFEFF${lines.map((l) => l.join(sep)).join('\r\n')}\r\n`, 'text/csv;charset=utf-8')
+  }
+  record({ kind: 'file', what: `data-${kind}`, name: file })
+  useUi.getState().toast(t('Base de dados salva na pasta de downloads.', 'Data saved to the downloads folder.'), 'ok')
 }
 
 /** O desenho pronto, com ou sem os indicadores, para a figura de revista. */

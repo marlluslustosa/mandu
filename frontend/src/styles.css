@@ -278,6 +278,9 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
   .player-box .plyr .plyr__volume input, .player-box .plyr [data-plyr='pip'] { display: none; }
 }
 .code { margin: 0; padding: 12px 14px; background: var(--ground); border-radius: 6px; font: 12.5px/1.55 var(--mono); overflow: auto; white-space: pre; max-height: 50vh; }
+.code-data { margin-top: 14px; }
+.code-data h3 { margin: 0 0 4px; font-size: 14px; }
+.code-data > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
 .code.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
 .code.output { background: var(--ink); color: #eef3f4; max-height: 34vh; flex: none; }
 .code.output.error { color: #ffc9c2; white-space: pre-wrap; }

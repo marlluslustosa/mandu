@@ -9,6 +9,7 @@ import { rOneLiner, siteUrl, windowsLauncher } from '../launcher/windows.ts'
 import { rModelSchema } from '../model/fromR.ts'
 import { bringModel } from '../model/bring.ts'
 import { engineLabel } from '../report/names.ts'
+import { exportData } from '../report/export.tsx'
 import type { EngineInput } from '../model/toEngine.ts'
 import { rData, rObjects, rScript, sourceOf, safeNames } from '../report/rcode.ts'
 import { listed, slowIn } from '../report/slow.ts'
@@ -57,14 +58,6 @@ export function RCode() {
             record({ kind: 'copy', what: 'code', title: model.name })
             toast(t('Código copiado.', 'Code copied.'), 'ok')
           })}><Copy />{t('Copiar', 'Copy')}</button>
-          <button className="button" onClick={() => {
-            record({ kind: 'file', what: 'rdata', name: rObjects(t).dataFile })
-            download(rObjects(t).dataFile, rData(input!), 'text/csv;charset=utf-8')
-          }} disabled={!input}><Download />{rObjects(t).dataFile}</button>
-          {free ? <button className="button" onClick={() => {
-            record({ kind: 'file', what: 'rdata', name: allName(t).file })
-            download(allName(t).file, allData(dataset!), 'text/csv;charset=utf-8')
-          }}><Download />{allName(t).file}</button> : null}
           <button className="button primary" onClick={() => {
             record({ kind: 'file', what: 'rscript', name: rObjects(t).scriptFile })
             download(rObjects(t).scriptFile, code)
@@ -74,6 +67,23 @@ export function RCode() {
     >
       <Slow code={code} />
       {code ? <pre className="code">{code}</pre> : <p>{t('Complete o modelo para gerar o código.', 'Complete the model to generate the code.')}</p>}
+      {code ? (
+        <section className="code-data">
+          <h3>{t('Dados deste código', 'Data for this code')}</h3>
+          <p>{t('O código lê os dados como estão agora no Mandu, já arrumados. Salve o arquivo na mesma pasta do script.', 'The code reads the data as they are now in Mandu, already tidied. Save the file in the same folder as the script.')}</p>
+          <div>
+            {input ? <button className="button" onClick={() => {
+              record({ kind: 'file', what: 'rdata', name: rObjects(t).dataFile })
+              download(rObjects(t).dataFile, rData(input), 'text/csv;charset=utf-8')
+            }}><Download />{t('Baixar os dados do modelo', 'Download the model data')} ({rObjects(t).dataFile})</button> : null}
+            {free ? <button className="button" onClick={() => {
+              record({ kind: 'file', what: 'rdata', name: allName(t).file })
+              download(allName(t).file, allData(dataset!), 'text/csv;charset=utf-8')
+            }}><Download />{t('Baixar os dados das outras análises', 'Download the data for the other analyses')} ({allName(t).file})</button> : null}
+            {dataset ? <button className="link" onClick={() => void exportData('xlsx')}>{t('Baixar a base inteira em Excel', 'Download the whole data in Excel')}</button> : null}
+          </div>
+        </section>
+      ) : null}
     </Modal>
   )
 }

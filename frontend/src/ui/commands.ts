@@ -8,7 +8,7 @@ import { planOf } from '../guide/plan.ts'
 import { startTutorial } from '../help/startTutorial.ts'
 import { useHint } from '../hint/store.ts'
 import { useT } from '../i18n.ts'
-import { exportFigure, exportProject } from '../report/export.tsx'
+import { exportData, exportFigure, exportProject } from '../report/export.tsx'
 import { runEstimate, useResults } from '../state/analysis.ts'
 import { redo, undo, useModel, useProject } from '../state/project.ts'
 import { useUi, type DialogId } from '../state/ui.ts'
@@ -47,6 +47,8 @@ export function useCommands() {
     import: { label: data ? t('Substituir dados…', 'Replace data…') : t('Importar dados…', 'Import data…'), run: () => set({ dialog: { id: 'import' } }) },
     tidy: { label: t('Arrumar os dados…', 'Tidy the data…'), run: () => set({ dialog: { id: 'tidy' } }), disabled: !data || !!project.dataset?.matrix },
     prepare: { label: t('Preparar os dados…', 'Prepare the data…'), run: () => set({ dialog: { id: 'prepare' } }), disabled: !data },
+    dataXlsx: { label: t('Em Excel', 'In Excel'), run: () => void exportData('xlsx'), disabled: !data },
+    dataCsv: { label: t('Em CSV', 'In CSV'), run: () => void exportData('csv'), disabled: !data },
     open: { label: t('Abrir arquivo .mandu…', 'Open .mandu file…'), run: () => openProjectFile(t) },
     save: { label: t('Salvar arquivo .mandu', 'Save .mandu file'), run: () => exportProject(), keys: 'Ctrl S' },
 

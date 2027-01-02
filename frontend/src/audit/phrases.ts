@@ -38,6 +38,7 @@ export const fileName = (k: FileKind, t: T): string =>
     svg: t('Figura do modelo em SVG', 'Model figure in SVG'), png: t('Figura do modelo em PNG', 'Model figure in PNG'), project: t('Projeto completo', 'Whole project'),
     chart: t('Imagem de um gráfico', 'Image of a chart'),
     rscript: t('Código R', 'R code'), rdata: t('Dados para o código R', 'Data for the R code'),
+    'data-xlsx': t('Base de dados em Excel', 'Data in Excel'), 'data-csv': t('Base de dados em CSV', 'Data in CSV'),
     'analysis-pdf': t('Relatório de análise em PDF', 'Analysis report in PDF'), 'analysis-odt': t('Relatório de análise em ODT', 'Analysis report in ODT'), 'analysis-docx': t('Relatório de análise em Word', 'Analysis report in Word'),
     'steps-pdf': t('Passos da execução em PDF', 'Execution steps in PDF'), 'steps-odt': t('Passos da execução em ODT', 'Execution steps in ODT'),
   })[k]

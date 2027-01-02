@@ -23,7 +23,7 @@ export interface OpenState {
   active: string
 }
 export type JobName = 'estimate' | 'bootstrap' | 'predict' | AnalysisId | DataAnalysisId
-export type FileKind = 'xlsx' | 'docx' | 'tex' | 'csv' | 'json' | 'html' | 'scores' | 'replication' | 'replica' | 'svg' | 'png' | 'chart' | 'project' | 'rscript' | 'rdata' | 'steps-pdf' | 'steps-odt' | 'analysis-pdf' | 'analysis-odt' | 'analysis-docx'
+export type FileKind = 'xlsx' | 'docx' | 'tex' | 'csv' | 'json' | 'html' | 'scores' | 'replication' | 'replica' | 'svg' | 'png' | 'chart' | 'project' | 'rscript' | 'rdata' | 'data-xlsx' | 'data-csv' | 'steps-pdf' | 'steps-odt' | 'analysis-pdf' | 'analysis-odt' | 'analysis-docx'
 
 /** De onde o projeto veio. `first`: já existia antes de haver registro. */
 export type How = 'new' | 'example' | 'tutorial' | 'file' | 'copy' | 'list' | 'r' | 'first' | 'replica'

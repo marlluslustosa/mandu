@@ -13,8 +13,11 @@ const helpMenu = (t: T, look: Look): Menu => ({
   entries: ['help', 'ask', 'hints', 'videos', 'guide', 'replica', 'plan', 'tutorial', ...(look === 'command' ? ['stata' as const] : look !== 'sheet' ? ['smartpls' as const] : []), 'shortcuts', '-', 'offline', 'install', 'mandu', 'about'],
 })
 
+/** A base como está agora, fora do projeto. */
+const getData = (t: T): Entry => ({ label: t('Baixar a base de dados', 'Download the data'), entries: ['dataXlsx', 'dataCsv'] })
+
 const mandu = (t: T): Menu[] => [
-  { label: t('Arquivo', 'File'), entries: ['home', 'blank', 'projects', 'examples', '-', 'import', 'tidy', 'prepare', '-', 'open', 'save'] },
+  { label: t('Arquivo', 'File'), entries: ['home', 'blank', 'projects', 'examples', '-', 'import', 'tidy', 'prepare', getData(t), '-', 'open', 'save'] },
   { label: t('Editar', 'Edit'), entries: ['undo', 'redo', '-', 'copy', 'paste', 'selectAll', 'remove', '-', 'fromData', 'modelText', 'versions', 'organize'] },
   { label: t('Calcular', 'Calculate'), entries: ['pls', 'bootstrap', 'predict', 'more', 'dataMore', '-', 'sample', 'settings'] },
   { label: 'R', entries: ['studio', 'rcode', 'console', 'verify', '-', { choice: 'engine' }] },
@@ -27,7 +30,7 @@ const modelAnalyses: Key[] = [
 ]
 
 const sheet = (t: T): Menu[] => [
-  { label: t('Arquivo', 'File'), entries: ['home', 'blank', 'projects', 'examples', '-', 'import', 'open', '-', 'save'] },
+  { label: t('Arquivo', 'File'), entries: ['home', 'blank', 'projects', 'examples', '-', 'import', getData(t), '-', 'open', 'save'] },
   { label: t('Editar', 'Edit'), entries: ['undo', 'redo', '-', 'copy', 'paste', 'selectAll', 'remove'] },
   { label: t('Exibir', 'View'), entries: ['viewRows', 'viewColumns', 'viewModel', 'viewReport', '-', { choice: 'look' }, '-', { choice: 'language' }] },
   { label: t('Dados', 'Data'), entries: ['tidy', '-', 'labels', 'cases', 'split', 'weight', '-', 'join', 'reshape', '-', 'prepare'] },
@@ -76,7 +79,7 @@ const sheet = (t: T): Menu[] => [
 ]
 
 const diagram = (t: T): Menu[] => [
-  { label: t('Arquivo', 'File'), entries: ['home', 'blank', 'projects', 'examples', '-', 'import', 'tidy', 'prepare', '-', 'open', 'save', '-', 'figure', 'svg', 'png'] },
+  { label: t('Arquivo', 'File'), entries: ['home', 'blank', 'projects', 'examples', '-', 'import', 'tidy', 'prepare', getData(t), '-', 'open', 'save', '-', 'figure', 'svg', 'png'] },
   { label: t('Editar', 'Edit'), entries: ['undo', 'redo', '-', 'copy', 'paste', 'selectAll', 'remove', '-', 'fromData', 'modelText', 'organize', 'versions'] },
   { label: t('Exibir', 'View'), entries: ['viewRows', 'viewColumns', 'viewModel', 'viewReport'] },
   { label: t('Aparência', 'Appearance'), entries: [{ choice: 'look' }] },
@@ -96,7 +99,7 @@ const diagram = (t: T): Menu[] => [
 
 /** Na ordem do menu Statistics: resumos, modelos lineares, respostas por tipo, tempo, medidas. */
 const command = (t: T): Menu[] => [
-  { label: t('Arquivo', 'File'), entries: ['home', 'blank', 'projects', 'examples', '-', 'import', 'open', '-', 'save'] },
+  { label: t('Arquivo', 'File'), entries: ['home', 'blank', 'projects', 'examples', '-', 'import', getData(t), '-', 'open', 'save'] },
   { label: t('Editar', 'Edit'), entries: ['undo', 'redo', '-', 'copy', 'paste', 'selectAll', 'remove'] },
   {
     label: t('Dados', 'Data'),
