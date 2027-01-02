@@ -707,6 +707,18 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'No segundo gráfico, veja se a linha do lugar se destaca das cinzas. Se não, pode ser acaso.', en: 'In the second chart, see whether the line of the place stands out from the gray ones. If not, it may be chance.' },
     ],
   },
+  vec: {
+    title: { pt: 'Séries que andam juntas (VEC)', en: 'Series that move together (VEC)' },
+    intro: { pt: 'Para saber se duas ou mais séries no tempo dividem um caminho e qual delas volta quando se afastam.', en: 'To find out whether two or more time series share a path and which one returns when they part.' },
+    steps: [
+      { pt: 'Deixe uma linha por momento, da mais antiga à mais nova, e uma coluna por série. Tenha ao menos 50 momentos.', en: 'Keep one row per moment, from oldest to newest, and one column per series. Have at least 50 moments.' },
+      { pt: 'Em Dados, clique em Fazer um teste e escolha “O que esperar dos próximos meses?”.', en: 'In Data, click Run a test and choose “What to expect in the coming months?”.' },
+      { pt: 'Na primeira pergunta, escolha “Se as séries andam juntas a longo prazo (VEC)” e marque as outras séries.', en: 'In the first question, choose “Whether the series move together in the long run (VEC)” and check the other series.' },
+      { pt: 'Diga se as séries crescem com o tempo. Em dinheiro, use o logaritmo.', en: 'Say whether the series grow over time. With money, use the logarithm.' },
+      { pt: 'Em “Elas dividem um caminho?”, o valor-p da primeira linha abaixo de 0,05 indica que há uma ligação.', en: 'In “Do they share a path?”, a p-value below 0.05 in the first row indicates that there is a link.' },
+      { pt: 'Em “Quem volta quando elas se afastam?”, veja qual série se ajusta às outras e com que velocidade.', en: 'In “Who returns when they part?”, see which series adjusts to the others and how fast.' },
+    ],
+  },
   survey: {
     title: { pt: 'Pesquisa com plano amostral', en: 'Survey with a sampling design' },
     intro: { pt: 'Para dados de pesquisas grandes, como a PNAD e a PNS, em que as pessoas foram sorteadas em etapas e cada uma representa muitas outras.', en: 'For data from large surveys, in which people were drawn in stages and each one represents many others.' },

@@ -323,6 +323,10 @@
     "pt": { "title": "Controle sintético", "url": "https://videos-mandu.marllus.com/pt/synthetic.mp4", "duration": "4:28" },
     "en": { "title": "Synthetic control", "url": "https://videos-mandu.marllus.com/en/synthetic.mp4", "duration": "4:21" }
   },
+  "vec": {
+    "pt": { "title": "Séries que andam juntas (VEC)", "url": "", "duration": "" },
+    "en": { "title": "Series that move together (VEC)", "url": "", "duration": "" }
+  },
   "survey": {
     "pt": { "title": "Pesquisa com plano amostral", "url": "https://videos-mandu.marllus.com/pt/survey.mp4", "duration": "3:40" },
     "en": { "title": "Survey with a sampling design", "url": "https://videos-mandu.marllus.com/en/survey.mp4", "duration": "3:24" }

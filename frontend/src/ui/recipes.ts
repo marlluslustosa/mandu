@@ -1,4 +1,4 @@
-import { exampleOf, modelFor, recipeFor } from '../data/prefill.ts'
+import { choose, exampleOf, modelFor, recipeFor } from '../data/prefill.ts'
 import { openExample, type Example } from '../data/examples.ts'
 import type { Key, Recipe } from '../data/recipes.ts'
 import type { AnalysisId } from '../analyses/compute.ts'
@@ -13,6 +13,7 @@ export async function startExample(e: Example, then?: () => void, model = e.acti
   const { lang } = useLangStore.getState()
   try {
     openProject(await openExample(e, lang, true, model), 'example')
+    choose()
     if (e.onData) useUi.getState().set({ view: 'data' })
     then?.()
   } catch {
@@ -41,6 +42,7 @@ export function goTo(key: Key): void {
 
 /** Abre o exemplo com a análise preenchida: falta só apertar Iniciar. */
 export const startRecipe = (key: Key, recipe: Recipe) => startExample(exampleOf(recipe.example)!, () => {
+  choose(key, recipe)
   useUi.getState().set({ plan: false })
   // Na tela RStudio-like, a análise já vem escrita em R.
   if (useUi.getState().studio) useUi.getState().set({ studioKey: key })

@@ -9,10 +9,15 @@ export const exampleOf = (id: string): Example | undefined => examples.find((e) 
 /** Como um identificador do exemplo pode aparecer na tela, em qualquer dos idiomas. */
 const faces = (e: Example, id: string): string[] => { const x = e.labels?.[id] ?? answers[id]; return x ? [x.pt, x.en, id] : [id] }
 
+/** O exemplo que o usuário escolheu na lista: uma análise pode ter mais de um com os mesmos dados. */
+let chosen: { key: Key; recipe: Recipe } | null = null
+export const choose = (key?: Key, recipe?: Recipe): void => { chosen = key && recipe ? { key, recipe } : null }
+
 /** A receita desta análise para os dados abertos. Dois exemplos podem dividir o mesmo arquivo. */
 export function recipeFor(key: Key, project: Project): Recipe | undefined {
   const e = project.example ? exampleOf(project.example) : undefined
   if (!e) return undefined
+  if (chosen?.key === key && chosen.recipe.example === e.id) return chosen.recipe
   const same = [...recipes[key], ...(also[key] ?? [])].filter((r) => exampleOf(r.example)?.file === e.file)
   return same.find((r) => r.example === e.id) ?? same[0]
 }

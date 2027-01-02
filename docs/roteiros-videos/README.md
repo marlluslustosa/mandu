@@ -2,7 +2,7 @@
 
 Autor: Marllus Lustosa
 
-São 80 roteiros em português e 80 em inglês, um para cada tema da janela **Vídeos** da ferramenta. Os nove primeiros ensinam o caminho principal; os outros 71 são uma mini aula sobre cada recurso. Cada um traz o objetivo, a preparação, as cenas com os cliques e a fala pronta, um modelo de texto para o artigo, os erros comuns e um exercício.
+São 81 roteiros em português e 81 em inglês, um para cada tema da janela **Vídeos** da ferramenta. Os nove primeiros ensinam o caminho principal; os outros 72 são uma mini aula sobre cada recurso. Cada um traz o objetivo, a preparação, as cenas com os cliques e a fala pronta, um modelo de texto para o artigo, os erros comuns e um exercício.
 
 ## Ordem, chave e duração
 
