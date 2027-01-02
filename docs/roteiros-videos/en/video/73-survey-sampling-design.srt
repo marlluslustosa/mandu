@@ -1,0 +1,255 @@
+1
+00:00:00,300 --> 00:00:04,380
+Large surveys, such as the official ones, do not interview everyone.
+
+2
+00:00:04,880 --> 00:00:06,070
+They draw some people.
+
+3
+00:00:06,570 --> 00:00:10,910
+In this example, 7846 people answer for a country.
+
+4
+00:00:11,410 --> 00:00:14,220
+How can we speak about the whole country based on so few?
+
+5
+00:00:15,521 --> 00:00:17,301
+The draw usually has stages.
+
+6
+00:00:17,801 --> 00:00:22,091
+First, the country is divided into parts, and each part has its own draw.
+
+7
+00:00:22,591 --> 00:00:24,001
+Each part is a stratum.
+
+8
+00:00:24,501 --> 00:00:27,651
+Within it, neighborhoods are drawn, and only then people.
+
+9
+00:00:28,151 --> 00:00:29,741
+The neighborhood is the cluster.
+
+10
+00:00:30,241 --> 00:00:34,021
+And the weight says how many people in the population each respondent represents.
+
+11
+00:00:34,521 --> 00:00:35,551
+Neighbors are alike.
+
+12
+00:00:36,051 --> 00:00:39,301
+So a hundred neighbors tell less than a hundred people spread around.
+
+13
+00:00:40,501 --> 00:00:43,521
+Use it with official surveys, which bring a weight column.
+
+14
+00:00:44,021 --> 00:00:45,981
+The survey dictionary tells which one.
+
+15
+00:00:46,481 --> 00:00:49,601
+And also if you drew schools yourself and interviewed the students.
+
+16
+00:00:50,101 --> 00:00:53,291
+But in a questionnaire shared online, there was no draw.
+
+17
+00:00:53,791 --> 00:00:55,311
+This window does not fix that.
+
+18
+00:00:56,512 --> 00:00:58,342
+I open the health survey example.
+
+19
+00:00:58,842 --> 00:01:01,872
+I want to know how many have high cholesterol in each age group.
+
+20
+00:01:02,372 --> 00:01:04,942
+Here go the weight, the stratum and the cluster.
+
+21
+00:01:05,442 --> 00:01:07,202
+Each one is a column of the spreadsheet.
+
+22
+00:01:07,702 --> 00:01:08,272
+Start.
+
+23
+00:01:09,865 --> 00:01:15,025
+From 40 to 59 years, 17.8% of the population has high cholesterol.
+
+24
+00:01:15,525 --> 00:01:18,625
+Up to 19 years, only 0.9%.
+
+25
+00:01:19,125 --> 00:01:21,935
+The 95% range shows the margin of error.
+
+26
+00:01:22,435 --> 00:01:26,125
+Here, from 15.6% to 20.3%.
+
+27
+00:01:26,635 --> 00:01:28,735
+And the test confirms that the ages are different.
+
+28
+00:01:29,938 --> 00:01:33,846
+This table compares the right calculation with the ordinary one, which treats
+
+29
+00:01:33,846 --> 00:01:35,318
+everyone as drawn one by one.
+
+30
+00:01:35,818 --> 00:01:37,908
+And what if I ignored the design of the draw?
+
+31
+00:01:38,508 --> 00:01:40,348
+See from 20 to 39 years.
+
+32
+00:01:40,848 --> 00:01:45,138
+The ordinary calculation would give a standard error of 0.63%.
+
+33
+00:01:45,638 --> 00:01:48,028
+The true one is 0.91%.
+
+34
+00:01:48,528 --> 00:01:50,248
+You would seem more certain than you are.
+
+35
+00:01:50,748 --> 00:01:52,618
+And you could see a difference where there is none.
+
+36
+00:01:53,819 --> 00:01:55,209
+This column sums it up.
+
+37
+00:01:55,709 --> 00:01:59,019
+In this age group, the design effect is 2.16.
+
+38
+00:01:59,519 --> 00:02:03,824
+It means that the people interviewed there are worth less than half, compared with a
+
+39
+00:02:03,824 --> 00:02:04,439
+simple draw.
+
+40
+00:02:04,939 --> 00:02:07,589
+Close to 1, the design hardly matters.
+
+41
+00:02:08,099 --> 00:02:11,529
+Above 2, ignoring the design is a serious mistake.
+
+42
+00:02:12,734 --> 00:02:17,094
+Second example: 200 schools, drawn separately by school level.
+
+43
+00:02:17,594 --> 00:02:20,904
+Here there is no cluster, because the school itself was drawn.
+
+44
+00:02:21,404 --> 00:02:25,584
+In elementary schools, the mean score is 674.43.
+
+45
+00:02:26,084 --> 00:02:28,124
+At the other two levels, it is lower.
+
+46
+00:02:28,624 --> 00:02:30,914
+And the design effect is 0.98.
+
+47
+00:02:31,414 --> 00:02:33,214
+Practically the same as a simple draw.
+
+48
+00:02:33,714 --> 00:02:36,374
+You only find that out by doing the right calculation.
+
+49
+00:02:36,874 --> 00:02:37,884
+So always do it.
+
+50
+00:02:39,089 --> 00:02:43,089
+In the paper, say which weight, stratum and cluster columns you used.
+
+51
+00:02:43,589 --> 00:02:46,579
+Tell how many people answered and which population they represent.
+
+52
+00:02:47,079 --> 00:02:49,839
+And give each estimate with its 95% range.
+
+53
+00:02:51,041 --> 00:02:53,351
+The most common mistake is using only the weight.
+
+54
+00:02:53,851 --> 00:02:56,261
+It corrects the value, but not the certainty.
+
+55
+00:02:56,761 --> 00:02:59,121
+Another is deleting rows to keep only one group.
+
+56
+00:02:59,621 --> 00:03:02,411
+Use the compare field, and keep the whole spreadsheet.
+
+57
+00:03:03,617 --> 00:03:04,777
+Now it is your turn.
+
+58
+00:03:05,277 --> 00:03:08,227
+Pause the video and try it, with the same example.
+
+59
+00:03:08,727 --> 00:03:11,867
+In the health example, replace the age group with sex.
+
+60
+00:03:12,367 --> 00:03:13,697
+Are men and women different?
+
+61
+00:03:15,005 --> 00:03:15,765
+To remember.
+
+62
+00:03:16,265 --> 00:03:17,765
+The weight corrects the value.
+
+63
+00:03:18,265 --> 00:03:20,545
+The stratum and the cluster correct the certainty.
+
+64
+00:03:21,045 --> 00:03:23,015
+And all three are in the survey dictionary.

@@ -1,0 +1,13 @@
+0:00 One guess or three hundred?
+0:13 Each tree sees a part
+0:33 When to use it
+0:48 Open the example
+1:02 Is it right in new cases?
+1:16 What weighs the most
+1:40 One prediction explained
+2:06 When regression ties
+2:23 Weight is not cause
+2:37 How to report it
+2:47 Common mistakes
+2:56 Now it is your turn
+3:08 Summary

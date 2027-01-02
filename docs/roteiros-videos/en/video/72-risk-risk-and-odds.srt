@@ -1,0 +1,287 @@
+1
+00:00:00,300 --> 00:00:02,710
+In health, many questions have the same shape.
+
+2
+00:00:03,210 --> 00:00:05,770
+Does something happen more in one group than in the other?
+
+3
+00:00:06,370 --> 00:00:09,390
+For example, mothers who smoke and mothers who do not.
+
+4
+00:00:09,890 --> 00:00:12,550
+In which of the two groups are more babies born with low weight?
+
+5
+00:00:13,850 --> 00:00:16,400
+First, two words that sound the same and are not.
+
+6
+00:00:16,900 --> 00:00:19,480
+Imagine 10 people, and 4 fall ill.
+
+7
+00:00:19,980 --> 00:00:21,640
+Risk divides by everyone.
+
+8
+00:00:22,140 --> 00:00:23,450
+It is 4 in 10.
+
+9
+00:00:23,950 --> 00:00:26,510
+Odds divide those who fell ill by those who did not.
+
+10
+00:00:27,010 --> 00:00:28,270
+It is 4 to 6.
+
+11
+00:00:28,770 --> 00:00:31,540
+When the problem is rare, the two are almost equal.
+
+12
+00:00:32,040 --> 00:00:34,200
+When it is common, odds exaggerate.
+
+13
+00:00:35,401 --> 00:00:39,579
+Use it when there are two groups and something that happens or not, such as falling
+
+14
+00:00:39,579 --> 00:00:41,391
+ill, dropping out or quitting a job.
+
+15
+00:00:41,891 --> 00:00:45,729
+And when you want to compare people who are alike in one trait, such as the age
+
+16
+00:00:45,729 --> 00:00:46,021
+group.
+
+17
+00:00:46,521 --> 00:00:49,441
+If there are many explanations, the way is regression.
+
+18
+00:00:50,641 --> 00:00:52,311
+I open the birth weight example.
+
+19
+00:00:52,811 --> 00:00:55,951
+The two groups come from the column that says whether the mother smoked.
+
+20
+00:00:56,451 --> 00:00:59,011
+What may happen is the baby being born with low weight.
+
+21
+00:00:59,511 --> 00:01:03,077
+And I ask to compare within each race of the mother, which could confound the
+
+22
+00:01:03,077 --> 00:01:03,401
+result.
+
+23
+00:01:03,901 --> 00:01:04,471
+Start.
+
+24
+00:01:05,675 --> 00:01:10,115
+Among mothers who smoked, 40.5% of the babies were born with low weight.
+
+25
+00:01:10,615 --> 00:01:13,385
+Among those who did not, 25.2%.
+
+26
+00:01:13,885 --> 00:01:17,965
+Dividing one by the other, the risk is 1.61 times higher.
+
+27
+00:01:18,465 --> 00:01:19,985
+That is the risk ratio.
+
+28
+00:01:20,485 --> 00:01:23,775
+The range goes from 1.06 to 2.44.
+
+29
+00:01:24,275 --> 00:01:27,775
+As it does not include 1, the difference is hardly chance alone.
+
+30
+00:01:28,977 --> 00:01:31,187
+Now, in a way everyone understands.
+
+31
+00:01:31,687 --> 00:01:35,357
+For every 7 mothers who smoke, there is one more baby with low weight.
+
+32
+00:01:35,857 --> 00:01:37,707
+This number helps a manager decide.
+
+33
+00:01:38,207 --> 00:01:41,937
+A ratio alone does not say whether the problem is common or rare.
+
+34
+00:01:43,145 --> 00:01:46,015
+And what if mothers from different groups smoke more or less?
+
+35
+00:01:46,615 --> 00:01:48,145
+The comparison may be mixed up.
+
+36
+00:01:48,645 --> 00:01:52,345
+Without separating, the odds ratio was 2.02.
+
+37
+00:01:52,845 --> 00:01:56,975
+Comparing within each group and joining, it rises to 3.09.
+
+38
+00:01:57,475 --> 00:02:00,645
+In other words, the mixture was hiding part of the difference.
+
+39
+00:02:01,145 --> 00:02:02,205
+Report the second.
+
+40
+00:02:03,410 --> 00:02:06,610
+There may always be something nobody wrote down, such as diet.
+
+41
+00:02:07,110 --> 00:02:10,835
+The E-value says how strong that something would need to be to explain everything on
+
+42
+00:02:10,835 --> 00:02:11,190
+its own.
+
+43
+00:02:11,690 --> 00:02:13,480
+Here, 2.60.
+
+44
+00:02:13,980 --> 00:02:18,284
+It would have to multiply by 2.60 both the chance of smoking and the risk for the
+
+45
+00:02:18,284 --> 00:02:18,550
+baby.
+
+46
+00:02:19,050 --> 00:02:21,680
+The closer to 1, the more fragile the result.
+
+47
+00:02:22,180 --> 00:02:25,770
+And a higher risk, on its own, is not proof of cause.
+
+48
+00:02:26,971 --> 00:02:29,051
+Second example: the Titanic.
+
+49
+00:02:29,551 --> 00:02:32,611
+Among women, 72.7% survived.
+
+50
+00:02:33,111 --> 00:02:35,691
+Among men, 19.1%.
+
+51
+00:02:36,191 --> 00:02:38,371
+The risk ratio is 3.81.
+
+52
+00:02:38,871 --> 00:02:41,611
+The odds ratio, 11.31.
+
+53
+00:02:42,111 --> 00:02:43,441
+They are the same data.
+
+54
+00:02:43,941 --> 00:02:48,876
+Anyone reading 11.31 as risk would say women had eleven times more, and that is
+
+55
+00:02:48,876 --> 00:02:49,251
+wrong.
+
+56
+00:02:49,751 --> 00:02:51,471
+And the link changes with the class.
+
+57
+00:02:51,981 --> 00:02:55,131
+In that case, show each class, and not a single number.
+
+58
+00:02:56,333 --> 00:02:59,853
+In the paper, start with the risk of each group, as a percentage.
+
+59
+00:03:00,353 --> 00:03:03,783
+Then, the ratio, with the 95% range.
+
+60
+00:03:04,283 --> 00:03:07,133
+And say which one it is, of risks or of odds.
+
+61
+00:03:07,633 --> 00:03:10,043
+And tell what you used to compare people who are alike.
+
+62
+00:03:11,246 --> 00:03:14,936
+The most common mistake is reading the odds ratio as if it were risk.
+
+63
+00:03:15,436 --> 00:03:17,276
+Another is giving only the ratio.
+
+64
+00:03:17,776 --> 00:03:20,696
+Doubling a very small risk still gives a small risk.
+
+65
+00:03:21,899 --> 00:03:23,059
+Now it is your turn.
+
+66
+00:03:23,559 --> 00:03:26,509
+Pause the video and try it, with the same example.
+
+67
+00:03:27,009 --> 00:03:30,449
+In the birth weight example, replace smoking with hypertension.
+
+68
+00:03:30,949 --> 00:03:32,849
+Does the risk rise more or less?
+
+69
+00:03:34,158 --> 00:03:34,918
+To remember.
+
+70
+00:03:35,418 --> 00:03:38,838
+Risk divides by everyone, and odds, by those left out.
+
+71
+00:03:39,338 --> 00:03:42,758
+If the range includes 1, there is no evidence of a difference.
+
+72
+00:03:43,258 --> 00:03:44,948
+And always compare like with like.

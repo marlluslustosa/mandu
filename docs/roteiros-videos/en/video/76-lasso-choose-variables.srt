@@ -1,0 +1,239 @@
+1
+00:00:00,300 --> 00:00:02,470
+You measured a lot and do not know what matters.
+
+2
+00:00:02,980 --> 00:00:04,770
+It happens in almost every study.
+
+3
+00:00:05,270 --> 00:00:09,580
+A car has weight, engine, cylinders, horsepower, gears.
+
+4
+00:00:10,080 --> 00:00:12,580
+Which of these are enough to predict the fuel consumption?
+
+5
+00:00:13,880 --> 00:00:15,920
+The lasso works like a small suitcase.
+
+6
+00:00:16,420 --> 00:00:18,410
+Each variable pays a price to get in.
+
+7
+00:00:18,910 --> 00:00:22,190
+Those that help a lot pay and stay, only a little smaller.
+
+8
+00:00:22,690 --> 00:00:25,210
+Those that help little cannot pay, and leave.
+
+9
+00:00:25,710 --> 00:00:27,120
+And what is the fair price?
+
+10
+00:00:27,720 --> 00:00:32,190
+The tool tries several, on cases that were hidden, and sees which one errs least.
+
+11
+00:00:33,390 --> 00:00:37,440
+Use it when there are many possible explanations, sometimes more than cases.
+
+12
+00:00:37,940 --> 00:00:40,510
+And when the goal is to predict, with a lean model.
+
+13
+00:00:41,010 --> 00:00:44,560
+If you already have a hypothesis from theory, stay with regression.
+
+14
+00:00:45,060 --> 00:00:47,520
+There, you are the one who chooses the variables.
+
+15
+00:00:48,721 --> 00:00:50,231
+I open the cars example.
+
+16
+00:00:50,731 --> 00:00:53,581
+I want to explain how many kilometers they run per liter.
+
+17
+00:00:54,081 --> 00:00:57,881
+I check nine possible explanations, without fear of overdoing it.
+
+18
+00:00:58,381 --> 00:01:02,491
+And I leave the recommended option: the fewest variables that err almost as little.
+
+19
+00:01:02,991 --> 00:01:03,561
+Start.
+
+20
+00:01:04,762 --> 00:01:08,592
+Out of nine, three stayed: weight, cylinders and horsepower.
+
+21
+00:01:09,092 --> 00:01:13,772
+The weight of the car counts the most: -0.864 in the standardized weight.
+
+22
+00:01:14,272 --> 00:01:17,352
+The negative sign says that a heavy car runs less per liter.
+
+23
+00:01:17,852 --> 00:01:20,972
+Horsepower barely got in: -0.098.
+
+24
+00:01:22,175 --> 00:01:27,585
+With only three, the model explains 66% of the variation in cars it has not seen.
+
+25
+00:01:28,085 --> 00:01:33,305
+The error falls from 6.875, with no variable, to 2.164.
+
+26
+00:01:33,805 --> 00:01:37,585
+In this chart, the error plunges at first and then stops falling.
+
+27
+00:01:38,085 --> 00:01:40,405
+From there on, more variables do not help.
+
+28
+00:01:41,609 --> 00:01:43,069
+Engine size was left out.
+
+29
+00:01:43,569 --> 00:01:44,649
+Does it not matter?
+
+30
+00:01:45,249 --> 00:01:45,969
+It does.
+
+31
+00:01:46,469 --> 00:01:49,709
+The thing is that engine, cylinders and weight go together.
+
+32
+00:01:50,209 --> 00:01:54,219
+When two variables say almost the same, the lasso usually keeps only one.
+
+33
+00:01:54,719 --> 00:01:58,740
+With another sample, similar to this one, it could keep the engine and drop the
+
+34
+00:01:58,740 --> 00:01:59,249
+cylinders.
+
+35
+00:01:59,749 --> 00:02:01,629
+So do not get attached to the list.
+
+36
+00:02:02,129 --> 00:02:04,499
+And notice: there is no p-value.
+
+37
+00:02:04,999 --> 00:02:08,469
+It is on purpose, because the choice already used these data.
+
+38
+00:02:09,676 --> 00:02:13,246
+Second example: which exams point out who has diabetes?
+
+39
+00:02:13,846 --> 00:02:15,556
+Now the outcome is yes or no.
+
+40
+00:02:16,056 --> 00:02:17,446
+Six out of seven stayed.
+
+41
+00:02:17,946 --> 00:02:21,686
+Glucose leads, with 1.019 in the standardized weight.
+
+42
+00:02:22,186 --> 00:02:26,526
+As it is yes or no, the report also brings the odds ratio of each exam.
+
+43
+00:02:27,026 --> 00:02:28,766
+The lasso does not always cut a lot.
+
+44
+00:02:29,266 --> 00:02:32,426
+Here almost all help a little, and only blood pressure left.
+
+45
+00:02:33,628 --> 00:02:38,028
+In the paper, list all the variables you tried, and not only those that stayed.
+
+46
+00:02:38,528 --> 00:02:42,608
+Say how the price was chosen, in how many parts, and which seed was used.
+
+47
+00:02:43,108 --> 00:02:44,998
+And how well it does in new cases.
+
+48
+00:02:46,211 --> 00:02:50,466
+The most common mistake is taking those that stayed, running a regression on the
+
+49
+00:02:50,466 --> 00:02:52,381
+same data and reporting the p-value.
+
+50
+00:02:52,881 --> 00:02:54,131
+It comes out too good.
+
+51
+00:02:54,631 --> 00:02:57,701
+Another is saying that the variable that left has no effect.
+
+52
+00:02:58,905 --> 00:03:00,065
+Now it is your turn.
+
+53
+00:03:00,565 --> 00:03:03,515
+Pause the video and try it, with the same example.
+
+54
+00:03:04,015 --> 00:03:08,639
+In the cars example, replace the lasso with the elastic net, which keeps variables
+
+55
+00:03:08,639 --> 00:03:09,485
+that are alike.
+
+56
+00:03:09,985 --> 00:03:11,235
+How many stay now?
+
+57
+00:03:12,543 --> 00:03:13,303
+To remember.
+
+58
+00:03:13,803 --> 00:03:15,363
+Many go in, few stay.
+
+59
+00:03:15,863 --> 00:03:17,733
+New cases decide how many stay.
+
+60
+00:03:18,233 --> 00:03:21,803
+And the lasso is for predicting, and not for testing hypotheses.

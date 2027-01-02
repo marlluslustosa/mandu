@@ -1,0 +1,247 @@
+1
+00:00:00,300 --> 00:00:04,370
+Imagine a jar of candies and a whole class trying to guess how many are inside.
+
+2
+00:00:04,870 --> 00:00:06,280
+Almost everyone is wrong.
+
+3
+00:00:06,780 --> 00:00:09,520
+But the average of the guesses usually gets very close.
+
+4
+00:00:10,020 --> 00:00:13,030
+The random forest uses this idea with decision trees.
+
+5
+00:00:14,232 --> 00:00:16,392
+In video 68, we built one tree.
+
+6
+00:00:16,892 --> 00:00:20,622
+It is easy to read, but it changes a lot if the data change a little.
+
+7
+00:00:21,122 --> 00:00:22,702
+The forest builds hundreds.
+
+8
+00:00:23,202 --> 00:00:27,366
+Each one sees only part of the cases and variables, and so it errs in a different
+
+9
+00:00:27,366 --> 00:00:27,572
+way.
+
+10
+00:00:28,082 --> 00:00:29,322
+In the end, they vote.
+
+11
+00:00:29,832 --> 00:00:32,782
+The errors cancel out, and the right answer remains.
+
+12
+00:00:33,983 --> 00:00:37,413
+Use it when the goal is to predict well, a number or a category.
+
+13
+00:00:37,913 --> 00:00:41,763
+And when relationships may be curved, or one thing may depend on another.
+
+14
+00:00:42,263 --> 00:00:43,683
+You do not need to tell it that.
+
+15
+00:00:44,183 --> 00:00:47,153
+If you need to show simple rules, prefer a single tree.
+
+16
+00:00:48,354 --> 00:00:49,994
+I open the penguins example.
+
+17
+00:00:50,494 --> 00:00:53,064
+From the body measures, can we tell the species?
+
+18
+00:00:53,664 --> 00:00:56,584
+What may help: bill, flipper, weight and sex.
+
+19
+00:00:57,084 --> 00:00:58,654
+There are 300 trees.
+
+20
+00:00:59,154 --> 00:00:59,734
+Start.
+
+21
+00:01:02,942 --> 00:01:05,632
+It gets 97.3% of the penguins right.
+
+22
+00:01:06,132 --> 00:01:09,902
+Always saying the most common species would get 43.8%.
+
+23
+00:01:10,402 --> 00:01:11,902
+And this result is honest.
+
+24
+00:01:12,402 --> 00:01:15,282
+Each tree is tested only on penguins it has not seen.
+
+25
+00:01:16,496 --> 00:01:18,086
+But what did it look at to decide?
+
+26
+00:01:18,686 --> 00:01:22,726
+That is what SHAP is for, which shares each prediction among the variables.
+
+27
+00:01:23,226 --> 00:01:24,856
+Bill length weighs the most.
+
+28
+00:01:25,356 --> 00:01:29,146
+On average, it changes the prediction by 28.3%.
+
+29
+00:01:29,646 --> 00:01:32,756
+Flipper length comes second, and bill depth, third.
+
+30
+00:01:33,256 --> 00:01:36,416
+The report also shows how the prediction changes with each measure.
+
+31
+00:01:36,916 --> 00:01:39,876
+Sex hardly counts: 0.8%.
+
+32
+00:01:41,080 --> 00:01:42,260
+And here is the best part.
+
+33
+00:01:42,760 --> 00:01:46,220
+The tool opens up the calculation of one case, piece by piece.
+
+34
+00:01:46,720 --> 00:01:51,430
+Before looking at the penguin, the chance of it being an Adelie is 44.0%.
+
+35
+00:01:51,930 --> 00:01:55,700
+The short bill, on its own, adds 32.0%.
+
+36
+00:01:56,200 --> 00:01:59,070
+The short flipper adds another 14.6%.
+
+37
+00:01:59,570 --> 00:02:03,500
+Adding everything up, the prediction reaches 100.0%.
+
+38
+00:02:04,000 --> 00:02:05,530
+You can explain it to anyone.
+
+39
+00:02:06,736 --> 00:02:10,126
+Second example: what weighs on the reading score of schools?
+
+40
+00:02:10,736 --> 00:02:14,156
+The forest explains 82.5% of the variation.
+
+41
+00:02:14,656 --> 00:02:17,546
+Ordinary regression, 83.2%.
+
+42
+00:02:18,046 --> 00:02:18,716
+A tie.
+
+43
+00:02:19,216 --> 00:02:22,786
+In that case, stay with regression, which is simpler to explain.
+
+44
+00:02:23,991 --> 00:02:26,671
+What weighed the most was the share of students with free lunch.
+
+45
+00:02:27,171 --> 00:02:28,941
+Would cutting lunch improve the score?
+
+46
+00:02:29,541 --> 00:02:30,371
+Of course not.
+
+47
+00:02:30,871 --> 00:02:33,231
+Lunch only points to where there is more poverty.
+
+48
+00:02:33,731 --> 00:02:36,891
+SHAP explains the prediction, and not the cause of things.
+
+49
+00:02:38,093 --> 00:02:40,903
+In the paper, say the number of trees and the seed.
+
+50
+00:02:41,403 --> 00:02:44,553
+How well it does in new cases, next to a simple model.
+
+51
+00:02:45,053 --> 00:02:46,743
+And the chart of what weighs the most.
+
+52
+00:02:47,946 --> 00:02:50,996
+The most common mistake is reading what weighs as a cause.
+
+53
+00:02:51,496 --> 00:02:53,726
+Another is not comparing with a simple model.
+
+54
+00:02:54,226 --> 00:02:55,766
+Sometimes, it is enough.
+
+55
+00:02:56,972 --> 00:02:58,132
+Now it is your turn.
+
+56
+00:02:58,632 --> 00:03:01,582
+Pause the video and try it, with the same example.
+
+57
+00:03:02,082 --> 00:03:05,352
+In the penguins example, remove bill length from the list.
+
+58
+00:03:05,852 --> 00:03:07,632
+How much does the accuracy drop?
+
+59
+00:03:08,938 --> 00:03:09,698
+To remember.
+
+60
+00:03:10,198 --> 00:03:12,598
+There are many trees, with one vote each.
+
+61
+00:03:13,098 --> 00:03:15,558
+SHAP opens up the calculation of each prediction.
+
+62
+00:03:16,058 --> 00:03:19,118
+And, if it ties with regression, keep the simplest.
