@@ -1,0 +1,239 @@
+1
+00:00:00,300 --> 00:00:02,950
+Você fez um questionário só com perguntas de marcar.
+
+2
+00:00:03,550 --> 00:00:05,020
+Nenhum número para tirar média.
+
+3
+00:00:05,620 --> 00:00:08,490
+Que chá a pessoa toma, se põe açúcar, onde compra.
+
+4
+00:00:09,090 --> 00:00:11,660
+Cruzar duas a duas daria dezenas de tabelas.
+
+5
+00:00:12,260 --> 00:00:13,690
+Dá para ver tudo de uma vez?
+
+6
+00:00:15,091 --> 00:00:18,111
+A análise de correspondência põe cada resposta em um mapa.
+
+7
+00:00:18,711 --> 00:00:20,801
+As que costumam vir juntas ficam perto.
+
+8
+00:00:21,401 --> 00:00:24,301
+No centro ficam as respostas que quase todo mundo dá.
+
+9
+00:00:24,901 --> 00:00:27,041
+Nas bordas, as que marcam um grupo.
+
+10
+00:00:27,641 --> 00:00:32,410
+É muito usada em pesquisa qualitativa, porque mostra perfis sem precisar de nota nem
+
+11
+00:00:32,410 --> 00:00:32,921
+de média.
+
+12
+00:00:34,222 --> 00:00:38,974
+Use com várias perguntas de categorias, como as de um questionário ou de entrevistas
+
+13
+00:00:38,974 --> 00:00:39,822
+já codificadas.
+
+14
+00:00:40,422 --> 00:00:44,803
+Serve também para pôr os casos no mapa, como cidades ou marcas, e ver quem se parece
+
+15
+00:00:44,803 --> 00:00:45,272
+com quem.
+
+16
+00:00:45,872 --> 00:00:49,452
+Se as respostas são notas de 1 a 5, prefira a análise fatorial.
+
+17
+00:00:50,752 --> 00:00:51,972
+Abro o exemplo do chá.
+
+18
+00:00:52,572 --> 00:00:53,982
+São 300 pessoas.
+
+19
+00:00:54,582 --> 00:00:57,172
+Quero pôr no mapa as respostas de várias perguntas.
+
+20
+00:00:57,772 --> 00:01:00,312
+E marco sete delas, todas de categorias.
+
+21
+00:01:00,912 --> 00:01:01,562
+Iniciar.
+
+22
+00:01:02,863 --> 00:01:03,663
+Este é o mapa.
+
+23
+00:01:04,263 --> 00:01:07,203
+Cada cor é uma pergunta, e cada ponto é uma resposta.
+
+24
+00:01:07,803 --> 00:01:10,893
+Procure pontos perto uns dos outros e longe do centro.
+
+25
+00:01:11,493 --> 00:01:14,033
+Folhas soltas e loja de chá ficam juntas.
+
+26
+00:01:14,633 --> 00:01:18,543
+Aí está um perfil: quem aprecia chá compra em loja própria, a granel.
+
+27
+00:01:19,143 --> 00:01:21,423
+Você viu isso sem fazer nenhuma tabela.
+
+28
+00:01:22,727 --> 00:01:25,907
+Um mapa plano é um resumo, e todo resumo perde algo.
+
+29
+00:01:26,507 --> 00:01:30,017
+Este mostra 52,8% do que há para mostrar.
+
+30
+00:01:30,617 --> 00:01:33,127
+É um bom resumo, mas é metade da história.
+
+31
+00:01:33,727 --> 00:01:38,517
+A primeira dimensão, na horizontal, sozinha mostra 35,1%.
+
+32
+00:01:39,117 --> 00:01:42,897
+É a diferença mais forte entre as pessoas, e por isso comece por ela.
+
+33
+00:01:44,203 --> 00:01:45,983
+Por isso, olhe a última coluna.
+
+34
+00:01:46,583 --> 00:01:49,743
+Loja de chá tem 62% do seu perfil no mapa.
+
+35
+00:01:50,343 --> 00:01:51,273
+Pode interpretar.
+
+36
+00:01:51,873 --> 00:01:53,523
+Já o leite tem só 2%.
+
+37
+00:01:54,123 --> 00:01:56,253
+O lugar dele no mapa não quer dizer nada.
+
+38
+00:01:56,853 --> 00:02:01,101
+A ferramenta já faz essa lista para você, com os nomes dos pontos que é melhor não
+
+39
+00:02:01,101 --> 00:02:01,723
+interpretar.
+
+40
+00:02:03,025 --> 00:02:05,005
+Segundo exemplo, para entender a ideia.
+
+41
+00:02:05,605 --> 00:02:10,333
+Dei à ferramenta só as distâncias por estrada entre 21 cidades, sem dizer onde elas
+
+42
+00:02:10,333 --> 00:02:10,675
+ficam.
+
+43
+00:02:11,275 --> 00:02:12,555
+Ela redesenhou a Europa.
+
+44
+00:02:13,155 --> 00:02:17,205
+Estocolmo no alto, Atenas embaixo, Lisboa e Madri de um lado.
+
+45
+00:02:17,805 --> 00:02:19,405
+Com marcas ou pessoas é igual.
+
+46
+00:02:20,005 --> 00:02:22,865
+Mas os eixos não têm nome, e o mapa pode sair girado.
+
+47
+00:02:23,465 --> 00:02:25,135
+O que vale é a distância.
+
+48
+00:02:26,441 --> 00:02:30,341
+No artigo, diga que perguntas entraram e quantas pessoas responderam.
+
+49
+00:02:30,941 --> 00:02:33,621
+Mostre o mapa, e quanto cada dimensão mostra.
+
+50
+00:02:34,221 --> 00:02:36,491
+E interprete só os pontos bem mostrados.
+
+51
+00:02:37,794 --> 00:02:42,044
+O erro mais comum é interpretar todos os pontos, até os que o mapa mal mostra.
+
+52
+00:02:42,644 --> 00:02:45,994
+Outro é achar que estar perto quer dizer que uma coisa causa a outra.
+
+53
+00:02:47,298 --> 00:02:48,298
+Agora é com você.
+
+54
+00:02:48,898 --> 00:02:51,498
+Pause o vídeo e experimente, com o mesmo exemplo.
+
+55
+00:02:52,098 --> 00:02:54,818
+No exemplo do chá, tire a idade das perguntas.
+
+56
+00:02:55,418 --> 00:02:57,968
+As folhas soltas continuam perto da loja de chá?
+
+57
+00:02:59,378 --> 00:03:00,058
+Para guardar.
+
+58
+00:03:00,658 --> 00:03:02,738
+Perto no mapa, costumam vir juntas.
+
+59
+00:03:03,338 --> 00:03:05,398
+No centro, o que é comum a todos.
+
+60
+00:03:05,998 --> 00:03:09,668
+E antes de interpretar, confira se o ponto é bem mostrado.
