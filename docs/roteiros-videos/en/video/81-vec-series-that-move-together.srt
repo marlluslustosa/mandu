@@ -1,0 +1,315 @@
+1
+00:00:00,300 --> 00:00:03,280
+You put two lines in the same chart, and they rise together.
+
+2
+00:00:03,780 --> 00:00:05,230
+Could one be linked to the other?
+
+3
+00:00:05,830 --> 00:00:07,190
+Or is it a coincidence?
+
+4
+00:00:07,790 --> 00:00:10,850
+Almost everything that grows over time seems to move together.
+
+5
+00:00:12,052 --> 00:00:13,742
+Think of a person walking a dog.
+
+6
+00:00:14,242 --> 00:00:16,252
+Both wander with no fixed direction.
+
+7
+00:00:16,752 --> 00:00:17,822
+Sometimes they part.
+
+8
+00:00:18,322 --> 00:00:22,082
+But the leash does not let them separate for good, and one of them is pulled back.
+
+9
+00:00:22,582 --> 00:00:25,652
+In statistics, this leash is called cointegration.
+
+10
+00:00:26,152 --> 00:00:29,292
+And the model that measures the return is the error correction model.
+
+11
+00:00:30,493 --> 00:00:35,261
+Use it with series that change level over time, such as prices, interest rates or
+
+12
+00:00:35,261 --> 00:00:35,673
+income.
+
+13
+00:00:36,173 --> 00:00:40,827
+They need to be measured at the same moments: one row per day, month or quarter, in
+
+14
+00:00:40,827 --> 00:00:41,163
+order.
+
+15
+00:00:41,663 --> 00:00:43,443
+And have at least 50 moments.
+
+16
+00:00:43,943 --> 00:00:46,953
+In short series, the test sees links where there are none.
+
+17
+00:00:48,154 --> 00:00:52,584
+The example is interest rates in the United States, over 186 quarters.
+
+18
+00:00:53,084 --> 00:00:56,834
+The short ones, for 1 year, and the long ones, for 10 years.
+
+19
+00:00:57,334 --> 00:01:01,702
+In the first question, the choice is already made: whether the series move together
+
+20
+00:01:01,702 --> 00:01:02,544
+in the long run.
+
+21
+00:01:03,044 --> 00:01:06,264
+Then, the first series, and the other one that goes with it.
+
+22
+00:01:07,468 --> 00:01:09,238
+Do the series grow over time?
+
+23
+00:01:09,838 --> 00:01:11,408
+Prices and income, yes.
+
+24
+00:01:11,908 --> 00:01:14,398
+Interest rates, no: they go up and down.
+
+25
+00:01:14,898 --> 00:01:17,908
+And do the ups and downs get larger when the value is larger?
+
+26
+00:01:18,508 --> 00:01:20,188
+With money, they usually do.
+
+27
+00:01:20,688 --> 00:01:22,988
+Here, we use the values as they are.
+
+28
+00:01:23,488 --> 00:01:24,068
+Start.
+
+29
+00:01:25,269 --> 00:01:27,959
+Start with the first table, from top to bottom.
+
+30
+00:01:28,459 --> 00:01:30,509
+The first row supposes that there is no link.
+
+31
+00:01:31,009 --> 00:01:33,819
+The p-value is less than 0.001.
+
+32
+00:01:34,319 --> 00:01:37,239
+So this idea falls: there is at least one link.
+
+33
+00:01:37,739 --> 00:01:41,459
+In the row below, the p-value is 0.461.
+
+34
+00:01:41,959 --> 00:01:42,849
+We stop here.
+
+35
+00:01:43,349 --> 00:01:46,569
+There is one link, and only one: the leash exists.
+
+36
+00:01:47,776 --> 00:01:53,076
+When the long rates rise 1 point, the short ones rise 0.980 on the common path.
+
+37
+00:01:53,576 --> 00:01:54,646
+Almost one to one.
+
+38
+00:01:55,156 --> 00:01:57,456
+In the chart, one line is the short rates.
+
+39
+00:01:57,956 --> 00:02:00,426
+The other shows where the long ones say they should be.
+
+40
+00:02:00,926 --> 00:02:03,246
+They part for a while, and then meet again.
+
+41
+00:02:04,447 --> 00:02:06,537
+The second chart shows only the distance.
+
+42
+00:02:07,037 --> 00:02:10,747
+It goes up, goes down, and always returns close to zero.
+
+43
+00:02:11,247 --> 00:02:14,547
+If there were no link, this line could wander off and not return.
+
+44
+00:02:15,746 --> 00:02:19,256
+Now the most interesting part: when they part, who is pulled back?
+
+45
+00:02:19,856 --> 00:02:21,866
+The short rates show no sign of return.
+
+46
+00:02:22,366 --> 00:02:24,526
+The p-value is 0.838.
+
+47
+00:02:25,026 --> 00:02:28,896
+The long ones return, with a p-value of 0.021.
+
+48
+00:02:29,396 --> 00:02:32,986
+Each quarter, they undo 13.0% of the distance.
+
+49
+00:02:34,195 --> 00:02:35,795
+The model also forecasts.
+
+50
+00:02:36,295 --> 00:02:43,145
+In the next quarter, the 1-year rate would be 5.60, with a range from 4.18 to 7.03.
+
+51
+00:02:43,645 --> 00:02:48,195
+Two years ahead, the range goes from 0.42 to 9.49.
+
+52
+00:02:48,695 --> 00:02:49,915
+Too wide to bet on.
+
+53
+00:02:50,415 --> 00:02:52,195
+And check whether a pattern was left.
+
+54
+00:02:52,695 --> 00:02:56,145
+Here, 0.487 and 0.351.
+
+55
+00:02:56,645 --> 00:02:58,485
+It passed: nothing was left.
+
+56
+00:02:59,688 --> 00:03:04,198
+Second example: the German and French stock markets, over 900 days.
+
+57
+00:03:04,708 --> 00:03:05,498
+Look at the chart.
+
+58
+00:03:05,998 --> 00:03:08,438
+Both go up and down on almost the same days.
+
+59
+00:03:08,938 --> 00:03:10,728
+It seems obvious that they are tied.
+
+60
+00:03:11,228 --> 00:03:14,308
+But the p-value of the first row is 0.168.
+
+61
+00:03:14,808 --> 00:03:17,268
+The test saw nothing that brings them back when they part.
+
+62
+00:03:17,768 --> 00:03:21,725
+The report then suggests another analysis, which looks only at the changes from one
+
+63
+00:03:21,725 --> 00:03:22,488
+day to the next.
+
+64
+00:03:23,692 --> 00:03:27,712
+In the paper, state the period, and how many moments the model looked back.
+
+65
+00:03:28,212 --> 00:03:31,142
+Give the Johansen test, and how many links it found.
+
+66
+00:03:31,642 --> 00:03:35,532
+Then, the common path, who returns to it, and how fast.
+
+67
+00:03:36,737 --> 00:03:40,851
+The most common mistake is seeing two lines rise together and saying they are
+
+68
+00:03:40,851 --> 00:03:42,187
+linked, without the test.
+
+69
+00:03:42,687 --> 00:03:44,657
+Another is reading the link as a cause.
+
+70
+00:03:45,157 --> 00:03:46,557
+Something else may move both.
+
+71
+00:03:47,763 --> 00:03:48,923
+Now it is your turn.
+
+72
+00:03:49,423 --> 00:03:52,373
+Pause the video and try it, with the same example.
+
+73
+00:03:52,873 --> 00:03:56,763
+In the interest rates example, replace the 10-year rate with the 3-year rate.
+
+74
+00:03:57,263 --> 00:03:58,383
+Is there still a link?
+
+75
+00:03:58,983 --> 00:04:00,813
+And is it clear which one returns?
+
+76
+00:04:02,123 --> 00:04:02,883
+To remember.
+
+77
+00:04:03,383 --> 00:04:04,973
+Rising together is not enough.
+
+78
+00:04:05,473 --> 00:04:08,633
+Two series are linked when the distance between them always returns.
+
+79
+00:04:09,133 --> 00:04:12,083
+And the model shows who is pulled back, and how strongly.

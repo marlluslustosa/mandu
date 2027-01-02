@@ -1,0 +1,311 @@
+1
+00:00:00,300 --> 00:00:03,590
+Você põe duas linhas no mesmo gráfico, e elas sobem juntas.
+
+2
+00:00:04,190 --> 00:00:05,830
+Será que uma está ligada à outra?
+
+3
+00:00:06,530 --> 00:00:07,560
+Ou é coincidência?
+
+4
+00:00:08,260 --> 00:00:10,970
+Quase tudo que cresce com o tempo parece andar junto.
+
+5
+00:00:12,271 --> 00:00:14,351
+Pense em uma pessoa que passeia com o cachorro.
+
+6
+00:00:14,951 --> 00:00:16,631
+Os dois andam sem rumo certo.
+
+7
+00:00:17,231 --> 00:00:18,311
+Às vezes se afastam.
+
+8
+00:00:18,911 --> 00:00:23,081
+Mas a guia não deixa que se separem de vez, e um deles é puxado de volta.
+
+9
+00:00:23,681 --> 00:00:26,741
+Em estatística, essa guia se chama cointegração.
+
+10
+00:00:27,341 --> 00:00:30,611
+E o modelo que mede a volta é o modelo de correção de erros.
+
+11
+00:00:31,910 --> 00:00:36,390
+Use com séries que mudam de nível ao longo do tempo, como preços, juros ou renda.
+
+12
+00:00:36,990 --> 00:00:42,178
+Elas precisam ser medidas nos mesmos momentos: uma linha por dia, mês ou trimestre,
+
+13
+00:00:42,178 --> 00:00:42,740
+em ordem.
+
+14
+00:00:43,340 --> 00:00:45,520
+E tenha ao menos 50 momentos.
+
+15
+00:00:46,120 --> 00:00:49,160
+Em séries curtas, o teste vê ligação onde não há.
+
+16
+00:00:50,461 --> 00:00:54,461
+O exemplo são os juros dos Estados Unidos, por 186 trimestres.
+
+17
+00:00:55,061 --> 00:00:59,101
+Os de prazo curto, de 1 ano, e os de prazo longo, de 10 anos.
+
+18
+00:00:59,701 --> 00:01:04,011
+Na primeira pergunta, já está marcado: se as séries andam juntas a longo prazo.
+
+19
+00:01:04,611 --> 00:01:07,771
+Depois, a primeira série, e a outra que vai com ela.
+
+20
+00:01:09,072 --> 00:01:10,832
+As séries crescem ao longo do tempo?
+
+21
+00:01:11,532 --> 00:01:12,802
+Preços e renda, sim.
+
+22
+00:01:13,402 --> 00:01:15,992
+Juros, não: eles sobem e descem.
+
+23
+00:01:16,592 --> 00:01:19,572
+E o sobe e desce fica maior quando o valor é maior?
+
+24
+00:01:20,272 --> 00:01:21,592
+Em dinheiro, costuma ficar.
+
+25
+00:01:22,192 --> 00:01:24,382
+Aqui, usamos os valores como estão.
+
+26
+00:01:24,982 --> 00:01:25,632
+Iniciar.
+
+27
+00:01:26,932 --> 00:01:29,392
+Comece pela primeira tabela, de cima para baixo.
+
+28
+00:01:29,992 --> 00:01:32,392
+A primeira linha supõe que não há nenhuma ligação.
+
+29
+00:01:32,992 --> 00:01:35,952
+O valor-p é menor que 0,001.
+
+30
+00:01:36,552 --> 00:01:39,422
+Então essa ideia cai: há ao menos uma ligação.
+
+31
+00:01:40,022 --> 00:01:43,502
+Na linha de baixo, o valor-p é 0,461.
+
+32
+00:01:44,102 --> 00:01:44,782
+Paramos aqui.
+
+33
+00:01:45,382 --> 00:01:48,052
+Há uma ligação, e só uma: a guia existe.
+
+34
+00:01:49,358 --> 00:01:54,478
+Quando os juros longos sobem 1 ponto, os curtos sobem 0,980 no caminho comum.
+
+35
+00:01:55,078 --> 00:01:55,948
+Quase um para um.
+
+36
+00:01:56,548 --> 00:01:58,968
+No gráfico, uma linha são os juros curtos.
+
+37
+00:01:59,568 --> 00:02:02,568
+A outra mostra onde os longos dizem que eles deveriam estar.
+
+38
+00:02:03,168 --> 00:02:06,188
+Elas se separam por um tempo, e depois se encontram de novo.
+
+39
+00:02:07,497 --> 00:02:09,607
+O segundo gráfico mostra só a distância.
+
+40
+00:02:10,207 --> 00:02:13,267
+Ela sobe, desce, e sempre volta para perto do zero.
+
+41
+00:02:13,867 --> 00:02:17,447
+Se não houvesse ligação, essa linha poderia ir embora e não voltar.
+
+42
+00:02:18,758 --> 00:02:22,648
+Agora a parte mais interessante: quando elas se afastam, quem é puxado de volta?
+
+43
+00:02:23,348 --> 00:02:25,598
+Os juros curtos não dão sinal de volta.
+
+44
+00:02:26,198 --> 00:02:29,278
+O valor-p é 0,838.
+
+45
+00:02:29,878 --> 00:02:33,548
+Quem volta são os longos, com valor-p de 0,021.
+
+46
+00:02:34,148 --> 00:02:38,188
+A cada trimestre, eles desfazem 13,0% da distância.
+
+47
+00:02:39,493 --> 00:02:40,843
+O modelo também prevê.
+
+48
+00:02:41,443 --> 00:02:48,987
+No próximo trimestre, os juros de 1 ano ficariam em 5,60, com uma faixa de 4,18 a
+
+49
+00:02:48,987 --> 00:02:49,453
+7,03.
+
+50
+00:02:50,053 --> 00:02:55,103
+Dois anos à frente, a faixa vai de 0,42 a 9,49.
+
+51
+00:02:55,703 --> 00:02:57,283
+Larga demais para apostar nela.
+
+52
+00:02:57,883 --> 00:02:59,803
+E confira se sobrou padrão.
+
+53
+00:03:00,403 --> 00:03:04,343
+Aqui, 0,487 e 0,351.
+
+54
+00:03:04,943 --> 00:03:06,053
+Passou: não sobrou.
+
+55
+00:03:07,359 --> 00:03:11,739
+Segundo exemplo: as bolsas da Alemanha e da França, por 900 dias.
+
+56
+00:03:12,339 --> 00:03:13,019
+Olhe o gráfico.
+
+57
+00:03:13,619 --> 00:03:16,449
+As duas sobem e descem quase nos mesmos dias.
+
+58
+00:03:17,049 --> 00:03:18,669
+Parece óbvio que estão presas.
+
+59
+00:03:19,269 --> 00:03:22,609
+Mas o valor-p da primeira linha é 0,168.
+
+60
+00:03:23,209 --> 00:03:26,289
+O teste não viu nada que as traga de volta quando se afastam.
+
+61
+00:03:26,889 --> 00:03:30,842
+O relatório então sugere outra análise, que olha só as mudanças de um dia para o
+
+62
+00:03:30,842 --> 00:03:31,139
+outro.
+
+63
+00:03:32,444 --> 00:03:36,364
+No artigo, diga o período, e quantos momentos o modelo olhou para trás.
+
+64
+00:03:36,964 --> 00:03:40,014
+Dê o teste de Johansen, e quantas ligações ele achou.
+
+65
+00:03:40,614 --> 00:03:44,464
+Depois, o caminho comum, quem volta a ele, e com que velocidade.
+
+66
+00:03:45,765 --> 00:03:50,316
+O erro mais comum é ver duas linhas subindo juntas e dizer que estão ligadas, sem o
+
+67
+00:03:50,316 --> 00:03:50,645
+teste.
+
+68
+00:03:51,245 --> 00:03:53,325
+Outro é ler a ligação como causa.
+
+69
+00:03:53,925 --> 00:03:55,795
+Outra coisa pode mover as duas.
+
+70
+00:03:57,098 --> 00:03:58,098
+Agora é com você.
+
+71
+00:03:58,698 --> 00:04:01,298
+Pause o vídeo e experimente, com o mesmo exemplo.
+
+72
+00:04:01,898 --> 00:04:05,498
+No exemplo dos juros, troque os de 10 anos pelos de 3 anos.
+
+73
+00:04:06,098 --> 00:04:07,298
+Ainda há uma ligação?
+
+74
+00:04:07,998 --> 00:04:09,598
+E fica claro quem volta?
+
+75
+00:04:11,006 --> 00:04:11,686
+Para guardar.
+
+76
+00:04:12,286 --> 00:04:13,626
+Subir junto não basta.
+
+77
+00:04:14,226 --> 00:04:17,706
+Duas séries estão ligadas quando a distância entre elas sempre volta.
+
+78
+00:04:18,306 --> 00:04:21,826
+E o modelo mostra quem é puxado de volta, e com que força.
