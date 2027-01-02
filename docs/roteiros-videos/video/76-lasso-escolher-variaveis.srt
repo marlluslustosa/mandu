@@ -15,225 +15,225 @@ Um carro tem peso, motor, cilindros, potência, marchas.
 Quais dessas informações bastam para prever o consumo?
 
 5
-00:00:14,360 --> 00:00:16,510
+00:00:14,361 --> 00:00:16,511
 O lasso funciona como uma mala pequena.
 
 6
-00:00:17,110 --> 00:00:19,190
+00:00:17,111 --> 00:00:19,191
 Cada variável paga um preço para entrar.
 
 7
-00:00:19,790 --> 00:00:22,730
+00:00:19,791 --> 00:00:22,731
 Quem ajuda muito paga e continua, só que um pouco menor.
 
 8
-00:00:23,330 --> 00:00:25,630
+00:00:23,331 --> 00:00:25,631
 Quem ajuda pouco não consegue pagar, e sai.
 
 9
-00:00:26,230 --> 00:00:27,940
+00:00:26,231 --> 00:00:27,941
 E qual é o preço justo?
 
 10
-00:00:28,640 --> 00:00:33,100
+00:00:28,641 --> 00:00:33,101
 A ferramenta testa vários, em casos que ficaram escondidos, e vê qual erra menos.
 
 11
-00:00:34,400 --> 00:00:38,560
+00:00:34,402 --> 00:00:38,562
 Use quando há muitas explicações possíveis, às vezes mais do que casos.
 
 12
-00:00:39,160 --> 00:00:41,800
+00:00:39,162 --> 00:00:41,802
 E quando o objetivo é prever, com um modelo enxuto.
 
 13
-00:00:42,400 --> 00:00:45,170
+00:00:42,402 --> 00:00:45,172
 Se você já tem uma hipótese da teoria, fique com a regressão.
 
 14
-00:00:45,770 --> 00:00:47,690
+00:00:45,772 --> 00:00:47,692
 Lá quem escolhe as variáveis é você.
 
 15
-00:00:48,990 --> 00:00:50,430
+00:00:48,993 --> 00:00:50,433
 Abro o exemplo dos carros.
 
 16
-00:00:51,030 --> 00:00:53,770
+00:00:51,033 --> 00:00:53,773
 Quero explicar quantos quilômetros eles fazem por litro.
 
 17
-00:00:54,370 --> 00:00:57,720
+00:00:54,373 --> 00:00:57,723
 Marco nove explicações possíveis, sem medo de exagerar.
 
 18
-00:00:58,320 --> 00:01:02,910
+00:00:58,323 --> 00:01:02,913
 E deixo a opção recomendada: o mínimo de variáveis que erra quase tão pouco.
 
 19
-00:01:03,510 --> 00:01:04,160
+00:01:03,513 --> 00:01:04,163
 Iniciar.
 
 20
-00:01:05,461 --> 00:01:09,131
+00:01:05,465 --> 00:01:09,135
 De nove, ficaram três: peso, cilindros e potência.
 
 21
-00:01:09,731 --> 00:01:15,141
+00:01:09,735 --> 00:01:15,145
 O peso do carro é o que mais conta: -0,864 no peso padronizado.
 
 22
-00:01:15,741 --> 00:01:18,721
+00:01:15,745 --> 00:01:18,725
 O sinal negativo diz que carro pesado anda menos por litro.
 
 23
-00:01:19,321 --> 00:01:22,951
+00:01:19,325 --> 00:01:22,955
 A potência quase não entrou: -0,098.
 
 24
-00:01:24,256 --> 00:01:29,056
+00:01:24,259 --> 00:01:29,059
 Com só três, o modelo explica 66% da variação em carros que ele não viu.
 
 25
-00:01:29,656 --> 00:01:35,446
+00:01:29,659 --> 00:01:35,449
 O erro cai de 6,875, sem variável nenhuma, para 2,164.
 
 26
-00:01:36,046 --> 00:01:39,826
+00:01:36,049 --> 00:01:39,829
 Neste gráfico, o erro despenca no começo e depois para de cair.
 
 27
-00:01:40,426 --> 00:01:42,626
+00:01:40,429 --> 00:01:42,629
 Dali em diante, mais variáveis não ajudam.
 
 28
-00:01:43,934 --> 00:01:45,584
+00:01:43,933 --> 00:01:45,583
 O tamanho do motor ficou de fora.
 
 29
-00:01:46,184 --> 00:01:47,134
+00:01:46,183 --> 00:01:47,133
 Ele não importa?
 
 30
-00:01:47,834 --> 00:01:49,104
+00:01:47,833 --> 00:01:49,103
 Importa, sim.
 
 31
-00:01:49,704 --> 00:01:53,054
+00:01:49,703 --> 00:01:53,053
 É que motor, cilindros e peso andam juntos.
 
 32
-00:01:53,654 --> 00:01:57,644
+00:01:53,653 --> 00:01:57,643
 Quando duas variáveis dizem quase o mesmo, o lasso costuma ficar com uma só.
 
 33
-00:01:58,244 --> 00:02:02,540
+00:01:58,243 --> 00:02:02,539
 Com outra amostra, parecida com esta, ela poderia ficar com o motor e largar os
 
 34
-00:02:02,540 --> 00:02:03,084
+00:02:02,539 --> 00:02:03,083
 cilindros.
 
 35
-00:02:03,684 --> 00:02:05,454
+00:02:03,683 --> 00:02:05,453
 Por isso, não se apegue à lista.
 
 36
-00:02:06,054 --> 00:02:07,934
+00:02:06,053 --> 00:02:07,933
 E repare: não há valor-p.
 
 37
-00:02:08,534 --> 00:02:11,704
+00:02:08,533 --> 00:02:11,703
 É de propósito, porque a escolha já usou estes dados.
 
 38
-00:02:13,007 --> 00:02:16,087
+00:02:13,008 --> 00:02:16,088
 Segundo exemplo: que exames apontam quem tem diabetes?
 
 39
-00:02:16,787 --> 00:02:18,427
+00:02:16,788 --> 00:02:18,428
 Agora o resultado é sim ou não.
 
 40
-00:02:19,027 --> 00:02:20,347
+00:02:19,028 --> 00:02:20,348
 Ficaram seis de sete.
 
 41
-00:02:20,947 --> 00:02:24,417
-A glicose lidera, com 1,019 no peso padronizado.
+00:02:20,948 --> 00:02:25,228
+A glicose lidera: 1,019 no peso padronizado.
 
 42
-00:02:25,017 --> 00:02:29,097
+00:02:25,828 --> 00:02:29,908
 Por ser sim ou não, o relatório traz também a razão de chances de cada exame.
 
 43
-00:02:29,697 --> 00:02:31,427
+00:02:30,508 --> 00:02:32,238
 Nem sempre o lasso corta muito.
 
 44
-00:02:32,027 --> 00:02:35,007
+00:02:32,838 --> 00:02:35,818
 Aqui quase todas ajudam um pouco, e só a pressão saiu.
 
 45
-00:02:36,312 --> 00:02:40,702
+00:02:37,122 --> 00:02:41,512
 No artigo, liste todas as variáveis que você testou, e não só as que ficaram.
 
 46
-00:02:41,302 --> 00:02:45,222
+00:02:42,112 --> 00:02:46,032
 Diga como o preço foi escolhido, em quantas partes, e qual foi a semente.
 
 47
-00:02:45,822 --> 00:02:47,622
+00:02:46,632 --> 00:02:48,432
 E o acerto em casos novos.
 
 48
-00:02:48,925 --> 00:02:53,268
+00:02:49,735 --> 00:02:54,078
 O erro mais comum é pegar as que ficaram, fazer uma regressão nos mesmos dados e
 
 49
-00:02:53,268 --> 00:02:54,245
+00:02:54,078 --> 00:02:55,055
 relatar o valor-p.
 
 50
-00:02:54,845 --> 00:02:56,005
+00:02:55,655 --> 00:02:56,815
 Ele sai bom demais.
 
 51
-00:02:56,605 --> 00:02:59,615
+00:02:57,415 --> 00:03:00,425
 Outro é dizer que a variável que saiu não tem efeito.
 
 52
-00:03:00,919 --> 00:03:01,919
+00:03:01,729 --> 00:03:02,729
 Agora é com você.
 
 53
-00:03:02,519 --> 00:03:05,119
+00:03:03,329 --> 00:03:05,929
 Pause o vídeo e experimente, com o mesmo exemplo.
 
 54
-00:03:05,719 --> 00:03:10,330
+00:03:06,529 --> 00:03:11,140
 No exemplo dos carros, troque o lasso pela rede elástica, que mantém as variáveis
 
 55
-00:03:10,330 --> 00:03:10,899
+00:03:11,140 --> 00:03:11,709
 parecidas.
 
 56
-00:03:11,499 --> 00:03:12,619
+00:03:12,309 --> 00:03:13,429
 Quantas ficam agora?
 
 57
-00:03:14,022 --> 00:03:14,702
+00:03:14,837 --> 00:03:15,517
 Para guardar.
 
 58
-00:03:15,302 --> 00:03:17,072
+00:03:16,117 --> 00:03:17,887
 Muitas entram, poucas ficam.
 
 59
-00:03:17,672 --> 00:03:20,132
+00:03:18,487 --> 00:03:20,947
 Quem decide quantas ficam são os casos novos.
 
 60
-00:03:20,732 --> 00:03:24,092
+00:03:21,547 --> 00:03:24,907
 E o lasso serve para prever, e não para testar hipóteses.

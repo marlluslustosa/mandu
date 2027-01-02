@@ -15,261 +15,261 @@ Por exemplo, mães que fumam e mães que não fumam.
 Em qual dos dois grupos nascem mais bebês com baixo peso?
 
 5
-00:00:14,311 --> 00:00:17,021
+00:00:14,312 --> 00:00:17,022
 Antes, duas palavras que parecem iguais e não são.
 
 6
-00:00:17,621 --> 00:00:19,901
+00:00:17,622 --> 00:00:19,902
 Imagine 10 pessoas, e 4 adoecem.
 
 7
-00:00:20,501 --> 00:00:22,061
+00:00:20,502 --> 00:00:22,062
 O risco divide por todo mundo.
 
 8
-00:00:22,661 --> 00:00:24,101
+00:00:22,662 --> 00:00:24,102
 São 4 em 10.
 
 9
-00:00:24,701 --> 00:00:27,351
+00:00:24,702 --> 00:00:27,352
 A chance divide quem adoeceu por quem não adoeceu.
 
 10
-00:00:27,951 --> 00:00:29,231
+00:00:27,952 --> 00:00:29,232
 São 4 para 6.
 
 11
-00:00:29,831 --> 00:00:32,421
+00:00:29,832 --> 00:00:32,422
 Quando o problema é raro, as duas quase empatam.
 
 12
-00:00:33,021 --> 00:00:34,961
+00:00:33,022 --> 00:00:34,962
 Quando é comum, a chance exagera.
 
 13
-00:00:36,261 --> 00:00:40,802
-Use quando há dois grupos e algo que acontece ou não, como adoecer, abandonar o
+00:00:36,262 --> 00:00:41,453
+Use quando há dois grupos e algo que acontece ou não, como adoecer, pedir demissão
 
 14
-00:00:40,802 --> 00:00:42,181
-curso ou pedir demissão.
+00:00:41,453 --> 00:00:42,782
+ou abandonar o curso.
 
 15
-00:00:42,781 --> 00:00:47,252
+00:00:43,382 --> 00:00:47,862
 E quando você quer comparar pessoas parecidas em uma característica, como a faixa de
 
 16
-00:00:47,252 --> 00:00:47,571
+00:00:47,862 --> 00:00:48,182
 idade.
 
 17
-00:00:48,171 --> 00:00:51,271
+00:00:48,782 --> 00:00:51,882
 Se as explicações são muitas, o caminho é a regressão.
 
 18
-00:00:52,572 --> 00:00:54,562
+00:00:53,182 --> 00:00:55,172
 Abro o exemplo do peso dos bebês.
 
 19
-00:00:55,162 --> 00:00:57,572
+00:00:55,772 --> 00:00:58,182
 Os dois grupos vêm da coluna que diz se a mãe fumou.
 
 20
-00:00:58,172 --> 00:01:01,292
+00:00:58,782 --> 00:01:01,902
 O que pode acontecer é o bebê nascer com baixo peso.
 
 21
-00:01:01,892 --> 00:01:06,065
+00:01:02,502 --> 00:01:06,675
 E peço para comparar dentro de cada cor ou raça da mãe, que poderia confundir a
 
 22
-00:01:06,065 --> 00:01:06,382
+00:01:06,675 --> 00:01:06,992
 conta.
 
 23
-00:01:06,982 --> 00:01:07,632
+00:01:07,592 --> 00:01:08,242
 Iniciar.
 
 24
-00:01:08,934 --> 00:01:13,994
+00:01:09,545 --> 00:01:14,605
 Entre as mães que fumaram, 40,5% dos bebês nasceram com baixo peso.
 
 25
-00:01:14,594 --> 00:01:17,634
+00:01:15,205 --> 00:01:18,245
 Entre as que não fumaram, 25,2%.
 
 26
-00:01:18,234 --> 00:01:21,914
+00:01:18,845 --> 00:01:22,525
 Dividindo um pelo outro, o risco é 1,61 vezes maior.
 
 27
-00:01:22,514 --> 00:01:23,924
+00:01:23,125 --> 00:01:24,535
 Essa é a razão de riscos.
 
 28
-00:01:24,524 --> 00:01:28,164
+00:01:25,135 --> 00:01:28,775
 A faixa vai de 1,06 a 2,44.
 
 29
-00:01:28,764 --> 00:01:31,884
+00:01:29,375 --> 00:01:32,495
 Como não inclui o 1, a diferença dificilmente é só acaso.
 
 30
-00:01:33,189 --> 00:01:35,509
+00:01:33,802 --> 00:01:36,122
 Agora, de um jeito que todo mundo entende.
 
 31
-00:01:36,109 --> 00:01:39,409
+00:01:36,722 --> 00:01:40,022
 A cada 7 mães que fumam, há um bebê a mais com baixo peso.
 
 32
-00:01:40,009 --> 00:01:42,089
+00:01:40,622 --> 00:01:42,702
 Esse número ajuda um gestor a decidir.
 
 33
-00:01:42,689 --> 00:01:45,719
+00:01:43,302 --> 00:01:46,332
 Uma razão sozinha não diz se o problema é comum ou raro.
 
 34
-00:01:47,027 --> 00:01:50,167
+00:01:47,636 --> 00:01:50,776
 E se mães de grupos diferentes fumam mais ou menos?
 
 35
-00:01:50,867 --> 00:01:52,767
+00:01:51,476 --> 00:01:53,376
 A comparação pode estar misturada.
 
 36
-00:01:53,367 --> 00:01:56,947
+00:01:53,976 --> 00:01:57,556
 Sem separar, a razão de chances era 2,02.
 
 37
-00:01:57,547 --> 00:02:02,057
+00:01:58,156 --> 00:02:02,666
 Comparando dentro de cada grupo e juntando, ela sobe para 3,09.
 
 38
-00:02:02,657 --> 00:02:05,657
+00:02:03,266 --> 00:02:06,266
 Ou seja, a mistura escondia parte da diferença.
 
 39
-00:02:06,257 --> 00:02:07,227
+00:02:06,866 --> 00:02:07,836
 Relate a segunda.
 
 40
-00:02:08,532 --> 00:02:11,632
+00:02:09,141 --> 00:02:12,241
 Sempre pode haver algo que ninguém anotou, como a alimentação.
 
 41
-00:02:12,232 --> 00:02:16,262
+00:02:12,841 --> 00:02:16,871
 O valor E diz que força esse algo precisaria ter para explicar tudo sozinho.
 
 42
-00:02:16,862 --> 00:02:18,732
+00:02:17,471 --> 00:02:19,341
 Aqui, 2,60.
 
 43
-00:02:19,332 --> 00:02:24,762
+00:02:19,941 --> 00:02:25,371
 Ele teria de multiplicar por 2,60 tanto a chance de fumar quanto o risco do bebê.
 
 44
-00:02:25,362 --> 00:02:27,992
+00:02:25,971 --> 00:02:28,601
 Quanto mais perto de 1, mais frágil o resultado.
 
 45
-00:02:28,592 --> 00:02:31,372
+00:02:29,201 --> 00:02:31,981
 E risco maior, sozinho, não é prova de causa.
 
 46
-00:02:32,678 --> 00:02:34,658
+00:02:33,288 --> 00:02:35,268
 Segundo exemplo: o Titanic.
 
 47
-00:02:35,258 --> 00:02:39,078
+00:02:35,868 --> 00:02:39,688
 Entre as mulheres, 72,7% sobreviveram.
 
 48
-00:02:39,678 --> 00:02:42,158
+00:02:40,288 --> 00:02:42,768
 Entre os homens, 19,1%.
 
 49
-00:02:42,758 --> 00:02:45,048
+00:02:43,368 --> 00:02:45,658
 A razão de riscos é 3,81.
 
 50
-00:02:45,648 --> 00:02:48,288
+00:02:46,258 --> 00:02:48,898
 A razão de chances, 11,31.
 
 51
-00:02:48,888 --> 00:02:50,068
+00:02:49,498 --> 00:02:50,678
 São os mesmos dados.
 
 52
-00:02:50,668 --> 00:02:55,598
+00:02:51,278 --> 00:02:56,208
 Quem lê 11,31 como risco diz que a mulher tinha onze vezes mais, e isso está errado.
 
 53
-00:02:56,198 --> 00:02:58,218
+00:02:56,808 --> 00:02:58,828
 E a ligação muda conforme a classe.
 
 54
-00:02:58,818 --> 00:03:02,178
+00:02:59,428 --> 00:03:02,788
 Nesse caso, mostre cada classe, e não um número só.
 
 55
-00:03:03,484 --> 00:03:07,014
+00:03:04,095 --> 00:03:07,625
 No artigo, comece pelo risco de cada grupo, em porcentagem.
 
 56
-00:03:07,614 --> 00:03:11,084
+00:03:08,225 --> 00:03:11,695
 Depois, a razão, com a faixa de 95%.
 
 57
-00:03:11,684 --> 00:03:14,714
+00:03:12,295 --> 00:03:15,325
 E diga qual delas é, a de riscos ou a de chances.
 
 58
-00:03:15,314 --> 00:03:18,424
+00:03:15,925 --> 00:03:19,035
 E conte o que você usou para comparar pessoas parecidas.
 
 59
-00:03:19,727 --> 00:03:22,977
+00:03:20,340 --> 00:03:23,590
 O erro mais comum é ler a razão de chances como se fosse risco.
 
 60
-00:03:23,577 --> 00:03:25,167
+00:03:24,190 --> 00:03:25,780
 Outro é dar só a razão.
 
 61
-00:03:25,767 --> 00:03:28,327
+00:03:26,380 --> 00:03:28,940
 Dobrar um risco muito pequeno ainda dá um risco pequeno.
 
 62
-00:03:29,632 --> 00:03:30,632
+00:03:30,246 --> 00:03:31,246
 Agora é com você.
 
 63
-00:03:31,232 --> 00:03:33,832
+00:03:31,846 --> 00:03:34,446
 Pause o vídeo e experimente, com o mesmo exemplo.
 
 64
-00:03:34,432 --> 00:03:37,442
+00:03:35,046 --> 00:03:38,056
 No exemplo dos bebês, troque o fumo pela hipertensão.
 
 65
-00:03:38,042 --> 00:03:39,482
+00:03:38,656 --> 00:03:40,096
 O risco aumenta mais ou menos?
 
 66
-00:03:40,890 --> 00:03:41,570
+00:03:41,505 --> 00:03:42,185
 Para guardar.
 
 67
-00:03:42,170 --> 00:03:45,330
+00:03:42,785 --> 00:03:45,945
 O risco divide por todos, e a chance, por quem ficou de fora.
 
 68
-00:03:45,930 --> 00:03:48,950
+00:03:46,545 --> 00:03:49,565
 Se a faixa inclui o 1, não há evidência de diferença.
 
 69
-00:03:49,550 --> 00:03:51,770
+00:03:50,165 --> 00:03:52,385
 E compare sempre parecido com parecido.

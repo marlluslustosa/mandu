@@ -79,169 +79,169 @@ São 300 árvores.
 Iniciar.
 
 21
-00:01:05,850 --> 00:01:09,200
+00:01:05,899 --> 00:01:09,249
 Ela acerta 97,3% dos pinguins.
 
 22
-00:01:09,800 --> 00:01:14,750
+00:01:09,849 --> 00:01:14,799
 Quem dissesse sempre a espécie mais comum acertaria 43,8%.
 
 23
-00:01:15,350 --> 00:01:17,080
+00:01:15,399 --> 00:01:17,129
 E esse acerto é honesto.
 
 24
-00:01:17,680 --> 00:01:20,280
+00:01:17,729 --> 00:01:20,329
 Cada árvore só é testada em pinguins que ela não viu.
 
 25
-00:01:21,583 --> 00:01:23,053
+00:01:21,629 --> 00:01:23,099
 Mas o que ela olhou para decidir?
 
 26
-00:01:23,753 --> 00:01:27,913
+00:01:23,799 --> 00:01:27,959
 Para isso existe o SHAP, que reparte cada previsão entre as variáveis.
 
 27
-00:01:28,513 --> 00:01:30,833
+00:01:28,559 --> 00:01:30,879
 O comprimento do bico é o que mais pesa.
 
 28
-00:01:31,433 --> 00:01:34,983
+00:01:31,479 --> 00:01:35,029
 Em média, muda a previsão em 28,3%.
 
 29
-00:01:35,583 --> 00:01:39,203
+00:01:35,629 --> 00:01:39,249
 A nadadeira vem em segundo, e a altura do bico, em terceiro.
 
 30
-00:01:39,803 --> 00:01:43,063
+00:01:39,849 --> 00:01:43,109
 O relatório mostra ainda como a previsão muda com cada medida.
 
 31
-00:01:43,663 --> 00:01:46,623
+00:01:43,709 --> 00:01:46,669
 O sexo quase não conta: 0,8%.
 
 32
-00:01:47,926 --> 00:01:48,926
+00:01:47,972 --> 00:01:48,972
 E aqui está o melhor.
 
 33
-00:01:49,526 --> 00:01:52,856
+00:01:49,572 --> 00:01:52,902
 A ferramenta abre a conta de um caso, parcela por parcela.
 
 34
-00:01:53,456 --> 00:01:59,206
+00:01:53,502 --> 00:01:59,252
 Antes de olhar o pinguim, a chance de ele ser da espécie Adelie é de 44,0%.
 
 35
-00:01:59,806 --> 00:02:03,666
+00:01:59,852 --> 00:02:03,712
 O bico curto, sozinho, soma 32,0%.
 
 36
-00:02:04,266 --> 00:02:07,386
+00:02:04,312 --> 00:02:07,432
 A nadadeira curta soma mais 14,6%.
 
 37
-00:02:07,986 --> 00:02:11,516
+00:02:08,032 --> 00:02:11,562
 Somando tudo, a previsão chega a 100,0%.
 
 38
-00:02:12,116 --> 00:02:13,726
+00:02:12,162 --> 00:02:13,772
 Dá para explicar a qualquer pessoa.
 
 39
-00:02:15,032 --> 00:02:18,542
+00:02:15,078 --> 00:02:18,588
 Segundo exemplo: o que pesa na nota de leitura das escolas?
 
 40
-00:02:19,242 --> 00:02:22,852
+00:02:19,288 --> 00:02:22,898
 A floresta explica 82,5% da variação.
 
 41
-00:02:23,452 --> 00:02:26,482
+00:02:23,498 --> 00:02:26,528
 A regressão comum, 83,2%.
 
 42
-00:02:27,082 --> 00:02:27,802
+00:02:27,128 --> 00:02:27,848
 Empate.
 
 43
-00:02:28,402 --> 00:02:31,942
+00:02:28,448 --> 00:02:31,988
 Nesse caso, fique com a regressão, que é mais simples de explicar.
 
 44
-00:02:33,247 --> 00:02:36,347
+00:02:33,294 --> 00:02:36,394
 O que mais pesou foi a parte de alunos com almoço gratuito.
 
 45
-00:02:36,947 --> 00:02:38,807
+00:02:36,994 --> 00:02:38,854
 Cortar o almoço melhoraria a nota?
 
 46
-00:02:39,507 --> 00:02:40,237
+00:02:39,554 --> 00:02:40,284
 Claro que não.
 
 47
-00:02:40,837 --> 00:02:43,257
+00:02:40,884 --> 00:02:43,304
 O almoço só indica onde há mais pobreza.
 
 48
-00:02:43,857 --> 00:02:46,897
+00:02:43,904 --> 00:02:46,944
 O SHAP explica a previsão, e não a causa das coisas.
 
 49
-00:02:48,204 --> 00:02:51,024
+00:02:48,248 --> 00:02:51,068
 No artigo, diga o número de árvores e a semente.
 
 50
-00:02:51,624 --> 00:02:54,804
+00:02:51,668 --> 00:02:54,848
 O acerto em casos novos, ao lado de um modelo simples.
 
 51
-00:02:55,404 --> 00:02:57,034
+00:02:55,448 --> 00:02:57,078
 E o gráfico do que mais pesa.
 
 52
-00:02:58,337 --> 00:03:00,757
+00:02:58,381 --> 00:03:00,801
 O erro mais comum é ler o que pesa como causa.
 
 53
-00:03:01,357 --> 00:03:03,867
+00:03:01,401 --> 00:03:03,911
 Outro é não comparar com um modelo simples.
 
 54
-00:03:04,467 --> 00:03:05,937
+00:03:04,511 --> 00:03:05,981
 Às vezes, ele basta.
 
 55
-00:03:07,244 --> 00:03:08,244
+00:03:07,288 --> 00:03:08,288
 Agora é com você.
 
 56
-00:03:08,844 --> 00:03:11,444
+00:03:08,888 --> 00:03:11,488
 Pause o vídeo e experimente, com o mesmo exemplo.
 
 57
-00:03:12,044 --> 00:03:15,164
+00:03:12,088 --> 00:03:15,208
 No exemplo dos pinguins, tire o comprimento do bico da lista.
 
 58
-00:03:15,764 --> 00:03:16,874
+00:03:15,808 --> 00:03:16,918
 Quanto o acerto cai?
 
 59
-00:03:18,282 --> 00:03:18,962
+00:03:18,326 --> 00:03:19,006
 Para guardar.
 
 60
-00:03:19,562 --> 00:03:21,702
+00:03:19,606 --> 00:03:21,746
 São muitas árvores, com um voto cada.
 
 61
-00:03:22,302 --> 00:03:24,332
+00:03:22,346 --> 00:03:24,376
 O SHAP abre a conta de cada previsão.
 
 62
-00:03:24,932 --> 00:03:28,582
-E, se empatar com a regressão, fique com o mais simples.
+00:03:24,976 --> 00:03:27,686
+Se empatar com a regressão, fique com o mais simples.

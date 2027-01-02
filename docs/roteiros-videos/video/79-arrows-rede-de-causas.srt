@@ -1,0 +1,271 @@
+1
+00:00:00,300 --> 00:00:04,440
+Nos primeiros vídeos, você desenhava as setas, e a ferramenta fazia a conta.
+
+2
+00:00:05,040 --> 00:00:07,610
+Mas e se você ainda não sabe que desenho fazer?
+
+3
+00:00:08,310 --> 00:00:12,150
+Tome o Titanic: sexo, idade, classe e sobrevivência.
+
+4
+00:00:12,750 --> 00:00:13,580
+O que leva a quê?
+
+5
+00:00:14,280 --> 00:00:16,520
+A rede bayesiana tenta descobrir sozinha.
+
+6
+00:00:17,820 --> 00:00:18,920
+A ideia é simples.
+
+7
+00:00:19,520 --> 00:00:22,290
+Quando chove, o chão molha, e há mais tombos.
+
+8
+00:00:22,890 --> 00:00:24,860
+Chuva e tombo andam juntos.
+
+9
+00:00:25,460 --> 00:00:30,010
+Mas, se você já sabe que o chão está molhado, saber da chuva não ajuda mais.
+
+10
+00:00:30,610 --> 00:00:34,885
+A rede procura isso: o que se liga direto, e o que só se liga por meio de outra
+
+11
+00:00:34,885 --> 00:00:35,210
+coisa.
+
+12
+00:00:36,511 --> 00:00:40,181
+Use para levantar hipóteses, antes de desenhar o seu modelo.
+
+13
+00:00:40,781 --> 00:00:44,031
+Funciona melhor com notas de escalas do que com perguntas soltas.
+
+14
+00:00:44,631 --> 00:00:47,401
+Se você já tem uma teoria, desenhe o modelo e teste.
+
+15
+00:00:48,702 --> 00:00:50,172
+Abro o exemplo do Titanic.
+
+16
+00:00:50,772 --> 00:00:52,802
+Aqui você pode ajudar com o que já sabe.
+
+17
+00:00:53,402 --> 00:00:54,962
+O sexo vem antes de tudo.
+
+18
+00:00:55,562 --> 00:00:57,702
+Nada no navio muda o sexo de alguém.
+
+19
+00:00:58,302 --> 00:01:00,372
+E sobreviver vem depois de tudo.
+
+20
+00:01:00,972 --> 00:01:04,222
+Com isso, a busca não perde tempo com setas absurdas.
+
+21
+00:01:04,822 --> 00:01:05,472
+Iniciar.
+
+22
+00:01:06,775 --> 00:01:08,535
+Este é o desenho que a ferramenta achou.
+
+23
+00:01:09,135 --> 00:01:12,375
+Do sexo e da classe saem setas para a sobrevivência.
+
+24
+00:01:12,975 --> 00:01:14,905
+A idade só se liga à classe.
+
+25
+00:01:15,505 --> 00:01:17,575
+Gente mais velha viajava mais na primeira.
+
+26
+00:01:18,175 --> 00:01:20,885
+Cuidado: isso não quer dizer que a idade não importou.
+
+27
+00:01:21,485 --> 00:01:25,850
+A ferramenta juntou as idades em três faixas, e as crianças pequenas se misturaram
+
+28
+00:01:25,850 --> 00:01:26,595
+com os jovens.
+
+29
+00:01:27,903 --> 00:01:28,713
+Dá para confiar?
+
+30
+00:01:29,413 --> 00:01:34,423
+A ferramenta refaz a busca 200 vezes, cada vez com outros casos, e conta quantas
+
+31
+00:01:34,423 --> 00:01:35,613
+vezes a seta volta.
+
+32
+00:01:36,213 --> 00:01:39,583
+Da classe para a sobrevivência, ela voltou em 100%.
+
+33
+00:01:40,183 --> 00:01:41,453
+É firme.
+
+34
+00:01:42,053 --> 00:01:44,983
+Do sexo para a classe, em 88%.
+
+35
+00:01:45,583 --> 00:01:46,413
+Ainda é firme.
+
+36
+00:01:47,013 --> 00:01:49,363
+Abaixo de 50%, não interprete.
+
+37
+00:01:50,670 --> 00:01:53,750
+Você pode abrir cada círculo e ver as porcentagens.
+
+38
+00:01:54,350 --> 00:01:55,780
+Abro a sobrevivência.
+
+39
+00:01:56,380 --> 00:01:59,860
+Mulher da 1ª classe: 96% sobreviveram.
+
+40
+00:02:00,460 --> 00:02:03,170
+Homem da 3ª classe: 17%.
+
+41
+00:02:03,770 --> 00:02:05,900
+Por isso a rede precisa das duas setas.
+
+42
+00:02:06,500 --> 00:02:08,210
+Uma só não contaria essa história.
+
+43
+00:02:09,519 --> 00:02:13,519
+Segundo exemplo: as notas de 88 alunos em cinco matérias.
+
+44
+00:02:14,119 --> 00:02:16,369
+Desta vez, não dei nenhuma pista.
+
+45
+00:02:16,969 --> 00:02:19,859
+A álgebra fica no centro, ligada às outras quatro.
+
+46
+00:02:20,459 --> 00:02:23,209
+Mas veja a ligação entre álgebra e análise.
+
+47
+00:02:23,809 --> 00:02:27,809
+Ela é firme, só que aparece em um sentido em 52% das vezes.
+
+48
+00:02:28,409 --> 00:02:29,409
+É cara ou coroa.
+
+49
+00:02:30,009 --> 00:02:33,419
+Os dados mostram que há ligação, mas não dizem quem vem antes.
+
+50
+00:02:34,019 --> 00:02:36,519
+Isso, só você e a teoria podem dizer.
+
+51
+00:02:37,826 --> 00:02:39,296
+E o aviso mais importante.
+
+52
+00:02:39,896 --> 00:02:42,576
+O nome é rede de causas, mas ela não prova causa.
+
+53
+00:02:43,176 --> 00:02:46,076
+Algo que não está na planilha pode ligar duas variáveis.
+
+54
+00:02:46,676 --> 00:02:49,466
+Leve o desenho para a próxima pesquisa, como hipótese.
+
+55
+00:02:50,770 --> 00:02:55,810
+No artigo, diga que a busca foi exploratória, e qual nota guiou a escolha, o BIC.
+
+56
+00:02:56,410 --> 00:02:59,780
+Conte o que você impôs, como o que vem antes e o que vem depois.
+
+57
+00:03:00,380 --> 00:03:01,860
+E a força de cada ligação.
+
+58
+00:03:03,163 --> 00:03:06,063
+O erro mais grave é escrever que a rede provou a causa.
+
+59
+00:03:06,663 --> 00:03:10,163
+Outro é achar o modelo aqui e testar nos mesmos dados.
+
+60
+00:03:10,763 --> 00:03:11,923
+Ele vai passar sempre.
+
+61
+00:03:13,229 --> 00:03:14,229
+Agora é com você.
+
+62
+00:03:14,829 --> 00:03:17,429
+Pause o vídeo e experimente, com o mesmo exemplo.
+
+63
+00:03:18,029 --> 00:03:21,589
+No exemplo das provas, diga que a mecânica vem antes de todas.
+
+64
+00:03:22,189 --> 00:03:23,709
+Quantas setas ganham sentido?
+
+65
+00:03:25,119 --> 00:03:25,799
+Para guardar.
+
+66
+00:03:26,399 --> 00:03:28,289
+A rede sugere, e você decide.
+
+67
+00:03:28,889 --> 00:03:32,039
+Ligação firme é a que volta em quase todas as repetições.
+
+68
+00:03:32,639 --> 00:03:34,979
+E o sentido da seta pode ficar em aberto.

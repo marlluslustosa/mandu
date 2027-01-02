@@ -292,35 +292,35 @@
     "en": { "title": "Build a chart", "url": "", "duration": "" }
   },
   "special": {
-    "pt": { "title": "Regressão quando os dados têm algo de especial", "url": "", "duration": "" },
-    "en": { "title": "Regression when the data have something special", "url": "", "duration": "" }
+    "pt": { "title": "Regressão quando os dados têm algo de especial", "url": "https://videos-mandu.marllus.com/pt/special.mp4", "duration": "3:35" },
+    "en": { "title": "Regression when the data have something special", "url": "https://videos-mandu.marllus.com/en/special.mp4", "duration": "3:33" }
   },
   "risk": {
-    "pt": { "title": "Risco e chance (epidemiologia)", "url": "", "duration": "" },
-    "en": { "title": "Risk and odds (epidemiology)", "url": "", "duration": "" }
+    "pt": { "title": "Risco e chance (epidemiologia)", "url": "https://videos-mandu.marllus.com/pt/risk.mp4", "duration": "3:53" },
+    "en": { "title": "Risk and odds (epidemiology)", "url": "https://videos-mandu.marllus.com/en/risk.mp4", "duration": "3:46" }
   },
   "lasso": {
-    "pt": { "title": "Escolher entre muitas variáveis (lasso)", "url": "", "duration": "" },
-    "en": { "title": "Choosing among many variables (lasso)", "url": "", "duration": "" }
+    "pt": { "title": "Escolher entre muitas variáveis (lasso)", "url": "https://videos-mandu.marllus.com/pt/lasso.mp4", "duration": "3:26" },
+    "en": { "title": "Choosing among many variables (lasso)", "url": "https://videos-mandu.marllus.com/en/lasso.mp4", "duration": "3:23" }
   },
   "forest": {
-    "pt": { "title": "Floresta aleatória, com explicação (SHAP)", "url": "", "duration": "" },
-    "en": { "title": "Random forest, with explanation (SHAP)", "url": "", "duration": "" }
+    "pt": { "title": "Floresta aleatória, com explicação (SHAP)", "url": "https://videos-mandu.marllus.com/pt/forest.mp4", "duration": "3:29" },
+    "en": { "title": "Random forest, with explanation (SHAP)", "url": "https://videos-mandu.marllus.com/en/forest.mp4", "duration": "3:20" }
   },
   "mapping": {
-    "pt": { "title": "Mapa de respostas (correspondência)", "url": "", "duration": "" },
-    "en": { "title": "Map of answers (correspondence)", "url": "", "duration": "" }
+    "pt": { "title": "Mapa de respostas (correspondência)", "url": "https://videos-mandu.marllus.com/pt/mapping.mp4", "duration": "3:11" },
+    "en": { "title": "Map of answers (correspondence)", "url": "https://videos-mandu.marllus.com/en/mapping.mp4", "duration": "3:05" }
   },
   "arrows": {
-    "pt": { "title": "Rede de causas (rede bayesiana)", "url": "", "duration": "" },
-    "en": { "title": "Network of causes (Bayesian network)", "url": "", "duration": "" }
+    "pt": { "title": "Rede de causas (rede bayesiana)", "url": "https://videos-mandu.marllus.com/pt/arrows.mp4", "duration": "3:36" },
+    "en": { "title": "Network of causes (Bayesian network)", "url": "https://videos-mandu.marllus.com/en/arrows.mp4", "duration": "3:28" }
   },
   "waves": {
-    "pt": { "title": "Diferenças em diferenças, com datas diferentes", "url": "", "duration": "" },
-    "en": { "title": "Difference in differences, with different dates", "url": "", "duration": "" }
+    "pt": { "title": "Diferenças em diferenças, com datas diferentes", "url": "https://videos-mandu.marllus.com/pt/waves.mp4", "duration": "3:32" },
+    "en": { "title": "Difference in differences, with different dates", "url": "https://videos-mandu.marllus.com/en/waves.mp4", "duration": "3:27" }
   },
   "survey": {
-    "pt": { "title": "Pesquisa com plano amostral", "url": "", "duration": "" },
-    "en": { "title": "Survey with a sampling design", "url": "", "duration": "" }
+    "pt": { "title": "Pesquisa com plano amostral", "url": "https://videos-mandu.marllus.com/pt/survey.mp4", "duration": "3:40" },
+    "en": { "title": "Survey with a sampling design", "url": "https://videos-mandu.marllus.com/en/survey.mp4", "duration": "3:24" }
   }
 }
