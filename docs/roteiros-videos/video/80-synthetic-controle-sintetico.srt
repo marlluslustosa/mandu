@@ -23,27 +23,27 @@ Para saber se fez diferença, com quem comparar?
 Nenhum outro lugar é igual a ele.
 
 7
-00:00:14,671 --> 00:00:16,391
+00:00:14,672 --> 00:00:16,392
 A saída é fabricar um irmão gêmeo.
 
 8
-00:00:16,991 --> 00:00:21,022
+00:00:16,992 --> 00:00:21,023
 Misturamos um pouco de cada um dos outros lugares, até a mistura andar igual ao
 
 9
-00:00:21,022 --> 00:00:22,451
+00:00:21,023 --> 00:00:22,452
 lugar real antes da mudança.
 
 10
-00:00:23,051 --> 00:00:26,521
+00:00:23,052 --> 00:00:26,522
 Depois da mudança, o gêmeo mostra o que teria acontecido sem ela.
 
 11
-00:00:27,121 --> 00:00:29,031
+00:00:27,122 --> 00:00:29,032
 A distância entre os dois é o efeito.
 
 12
-00:00:29,631 --> 00:00:31,441
+00:00:29,632 --> 00:00:31,442
 O nome disso é controle sintético.
 
 13
@@ -63,265 +63,265 @@ anos.
 Se a mudança chegou a muitos lugares, veja os vídeos 59 e 75.
 
 17
-00:00:46,943 --> 00:00:52,426
+00:00:46,942 --> 00:00:52,425
 Em 1989, a Califórnia aumentou o imposto do cigarro e fez uma grande campanha contra
 
 18
-00:00:52,426 --> 00:00:52,883
+00:00:52,425 --> 00:00:52,882
 o fumo.
 
 19
-00:00:53,483 --> 00:00:54,153
+00:00:53,482 --> 00:00:54,152
 Funcionou?
 
 20
-00:00:54,853 --> 00:00:57,293
+00:00:54,852 --> 00:00:57,292
 O resultado é a venda de maços por pessoa.
 
 21
-00:00:57,893 --> 00:01:01,263
+00:00:57,892 --> 00:01:01,262
 Depois, a coluna com o nome do lugar, e a coluna com o ano.
 
 22
-00:01:02,566 --> 00:01:07,146
+00:01:02,563 --> 00:01:07,143
 Agora digo onde foi a mudança, e o primeiro ano com ela: 1989.
 
 23
-00:01:07,746 --> 00:01:11,416
+00:01:07,743 --> 00:01:11,413
 Em Mais opções, dá para tirar os lugares que não servem de comparação.
 
 24
-00:01:12,016 --> 00:01:14,776
+00:01:12,013 --> 00:01:14,773
 Por exemplo, um estado que fez uma campanha parecida.
 
 25
-00:01:15,376 --> 00:01:17,236
+00:01:15,373 --> 00:01:17,233
 Estes dados já vêm sem eles.
 
 26
-00:01:17,836 --> 00:01:18,486
+00:01:17,833 --> 00:01:18,483
 Iniciar.
 
 27
-00:01:19,787 --> 00:01:20,827
+00:01:19,784 --> 00:01:20,824
 Comece pelo gráfico.
 
 28
-00:01:21,427 --> 00:01:23,527
+00:01:21,424 --> 00:01:23,524
 A linha cheia é a Califórnia real.
 
 29
-00:01:24,127 --> 00:01:25,727
+00:01:24,124 --> 00:01:25,724
 A tracejada é a mistura.
 
 30
-00:01:26,327 --> 00:01:29,077
+00:01:26,324 --> 00:01:29,074
 Até a linha vertical, as duas andam coladas.
 
 31
-00:01:29,677 --> 00:01:30,657
+00:01:29,674 --> 00:01:30,654
 O gêmeo ficou bom.
 
 32
-00:01:31,257 --> 00:01:33,807
+00:01:31,254 --> 00:01:33,804
 Depois, a Califórnia cai muito mais depressa.
 
 33
-00:01:34,407 --> 00:01:36,387
+00:01:34,404 --> 00:01:36,384
 Esse espaço que se abre é o efeito.
 
 34
-00:01:37,689 --> 00:01:41,389
+00:01:37,701 --> 00:01:41,401
 Em média, a diferença é de -19,514.
 
 35
-00:01:41,989 --> 00:01:44,769
+00:01:42,001 --> 00:01:44,781
 São quase vinte maços a menos por pessoa, por ano.
 
 36
-00:01:45,369 --> 00:01:48,829
+00:01:45,381 --> 00:01:48,841
 Isso dá 24,4% abaixo do que se esperava.
 
 37
-00:01:49,429 --> 00:01:53,359
+00:01:49,441 --> 00:01:53,371
 E o erro antes da mudança é pequeno: 1,656.
 
 38
-00:01:53,959 --> 00:01:56,739
+00:01:53,971 --> 00:01:56,751
 Se ele fosse grande, não daria para confiar no resto.
 
 39
-00:01:58,044 --> 00:01:59,064
+00:01:58,057 --> 00:01:59,077
 Quem entrou na mistura?
 
 40
-00:01:59,764 --> 00:02:02,674
+00:01:59,777 --> 00:02:02,687
 Utah, com 39,4%.
 
 41
-00:02:03,274 --> 00:02:05,814
+00:02:03,287 --> 00:02:05,827
 Montana, com 23,2%.
 
 42
-00:02:06,414 --> 00:02:08,904
+00:02:06,427 --> 00:02:08,917
 Nevada, com 20,5%.
 
 43
-00:02:09,504 --> 00:02:10,654
+00:02:09,517 --> 00:02:10,667
 Nada fica escondido.
 
 44
-00:02:11,254 --> 00:02:15,538
+00:02:11,267 --> 00:02:15,551
 Você pode discutir se esses lugares fazem sentido, e isso é uma grande vantagem do
 
 45
-00:02:15,538 --> 00:02:15,904
+00:02:15,551 --> 00:02:15,917
 método.
 
 46
-00:02:17,222 --> 00:02:19,712
+00:02:17,236 --> 00:02:19,726
 Com um lugar só, como saber se é acaso?
 
 47
-00:02:20,412 --> 00:02:25,002
+00:02:20,426 --> 00:02:25,016
 Fingimos que a campanha foi em cada um dos outros 38 estados, e repetimos a conta.
 
 48
-00:02:25,602 --> 00:02:27,772
+00:02:25,616 --> 00:02:27,786
 Cada linha cinza é um desses estados.
 
 49
-00:02:28,372 --> 00:02:31,112
+00:02:28,386 --> 00:02:31,126
 A Califórnia está entre as que mais se afastam do zero.
 
 50
-00:02:31,712 --> 00:02:36,042
+00:02:31,726 --> 00:02:36,056
 Levando em conta o erro de antes, ela fica em 3º lugar, entre 39.
 
 51
-00:02:36,642 --> 00:02:39,792
+00:02:36,656 --> 00:02:39,806
 O valor-p é 0,077.
 
 52
-00:02:40,392 --> 00:02:42,942
+00:02:40,406 --> 00:02:42,956
 É incomum, mas por pouco não passa do corte.
 
 53
-00:02:43,542 --> 00:02:45,662
+00:02:43,556 --> 00:02:45,676
 Trate como um indício, não como prova.
 
 54
-00:02:46,972 --> 00:02:48,112
+00:02:46,987 --> 00:02:48,127
 Mais duas provas.
 
 55
-00:02:48,712 --> 00:02:50,832
+00:02:48,727 --> 00:02:50,847
 A primeira tira um estado de cada vez.
 
 56
-00:02:51,432 --> 00:02:55,322
+00:02:51,447 --> 00:02:55,337
 Sem Montana, o efeito é de -17,968.
 
 57
-00:02:55,922 --> 00:02:59,392
+00:02:55,937 --> 00:02:59,407
 Sem Connecticut, de -20,514.
 
 58
-00:02:59,992 --> 00:03:00,822
+00:03:00,007 --> 00:03:00,837
 Quase não muda.
 
 59
-00:03:01,422 --> 00:03:05,262
+00:03:01,437 --> 00:03:05,277
 A segunda finge que a campanha veio antes, em 1982.
 
 60
-00:03:05,862 --> 00:03:10,502
+00:03:05,877 --> 00:03:10,517
 A diferença até a data verdadeira é de só -3,352.
 
 61
-00:03:11,102 --> 00:03:13,032
+00:03:11,117 --> 00:03:13,047
 Ainda bem: nada tinha mudado.
 
 62
-00:03:14,342 --> 00:03:18,802
+00:03:14,360 --> 00:03:18,800
 Segundo exemplo: quanto o terrorismo custou à economia do País Basco, na Espanha?
 
 63
-00:03:19,502 --> 00:03:23,122
+00:03:19,500 --> 00:03:23,130
 A renda por pessoa ficou 10,2% abaixo do esperado.
 
 64
-00:03:23,722 --> 00:03:24,562
+00:03:23,730 --> 00:03:24,480
 Parece muito.
 
 65
-00:03:25,162 --> 00:03:28,072
+00:03:25,080 --> 00:03:27,920
 Mas o valor-p é 0,353.
 
 66
-00:03:28,672 --> 00:03:32,672
+00:03:28,520 --> 00:03:32,190
 Outras 5 regiões mostram algo tão grande, sem ter passado por isso.
 
 67
-00:03:33,272 --> 00:03:39,022
+00:03:32,790 --> 00:03:38,700
 E o relatório avisa: com só 17 lugares, o valor-p nunca ficaria abaixo de 0,05.
 
 68
-00:03:40,329 --> 00:03:44,889
+00:03:40,008 --> 00:03:44,568
 No artigo, diga onde e quando foi a mudança, e quantos lugares havia para comparar.
 
 69
-00:03:45,489 --> 00:03:48,299
+00:03:45,168 --> 00:03:47,978
 Dê os pesos da mistura e o erro antes da mudança.
 
 70
-00:03:48,899 --> 00:03:51,409
+00:03:48,578 --> 00:03:51,088
 Depois, a diferença média e o valor-p.
 
 71
-00:03:52,009 --> 00:03:53,309
+00:03:51,688 --> 00:03:52,988
 E mostre os dois gráficos.
 
 72
-00:03:54,615 --> 00:03:58,915
+00:03:54,288 --> 00:03:58,588
 O erro mais comum é ler o efeito quando as duas linhas já andavam separadas antes.
 
 73
-00:03:59,515 --> 00:04:03,719
+00:03:59,188 --> 00:04:03,392
 Outro é misturar lugares que passaram pela mesma mudança, ou que sentiram o efeito
 
 74
-00:04:03,719 --> 00:04:03,975
+00:04:03,392 --> 00:04:03,648
 dela.
 
 75
-00:04:05,280 --> 00:04:06,280
+00:04:04,953 --> 00:04:05,953
 Agora é com você.
 
 76
-00:04:06,880 --> 00:04:09,480
+00:04:06,553 --> 00:04:09,153
 Pause o vídeo e experimente, com o mesmo exemplo.
 
 77
-00:04:10,080 --> 00:04:12,720
+00:04:09,753 --> 00:04:12,393
 No exemplo do cigarro, tire o Utah da comparação.
 
 78
-00:04:13,320 --> 00:04:14,530
+00:04:12,993 --> 00:04:14,203
 O efeito muda muito?
 
 79
-00:04:15,936 --> 00:04:16,616
+00:04:15,609 --> 00:04:16,289
 Para guardar.
 
 80
-00:04:17,216 --> 00:04:19,346
+00:04:16,889 --> 00:04:19,019
 O gêmeo é uma mistura de outros lugares.
 
 81
-00:04:19,946 --> 00:04:22,956
+00:04:19,619 --> 00:04:22,629
 Antes da mudança, as linhas precisam andar juntas.
 
 82
-00:04:23,556 --> 00:04:27,076
+00:04:23,229 --> 00:04:26,749
 E o efeito precisa se destacar do que aparece nos outros lugares.

@@ -97,6 +97,7 @@ Cada aula conta uma história do dia a dia, mostra o recurso em dois exemplos da
 | 77 | [Muitas árvores acertam mais do que uma](77-forest-floresta-aleatoria.md) | [Many trees do better than one](en/77-forest-random-forest.md) | `forest` | 3:29 | 3:20 |
 | 78 | [Ver as respostas em um mapa](78-mapping-mapa-de-respostas.md) | [See the answers on a map](en/78-mapping-map-of-answers.md) | `mapping` | 3:11 | 3:05 |
 | 79 | [Deixar os dados sugerirem as setas](79-arrows-rede-de-causas.md) | [Let the data suggest the arrows](en/79-arrows-network-of-causes.md) | `arrows` | 3:36 | 3:28 |
+| 80 | [A mudança foi em um lugar só](80-synthetic-controle-sintetico.md) | [The change was in a single place](en/80-synthetic-synthetic-control.md) | `synthetic` | 4:28 | 4:21 |
 <!-- fim das aulas -->
 
 As falas, os cliques e os cartões de cada aula ficam em um arquivo só, `gravacao/aulas/NN-chave.mjs`, nos dois idiomas. Os `.md` são gerados a partir dele. O formato está em [gravacao/aulas/README.md](gravacao/aulas/README.md).
