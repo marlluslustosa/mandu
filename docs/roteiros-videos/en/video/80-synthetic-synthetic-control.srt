@@ -1,0 +1,339 @@
+1
+00:00:00,300 --> 00:00:01,660
+A state passes a law.
+
+2
+00:00:02,170 --> 00:00:03,760
+A city goes through a crisis.
+
+3
+00:00:04,260 --> 00:00:05,880
+A company changes a rule.
+
+4
+00:00:06,380 --> 00:00:08,150
+The change was in a single place.
+
+5
+00:00:08,650 --> 00:00:11,360
+To know if it made a difference, who do we compare it with?
+
+6
+00:00:11,960 --> 00:00:13,520
+No other place is just like it.
+
+7
+00:00:14,722 --> 00:00:16,292
+The way out is to build a twin.
+
+8
+00:00:16,792 --> 00:00:20,774
+We mix a little of each of the other places, until the mixture moves just like the
+
+9
+00:00:20,774 --> 00:00:22,182
+real place before the change.
+
+10
+00:00:22,682 --> 00:00:25,902
+After the change, the twin shows what would have happened without it.
+
+11
+00:00:26,402 --> 00:00:28,502
+The distance between the two is the effect.
+
+12
+00:00:29,002 --> 00:00:30,802
+This is called synthetic control.
+
+13
+00:00:32,003 --> 00:00:34,323
+Use it when the change happened in a single place.
+
+14
+00:00:34,823 --> 00:00:38,727
+You need several years before the change, and other places measured in the same
+
+15
+00:00:38,727 --> 00:00:39,023
+years.
+
+16
+00:00:39,523 --> 00:00:43,593
+If the change reached many places, see videos 59 and 75.
+
+17
+00:00:44,793 --> 00:00:49,739
+In 1989, California raised the cigarette tax and ran a large campaign against
+
+18
+00:00:49,739 --> 00:00:50,253
+smoking.
+
+19
+00:00:50,763 --> 00:00:51,523
+Did it work?
+
+20
+00:00:52,123 --> 00:00:54,883
+The outcome is the number of packs sold per person.
+
+21
+00:00:55,383 --> 00:00:59,123
+Then, the column with the name of the place, and the column with the year.
+
+22
+00:01:00,325 --> 00:01:04,255
+Now I say where the change was, and the first year with it: 1989.
+
+23
+00:01:04,755 --> 00:01:08,835
+In More options, you can take out the places that do not serve as a comparison.
+
+24
+00:01:09,335 --> 00:01:12,215
+For example, a state that ran a similar campaign.
+
+25
+00:01:12,715 --> 00:01:14,655
+These data already come without them.
+
+26
+00:01:15,155 --> 00:01:15,735
+Start.
+
+27
+00:01:16,938 --> 00:01:17,878
+Start with the chart.
+
+28
+00:01:18,378 --> 00:01:20,498
+The solid line is the real California.
+
+29
+00:01:20,998 --> 00:01:22,608
+The dashed one is the mixture.
+
+30
+00:01:23,108 --> 00:01:26,238
+Up to the vertical line, the two move side by side.
+
+31
+00:01:26,738 --> 00:01:28,018
+The twin came out well.
+
+32
+00:01:28,518 --> 00:01:31,118
+After that, California falls much faster.
+
+33
+00:01:31,618 --> 00:01:33,638
+This gap that opens up is the effect.
+
+34
+00:01:34,844 --> 00:01:38,554
+On average, the difference is -19.514.
+
+35
+00:01:39,054 --> 00:01:42,304
+That is almost twenty packs fewer per person, per year.
+
+36
+00:01:42,804 --> 00:01:45,994
+That is 24.4% below what was expected.
+
+37
+00:01:46,494 --> 00:01:50,244
+And the error before the change is small: 1.656.
+
+38
+00:01:50,744 --> 00:01:53,144
+If it were large, we could not trust the rest.
+
+39
+00:01:54,351 --> 00:01:55,671
+Who went into the mixture?
+
+40
+00:01:56,271 --> 00:01:58,881
+Utah, with 39.4%.
+
+41
+00:01:59,391 --> 00:02:02,011
+Montana, with 23.2%.
+
+42
+00:02:02,511 --> 00:02:04,721
+Nevada, with 20.5%.
+
+43
+00:02:05,221 --> 00:02:06,301
+Nothing is hidden.
+
+44
+00:02:06,801 --> 00:02:10,657
+You can discuss whether these places make sense, and this is a great advantage of
+
+45
+00:02:10,657 --> 00:02:11,181
+the method.
+
+46
+00:02:12,399 --> 00:02:15,359
+With a single place, how do we know if it is chance?
+
+47
+00:02:15,959 --> 00:02:20,222
+We pretend that the campaign was in each of the other 38 states, and repeat the
+
+48
+00:02:20,222 --> 00:02:20,869
+calculation.
+
+49
+00:02:21,369 --> 00:02:23,369
+Each gray line is one of these states.
+
+50
+00:02:23,869 --> 00:02:26,879
+California is among those that move furthest from zero.
+
+51
+00:02:27,379 --> 00:02:32,119
+Taking into account the error before, it ranks number 3, among 39.
+
+52
+00:02:32,619 --> 00:02:35,159
+The p-value is 0.077.
+
+53
+00:02:35,659 --> 00:02:38,429
+It is unusual, but it just misses the cutoff.
+
+54
+00:02:38,929 --> 00:02:40,939
+Treat it as a hint, not as proof.
+
+55
+00:02:42,147 --> 00:02:43,127
+Two more checks.
+
+56
+00:02:43,627 --> 00:02:45,717
+The first takes out one state at a time.
+
+57
+00:02:46,217 --> 00:02:50,127
+Without Montana, the effect is -17.968.
+
+58
+00:02:50,627 --> 00:02:53,747
+Without Connecticut, -20.514.
+
+59
+00:02:54,247 --> 00:02:55,547
+It hardly changes.
+
+60
+00:02:56,047 --> 00:03:00,007
+The second pretends that the campaign came earlier, in 1982.
+
+61
+00:03:00,507 --> 00:03:04,247
+The difference until the true date is only -3.352.
+
+62
+00:03:04,747 --> 00:03:06,277
+Good: nothing had changed yet.
+
+63
+00:03:07,485 --> 00:03:12,336
+Second example: how much did terrorism cost the economy of the Basque Country, in
+
+64
+00:03:12,336 --> 00:03:12,695
+Spain?
+
+65
+00:03:13,295 --> 00:03:16,985
+Income per person was 10.2% below what was expected.
+
+66
+00:03:17,485 --> 00:03:18,335
+It seems a lot.
+
+67
+00:03:18,835 --> 00:03:21,365
+But the p-value is 0.353.
+
+68
+00:03:21,865 --> 00:03:25,625
+Another 5 regions show something as large, without having gone through it.
+
+69
+00:03:26,125 --> 00:03:31,955
+And the report warns: with only 17 places, the p-value would never fall below 0.05.
+
+70
+00:03:33,161 --> 00:03:37,917
+In the paper, say where and when the change was, and how many places there were to
+
+71
+00:03:37,917 --> 00:03:38,381
+compare.
+
+72
+00:03:38,881 --> 00:03:41,651
+Give the weights of the mixture and the error before the change.
+
+73
+00:03:42,151 --> 00:03:44,721
+Then, the mean difference and the p-value.
+
+74
+00:03:45,221 --> 00:03:46,461
+And show the two charts.
+
+75
+00:03:47,662 --> 00:03:51,729
+The most common mistake is reading the effect when the two lines were already apart
+
+76
+00:03:51,729 --> 00:03:52,072
+before.
+
+77
+00:03:52,572 --> 00:03:56,672
+Another is mixing places that went through the same change, or that felt its effect.
+
+78
+00:03:57,877 --> 00:03:59,037
+Now it is your turn.
+
+79
+00:03:59,537 --> 00:04:02,487
+Pause the video and try it, with the same example.
+
+80
+00:04:02,987 --> 00:04:06,307
+In the cigarette example, take Utah out of the comparison.
+
+81
+00:04:06,807 --> 00:04:08,467
+Does the effect change much?
+
+82
+00:04:09,776 --> 00:04:10,536
+To remember.
+
+83
+00:04:11,036 --> 00:04:13,096
+The twin is a mixture of other places.
+
+84
+00:04:13,596 --> 00:04:16,306
+Before the change, the lines must move together.
+
+85
+00:04:16,806 --> 00:04:19,876
+And the effect must stand out from what appears in the other places.
