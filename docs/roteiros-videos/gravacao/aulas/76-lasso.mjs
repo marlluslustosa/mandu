@@ -56,7 +56,7 @@ export default {
     { nome: ['Um segundo exemplo: diabetes', 'A second example: diabetes'], tela: ['relatório do diabetes.', 'diabetes report.'], segue: true,
       falas: [
         ['Segundo exemplo: que exames apontam quem tem diabetes? Agora o resultado é sim ou não.', 'Second example: which exams point out who has diabetes? Now the outcome is yes or no.', (t) => t.outra('data:lasso diabetes')],
-        ['Ficaram seis de sete. A glicose lidera, com 1,019 no peso padronizado.', 'Six out of seven stayed. Glucose leads, with 1.019 in the standardized weight.', (t) => t.ve([0, 0, 3])],
+        ['Ficaram seis de sete. A glicose lidera: 1,019 no peso padronizado.', 'Six out of seven stayed. Glucose leads, with 1.019 in the standardized weight.', (t) => t.ve([0, 0, 3])],
         ['Por ser sim ou não, o relatório traz também a razão de chances de cada exame.', 'As it is yes or no, the report also brings the odds ratio of each exam.', (t) => t.ve([0, 0, 0])],
         ['Nem sempre o lasso corta muito. Aqui quase todas ajudam um pouco, e só a pressão saiu.', 'The lasso does not always cut a lot. Here almost all help a little, and only blood pressure left.', (t) => t.conselho(0)],
       ] },

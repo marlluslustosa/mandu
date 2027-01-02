@@ -88,7 +88,7 @@ Página inicial aberta, sem projeto. As opções da janela ficam como vêm, com 
 
 **Fala:**
 > Segundo exemplo: que exames apontam quem tem diabetes? Agora o resultado é sim ou não.
-> Ficaram seis de sete. A glicose lidera, com 1,019 no peso padronizado.
+> Ficaram seis de sete. A glicose lidera: 1,019 no peso padronizado.
 > Por ser sim ou não, o relatório traz também a razão de chances de cada exame.
 > Nem sempre o lasso corta muito. Aqui quase todas ajudam um pouco, e só a pressão saiu.
 
