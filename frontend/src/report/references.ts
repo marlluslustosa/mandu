@@ -433,6 +433,51 @@ const list = {
     full: 'YOUDEN, W. J. Index for rating diagnostic tests. **Cancer**, v. 3, n. 1, p. 32-35, 1950. DOI: 10.1002/1097-0142(1950)3:1<32::AID-CNCR2820030106>3.0.CO;2-3.',
     link: 'https://doi.org/10.1002/1097-0142(1950)3:1%3C32::AID-CNCR2820030106%3E3.0.CO;2-3',
   },
+  akaike1974: {
+    names: ['Akaike'], year: 1974,
+    full: 'AKAIKE, H. A new look at the statistical model identification. **IEEE Transactions on Automatic Control**, v. 19, n. 6, p. 716-723, 1974. DOI: 10.1109/TAC.1974.1100705.',
+    link: 'https://doi.org/10.1109/TAC.1974.1100705',
+  },
+  wei1992: {
+    names: ['Wei'], year: 1992,
+    full: 'WEI, L. J. The accelerated failure time model: a useful alternative to the Cox regression model in survival analysis. **Statistics in Medicine**, v. 11, n. 14-15, p. 1871-1879, 1992. DOI: 10.1002/sim.4780111409.',
+    link: 'https://doi.org/10.1002/sim.4780111409',
+  },
+  hyndman2008: {
+    names: ['Hyndman', 'Khandakar'], year: 2008,
+    full: 'HYNDMAN, Rob J.; KHANDAKAR, Yeasmin. Automatic time series forecasting: the forecast package for R. **Journal of Statistical Software**, v. 27, n. 3, p. 1-22, 2008. DOI: 10.18637/jss.v027.i03.',
+    link: 'https://doi.org/10.18637/jss.v027.i03',
+  },
+  dickey1979: {
+    names: ['Dickey', 'Fuller'], year: 1979,
+    full: 'DICKEY, David A.; FULLER, Wayne A. Distribution of the estimators for autoregressive time series with a unit root. **Journal of the American Statistical Association**, v. 74, n. 366a, p. 427-431, 1979. DOI: 10.1080/01621459.1979.10482531.',
+    link: 'https://doi.org/10.1080/01621459.1979.10482531',
+  },
+  kwiatkowski1992: {
+    names: ['Kwiatkowski', 'Phillips', 'Schmidt', 'Shin'], year: 1992,
+    full: 'KWIATKOWSKI, Denis et al. Testing the null hypothesis of stationarity against the alternative of a unit root. **Journal of Econometrics**, v. 54, n. 1-3, p. 159-178, 1992. DOI: 10.1016/0304-4076(92)90104-Y.',
+    link: 'https://doi.org/10.1016/0304-4076(92)90104-Y',
+  },
+  bollerslev1986: {
+    names: ['Bollerslev'], year: 1986,
+    full: 'BOLLERSLEV, Tim. Generalized autoregressive conditional heteroskedasticity. **Journal of Econometrics**, v. 31, n. 3, p. 307-327, 1986. DOI: 10.1016/0304-4076(86)90063-1.',
+    link: 'https://doi.org/10.1016/0304-4076(86)90063-1',
+  },
+  engle1982: {
+    names: ['Engle'], year: 1982,
+    full: 'ENGLE, Robert F. Autoregressive conditional heteroscedasticity with estimates of the variance of United Kingdom inflation. **Econometrica**, v. 50, n. 4, p. 987-1007, 1982. DOI: 10.2307/1912773.',
+    link: 'https://doi.org/10.2307/1912773',
+  },
+  granger1969: {
+    names: ['Granger'], year: 1969,
+    full: 'GRANGER, C. W. J. Investigating causal relations by econometric models and cross-spectral methods. **Econometrica**, v. 37, n. 3, p. 424-438, 1969. DOI: 10.2307/1912791.',
+    link: 'https://doi.org/10.2307/1912791',
+  },
+  sims1980: {
+    names: ['Sims'], year: 1980,
+    full: 'SIMS, Christopher A. Macroeconomics and reality. **Econometrica**, v. 48, n. 1, p. 1-48, 1980. DOI: 10.2307/1912017.',
+    link: 'https://doi.org/10.2307/1912017',
+  },
   kaplan1958: {
     names: ['Kaplan', 'Meier'], year: 1958,
     full: 'KAPLAN, E. L.; MEIER, Paul. Nonparametric estimation from incomplete observations. **Journal of the American Statistical Association**, v. 53, n. 282, p. 457-481, 1958. DOI: 10.1080/01621459.1958.10501452.',

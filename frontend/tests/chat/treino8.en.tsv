@@ -102,3 +102,23 @@ dinamico:quando	this year value depends on last year value
 dinamico:quando	the past of the firm weighs on the present
 dinamico:ler	how do i read the hansen test and ar2
 dinamico:relatar	how do i report arellano bond
+curvatempo:oque	what is a time ratio
+curvatempo:oque	what is the weibull curve
+curvatempo:ler	how do I read a time ratio of 0.8
+curvatempo:quando	when do I use weibull instead of cox
+curvatempo:fazer	how do I run a parametric survival model
+arima:oque	what is arima
+arima:oque	what does a stationary series mean
+arima:fazer	how do I run an arima
+arima:ler	how do I read the arima result
+arima:corte	how do I know if the arima is good
+arima:quando	arima or holt winters
+volatilidade:oque	what is garch
+volatilidade:fazer	how do I measure stock volatility
+volatilidade:ler	what does alpha plus beta close to one mean
+volatilidade:quando	when to use garch
+granger:oque	what is granger causality
+granger:fazer	how do I see whether one series helps predict another
+granger:ler	how do I read the granger test
+granger:quando	when do I use a var model
+granger:fazer	I want to know whether interest rates move unemployment months later

@@ -2,12 +2,20 @@ import { chiSquareUpper } from '../core/distributions.ts'
 import { ModelError } from '../core/model.ts'
 import { median } from './compare.ts'
 import { kendall } from './ranks.ts'
+import { arima, garch, vector, type Arima, type Garch, type Var } from './timeline.ts'
 import type { Asked, DataCompute, DataOptions } from './types.ts'
 
 export interface SeriesOptions extends DataOptions {
   /** 0 ou 1: sem estação. 12 para meses, 4 para trimestres. */
   period: number
   ahead: number
+  /** Ausente em projetos antigos: suavização. */
+  model?: 'smooth' | 'arima' | 'garch' | 'var'
+  scale?: 'level' | 'log'
+  order?: 'auto' | 'own'
+  p?: number; d?: number; q?: number; P?: number; D?: number; Q?: number
+  change?: 'auto' | 'yes' | 'no'
+  lags?: number
 }
 export interface Series {
   name: string; n: number; period: number
@@ -76,7 +84,17 @@ function minimize(f: (x: number[]) => number, start: number[]): number[] {
 export const series = {
   total: () => 1,
   chunk: () => new Float64Array(1),
-  finish(_spec, data, o: Asked<SeriesOptions>): Series {
+  finish(_spec, data, o: Asked<SeriesOptions>): Series | Arima | Garch | Var {
+    if (o.model === 'var') {
+      if (data.length < 2) throw new ModelError('variables', '')
+      const own = Array.from(data[0], (_, r) => r).filter((r) => data.every((c) => c[r] !== null))
+      // As linhas do meio não podem faltar em nenhuma das séries.
+      if (!own.length || own.at(-1)! - own[0] + 1 !== own.length) throw new ModelError('gaps', o.variables[data.findIndex((c) => c.slice(own[0] ?? 0, (own.at(-1) ?? 0) + 1).some((v) => v === null))]?.name ?? '')
+      if (own.length < 20) throw new ModelError('tooFewRows', '')
+      const still = data.findIndex((c) => own.every((r) => c[r] === c[own[0]]))
+      if (still >= 0) throw new ModelError('zeroVariance', o.variables[still].name)
+      return vector(o.variables.map((v) => v.name), data.map((c) => own.map((r) => c[r]!)), o.ahead, { change: o.change ?? 'auto', lags: o.lags ?? 0, seed: 123 })
+    }
     const column = data[0]
     // Só um buraco no começo ou no fim pode ser cortado sem mudar a ordem do tempo.
     const [from, to] = [column.findIndex((v) => v !== null), column.findLastIndex((v) => v !== null)]
@@ -86,6 +104,11 @@ export const series = {
     const f = o.period > 1 ? o.period : 0
     if (y.length < Math.max(8, 2 * f + 3)) throw new ModelError('tooFewRows', '')
     if (y.every((v) => v === y[0])) throw new ModelError('zeroVariance', '')
+    if (o.model === 'arima') {
+      if (y.length < 20) throw new ModelError('tooFewRows', '')
+      return arima(o.variables[0].name, y, f, o.ahead, { log: o.scale === 'log', ...(o.order === 'own' ? { order: { p: o.p ?? 1, d: o.d ?? 0, q: o.q ?? 0, P: o.P ?? 0, D: o.D ?? 0, Q: o.Q ?? 0 } } : {}) })
+    }
+    if (o.model === 'garch') return garch(o.variables[0].name, y, o.ahead, o.change === 'yes' || (o.change !== 'no' && y.every((v) => v > 0)))
     const loss = (p: number[]) => holtWinters(y, f, [p[0], p[1], p[2] ?? 0]).sse
     let best = { x: [0.3, 0.1, 0.1].slice(0, f ? 3 : 2), f: Infinity }
     for (const a of [0.1, 0.3, 0.6, 0.9]) for (const b of [0.02, 0.2, 0.6]) for (const c of f ? [0.1, 0.5] : [0]) { const s = minimize(loss, f ? [a, b, c] : [a, b]); const v = loss(s); if (v < best.f * (1 - 1e-9)) best = { x: s, f: v } }
@@ -115,4 +138,4 @@ export const series = {
       left: { stat, df: lag, p: chiSquareUpper(stat, lag) }, forecast,
     }
   },
-} satisfies DataCompute<SeriesOptions, Series>
+} satisfies DataCompute<SeriesOptions, Series | Arima | Garch | Var>

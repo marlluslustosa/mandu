@@ -331,6 +331,21 @@ export const concepts = {
   survival: [
     'O estimador de [kaplan1958] fornece a probabilidade de não ocorrência do evento até cada instante e incorpora as observações censuradas, isto é, os casos em que o evento não havia ocorrido até o fim do acompanhamento.',
     'The estimator of [kaplan1958] provides the probability that the event has not occurred up to each time and incorporates censored observations, that is, cases in which the event had not occurred by the end of follow-up.'],
+  arima: [
+    'O modelo autorregressivo integrado de médias móveis (ARIMA) representa a série por seus valores e erros passados, após as diferenciações necessárias à estacionariedade. A ordem foi comparada pelo critério de Akaike corrigido (AICc), como propõe [hyndman2008].',
+    'The autoregressive integrated moving average (ARIMA) model represents the series by its past values and errors, after the differencing needed for stationarity. The orders were compared by the corrected Akaike criterion (AICc), as proposed by [hyndman2008].'],
+  unitRoot: [
+    'A estacionariedade foi avaliada por dois testes de hipóteses opostas: o de [dickey1979], cuja hipótese nula é a presença de raiz unitária, e o de [kwiatkowski1992], cuja hipótese nula é a estacionariedade.',
+    'Stationarity was evaluated by two tests with opposite hypotheses: that of [dickey1979], whose null hypothesis is the presence of a unit root, and that of [kwiatkowski1992], whose null hypothesis is stationarity.'],
+  garch: [
+    'O modelo de [bollerslev1986] descreve a variância condicional da série em função do choque mais recente (α) e da variância anterior (β), e generaliza a proposta de [engle1982].',
+    'The model of [bollerslev1986] describes the conditional variance of the series as a function of the most recent shock (α) and of the previous variance (β), and generalizes the proposal of [engle1982].'],
+  vectorAutoregression: [
+    'No modelo vetorial autorregressivo, cada série depende do próprio passado e do passado das demais {sims1980}. Uma série causa outra no sentido de [granger1969] quando o seu passado melhora a previsão da outra, o que indica precedência, e não causalidade em sentido substantivo.',
+    'In the vector autoregressive model, each series depends on its own past and on the past of the others {sims1980}. One series causes another in the sense of [granger1969] when its past improves the prediction of the other, which indicates precedence, not causality in a substantive sense.'],
+  parametricSurvival: [
+    'O modelo paramétrico de tempo de falha acelerado supõe uma distribuição para o tempo e expressa o efeito de cada covariável como razão de tempos (RT): valores acima de 1 indicam tempo maior até o evento {wei1992}. A distribuição de Gompertz é expressa em razão de riscos. As distribuições foram comparadas pelo critério de [akaike1974].',
+    'The parametric accelerated failure time model assumes a distribution for time and expresses the effect of each covariate as a time ratio (TR): values above 1 indicate a longer time to the event {wei1992}. The Gompertz distribution is expressed as a hazard ratio. The distributions were compared using the criterion of [akaike1974].'],
   competing: [
     'Na presença de riscos competitivos, eventos que impedem a ocorrência do evento de interesse, o complemento da curva de Kaplan-Meier superestima a proporção de casos que chegam ao evento. Por isso, estimou-se a incidência acumulada, comparada entre grupos pelo teste de [gray1988].',
     'In the presence of competing risks, events that prevent the event of interest from occurring, the complement of the Kaplan-Meier curve overestimates the proportion of cases that reach the event. The cumulative incidence was therefore estimated and compared between groups by the test of [gray1988].'],

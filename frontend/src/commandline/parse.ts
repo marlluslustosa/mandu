@@ -165,9 +165,9 @@ export function parse(line: string, d: Dataset | null, t: T, clock?: Clock | nul
   const some = (text: string, least: number) => { const c = cols(text); if (c.length < least) throw usage(); return c }
   /** `antes == depois` ou `y == 5`. */
   const pair = () => { const p = cut(body, /==?/); return p.length === 2 && p[0] && p[1] ? p : null }
-  const survival = (more: DataOptions['roles']) => {
+  const survival = (more: DataOptions['roles'], form = 'cox') => {
     if (!clock) throw new Refusal(119, t('Diga antes qual é o tempo e qual é o acontecimento: stset tempo, failure(evento)', 'First say which is the time and which is the event: stset time, failure(event)'))
-    return run('survival', { time: [clock.time], event: [clock.event], ...more }, { ties: has('efron') ? 'efron' : (has('breslow'), 'breslow') })
+    return run('survival', { time: [clock.time], event: [clock.event], ...more }, form !== 'cox' ? { form } : { ties: has('efron') ? 'efron' : (has('breslow'), 'breslow') })
   }
 
   /** `vce(robust)`, `vce(hc1)` ou `robust`; os outros tipos não existem aqui. */
@@ -440,6 +440,43 @@ export function parse(line: string, d: Dataset | null, t: T, clock?: Clock | nul
       return { do: 'clock', clock: { time: one(body), event } }
     }
     case 'stcox': { const x = terms(body, 'c').map((v) => v.name); if (!x.length) throw usage(); has('hr'); return survival({ covariates: x }) }
+    case 'streg': {
+      const x = terms(body, 'c').map((v) => v.name)
+      const kinds: [string, RegExp][] = [['exponential', /^e/], ['weibull', /^w/], ['gompertz', /^gom/], ['lognormal', /^(lognormal|ln)/], ['loglogistic', /^(loglogistic|ll)/]]
+      const form = kinds.find(([, at]) => at.test(value('distribution', 'dist', 'd') ?? ''))?.[0]
+      if (!x.length || !form) throw new Refusal(198, t('Escreva assim: streg x1 x2, dist(weibull) time. As formas são exponential, weibull, gompertz, lognormal e loglogistic.', 'Type it like this: streg x1 x2, dist(weibull) time. The shapes are exponential, weibull, gompertz, lognormal and loglogistic.'))
+      const time = has('time', 'tr')
+      has('hr'); has('tr')
+      if (!time && (form === 'weibull' || form === 'exponential')) notes.push(t('O Mandu mostra a razão de tempo, como o Stata com as opções time e tr. Sem elas, o Stata mostra a razão de risco.', 'Mandu shows the time ratio, like Stata with the time and tr options. Without them, Stata shows the hazard ratio.'))
+      return survival({ covariates: x }, form)
+    }
+    case 'arima': {
+      const y = one(body)
+      const order = value('arima')?.split(',').map(Number)
+      const cycle = value('sarima')?.split(',').map(Number)
+      if ((order && (order.length !== 3 || order.some(Number.isNaN))) || (cycle && (cycle.length !== 4 || cycle.some(Number.isNaN)))) throw usage()
+      if (!order && !cycle) { notes.push(t('Sem a ordem, o Mandu escolhe a melhor pelos dados.', 'Without the order, Mandu chooses the best one from the data.')); return run('series', { value: [y] }, { model: 'arima', order: 'auto' }) }
+      const p = order ?? [0, 0, 0]
+      return run('series', { value: [y] }, { model: 'arima', order: 'own', p: p[0], d: p[1], q: p[2], P: cycle?.[0] ?? 0, D: cycle?.[1] ?? 0, Q: cycle?.[2] ?? 0, period: cycle?.[3] ?? 0 })
+    }
+    case 'dfuller': {
+      const y = one(body)
+      for (const k of ['lags', 'trend', 'regress', 'drift', 'noconstant']) has(k)
+      notes.push(t('O teste vem na tabela “A série tem um nível estável?”, junto com o ARIMA.', 'The test comes in the table “Does the series have a stable level?”, along with ARIMA.'))
+      return run('series', { value: [y] }, { model: 'arima', order: 'auto' })
+    }
+    case 'arch': {
+      const y = one(body)
+      if (value('arch') !== '1' || value('garch') !== '1') throw new Refusal(198, t('O Mandu calcula arch(1) garch(1).', 'Mandu calculates arch(1) garch(1).'))
+      return run('series', { value: [y] }, { model: 'garch', change: 'no' })
+    }
+    case 'var': {
+      const c = some(body, 2)
+      if (c.length > 5) throw new Refusal(198, t('O Mandu aceita de duas a cinco séries.', 'Mandu accepts from two to five series.'))
+      const lags = /^(?:1\/)?(\d)$/.exec(value('lags', 'lag') ?? '1/2')
+      if (!lags || (o.get('lags') ?? '1/2').replace(/^1$/, '1/1').indexOf('/') < 0) throw new Refusal(198, t('Escreva as defasagens desde a primeira: lags(1/2).', 'Write the lags from the first one: lags(1/2).'))
+      return run('series', { value: [c[0]], others: c.slice(1) }, { model: 'var', change: 'no', lags: Number(lags[1]) })
+    }
     case 'sts': {
       const [what, ...x] = pieces(body)
       const by = value('by')
@@ -565,7 +602,15 @@ export function commandOf(id: DataAnalysisId, o: DataOptions, d: Dataset | null)
       }
     }
     case 'multilevel': return o.split === 'yes' ? null : say(`mixed ${all('outcome')} ${model('predictors')}`.trim()).concat(` || ${all('group')}:${r('slopes').length ? ` ${all('slopes')}` : ''}, reml`)
+    case 'series': {
+      if (o.model === 'var') return o.change !== 'no' || !Number(o.lags) ? null : say(`var ${all('value')} ${all('others')}`, `lags(1/${Number(o.lags)})`)
+      if (o.model === 'garch') return o.change !== 'no' ? null : say(`arch ${all('value')}`, 'arch(1) garch(1)')
+      if (o.model !== 'arima' || o.order !== 'own' || o.scale === 'log') return null
+      const s = Number(o.period) > 1 ? ` sarima(${[o.P, o.D, o.Q, o.period].join(',')})` : ''
+      return say(`arima ${all('value')}`, `arima(${[o.p, o.d, o.q].join(',')})${s}`)
+    }
     case 'survival': return levels(r('event')[0]) !== 2 || o.target === 'first' || where ? null
+      : r('covariates').length && !r('group').length && o.form && o.form !== 'cox' ? (o.form === 'auto' ? null : `streg ${model('covariates')}, dist(${String(o.form)}) time`)
       : r('covariates').length && !r('group').length ? `stcox ${model('covariates')}${o.ties === 'breslow' ? '' : ', efron'}` : r('covariates').length ? null : r('group').length ? `sts test ${all('group')}` : 'sts graph'
     case 'reliability': return say(`alpha ${all('items')}`)
     case 'items': return o.model === 'auto' || r('items').some((n) => levels(n) !== 2) ? null : say(`irt ${o.model === 'same' ? '1pl' : '2pl'} ${all('items')}`)

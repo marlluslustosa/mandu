@@ -2,6 +2,7 @@ import { chiSquareUpper, normalCdf } from '../core/distributions.ts'
 import { inverse } from '../core/linalg.ts'
 import { ModelError } from '../core/model.ts'
 import { fineGray, gray, incidence, proportional, type Share } from './competing.ts'
+import { durations, type Duration } from './duration.ts'
 import { ranks } from './ranks.ts'
 import { complete, shownAs, type Asked, type DataCompute, type DataOptions } from './types.ts'
 
@@ -76,6 +77,8 @@ export interface TwoOptions extends DataOptions { target: 'last' | 'first' }
 /** Como a regressão de Cox trata os empates no tempo. Ausente em projetos antigos: Efron. */
 export interface SurvivalOptions extends TwoOptions {
   ties?: 'efron' | 'breslow'
+  /** `cox`, `auto` ou uma das curvas com forma conhecida. */
+  form?: string
   /** Com três respostas ou mais: a que é o acontecimento, e a de quem ainda não chegou a nada (`-` quando não há). Vazias, valem as mais prováveis. */
   level?: string
   none?: string
@@ -92,6 +95,8 @@ export interface Hazard { name: string; level?: string; reference?: string; b: n
 export interface Survival {
   time: string; event: string; eventLevel: string; group?: string; n: number; excluded: number; events: number
   curves: Curve[]
+  /** Curva com forma conhecida, no lugar da regressão de Cox. */
+  duration?: Duration
   /** Outros acontecimentos que impedem este. */
   competing?: { others: { name: string; n: number }[]; none: string | null; curves: { name: string; n: number; events: number; steps: Share[] }[]; gray?: { stat: number; df: number; p: number }; model?: { terms: Hazard[]; stat: number; df: number; p: number } }
   logrank?: { stat: number; df: number; p: number }
@@ -264,7 +269,8 @@ export const survival = {
       if (o.variables[c].levels) own.slice(1).forEach((v) => columns.push({ name: o.variables[c].name, level: label(c, v), reference: label(c, own[0]), x: rows.map((r) => (data[c][r] === v ? 1 : 0)) }))
       else columns.push({ name: o.variables[c].name, x: rows.map((r) => data[c][r]!) })
     }
-    if (columns.length) {
+    if (!ends && o.form && o.form !== 'cox') out.duration = durations(o.form, columns, t, d, o.variables[ti].name)
+    else if (columns.length) {
       const X = rows.map((_, i) => columns.map((c) => c.x[i]))
       const ties = o.ties === 'breslow' ? 'breslow' : 'efron'
       const m = cox(X, t, d, ties)

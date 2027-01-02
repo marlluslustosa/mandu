@@ -7,7 +7,7 @@ import { canonical, discriminant } from '../src/stats/discriminant.ts'
 import { correlations, factor, reliability } from '../src/stats/factor.ts'
 import { dominance } from '../src/stats/importance.ts'
 import { meta as synthesis } from '../src/stats/meta.ts'
-import { autocorrelation, holtWinters, series } from '../src/stats/series.ts'
+import { autocorrelation, holtWinters, series, type Series } from '../src/stats/series.ts'
 
 const g = JSON.parse(readFileSync(new URL('./golden/_estatistica2.json', import.meta.url), 'utf8'))
 const pc = JSON.parse(readFileSync(new URL('./golden/_stata.json', import.meta.url), 'utf8'))
@@ -77,7 +77,7 @@ describe('séries, discriminante, canônica, importância e poder', () => {
   it('Holt-Winters com e sem estação', () => {
     for (const [k, period] of [[g.air, 12], [g.nile, 0]]) {
       near(holtWinters(k.x, period, k.par).sse, k.sse)
-      const r = ask(series, { value: ['x'] }, k, { period, ahead: 14 })
+      const r = ask(series, { value: ['x'] }, k, { period, ahead: 14 }) as Series
       const s = r.smoothing
       expect(holtWinters(k.x, period, [s.alpha, s.beta, s.gamma ?? 0]).sse).toBeLessThan(k.sse * (1 + 1e-7))
       all(autocorrelation(k.x, 6), k.acf)

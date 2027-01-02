@@ -40,3 +40,8 @@ save("firms", data.frame(firm = e$firm, year = e$year, lemp = round(log(e$emp), 
 # Eleições para o Senado americano, de 1914 a 2010: o arquivo vem do pacote rdrobust.
 s <- if (requireNamespace("rdrobust", quietly = TRUE)) { data("rdrobust_RDsenate", package = "rdrobust"); rdrobust_RDsenate } else read.csv(Sys.getenv("RDSENATE"))
 save("senate", data.frame(state = as.character(s$state), year = s$year, margin = round(s$margin, 3), vote = round(s$vote, 3), population = round(s$population / 1e6, 3), before = round(s$demvoteshlag1, 3)))
+# Séries: os 900 primeiros dias das bolsas europeias e a economia americana por trimestre.
+e <- as.data.frame(EuStockMarkets)[1:900, ]
+save("markets", data.frame(day = seq_len(nrow(e)), germany = e$DAX, switzerland = e$SMI, france = e$CAC, uk = e$FTSE))
+data("USMacroG", package = "AER"); q <- as.data.frame(USMacroG)
+save("economy", data.frame(quarter = sprintf("%d-%d", floor(time(USMacroG)), cycle(USMacroG)), gdp = q$gdp, consumption = q$consumption, invest = q$invest, unemp = q$unemp, inflation = round(q$inflation, 2), tbill = q$tbill))

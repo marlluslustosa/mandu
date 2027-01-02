@@ -128,7 +128,7 @@ describe('o pedido em uma frase', () => {
       const d = dataDefinition(id, translator(lang))
       const methods = id === 'special' ? d.choices!.find((c) => c.key === 'method')!.options.map((x) => ({ method: x.value })) : [{}]
       for (const all of [false, true]) for (const more of methods) {
-        const shown = d.roles.filter((r) => id !== 'special' || !r.when || r.when({ ...d.defaults, ...more, roles: {} }))
+        const shown = d.roles.filter((r) => (id !== 'special' && id !== 'series') || !r.when || r.when({ ...d.defaults, ...more, roles: {} }))
         const roles = Object.fromEntries(shown.map((r) => [r.key, Array.from({ length: all ? Math.min(r.max, 5) : id === 'process' && r.key === 'mediators' ? 1 : r.min }, (_, i) => `${r.key}${i + 1}`)]))
         const s = sentence(id, { ...d.defaults, ...more, roles }, translator(lang))
         expect(s).toMatch(/^\p{Ll}.+\.$/u)

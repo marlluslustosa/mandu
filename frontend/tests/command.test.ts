@@ -71,6 +71,20 @@ describe('linha de comando', () => {
     expect(refuse('mepoisson passou idade || turma:')).toBe(198)
     expect(refuse('rdrobust nota idade, bwselect(cerrd)')).toBe(198)
   })
+  it('séries e curvas do tempo têm o comando do Stata', () => {
+    for (const [line, options, back] of [
+      ['arima nota, arima(1,1,1) sarima(0,1,1,12)', { model: 'arima', order: 'own', p: 1, Q: 1, period: 12 }, 'arima nota, arima(1,1,1) sarima(0,1,1,12)'],
+      ['arch nota, arch(1) garch(1)', { model: 'garch', change: 'no' }, 'arch nota, arch(1) garch(1)'],
+      ['var nota idade, lags(1/2)', { model: 'var', lags: 2, roles: { others: ['idade'] } }, 'var nota idade, lags(1/2)'],
+    ] as const) { const r = run(line); expect(r.options, line).toMatchObject(options); expect(commandOf('series', r.options, d)).toBe(back) }
+    const timed = parse('streg nota, dist(weibull)', d, t, { time: 'idade', event: 'passou' }) as Run
+    expect(timed.options).toMatchObject({ form: 'weibull', roles: { covariates: ['nota'] } })
+    expect(timed.notes).toHaveLength(1)
+    expect(commandOf('survival', timed.options, d)).toBe('streg nota, dist(weibull) time')
+    expect(refuse('streg nota, dist(gamma)')).toBe(198)
+    expect(refuse('var nota idade, lags(3)')).toBe(198)
+    expect(refuse('vargranger')).toBe(199)
+  })
   it('xtreg pede o xtset, e o momento tem lugar próprio', () => {
     expect(refuse('xtreg nota idade, fe')).toBe(459)
     expect(parse('xtset turma grupo', d, t)).toEqual({ do: 'panel', panel: { group: 'turma', time: 'grupo' } })

@@ -2,13 +2,14 @@ import { plsCards } from './cards-pls.ts'
 import { more } from './cards-more.ts'
 import { startCards } from './cards-start.ts'
 import { specialCards } from './cards-special.ts'
+import { wideCards } from './cards-wide.ts'
 import { statsCards } from './cards-stats.ts'
 import { differences, toolCards } from './cards-tool.ts'
 import type { Card, Intent, P } from './types.ts'
 
-const all: Record<string, Card> = { ...plsCards, ...statsCards, ...specialCards, ...startCards, ...toolCards }
+const all: Record<string, Card> = { ...plsCards, ...statsCards, ...specialCards, ...wideCards, ...startCards, ...toolCards }
 export const cards: Record<string, Card> = Object.fromEntries(Object.entries(all).map(([id, c]) => [id, { ...more[id], ...c }]))
-export type TopicId = keyof typeof plsCards | keyof typeof statsCards | keyof typeof specialCards | keyof typeof startCards | keyof typeof toolCards
+export type TopicId = keyof typeof plsCards | keyof typeof statsCards | keyof typeof specialCards | keyof typeof wideCards | keyof typeof startCards | keyof typeof toolCards
 
 /** Texto da diferença entre dois assuntos, em qualquer ordem. */
 export function differenceOf(a: string, b: string): { key: string; text: P } | null {

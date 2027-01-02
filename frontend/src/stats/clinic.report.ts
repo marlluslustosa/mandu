@@ -2,6 +2,7 @@ import type { T } from '../i18n.ts'
 import { ticks } from '../report/scale.ts'
 import type { ScatterPlot, Section } from '../report/types.ts'
 import type { Roc, Survival } from './clinic.ts'
+import { durationAdvice, durationCriteria, durationPlot, durationScript, durationTables, factorsOf } from './duration.report.ts'
 import { list2r, text2r, tick } from './columns.ts'
 import { cases, from, mark, named, num, percent, perUnits, pvalue, range95, share } from './text.ts'
 
@@ -66,6 +67,7 @@ export function survivalSection(r: Survival, t: T): Section {
       ...(r.logrank && !rival ? [{ text: t('Teste log-rank: valor-p abaixo de 0,05 indica que as curvas dos grupos são diferentes. Os testes de Breslow e de Tarone-Ware dão mais peso ao começo do acompanhamento.', 'Log-rank test: a p-value below 0.05 indicates that the curves of the groups are different. The Breslow and Tarone-Ware tests give more weight to the beginning of the follow-up.'), source: '' }] : []),
       ...(model ? [from('fine1999', t('Regressão de Fine e Gray: acima de 1, mais pessoas chegam ao acontecimento; abaixo de 1, menos. Já desconta quem foi impedido por outro.', 'Fine and Gray regression: above 1, more people reach the event; below 1, fewer. It already discounts those prevented by another one.'))] : []),
       ...(hazard ? [from('cox1972', t('Razão de risco da regressão de Cox: acima de 1, o acontecimento vem mais cedo; abaixo de 1, demora mais. Supõe que essa razão não muda com o tempo.', 'Hazard ratio of the Cox regression: above 1, the event comes sooner; below 1, it takes longer. It assumes that this ratio does not change over time.'))] : []),
+      ...(r.duration ? durationCriteria(r.duration, t) : []),
       ...(hazard?.steady ? [from('grambsch1994', t('Teste da razão no tempo: valor-p abaixo de 0,05 indica que a razão de risco muda com o tempo.', 'Test of the ratio over time: a p-value below 0.05 indicates that the hazard ratio changes over time.'))] : []),
     ],
     tables: [
@@ -90,6 +92,7 @@ export function survivalSection(r: Survival, t: T): Section {
           t(`Empates no tempo: ${hazard.ties === 'breslow' ? 'Breslow' : 'Efron'}.`, `Ties in time: ${hazard.ties === 'breslow' ? 'Breslow' : 'Efron'}.`),
         ].filter(Boolean).join(' '),
       }] : []),
+      ...(r.duration ? durationTables(r.duration, t) : []),
       ...(hazard?.steady ? [{ title: t('A razão de risco muda com o tempo?', 'Does the hazard ratio change over time?'), corner: t('Variável', 'Variable'), columns: chi, rows: [...hazard.steady.each.map((x) => row(x.name, x)), ...(hazard.steady.each.length > 1 ? [row(t('Todas juntas', 'All together'), hazard.steady.all)] : [])] }] : []),
       ...(rival ? [{ title: t('A curva em números', 'The curve in numbers'), corner: t('Grupo e tempo', 'Group and time'), columns: [t('Ainda em observação', 'Still under observation'), t('Já aconteceu', 'Already happened'), ...range95(t)], detail: true, rows: rival.curves.flatMap((c) => { const steps = c.steps.filter((s) => s.events); const jump = Math.max(1, Math.ceil(steps.length / 15)); return steps.filter((_, i) => i % jump === 0).map((s) => ({ head: `${c.name ? `${c.name}: ` : ''}${t('tempo', 'time')} ${num(s.time, t, s.time % 1 ? 1 : 0)}`, cells: [{ v: s.risk, digits: 0 }, { v: percent(s.f, t, 1) }, { v: percent(s.low, t, 1) }, { v: percent(s.high, t, 1) }] })) }) }] : [
       { title: t('A curva em números', 'The curve in numbers'), corner: t('Grupo e tempo', 'Group and time'), columns: [t('Ainda em observação', 'Still under observation'), t('Sem o acontecimento', 'Without the event'), ...range95(t)], detail: true, rows: r.curves.flatMap((c) => { const steps = c.steps.filter((s) => s.events); const jump = Math.max(1, Math.ceil(steps.length / 15)); return steps.filter((_, i) => i % jump === 0).map((s) => ({ head: `${c.name ? `${c.name}: ` : ''}${t('tempo', 'time')} ${num(s.time, t, s.time % 1 ? 1 : 0)}`, cells: [{ v: s.risk, digits: 0 }, { v: percent(s.s, t, 1) }, { v: percent(s.low, t, 1) }, { v: percent(s.high, t, 1) }] })) }) }]),
@@ -101,7 +104,7 @@ export function survivalSection(r: Survival, t: T): Section {
       title: t('Parte das pessoas sem o acontecimento, ao longo do tempo', 'Share of people without the event, over time'), x: r.time, y: t('Sem o acontecimento', 'Without the event'), points: [], distinct: true,
       lines: r.curves.slice(0, 6).map((c) => ({ name: c.name, points: stairs(c.steps, 1, (x) => x.s), marks: c.steps.flatMap((x, i): [number, number][] => (x.risk - x.events > (c.steps[i + 1]?.risk ?? 0) ? [[x.time, x.s]] : [])) })),
       under: atRisk(r.curves, last, t), xRange: [0, last], yRange: [0, 1],
-    }],
+    }, ...(r.duration ? [durationPlot(r.duration, r, t)] : [])],
     advice: [
       ...(rival?.gray ? [rival.gray.p < 0.05 ? t(`A parte que chega a “${r.eventLevel}” é diferente entre os grupos de ${r.group}.`, `The share that reaches “${r.eventLevel}” is different between the groups of ${r.group}.`) : t(`Não há evidência de que a parte que chega a “${r.eventLevel}” mude entre os grupos de ${r.group}.`, `There is no evidence that the share that reaches “${r.eventLevel}” changes between the groups of ${r.group}.`)] : []),
       ...(r.logrank && !rival ? [r.logrank.p < 0.05 ? t(`O tempo é diferente entre os grupos de ${r.group}.`, `The time is different between the groups of ${r.group}.`) : t(`Não há evidência de que o tempo mude entre os grupos de ${r.group}.`, `There is no evidence that the time changes between the groups of ${r.group}.`)] : []),
@@ -109,6 +112,7 @@ export function survivalSection(r: Survival, t: T): Section {
         const how = x.level ? percent(Math.abs(x.ratio - 1), t) : share(perUnits(x.b, x.span), t)
         return `${label(x)}: ${x.ratio > 1 ? t(`aumenta o risco em ${how}`, `raises the risk by ${how}`) : t(`reduz o risco em ${how}`, `lowers the risk by ${how}`)}.`
       }),
+      ...(r.duration ? durationAdvice(r.duration, t) : []),
       ...(never.length && !rival ? [t('Em parte dos casos, menos da metade chegou ao acontecimento: compare a curva, e não o tempo mediano.', 'In some cases, fewer than half reached the event: compare the curve, not the median time.')] : []),
       ...(hazard && r.events < 10 * hazard.terms.length ? [t(`Só ${r.events} acontecimentos para ${hazard.terms.length} variáveis. Use menos variáveis: o usual é ter ao menos dez para cada uma.`, `Only ${r.events} events for ${hazard.terms.length} variables. Use fewer variables: at least ten for each is usual.`)] : []),
       ...(moves.length ? [t(`A razão de risco de ${moves.map((x) => x.name).join(', ')} muda com o tempo: um número só não a resume. Veja no gráfico em que momento a diferença aparece, ou analise separado o começo e o fim do acompanhamento.`, `The hazard ratio of ${moves.map((x) => x.name).join(', ')} changes over time: a single number does not sum it up. See in the chart when the difference appears, or analyze the beginning and the end of the follow-up separately.`)] : []),
@@ -125,12 +129,12 @@ if (requireNamespace("cmprsk", quietly = TRUE)) {
 }
 `
 export function survivalScript(r: Survival, t: T, all: string): string {
-  const terms = [...new Map((r.cox?.terms ?? []).map((x) => [x.name, !!x.level]))]
+  const terms = r.duration ? factorsOf(r.duration.terms) : [...new Map((r.cox?.terms ?? []).map((x) => [x.name, !!x.level]))]
   const right = terms.map(([n, f]) => (f ? `factor(${tick(n)})` : tick(n)))
   return `# ${t('Tempo até acontecer', 'Time until it happens')} (survival)
 library(survival)
 d <- na.omit(${all}[${list2r([...new Set([r.time, r.event, ...(r.group ? [r.group] : []), ...terms.map(([n]) => n)])])}])
 y <- Surv(d[[${text2r(r.time)}]], d[[${text2r(r.event)}]] == ${text2r(r.eventLevel)})
 ${r.group ? `g <- factor(d[[${text2r(r.group)}]])\nprint(survfit(y ~ g)); print(survdiff(y ~ g))` : 'print(survfit(y ~ 1))'}
-${right.length ? `m <- coxph(y ~ ${right.join(' + ')}, d${r.cox?.ties === 'breslow' ? ', ties = "breslow"' : ''}); print(summary(m))\nprint(cox.zph(m)) # ${t('a razão de risco muda com o tempo?', 'does the hazard ratio change over time?')}\n` : ''}${r.competing ? rivalScript(r, t, right) : ''}`
+${r.duration ? durationScript(r.duration, t, right) : right.length ? `m <- coxph(y ~ ${right.join(' + ')}, d${r.cox?.ties === 'breslow' ? ', ties = "breslow"' : ''}); print(summary(m))\nprint(cox.zph(m)) # ${t('a razão de risco muda com o tempo?', 'does the hazard ratio change over time?')}\n` : ''}${r.competing ? rivalScript(r, t, right) : ''}`
 }

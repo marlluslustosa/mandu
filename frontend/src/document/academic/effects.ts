@@ -5,6 +5,7 @@ import type { Coefficient, Process } from '../../stats/process.ts'
 import { robustly, type Regression, type Term } from '../../stats/regression.ts'
 import type { Kit, Line, Value } from './kit.ts'
 import { perUnits } from '../../stats/text.ts'
+import { parametric } from './duration.ts'
 import { bayesText, cases, type Writer } from './writer.ts'
 
 const limits = (k: Kit): [string, string] => [k.t('IC 95% (limite inferior)', '95% CI (lower limit)'), k.t('IC 95% (limite superior)', '95% CI (upper limit)')]
@@ -330,6 +331,7 @@ export const survival: Writer<Survival> = (k, r, s) => {
       t('Como complemento, a regressão de Cox a seguir estima o risco específico do evento, em que os eventos competitivos entram como censura.', 'As a complement, the Cox regression below estimates the cause-specific hazard of the event, in which competing events enter as censoring.'))
     tab(`${s.key}#fg`, t('Modelo de Fine e Gray para a incidência acumulada', 'Fine and Gray model for the cumulative incidence'), t('Covariável', 'Covariate'), ['B', t('EP', 'SE'), 'SHR', ...limits(k), t('Valor-p', 'p-value')], m.terms.map((h): Line => [name(h), h.b, h.se, { v: h.ratio, strong: h.p < 0.05 }, h.low, h.high, { p: h.p }]), t('SHR: razão de riscos da subdistribuição; EP: erro-padrão. Os intervalos referem-se à SHR.', 'SHR: subdistribution hazard ratio; SE: standard error. The intervals refer to the SHR.'))
   }
+  if (r.duration) parametric(k, r, s.key)
   if (r.cox) {
     const c = r.cox
     const each = (h: Hazard) => { const u = unitOf(k, h); return `${name(h)} (HR = ${f(Math.exp(h.b * u.k), 2)}${u.text}; ${ci(Math.exp(Math.log(h.low) * u.k), Math.exp(Math.log(h.high) * u.k), 2)}; ${pv(h.p)})` }
@@ -347,5 +349,5 @@ export const survival: Writer<Survival> = (k, r, s) => {
   }
   if (rival) tab(`${s.key}#km`, t('Incidência acumulada do evento', 'Cumulative incidence of the event'), r.group ?? t('Amostra', 'Sample'), ['n', t('Eventos', 'Events'), t('Incidência (%)', 'Incidence (%)'), ...limits(k)], rival.curves.map((c): Line => { const x = c.steps.at(-1)!; return [c.name || t('Total', 'Total'), { v: c.n, digits: 0 }, { v: c.events, digits: 0 }, ...[x.f, x.low, x.high].map((v) => ({ v: 100 * v, digits: 1 }))] as Line }))
   else tab(`${s.key}#km`, t('Tempo de sobrevivência', 'Survival time'), r.group ?? t('Amostra', 'Sample'), ['n', t('Eventos', 'Events'), t('Mediana', 'Median'), ...limits(k)], r.curves.map((c): Line => [c.name || t('Total', 'Total'), { v: c.n, digits: 0 }, { v: c.events, digits: 0 }, c.median === null ? t('não atingida', 'not reached') : { v: c.median, digits: 2 }, c.low === null ? null : { v: c.low, digits: 2 }, c.high === null ? null : { v: c.high, digits: 2 }]))
-  k.figs(s.section, s.key, () => (rival ? t('Incidência acumulada, com o número de casos em risco', 'Cumulative incidence, with the number of cases at risk') : t('Curvas de sobrevivência de Kaplan-Meier, com o número de casos em risco', 'Kaplan-Meier survival curves, with the number at risk')))
+  k.figs(s.section, s.key, (i) => (i ? t('Curva do modelo paramétrico e curva observada', 'Curve of the parametric model and observed curve') : rival ? t('Incidência acumulada, com o número de casos em risco', 'Cumulative incidence, with the number of cases at risk') : t('Curvas de sobrevivência de Kaplan-Meier, com o número de casos em risco', 'Kaplan-Meier survival curves, with the number at risk')))
 }

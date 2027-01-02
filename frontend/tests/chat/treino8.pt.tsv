@@ -111,3 +111,24 @@ dinamico:quando	o valor deste ano depende do valor do ano passado
 dinamico:quando	o passado da empresa pesa no presente
 dinamico:ler	como leio o teste de hansen e o ar2
 dinamico:relatar	como relato o arellano bond
+curvatempo:oque	o que é razão de tempo
+curvatempo:oque	o que é a curva weibull
+curvatempo:ler	como leio uma razão de tempo de 0,8
+curvatempo:quando	quando uso weibull em vez de cox
+curvatempo:fazer	como faço uma sobrevivência paramétrica
+curvatempo:corte	qual distribuição escolho, weibull ou lognormal
+arima:oque	o que é arima
+arima:oque	o que quer dizer série estacionária
+arima:fazer	como rodo um arima
+arima:ler	como leio o resultado do arima
+arima:corte	como sei se o arima ficou bom
+arima:quando	arima ou holt winters
+volatilidade:oque	o que é garch
+volatilidade:fazer	como medir a volatilidade das ações
+volatilidade:ler	o que quer dizer alfa mais beta perto de um
+volatilidade:quando	quando usar garch
+granger:oque	o que é causalidade de granger
+granger:fazer	como vejo se uma série ajuda a prever outra
+granger:ler	como leio o teste de granger
+granger:quando	quando uso um modelo var
+granger:fazer	quero saber se os juros mexem no desemprego meses depois

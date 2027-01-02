@@ -302,9 +302,13 @@ export const recipes: Record<Key, Recipe[]> = {
   ],
   'data:series': [
     r('air', 'Quantos passageiros esperar nos próximos 12 meses?', 'How many passengers to expect in the next 12 months?', { value: ['value'] }, { options: { period: 12, ahead: 12 } }),
+    r('air', 'Qual é o modelo ARIMA dos passageiros de avião?', 'What is the ARIMA model of airline passengers?', { value: ['value'] }, { options: { model: 'arima', scale: 'log', period: 12, ahead: 12 } }),
+    r('markets', 'A bolsa da Alemanha tem épocas calmas e agitadas?', 'Does the German stock market have calm and turbulent periods?', { value: ['germany'] }, { options: { model: 'garch', ahead: 10 } }),
+    r('economy', 'O consumo muda antes do investimento, ou o contrário?', 'Does consumption change before investment, or the other way around?', { value: ['consumption'], others: ['invest'] }, { options: { model: 'var', ahead: 8 } }),
     r('co2', 'Quanto CO₂ esperar nos próximos 12 meses?', 'How much CO₂ to expect in the next 12 months?', { value: ['value'] }, { options: { period: 12, ahead: 12 } }),
   ],
   'data:survival': [
+    r('lung', 'Quanto tempo a mais, em porcentagem, vivem as mulheres?', 'How much longer, as a percentage, do women live?', { time: ['time'], event: ['status'], group: ['sex'], covariates: ['age', 'ecog'] }, { options: { form: 'auto' } }),
     r('release', 'A ajuda financeira adia a volta à prisão?', 'Does financial aid delay the return to prison?', { time: ['week'], event: ['arrest'], group: ['fin'], covariates: ['age', 'prio'] }),
     r('lung', 'Homens e mulheres sobrevivem o mesmo tempo?', 'Do men and women survive for the same time?', { time: ['time'], event: ['status'], group: ['sex'], covariates: ['age', 'ecog'] }),
     r('plasma', 'Quantos chegam a ter câncer, se muitos morrem antes?', 'How many come to have cancer, if many die before?', { time: ['months'], event: ['outcome'], group: ['sex'], covariates: ['age', 'mspike'] }, { options: { level: 'cancer', none: 'alive' } }),

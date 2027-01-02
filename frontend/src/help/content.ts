@@ -425,6 +425,7 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Se houver mais de um desfecho, como evadir ou se formar, diga na janela qual interessa e qual é a resposta de quem ainda está em observação.', en: 'If there is more than one outcome, such as dropping out or graduating, tell in the window which one matters and what the answer is of those still under observation.' },
       { pt: 'Em Dados, clique em Fazer um teste e escolha “Quanto tempo leva até acontecer?”.', en: 'In Data, click Run a test and choose “How long does it take to happen?”.' },
       { pt: 'Compare as curvas dos grupos. Na razão de risco, acima de 1 quer dizer que acontece mais cedo.', en: 'Compare the curves of the groups. In the hazard ratio, above 1 means that it happens sooner.' },
+      { pt: 'Para falar em tempo, e não em risco, abra Mais opções e troque a regressão de Cox por uma curva com forma definida.', en: 'To speak of time, not risk, open More options and change the Cox regression to a curve with a defined shape.' },
     ],
   },
   series: {
@@ -434,6 +435,7 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Deixe uma linha por momento, da mais antiga à mais nova, sem falhas no meio.', en: 'Keep one row per moment, from oldest to newest, without gaps in the middle.' },
       { pt: 'Em Dados, clique em Fazer um teste e escolha “O que esperar dos próximos meses?”.', en: 'In Data, click Run a test and choose “What to expect in the coming months?”.' },
       { pt: 'Se há estações, abra Mais opções e informe o ciclo: 12 para meses, 4 para trimestres.', en: 'If there are seasons, open More options and give the cycle: 12 for months, 4 for quarters.' },
+      { pt: 'No alto da janela, escolha a pergunta: uma previsão simples, a previsão pelos valores anteriores (ARIMA), as épocas calmas e agitadas (GARCH) ou se uma série ajuda a prever outra (VAR).', en: 'At the top of the window, choose the question: a simple forecast, the forecast from the previous values (ARIMA), the calm and turbulent periods (GARCH) or whether one series helps predict another (VAR).' },
       { pt: 'Confie na previsão só se ela errar menos do que repetir o valor anterior.', en: 'Trust the forecast only if it errs less than repeating the previous value.' },
     ],
   },
