@@ -105,6 +105,8 @@ test('baixado antes em Usar sem internet, o R abre e calcula com a internet desl
   await expect(app.getByRole('dialog')).toContainText('Pronto. Pode desligar a internet.', { timeout: 60_000 })
   await app.context().setOffline(true)
   await app.reload()
+  // A página volta com a janela em que a pessoa estava.
+  await app.getByRole('dialog', { name: 'Usar sem internet' }).getByRole('button', { name: 'Fechar' }).click()
   await example(app, 'empresas (simples)')
   await check(app)
   await app.context().setOffline(false)
