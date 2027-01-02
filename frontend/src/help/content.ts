@@ -619,7 +619,7 @@ export const help: Record<string, HelpTopic> = {
   },
   special: {
     title: { pt: 'Regressão quando os dados têm algo de especial', en: 'Regression when the data have something special' },
-    intro: { pt: 'Para medidas repetidas, pessoas em grupos, respostas paradas no zero, resultados que só parte tem e outras situações em que a regressão comum engana.', en: 'For repeated measures, people in groups, answers stuck at zero, outcomes that only some have and other situations in which ordinary regression misleads.' },
+    intro: { pt: 'Para medidas repetidas, pessoas em grupos, respostas paradas no zero, resultados que só parte tem, regras com ponto de corte, contagens com zeros demais e outras situações em que a regressão comum engana.', en: 'For repeated measures, people in groups, answers stuck at zero, outcomes that only some have, rules with a cutoff, counts with too many zeros and other situations in which ordinary regression misleads.' },
     steps: [
       { pt: 'Em Dados, clique em Fazer um teste e escolha “E se a regressão comum não servir aos meus dados?”.', en: 'In Data, click Run a test and choose “What if the ordinary regression does not suit my data?”.' },
       { pt: 'Diga primeiro o que os seus dados têm de especial. As colunas pedidas mudam conforme a resposta.', en: 'First say what is special about your data. The columns requested change with the answer.' },

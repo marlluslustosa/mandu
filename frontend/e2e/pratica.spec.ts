@@ -140,7 +140,7 @@ test('Arrumar os dados: as dúvidas viram botões, e a janela abre sobre o exemp
 
 // Cada exemplo prometido abre, calcula e chega ao resultado.
 // 1 e 2: quem vem da qualitativa e o básico; 3 a 6: o modelo; 7: as análises além dele; 8 a 13: os temas de análise só com os dados; 14: arrumar os dados; 15 a 18: o desenho, os resultados, a escrita e a ferramenta.
-for (const [group, least] of [[0, 3], [1, 6], [2, 11], [3, 11], [4, 14], [5, 13], [6, 11], [7, 15], [8, 14], [9, 19], [10, 23], [11, 4], [12, 10], [13, 9], [14, 9], [15, 1], [16, 6], [17, 3], [18, 3]] as const) for (const lang of ['pt', 'en'] as const)
+for (const [group, least] of [[0, 3], [1, 6], [2, 11], [3, 11], [4, 14], [5, 13], [6, 11], [7, 15], [8, 14], [9, 19], [10, 30], [11, 4], [12, 10], [13, 9], [14, 9], [15, 1], [16, 6], [17, 3], [18, 3]] as const) for (const lang of ['pt', 'en'] as const)
   test(`Todo “Ver na prática” do grupo ${group} em ${lang} chega ao resultado`, async ({ app: page }) => {
     test.setTimeout(240_000)
     if (lang === 'en') await page.getByRole('button', { name: 'Mudar para inglês' }).click()

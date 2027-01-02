@@ -60,3 +60,45 @@ stata:oque	can I use stata commands
 stata:oque	I use stata, will I find my way here
 stata:oque	where do I type stata commands
 stata:oque	does mandu have a screen like stata
+descontinua:oque	what is regression discontinuity
+descontinua:oque	explain rdd
+descontinua:quando	those who scored 60 got the scholarship and 59 did not
+descontinua:quando	a rule with a cutoff score decides who gets in
+descontinua:ler	how do i read the jump at the cutoff
+descontinua:relatar	how do i report a regression discontinuity
+zeros:oque	what are excess zeros
+zeros:oque	what is zip and zinb
+zeros:quando	many people answered zero times and others never would
+zeros:quando	my count has too many zeros
+zeros:ler	how do i read the always zero table
+zeros:relatar	how do i report the zero inflated model
+condicional:oque	what is conditional logistic regression
+condicional:oque	what is clogit
+condicional:quando	i matched each sick person with a healthy one of the same age
+condicional:quando	each person chose one of four options
+condicional:ler	how do i read the conditional logistic
+condicional:relatar	how do i report conditional logistic regression
+multinivelsimnao:oque	what is a glmm
+multinivelsimnao:oque	what is multilevel logistic
+multinivelsimnao:quando	students from several schools and the outcome is passed or failed
+multinivelsimnao:quando	each patient has several yes or no measures
+multinivelsimnao:ler	how do i read the multilevel logistic
+multinivelsimnao:relatar	how do i report a glmm
+proporcao:oque	what is fractional regression
+proporcao:oque	what is regression for a proportion
+proporcao:quando	my dependent variable is a percentage
+proporcao:quando	the outcome is the pass rate of each school
+proporcao:ler	how do i read the percentage points
+proporcao:relatar	how do i report the regression for a proportion
+gama:oque	what is gamma regression
+gama:oque	what is the gamma model for
+gama:quando	i want to explain hospital cost which is very uneven
+gama:quando	i want the effect on salary as a percentage
+gama:ler	how do i read the percentage change in gamma regression
+gama:relatar	how do i report gamma regression
+dinamico:oque	what is a dynamic panel
+dinamico:oque	what is arellano bond
+dinamico:quando	this year value depends on last year value
+dinamico:quando	the past of the firm weighs on the present
+dinamico:ler	how do i read the hansen test and ar2
+dinamico:relatar	how do i report arellano bond

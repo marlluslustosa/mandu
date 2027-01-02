@@ -9,13 +9,13 @@ import { lineName } from './special.report.ts'
 import { coef, from, mark, num, percent, pvalue, range95 } from './text.ts'
 
 export const rareNames = (t: T): Record<RareMethod, string> => ({
-  dynamic: t('As mesmas unidades aparecem várias vezes, e o passado pesa no presente (painel dinâmico)', 'The same units appear several times, and the past weighs on the present (dynamic panel)'),
-  mixed: t('As pessoas vêm em grupos, e o resultado é sim ou não ou uma contagem (multinível)', 'People come in groups, and the outcome is yes or no or a count (multilevel)'),
-  matched: t('Os casos vêm em pares ou conjuntos, e comparo só dentro de cada um (logística condicional)', 'Cases come in pairs or sets, and I compare only within each one (conditional logistic)'),
+  dynamic: t('O valor de hoje depende do valor anterior (painel dinâmico)', 'Today’s value depends on the previous one (dynamic panel)'),
+  mixed: t('Pessoas em grupos, com sim ou não ou contagem (multinível)', 'People in groups, with yes or no or a count (multilevel)'),
+  matched: t('Os casos vêm em pares ou conjuntos (logística condicional)', 'Cases come in pairs or sets (conditional logistic)'),
   share: t('O resultado é uma parte de um todo, como 35% (proporção)', 'The outcome is a share of a whole, such as 35% (proportion)'),
   zeros: t('O resultado é uma contagem com zeros demais (zeros em excesso)', 'The outcome is a count with too many zeros (excess zeros)'),
-  positive: t('O resultado é sempre maior que zero e muito desigual, como salário ou custo (gama)', 'The outcome is always above zero and very uneven, such as salary or cost (gamma)'),
-  cutoff: t('Uma regra com ponto de corte decide quem recebe algo (regressão descontínua)', 'A rule with a cutoff decides who receives something (regression discontinuity)'),
+  positive: t('Valores sempre positivos e muito desiguais, como salário (gama)', 'Always positive and very uneven values, such as salary (gamma)'),
+  cutoff: t('Um ponto de corte decide quem recebe (regressão descontínua)', 'A cutoff decides who receives it (regression discontinuity)'),
 })
 export const rareShorts = (t: T): Record<RareMethod, string> => ({
   dynamic: t('painel dinâmico', 'dynamic panel'), mixed: t('regressão multinível de sim ou não ou contagem', 'multilevel regression for yes or no or counts'), matched: t('logística condicional', 'conditional logistic regression'),
@@ -172,10 +172,13 @@ export function rareSection(r: Special, x: Rare, p: Parts): Written {
       checks(t('Alguém escolheu o lado?', 'Did anyone choose the side?'), [[t('Diferença na quantidade de casos junto ao corte (McCrary)', 'Difference in the number of cases next to the cutoff (McCrary)'), x.crowd?.log ?? null, x.crowd?.p ?? null, x.crowd ? mark(x.crowd.p >= 0.05) : undefined]], x.crowd ? t('Em logaritmo: zero quer dizer a mesma quantidade nos dois lados.', 'In logarithm: zero means the same number on both sides.') : t('Há poucos casos ou poucos valores diferentes perto do corte para este teste.', 'There are too few cases or too few different values near the cutoff for this test.')),
       sizes([count(t('Distância usada do corte', 'Distance used from the cutoff'), x.h, 3), count(t('Casos abaixo do corte, dentro dela', 'Cases below the cutoff, within it'), x.inside[0]), count(t('Casos acima do corte, dentro dela', 'Cases above the cutoff, within it'), x.inside[1])]),
     )
-    const all = [...x.bins.map((v) => v[1]), ...x.lines.flat().map((v) => v[1])]
+    // Só a vizinhança do corte: no gráfico inteiro, o degrau some.
+    const span: [number, number] = [Math.max(x.range[0], x.cut - 2.5 * x.h), Math.min(x.range[1], x.cut + 2.5 * x.h)]
+    const near = x.bins.filter((v) => v[0] >= span[0] && v[0] <= span[1])
+    const all = [...near.map((v) => v[1]), ...x.lines.flat().map((v) => v[1])]
     const [low, high] = [Math.min(...all), Math.max(...all)]
     const pad = (high - low) * 0.08 || 1
-    w.scatters = [{ title: t(`${r.outcome} dos dois lados do corte`, `${r.outcome} on both sides of the cutoff`), x: x.running, y: r.outcome, points: x.bins.map(([a, b]) => ({ x: a, y: b })), lines: [{ name: t('Abaixo do corte', 'Below the cutoff'), points: x.lines[0] }, { name: t('Acima do corte', 'Above the cutoff'), points: x.lines[1] }], distinct: true, xRange: x.range, yRange: [low - pad, high + pad] }]
+    w.scatters = [{ title: t(`${r.outcome} dos dois lados do corte`, `${r.outcome} on both sides of the cutoff`), x: x.running, y: r.outcome, points: near.map(([a, b]) => ({ x: a, y: b })), lines: [{ name: t('Abaixo do corte', 'Below the cutoff'), points: x.lines[0] }, { name: t('Acima do corte', 'Above the cutoff'), points: x.lines[1] }], distinct: true, cross: { x: x.cut }, xRange: span, yRange: [low - pad, high + pad] }]
     const size = unit(j.effect)
     w.first.push(!real ? t(`O salto de ${size} no corte não se separa do acaso.`, `The jump of ${size} at the cutoff cannot be told apart from chance.`)
       : x.treated ? t(`Receber (${x.treated}) muda ${r.outcome} em ${size}, e isso dificilmente é acaso.`, `Receiving it (${x.treated}) changes ${r.outcome} by ${size}, and this is hardly chance.`)

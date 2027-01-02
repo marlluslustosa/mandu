@@ -71,7 +71,8 @@ export interface ScatterPlot {
   /** Uma linha de números por grupo, debaixo das marcas do eixo horizontal. */
   under?: { title: string; rows: { name: string; values: number[] }[] }
   /** Divide o gráfico em quatro partes; `zone` nomeia a de baixo, à direita. */
-  cross?: { x: number; y: number }
+  /** Linhas de referência; sem `y`, só a vertical. */
+  cross?: { x: number; y?: number }
   zone?: string
   /** Destaca a linha do zero. */
   zero?: boolean

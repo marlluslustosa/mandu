@@ -67,3 +67,47 @@ stata:oque	dá para usar comandos do stata
 stata:oque	uso stata, consigo me achar aqui
 stata:oque	onde digito os comandos do stata
 stata:oque	o mandu tem uma tela parecida com a do stata
+descontinua:oque	o que é regressão descontínua
+descontinua:oque	o que é descontinuidade
+descontinua:oque	me explica o rdd
+descontinua:quando	quem tirou 60 ganhou bolsa e quem tirou 59 não
+descontinua:quando	o programa é só para quem tem renda abaixo de um valor
+descontinua:quando	uma regra com nota de corte decide quem entra
+descontinua:ler	como leio o salto no corte
+descontinua:relatar	como relato uma regressão descontínua
+zeros:oque	o que são zeros em excesso
+zeros:oque	o que é zip e zinb
+zeros:quando	muita gente respondeu zero vezes e outros nunca fariam
+zeros:quando	minha contagem tem zeros demais
+zeros:ler	como leio a tabela sempre zero
+zeros:relatar	como relato o modelo com zeros em excesso
+condicional:oque	o que é logística condicional
+condicional:oque	o que é clogit
+condicional:quando	pareei cada doente com um saudável da mesma idade
+condicional:quando	cada pessoa escolheu uma entre quatro opções
+condicional:ler	como leio a logística condicional
+condicional:relatar	como relato a logística condicional
+multinivelsimnao:oque	o que é glmm
+multinivelsimnao:oque	o que é logística multinível
+multinivelsimnao:quando	alunos de várias escolas e o resultado é passou ou não passou
+multinivelsimnao:quando	cada paciente tem várias medidas de sim ou não
+multinivelsimnao:ler	como leio a logística multinível
+multinivelsimnao:relatar	como relato um glmm
+proporcao:oque	o que é regressão fracionária
+proporcao:oque	o que é regressão para proporção
+proporcao:quando	minha variável dependente é uma porcentagem
+proporcao:quando	o resultado é a taxa de aprovação de cada escola
+proporcao:ler	como leio os pontos percentuais
+proporcao:relatar	como relato a regressão para proporção
+gama:oque	o que é regressão gama
+gama:oque	para que serve o modelo gama
+gama:quando	quero explicar o custo do hospital que é muito desigual
+gama:quando	quero o efeito em porcentagem no salário
+gama:ler	como leio a mudança em porcentagem da regressão gama
+gama:relatar	como relato a regressão gama
+dinamico:oque	o que é painel dinâmico
+dinamico:oque	o que é arellano bond
+dinamico:quando	o valor deste ano depende do valor do ano passado
+dinamico:quando	o passado da empresa pesa no presente
+dinamico:ler	como leio o teste de hansen e o ar2
+dinamico:relatar	como relato o arellano bond

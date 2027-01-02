@@ -52,6 +52,25 @@ describe('linha de comando', () => {
     expect(refuse('stcox nota')).toBe(119)
     expect(parse('stset idade, failure(passou==1)', d, t)).toEqual({ do: 'clock', clock: { time: 'idade', event: 'passou' } })
   })
+  it('as regressões para dados especiais têm o comando do Stata, e o histórico o devolve', () => {
+    for (const [line, options, back] of [
+      ['zinb q1 idade nota, inflate(nota idade)', { method: 'zeros', counts: 'negbin', roles: { predictors: ['idade', 'nota'], always: [] } }, 'zinb q1 idade nota, inflate(idade nota)'],
+      ['zip q1 idade, inflate(nota)', { method: 'zeros', counts: 'poisson', roles: { always: ['nota'] } }, 'zip q1 idade, inflate(nota)'],
+      ['clogit passou idade i.sexo, group(turma) or', { method: 'matched', roles: { predictors: ['idade', 'sexo'], group: ['turma'] } }, 'clogit passou idade i.sexo, group(turma) or'],
+      ['melogit passou idade || turma:, intpoints(15)', { method: 'mixed', roles: { group: ['turma'] } }, 'melogit passou idade || turma:, intpoints(15)'],
+      ['fracreg logit nota idade', { method: 'share' }, 'fracreg logit nota idade'],
+      ['glm nota idade, family(gamma) link(log)', { method: 'positive' }, 'glm nota idade, family(gamma) link(log)'],
+      ['rdrobust nota "Renda familiar", c(900) fuzzy(passou)', { method: 'cutoff', cut: 900, roles: { running: ['Renda familiar'], treated: ['passou'] } }, 'rdrobust nota "Renda familiar", c(900) fuzzy(passou)'],
+    ] as const) { const r = run(line); expect(r.options, line).toMatchObject(options); expect(commandOf('special', r.options, d)).toBe(back) }
+    const panel = (s: string) => (parse(s, d, t, null, { group: 'turma', time: 'grupo' }) as Run).options
+    expect(panel('xtabond nota idade, lags(1) twostep')).toMatchObject({ method: 'dynamic', roles: { group: ['turma'], moment: ['grupo'] } })
+    expect(panel('xtlogit passou idade, fe').method).toBe('matched')
+    expect(panel('xtlogit passou idade, re').method).toBe('mixed')
+    expect(refuse('xtabond nota idade')).toBe(459)
+    expect(refuse('glm nota idade, family(binomial)')).toBe(198)
+    expect(refuse('mepoisson passou idade || turma:')).toBe(198)
+    expect(refuse('rdrobust nota idade, bwselect(cerrd)')).toBe(198)
+  })
   it('xtreg pede o xtset, e o momento tem lugar próprio', () => {
     expect(refuse('xtreg nota idade, fe')).toBe(459)
     expect(parse('xtset turma grupo', d, t)).toEqual({ do: 'panel', panel: { group: 'turma', time: 'grupo' } })

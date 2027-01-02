@@ -56,7 +56,7 @@ export function Scatter({ plot, lang }: { plot: ScatterPlot; lang: Lang }) {
   const { labels } = (named.length <= 5 ? orders(named) : [named]).map(place).reduce((best, o) => (o.far < best.far ? o : best))
   return (
     <>
-      {plot.cross && plot.zone ? <rect x={px(plot.cross.x)} y={py(plot.cross.y)} width={W - M.right - px(plot.cross.x)} height={H - M.bottom - py(plot.cross.y)} fill="#f8ead9" opacity="0.6" /> : null}
+      {plot.cross?.y !== undefined && plot.zone ? <rect x={px(plot.cross.x)} y={py(plot.cross.y)} width={W - M.right - px(plot.cross.x)} height={H - M.bottom - py(plot.cross.y)} fill="#f8ead9" opacity="0.6" /> : null}
       {ty.map((v) => (
         <g key={v}>
           <line x1={M.left} x2={W - M.right} y1={py(v)} y2={py(v)} stroke="#e6eaec" />
@@ -71,10 +71,10 @@ export function Scatter({ plot, lang }: { plot: ScatterPlot; lang: Lang }) {
       {plot.cross ? (
         <g stroke={line} strokeDasharray="4 4">
           <line x1={px(plot.cross.x)} x2={px(plot.cross.x)} y1={M.top} y2={H - M.bottom} />
-          <line x1={M.left} x2={W - M.right} y1={py(plot.cross.y)} y2={py(plot.cross.y)} />
+          {plot.cross.y === undefined ? null : <line x1={M.left} x2={W - M.right} y1={py(plot.cross.y)} y2={py(plot.cross.y)} />}
         </g>
       ) : null}
-      {plot.cross && plot.zone ? <text x={W - M.right - 6} y={H - M.bottom - 8} textAnchor="end" fontSize="11" fill="#9a5b13">{plot.zone}</text> : null}
+      {plot.cross?.y !== undefined && plot.zone ? <text x={W - M.right - 6} y={H - M.bottom - 8} textAnchor="end" fontSize="11" fill="#9a5b13">{plot.zone}</text> : null}
       {plot.points.map((q, i) => <circle key={i} cx={px(q.x)} cy={py(q.y)} r={many ? 2.6 : 5} fill={reflective.stroke} fillOpacity={many ? 0.45 : 1}>{q.name ? <title>{`${q.name}: ${formatNumber(q.x, lang, 3)}; ${formatNumber(q.y, lang, 1)}`}</title> : null}</circle>)}
       {plot.lines?.map((l, i) => <polyline key={i} points={l.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="none" stroke={styleOf(plot, i).color} strokeWidth="2" strokeDasharray={styleOf(plot, i).dash} />)}
       {plot.lines?.flatMap((l, i) => (l.marks ?? []).map(([x, y], k) => <line key={`${i} ${k}`} x1={px(x)} x2={px(x)} y1={py(y) - 4} y2={py(y) + 4} stroke={styleOf(plot, i).color} strokeWidth="1.2" />))}
