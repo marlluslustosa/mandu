@@ -97,6 +97,25 @@ describe('linha de comando', () => {
       ['svy: logit passou nota', { ask: 'model' }],
     ] as const) { const r = parse(line, d, t, null, null, plan) as Run; expect(r.options, line).toMatchObject(options); expect(commandOf('survey', r.options, d)).toBe(line) }
   })
+  it('risco, efeito de participar, escolha de variáveis, floresta e mapas têm o comando do Stata', () => {
+    for (const [line, id, options] of [
+      ['cs passou sexo, by(grupo)', 'risk', { target: 'last', side: 'last', roles: { event: ['passou'], exposure: ['sexo'], strata: ['grupo'] } }],
+      ['ir passou sexo idade', 'risk', { roles: { time: ['idade'] } }],
+      ['teffects ipw (nota) (sexo idade q1)', 'causal', { how: 'ipw', roles: { outcome: ['nota'], treatment: ['sexo'], covariates: ['idade', 'q1'] } }],
+      ['teffects aipw (nota idade) (sexo idade)', 'causal', { how: 'both' }],
+      ['csdid nota, ivar(turma) time(grupo) gvar(q1) notyet', 'waves', { against: 'later', roles: { outcome: ['nota'], unit: ['turma'], time: ['grupo'], start: ['q1'] } }],
+      ['lasso linear nota q1 q2 i.grupo, selection(cv, serule) folds(10) rseed(7)', 'lasso', { mix: '1', size: 'lean', seed: 7, categorical: ['grupo'] }],
+      ['elasticnet logit passou q1 q2, selection(cv) folds(5) rseed(1)', 'lasso', { mix: '0.5', size: 'best', folds: 5 }],
+      ['rforest passou q1 idade, type(class) iterations(200) lsize(5) seed(3)', 'forest', { trees: 200, least: 5, seed: 3 }],
+      ['ca grupo região', 'mapping', { map: 'pair', roles: { pair: ['grupo', 'região'] } }],
+      ['mca sexo grupo região', 'mapping', { map: 'many' }],
+      ['mds q1 q2 nota, id(região) std measure(L1)', 'mapping', { map: 'cases', distance: 'city', roles: { label: ['região'] } }],
+    ] as const) { const r = run(line); expect(r.id, line).toBe(id); expect(r.options, line).toMatchObject(options); expect(r.notes, line).toEqual([]); expect(commandOf(id, { ...dataDefinition(id, t).defaults, ...r.options }, d)).toBe(line) }
+    expect(run('teffects psmatch (nota) (sexo idade)')).toMatchObject({ id: 'causal', options: { how: 'pairs' }, notes: [expect.stringContaining('par só')] })
+    expect(run('dca passou nota idade')).toMatchObject({ id: 'roc', options: { roles: { tests: ['nota', 'idade'] } } })
+    for (const s of ['lasso logit nota q1', 'lasso linear nota q1, selection(bic)', 'teffects ra (nota) (sexo)', 'teffects ipw (nota) (sexo)', 'cs passou']) expect(refuse(s), s).toBe(198)
+    for (const s of ['stepwise', 'prtest', 'synth']) expect(refuse(s), s).toBe(199)
+  })
   it('xtreg pede o xtset, e o momento tem lugar próprio', () => {
     expect(refuse('xtreg nota idade, fe')).toBe(459)
     expect(parse('xtset turma grupo', d, t)).toEqual({ do: 'panel', panel: { group: 'turma', time: 'grupo' } })

@@ -1,6 +1,7 @@
 import { chiSquareUpper, normalCdf } from '../core/distributions.ts'
 import { ModelError } from '../core/model.ts'
 import { wald } from './likelihood.ts'
+import { complete, type Asked, type DataCompute, type DataOptions } from './types.ts'
 
 const Z = 1.959963984540054
 export interface Step { b: number; se: number; p: number; low: number; high: number }
@@ -8,10 +9,12 @@ const step = (b: number, IF: Float64Array): Step => { const se = Math.sqrt(IF.re
 
 /** Entrada em datas diferentes (Callaway e Sant’Anna, 2021). */
 export interface Waves {
-  unit: string; time: string; start: string; outcome: string
+  unit: string; time: string; start: string; outcome: string; excluded: number
   n: number; moments: number[]; /** Quem nunca entrou. */ never: number
   /** Unidades sem todos os momentos, e as que já tinham entrado no primeiro. */
   partial: number; early: number
+  /** Entraram sozinhas em uma data: com uma unidade só, não há como medir a incerteza. */
+  alone: number
   against: 'never' | 'later'
   cohorts: ({ start: number; n: number } & Step)[]
   /** Efeito de cada grupo em cada momento. */
@@ -25,7 +28,7 @@ export interface Waves {
   plain: Step
 }
 export interface WavesInput { unit: number[]; time: number[]; /** Ausente ou zero: nunca entrou. */ start: (number | null)[]; y: number[] }
-export function waves(d: WavesInput, against: 'never' | 'later' | 'auto'): Omit<Waves, 'unit' | 'time' | 'start' | 'outcome'> {
+export function waves(d: WavesInput, against: 'never' | 'later' | 'auto'): Omit<Waves, 'unit' | 'time' | 'start' | 'outcome' | 'excluded'> {
   const moments = [...new Set(d.time)].sort((a, b) => a - b)
   const T = moments.length
   if (T < 3) throw new ModelError('fewWaves', '')
@@ -43,7 +46,10 @@ export function waves(d: WavesInput, against: 'never' | 'later' | 'auto'): Omit<
     people.set(u, p)
   })
   const full = [...people.values()].filter((p) => p.seen === T)
-  const use = full.filter((p) => !p.g || p.g > moments[0])
+  const late = full.filter((p) => !p.g || p.g > moments[0])
+  const size = new Map<number, number>()
+  for (const p of late) size.set(p.g, (size.get(p.g) ?? 0) + 1)
+  const use = late.filter((p) => !p.g || size.get(p.g)! > 1)
   const starts = [...new Set(use.map((p) => p.g))].filter(Boolean).sort((a, b) => a - b)
   const never = use.filter((p) => !p.g).length
   const way = against === 'auto' ? (never >= 5 ? 'never' : 'later') : against
@@ -60,7 +66,7 @@ export function waves(d: WavesInput, against: 'never' | 'later' | 'auto'): Omit<
     const treated = use.map((p) => p.g === g)
     const control = use.map((p) => !p.g || (way === 'later' && p.g > now && p.g !== g))
     const [n1, n0] = [treated, control].map((v) => v.filter(Boolean).length)
-    if (n1 < 1 || n0 < 1) continue
+    if (n1 < 2 || n0 < 2) continue
     const [m1, m0] = [treated, control].map((v, i) => change.reduce((s, c, r) => s + (v[r] ? c : 0), 0) / [n1, n0][i])
     const IF = Float64Array.from(change, (c, r) => (treated[r] ? (n / n1) * (c - m1) : control[r] ? (-n / n0) * (c - m0) : 0))
     cells.push({ start: g, time: now, ...step(m1 - m0, IF) })
@@ -96,13 +102,14 @@ export function waves(d: WavesInput, against: 'never' | 'later' | 'auto'): Omit<
   const whole = gather(groups.map((_, i) => i), (i) => groups[i].b, (i) => groups[i].IF, (i) => groups[i].g)
   const pre = cells.flatMap((c, k) => (c.time < c.start ? [k] : []))
   let parallel: Waves['parallel'] = null
-  if (pre.length) {
+  // Com poucas unidades para tantos momentos, a conta conjunta inventaria diferenças.
+  if (pre.length && pre.length <= n / 10) {
     const V = Float64Array.from({ length: pre.length ** 2 }, (_, m) => { const [a, b] = [inf[pre[Math.floor(m / pre.length)]], inf[pre[m % pre.length]]]; let s = 0; for (let r = 0; r < n; r++) s += a[r] * b[r]; return s / (n * n) })
     const w = wald(pre.map((k) => cells[k].b), V, pre.map((_, i) => i))
     if (w && Number.isFinite(w.stat) && w.stat >= 0) parallel = { stat: w.stat, df: w.df1, p: chiSquareUpper(w.stat, w.df1) }
   }
   return {
-    n, moments, never, partial: people.size - full.length, early: full.length - use.length, against: way,
+    n, moments, never, partial: people.size - full.length, early: full.length - late.length, alone: late.length - use.length, against: way,
     cohorts: groups.map(({ g, b, IF }) => ({ start: g, n: use.filter((p) => p.g === g).length, ...step(b, IF) })),
     cells, path, overall: step(whole.b, whole.IF), parallel, plain: twoWay(use, moments),
   }
@@ -123,3 +130,17 @@ function twoWay(use: { y: Float64Array; g: number }[], moments: number[]): Step 
   const b = dy / dd
   return step(b, Float64Array.from(use, (_, i) => { let s = 0; for (let t = 0; t < T; t++) s += D[i][t] * (Y[i][t] - b * D[i][t]); return (n * s) / dd }))
 }
+
+/** `auto`: compara com quem nunca entrou, se houver ao menos cinco; senão, com quem ainda não entrou. */
+export interface WavesOptions extends DataOptions { against: 'auto' | 'never' | 'later' }
+export const staggered = {
+  total: () => 1,
+  chunk: () => new Float64Array(1),
+  finish(_spec, data, o: Asked<WavesOptions>): Waves {
+    const [u, t, s, y] = ['unit', 'time', 'start', 'outcome'].map((r) => o.variables.findIndex((v) => v.role === r))
+    // A célula vazia na data de entrada diz que a unidade nunca entrou.
+    const rows = complete(data, [u, t, y])
+    const col = (i: number) => rows.map((r) => data[i][r]!)
+    return { unit: o.variables[u].name, time: o.variables[t].name, start: o.variables[s].name, outcome: o.variables[y].name, excluded: data[0].length - rows.length, ...waves({ unit: col(u), time: col(t), start: rows.map((r) => data[s][r]), y: col(y) }, o.against) }
+  },
+} satisfies DataCompute<WavesOptions, Waves>

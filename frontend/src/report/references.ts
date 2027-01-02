@@ -493,6 +493,81 @@ const list = {
     full: 'LUMLEY, Thomas. Analysis of complex survey samples. **Journal of Statistical Software**, v. 9, n. 8, p. 1-19, 2004. DOI: 10.18637/jss.v009.i08.',
     link: 'https://doi.org/10.18637/jss.v009.i08',
   },
+  mantel1959: {
+    names: ['Mantel', 'Haenszel'], year: 1959,
+    full: 'MANTEL, Nathan; HAENSZEL, William. Statistical aspects of the analysis of data from retrospective studies of disease. **Journal of the National Cancer Institute**, v. 22, n. 4, p. 719-748, 1959. DOI: 10.1093/jnci/22.4.719.',
+    link: 'https://doi.org/10.1093/jnci/22.4.719',
+  },
+  friedman2010: {
+    names: ['Friedman', 'Hastie', 'Tibshirani'], year: 2010,
+    full: 'FRIEDMAN, Jerome; HASTIE, Trevor; TIBSHIRANI, Robert. Regularization paths for generalized linear models via coordinate descent. **Journal of Statistical Software**, v. 33, n. 1, p. 1-22, 2010. DOI: 10.18637/jss.v033.i01.',
+    link: 'https://doi.org/10.18637/jss.v033.i01',
+  },
+  lundberg2020: {
+    names: ['Lundberg', 'Erion', 'Chen', 'DeGrave'], year: 2020,
+    full: 'LUNDBERG, Scott M. et al. From local explanations to global understanding with explainable AI for trees. **Nature Machine Intelligence**, v. 2, p. 56-67, 2020. DOI: 10.1038/s42256-019-0138-9.',
+    link: 'https://doi.org/10.1038/s42256-019-0138-9',
+  },
+  scutari2010: {
+    names: ['Scutari'], year: 2010,
+    full: 'SCUTARI, Marco. Learning Bayesian networks with the bnlearn R package. **Journal of Statistical Software**, v. 35, n. 3, p. 1-22, 2010. DOI: 10.18637/jss.v035.i03.',
+    link: 'https://doi.org/10.18637/jss.v035.i03',
+  },
+  heckerman1995: {
+    names: ['Heckerman', 'Geiger', 'Chickering'], year: 1995,
+    full: 'HECKERMAN, David; GEIGER, Dan; CHICKERING, David M. Learning Bayesian networks: the combination of knowledge and statistical data. **Machine Learning**, v. 20, p. 197-243, 1995. DOI: 10.1007/BF00994016.',
+    link: 'https://doi.org/10.1007/BF00994016',
+  },
+  callaway2021: {
+    names: ['Callaway', 'Sant’Anna'], year: 2021,
+    full: 'CALLAWAY, Brantly; SANT’ANNA, Pedro H. C. Difference-in-differences with multiple time periods. **Journal of Econometrics**, v. 225, n. 2, p. 200-230, 2021. DOI: 10.1016/j.jeconom.2020.12.001.',
+    link: 'https://doi.org/10.1016/j.jeconom.2020.12.001',
+  },
+  goodmanbacon2021: {
+    names: ['Goodman-Bacon'], year: 2021,
+    full: 'GOODMAN-BACON, Andrew. Difference-in-differences with variation in treatment timing. **Journal of Econometrics**, v. 225, n. 2, p. 254-277, 2021. DOI: 10.1016/j.jeconom.2021.03.014.',
+    link: 'https://doi.org/10.1016/j.jeconom.2021.03.014',
+  },
+  rambachan2023: {
+    names: ['Rambachan', 'Roth'], year: 2023,
+    full: 'RAMBACHAN, Ashesh; ROTH, Jonathan. A more credible approach to parallel trends. **The Review of Economic Studies**, v. 90, n. 5, p. 2555-2591, 2023. DOI: 10.1093/restud/rdad018.',
+    link: 'https://doi.org/10.1093/restud/rdad018',
+  },
+  vickers2006: {
+    names: ['Vickers', 'Elkin'], year: 2006,
+    full: 'VICKERS, Andrew J.; ELKIN, Elena B. Decision curve analysis: a novel method for evaluating prediction models. **Medical Decision Making**, v. 26, n. 6, p. 565-574, 2006. DOI: 10.1177/0272989X06295361.',
+    link: 'https://doi.org/10.1177/0272989X06295361',
+  },
+  vanderweele2017: {
+    names: ['VanderWeele', 'Ding'], year: 2017,
+    full: 'VANDERWEELE, Tyler J.; DING, Peng. Sensitivity analysis in observational research: introducing the E-value. **Annals of Internal Medicine**, v. 167, n. 4, p. 268-274, 2017. DOI: 10.7326/M16-2607.',
+    link: 'https://doi.org/10.7326/M16-2607',
+  },
+  robins1994: {
+    names: ['Robins', 'Rotnitzky', 'Zhao'], year: 1994,
+    full: 'ROBINS, James M.; ROTNITZKY, Andrea; ZHAO, Lue Ping. Estimation of regression coefficients when some regressors are not always observed. **Journal of the American Statistical Association**, v. 89, n. 427, p. 846-866, 1994. DOI: 10.1080/01621459.1994.10476818.',
+    link: 'https://doi.org/10.1080/01621459.1994.10476818',
+  },
+  austin2015: {
+    names: ['Austin', 'Stuart'], year: 2015,
+    full: 'AUSTIN, Peter C.; STUART, Elizabeth A. Moving towards best practice when using inverse probability of treatment weighting (IPTW) using the propensity score to estimate causal treatment effects in observational studies. **Statistics in Medicine**, v. 34, n. 28, p. 3661-3679, 2015. DOI: 10.1002/sim.6607.',
+    link: 'https://doi.org/10.1002/sim.6607',
+  },
+  greenacre2017: {
+    names: ['Greenacre'], year: 2017,
+    full: 'GREENACRE, Michael. **Correspondence analysis in practice**. 3. ed. Boca Raton: Chapman and Hall/CRC, 2017. DOI: 10.1201/9781315369983.',
+    link: 'https://doi.org/10.1201/9781315369983',
+  },
+  torgerson1952: {
+    names: ['Torgerson'], year: 1952,
+    full: 'TORGERSON, Warren S. Multidimensional scaling: I. Theory and method. **Psychometrika**, v. 17, n. 4, p. 401-419, 1952. DOI: 10.1007/BF02288916.',
+    link: 'https://doi.org/10.1007/BF02288916',
+  },
+  kruskal1964: {
+    names: ['Kruskal'], year: 1964,
+    full: 'KRUSKAL, J. B. Multidimensional scaling by optimizing goodness of fit to a nonmetric hypothesis. **Psychometrika**, v. 29, n. 1, p. 1-27, 1964. DOI: 10.1007/BF02289565.',
+    link: 'https://doi.org/10.1007/BF02289565',
+  },
   kaplan1958: {
     names: ['Kaplan', 'Meier'], year: 1958,
     full: 'KAPLAN, E. L.; MEIER, Paul. Nonparametric estimation from incomplete observations. **Journal of the American Statistical Association**, v. 53, n. 282, p. 457-481, 1958. DOI: 10.1080/01621459.1958.10501452.',

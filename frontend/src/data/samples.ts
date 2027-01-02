@@ -4,6 +4,8 @@ import type { Example } from './examples.ts'
 /** Os dados vêm de scripts/exemplos.R só com identificadores; os nomes da tela ficam aqui. */
 const words = (o: Record<string, [string, string]>): Record<string, Text> => Object.fromEntries(Object.entries(o).map(([k, [pt, en]]) => [k, { pt, en }]))
 
+const cities: [string, [string, string]][] = 'Athens:Atenas Barcelona:Barcelona Brussels:Bruxelas Calais:Calais Cherbourg:Cherbourg Cologne:Colônia Copenhagen:Copenhague Geneva:Genebra Gibraltar:Gibraltar Hamburg:Hamburgo HookofHolland:Hoek_van_Holland Lisbon:Lisboa Lyons:Lyon Madrid:Madri Marseilles:Marselha Milan:Milão Munich:Munique Paris:Paris Rome:Roma Stockholm:Estocolmo Vienna:Viena'.split(' ').map((c) => { const [en, pt] = c.replaceAll('_', ' ').split(':'); return [en, [pt, en === 'HookofHolland' ? 'Hook of Holland' : en]] })
+
 /** Respostas em texto. A ordem alfabética decide qual grupo vem primeiro e serve de comparação; ela é a mesma nos dois idiomas, menos na cor ou raça. */
 export const answers = words({
   no: ['não', 'no'], yes: ['sim', 'yes'], female: ['feminino', 'female'], male: ['masculino', 'male'], high: ['alta', 'high'], low: ['baixa', 'low'],
@@ -12,6 +14,11 @@ export const answers = words({
   control: ['sem terapia', 'control'], cbt: ['terapia cognitivo-comportamental', 'therapy, cognitive-behavioral'], ft: ['terapia familiar', 'therapy, family'], left: ['esquerda', 'left'], center: ['centro', 'center'], right: ['direita', 'right'], conservative: ['conservador', 'Conservative'], labour: ['trabalhista', 'Labour'], libdem: ['liberal-democrata', 'Liberal Democrat'], bush: ['Bush', 'Bush'], gore: ['Gore', 'Gore'], orchestra: ['orquestra ou grupo', 'orchestra or ensemble'], student: ['universitário', 'student'], freelance: ['autônomo', 'freelance'], amateur: ['amador', 'amateur'],
   ...Object.fromEntries('Australia:Austrália Austria:Áustria Belgium:Bélgica Bolivia:Bolívia Brazil:Brasil Canada:Canadá Colombia:Colômbia Denmark:Dinamarca Dominican_Republic:República_Dominicana Ecuador:Equador Egypt:Egito Finland:Finlândia France:França Greece:Grécia India:Índia Iraq:Iraque Ireland:Irlanda Italy:Itália Japan:Japão Libya:Líbia Luxembourg:Luxemburgo Netherlands:Países_Baixos New_Zealand:Nova_Zelândia Nicaragua:Nicarágua Norway:Noruega Panama:Panamá Philippines:Filipinas Poland:Polônia South_Vietnam:Vietnã_do_Sul Spain:Espanha Sweden:Suécia Switzerland:Suíça United_Kingdom:Reino_Unido United_States:Estados_Unidos Uruguay:Uruguai West_Germany:Alemanha_Ocidental Yugoslavia:Iugoslávia'.split(' ').map((c): [string, [string, string]] => { const [en, pt] = c.replaceAll('_', ' ').split(':'); return [en, [pt, en]] })),
   upto19: ['0 a 19 anos', '0 to 19 years'], '20to39': ['20 a 39 anos', '20 to 39 years'], '40to59': ['40 a 59 anos', '40 to 59 years'], over60: ['60 anos ou mais', '60 years or more'], elementary: ['ensino fundamental 1', 'elementary school'], middle: ['ensino fundamental 2', 'middle school'], secondary: ['ensino médio', 'secondary school'], hispanic: ['hispânica', 'hispanic'],
+  blacktea: ['chá preto', 'black tea'], earlgrey: ['com bergamota (Earl Grey)', 'Earl Grey'], greentea: ['verde', 'green tea'], lemon: ['com limão', 'lemon'], milk: ['leite', 'milk'], otherthing: ['outra coisa', 'other things'], plain: ['puro', 'plain'],
+  bag: ['de saquinho', 'bag'], loose: ['folhas soltas', 'loose leaf'], mixed: ['os dois', 'mixed'], bothshops: ['ambos', 'both'], chainstore: ['em supermercado', 'chain store'], teashop: ['loja de chá', 'tea shop'],
+  weekly1: ['1 ou 2 vezes por semana', '1 or 2 times a week'], weekly3: ['3 a 6 vezes por semana', '3 to 6 times a week'], daily: ['diariamente', 'daily'], twice: ['duas vezes por dia ou mais', 'twice a day or more'],
+  '15to24': ['15 a 24 anos', '15 to 24 years'], '25to34': ['25 a 34 anos', '25 to 34 years'], '35to44': ['35 a 44 anos', '35 to 44 years'], '45to59': ['45 a 59 anos', '45 to 59 years'],
+  ...Object.fromEntries(cities),
   alive: ['vivo, em observação', 'alive, under observation'], cancer: ['câncer', 'cancer'], died: ['morreu antes', 'died before'],
   stayed: ['ficou', 'continued'], dropped: ['saiu', 'dropped out'], day: ['dia', 'day'], night: ['noite', 'night'],
   air: ['avião', 'air'], car: ['carro', 'car'], bus: ['ônibus', 'coach'], train: ['trem', 'train'],
@@ -126,7 +133,27 @@ export const samples: Example[] = [
   sample('traffic', ['Imposto da cerveja e mortes no trânsito', 'Beer tax and traffic deaths'],
     ['Nos 48 estados americanos do continente, o imposto sobre a cerveja reduz as mortes no trânsito?', 'In the 48 contiguous American states, does the beer tax reduce traffic deaths?'],
     ['336 linhas, 48 estados em 7 anos · Ruhm (1996), pacote AER', '336 rows, 48 states in 7 years · Ruhm (1996), AER package'], 'https://cran.r-project.org/package=AER',
-    { state: ['Estado', 'State'], year: ['Ano', 'Year'], deaths: ['Mortes por 10 mil habitantes', 'Deaths per 10,000 inhabitants'], beertax: ['Imposto sobre a cerveja (US$ por caixa)', 'Beer tax (US$ per case)'], unemp: ['Desemprego (%)', 'Unemployment (%)'], income: ['Renda por pessoa (mil US$)', 'Income per person (US$ thousand)'], jail: ['Prisão obrigatória para quem bebe e dirige', 'Mandatory jail for drunk driving'] }),
+    { state: ['Estado', 'State'], year: ['Ano', 'Year'], deaths: ['Mortes por 10 mil habitantes', 'Deaths per 10,000 inhabitants'], beertax: ['Imposto sobre a cerveja (US$ por caixa)', 'Beer tax (US$ per case)'], unemp: ['Desemprego (%)', 'Unemployment (%)'], income: ['Renda por pessoa (mil US$)', 'Income per person (US$ thousand)'], jail: ['Prisão obrigatória para quem bebe e dirige', 'Mandatory jail for drunk driving'], youth: ['Mortes de jovens por 10 mil', 'Youth deaths per 10,000'], law: ['Ano da proibição até os 21', 'Year of the ban under 21'] }),
+  sample('minimum', ['Salário mínimo e emprego de jovens', 'Minimum wage and youth employment'],
+    ['O emprego de adolescentes caiu nos condados que aumentaram o salário mínimo, cada um em seu ano?', 'Did teen employment fall in the counties that raised the minimum wage, each in its own year?'],
+    ['2.500 linhas, 500 condados americanos em 5 anos · Callaway e Sant’Anna (2021), pacote did', '2,500 rows, 500 American counties in 5 years · Callaway and Sant’Anna (2021), did package'], 'https://cran.r-project.org/package=did',
+    { county: ['Condado', 'County'], year: ['Ano', 'Year'], start: ['Ano do aumento', 'Year of the raise'], lemp: ['Emprego de adolescentes (logaritmo)', 'Teen employment (logarithm)'], lpop: ['População (logaritmo)', 'Population (logarithm)'] }),
+  sample('tea', ['Hábitos de quem toma chá', 'Habits of tea drinkers'],
+    ['Que hábitos de tomar chá costumam andar juntos?', 'Which tea-drinking habits tend to go together?'],
+    ['300 franceses · Husson, Lê e Pagès, pacote FactoMineR', '300 French people · Husson, Lê and Pagès, FactoMineR package'], 'https://cran.r-project.org/package=FactoMineR',
+    { kind: ['Tipo de chá', 'Kind of tea'], added: ['O que põe no chá', 'What goes in the tea'], sugar: ['Açúcar', 'Sugar'], format: ['Embalagem', 'Packaging'], place: ['Onde compra', 'Where it is bought'], often: ['Frequência', 'Frequency'], age: ['Idade', 'Age'], sex: ['Sexo', 'Sex'] }),
+  sample('cities', ['Distâncias entre cidades da Europa', 'Distances between European cities'],
+    ['Dá para redesenhar o mapa da Europa só com as distâncias por estrada?', 'Can the map of Europe be redrawn from road distances alone?'],
+    ['21 cidades · The Cambridge Encyclopaedia, pacote datasets', '21 cities · The Cambridge Encyclopaedia, datasets package'], 'https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/eurodist.html',
+    { city: ['Cidade', 'City'], ...Object.fromEntries(cities) }),
+  sample('exams', ['Provas de cinco matérias', 'Exams in five subjects'],
+    ['Nas provas de matemática, o desempenho em uma matéria depende de qual outra?', 'In the mathematics exams, performance in one subject depends on which other?'],
+    ['88 estudantes · Mardia, Kent e Bibby (1979), pacote bnlearn', '88 students · Mardia, Kent and Bibby (1979), bnlearn package'], 'https://cran.r-project.org/package=bnlearn',
+    { mechanics: ['Mecânica', 'Mechanics'], vectors: ['Vetores', 'Vectors'], algebra: ['Álgebra', 'Algebra'], analysis: ['Análise', 'Analysis'], statistics: ['Estatística', 'Statistics'] }),
+  sample('cars', ['Consumo de combustível de carros', 'Fuel consumption of cars'],
+    ['O que faz um carro andar mais com um litro?', 'What makes a car go further on a liter?'],
+    ['32 carros de 1973 e 1974 · Henderson e Velleman (1981), pacote datasets', '32 cars from 1973 and 1974 · Henderson and Velleman (1981), datasets package'], 'https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/mtcars.html',
+    { model: ['Modelo do carro', 'Car model'], kml: ['Quilômetros por litro', 'Kilometers per liter'], cylinders: ['Cilindros', 'Cylinders'], engine: ['Motor (litros)', 'Engine (liters)'], power: ['Potência (hp)', 'Power (hp)'], axle: ['Relação do eixo', 'Axle ratio'], weight: ['Peso (toneladas)', 'Weight (tonnes)'], sprint: ['Segundos em 400 metros', 'Seconds over 400 meters'], manual: ['Câmbio manual', 'Manual gearbox'], gears: ['Marchas', 'Gears'], carbs: ['Carburadores', 'Carburetors'] }),
   sample('women', ['Trabalho e salário de mulheres casadas', 'Work and wages of married women'],
     ['O estudo aumenta o salário? Só as 428 que trabalhavam têm salário.', 'Does education raise the wage? Only the 428 who worked have a wage.'],
     ['753 mulheres em 1975 · Mroz (1987), pacote AER', '753 women in 1975 · Mroz (1987), AER package'], 'https://cran.r-project.org/package=AER',

@@ -295,6 +295,30 @@
     "pt": { "title": "Regressão quando os dados têm algo de especial", "url": "", "duration": "" },
     "en": { "title": "Regression when the data have something special", "url": "", "duration": "" }
   },
+  "risk": {
+    "pt": { "title": "Risco e chance (epidemiologia)", "url": "", "duration": "" },
+    "en": { "title": "Risk and odds (epidemiology)", "url": "", "duration": "" }
+  },
+  "lasso": {
+    "pt": { "title": "Escolher entre muitas variáveis (lasso)", "url": "", "duration": "" },
+    "en": { "title": "Choosing among many variables (lasso)", "url": "", "duration": "" }
+  },
+  "forest": {
+    "pt": { "title": "Floresta aleatória, com explicação (SHAP)", "url": "", "duration": "" },
+    "en": { "title": "Random forest, with explanation (SHAP)", "url": "", "duration": "" }
+  },
+  "mapping": {
+    "pt": { "title": "Mapa de respostas (correspondência)", "url": "", "duration": "" },
+    "en": { "title": "Map of answers (correspondence)", "url": "", "duration": "" }
+  },
+  "arrows": {
+    "pt": { "title": "Rede de causas (rede bayesiana)", "url": "", "duration": "" },
+    "en": { "title": "Network of causes (Bayesian network)", "url": "", "duration": "" }
+  },
+  "waves": {
+    "pt": { "title": "Diferenças em diferenças, com datas diferentes", "url": "", "duration": "" },
+    "en": { "title": "Difference in differences, with different dates", "url": "", "duration": "" }
+  },
   "survey": {
     "pt": { "title": "Pesquisa com plano amostral", "url": "", "duration": "" },
     "en": { "title": "Survey with a sampling design", "url": "", "duration": "" }

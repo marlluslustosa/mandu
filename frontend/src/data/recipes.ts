@@ -217,6 +217,7 @@ export const recipes: Record<Key, Recipe[]> = {
   ],
   'data:causal': [
     r('birth', 'Fumar na gravidez muda o peso do bebê, comparando mães parecidas?', 'Does smoking in pregnancy change the baby’s weight, comparing similar mothers?', { outcome: ['bwt'], treatment: ['smoke'], covariates: ['age', 'lwt', 'race', 'ptl', 'ht', 'ui'] }),
+    r('birth', 'E usando todas as mães, com pesos?', 'And using all the mothers, with weights?', { outcome: ['bwt'], treatment: ['smoke'], covariates: ['age', 'lwt', 'race', 'ptl', 'ht', 'ui'] }, { options: { how: 'both' } }),
     r('jobs', 'Fazer o curso reduziu a depressão, comparando pessoas parecidas?', 'Did taking the course reduce depression, comparing similar people?', { outcome: ['depress2'], treatment: ['comply'], covariates: ['age', 'sex', 'educ', 'econ_hard', 'depress1'] }),
   ],
   'data:relate': [
@@ -250,6 +251,33 @@ export const recipes: Record<Key, Recipe[]> = {
     r('health', 'Que parte da população tem colesterol alto, em cada faixa de idade?', 'What share of the population has high cholesterol, in each age group?', { outcome: ['cholesterol'], group: ['age'], weight: ['weight'], strata: ['stratum'], cluster: ['cluster'] }, { options: { ask: 'mean' } }),
     r('schools', 'Qual é a nota média das escolas do estado inteiro?', 'What is the mean score of the schools of the entire state?', { outcome: ['score'], group: ['level'], weight: ['weight'], strata: ['level'], population: ['existing'] }, { options: { ask: 'mean' } }),
     r('health', 'Idade e sexo explicam o colesterol alto na população?', 'Do age and sex explain high cholesterol in the population?', { outcome: ['cholesterol'], predictors: ['age', 'sex'], weight: ['weight'], strata: ['stratum'], cluster: ['cluster'] }, { options: { ask: 'model' } }),
+  ],
+  'data:risk': [
+    r('birth', 'Mães que fumam têm mais bebês com baixo peso?', 'Do mothers who smoke have more low-weight babies?', { exposure: ['smoke'], event: ['low'], strata: ['race'] }),
+    r('titanic', 'As mulheres tiveram mais chance de sobreviver, em cada classe?', 'Did women have a better chance of surviving, in each class?', { exposure: ['sex'], event: ['survived'], strata: ['class'] }, { options: { side: 'first' } }),
+    r('release', 'A ajuda em dinheiro reduziu a volta à prisão, contando o tempo solto?', 'Did financial aid reduce the return to prison, counting the time free?', { exposure: ['fin'], event: ['arrest'], time: ['week'] }),
+  ],
+  'data:lasso': [
+    r('cars', 'De nove características, quais bastam para prever o consumo do carro?', 'Out of nine features, which are enough to predict the car’s fuel consumption?', { outcome: ['kml'], predictors: ['cylinders', 'engine', 'power', 'axle', 'weight', 'sprint', 'manual', 'gears', 'carbs'] }),
+    r('diabetes', 'Que exames bastam para apontar quem tem diabetes?', 'Which exams are enough to point to who has diabetes?', { outcome: ['diabetes'], predictors: ['npreg', 'glu', 'bp', 'skin', 'bmi', 'ped', 'age'] }, { options: { size: 'best' } }),
+  ],
+  'data:forest': [
+    r('penguins', 'As medidas do corpo revelam a espécie do pinguim?', 'Do body measurements reveal the penguin’s species?', { outcome: ['species'], predictors: ['bill_len', 'bill_dep', 'flipper', 'mass', 'sex'] }),
+    r('districts', 'O que mais pesa na nota de leitura das escolas?', 'What weighs most on the reading score of the schools?', { outcome: ['read'], predictors: ['lunch', 'income', 'english', 'ratio', 'expenditure', 'students'] }),
+  ],
+  'data:mapping': [
+    r('tea', 'Que hábitos de tomar chá andam juntos?', 'Which tea-drinking habits go together?', { items: ['kind', 'added', 'sugar', 'format', 'place', 'often', 'age'] }),
+    r('cities', 'As distâncias por estrada redesenham o mapa da Europa?', 'Do road distances redraw the map of Europe?', { numbers: ['Athens', 'Barcelona', 'Brussels', 'Calais', 'Cherbourg', 'Cologne', 'Copenhagen', 'Geneva', 'Gibraltar', 'Hamburg', 'HookofHolland', 'Lisbon', 'Lyons', 'Madrid', 'Marseilles', 'Milan', 'Munich', 'Paris', 'Rome', 'Stockholm', 'Vienna'], label: ['city'] }, { options: { map: 'cases', distance: 'ready' } }),
+    r('crime', 'Que estados ficam perto uns dos outros nos crimes?', 'Which states are close to each other in crime?', { numbers: ['murder', 'assault', 'urban', 'rape'], label: ['state'] }, { options: { map: 'cases' } }),
+    r('tea', 'O lugar da compra combina com a embalagem do chá?', 'Does the place of purchase match the packaging of the tea?', { pair: ['place', 'format'] }, { options: { map: 'pair' } }),
+  ],
+  'data:arrows': [
+    r('exams', 'O desempenho em que matéria depende de qual outra?', 'Performance in which subject depends on which other?', { items: ['mechanics', 'vectors', 'algebra', 'analysis', 'statistics'], first: [], last: [] }),
+    r('titanic', 'Sexo, idade e classe: o que leva à sobrevivência?', 'Sex, age and class: what leads to survival?', { items: ['class', 'age'], first: ['sex'], last: ['survived'] }),
+  ],
+  'data:waves': [
+    r('minimum', 'O aumento do salário mínimo reduziu o emprego de adolescentes?', 'Did raising the minimum wage reduce teen employment?', { outcome: ['lemp'], unit: ['county'], time: ['year'], start: ['start'] }),
+    r('traffic', 'Proibir a bebida antes dos 21 anos reduziu as mortes de jovens no trânsito?', 'Did banning drinking before age 21 reduce youth traffic deaths?', { outcome: ['youth'], unit: ['state'], time: ['year'], start: ['law'] }),
   ],
   'data:process': [
     r('protest', 'Protestar agrada por parecer a reação adequada? E para quem?', 'Is protesting liked because it seems appropriate? And for whom?', { predictor: ['prot2'], outcome: ['liking'], mediators: ['respappr'], moderator: ['sexism'], controls: [] }),

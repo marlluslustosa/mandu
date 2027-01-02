@@ -19,8 +19,10 @@ save("diabetes", data.frame(diabetes = yes(p$type == "Yes"), npreg = p$npreg, gl
 m <- survival::mgus2
 save("plasma", data.frame(months = pmin(m$ptime, m$futime), outcome = factor(ifelse(m$pstat == 1, "cancer", ifelse(m$death == 1, "died", "alive"))), sex = factor(ifelse(m$sex == "F", "female", "male")), age = m$age, hgb = m$hgb, creat = m$creat, mspike = m$mspike))
 # Regressão para casos especiais. Trânsito: os 48 estados em 7 anos. Salários: quem não trabalha fica sem salário.
-data("Fatalities", package = "AER"); f <- Fatalities
-save("traffic", data.frame(state = as.character(f$state), year = as.integer(as.character(f$year)), deaths = round(1e4 * f$fatal / f$pop, 3), beertax = round(f$beertax, 3), unemp = f$unemp, income = round(f$income / 1000, 3), jail = yes(f$jail == "yes")))
+data("Fatalities", package = "AER"); f <- Fatalities; f$y <- as.integer(as.character(f$year))
+# Ano em que o estado passou a proibir a bebida antes dos 21 anos; 0 em quem não tinha proibido até 1988.
+f$law <- tapply(seq_len(nrow(f)), f$state, function(i) min(f$y[i][f$drinkage[i] >= 21], 9999))[as.character(f$state)]
+save("traffic", data.frame(state = as.character(f$state), year = f$y, deaths = round(1e4 * f$fatal / f$pop, 3), beertax = round(f$beertax, 3), unemp = f$unemp, income = round(f$income / 1000, 3), jail = yes(f$jail == "yes"), youth = round(1e4 * f$fatal1820 / f$pop1820, 3), law = ifelse(f$law == 9999, 0, f$law)))
 data("PSID1976", package = "AER"); w <- PSID1976
 paid <- w$participation == "yes"
 save("women", data.frame(works = yes(paid), hours = w$hours, wage = ifelse(paid, round(w$wage, 2), NA), lwage = ifelse(paid, round(log(w$wage), 3), NA), education = w$education, experience = w$experience, age = w$age, youngkids = w$youngkids, oldkids = w$oldkids, other = round((w$fincome - w$hours * w$wage) / 1000, 2), meducation = w$meducation, feducation = w$feducation, city = yes(w$city == "yes")))
@@ -51,3 +53,22 @@ save("health", data.frame(stratum = h$SDMVSTRA, cluster = h$SDMVPSU, weight = ro
 # Escolas da Califórnia, sorteadas em separado entre as de cada nível. Existiam 4421, 1018 e 755.
 data(api, package = "survey"); z <- apistrat
 save("schools", data.frame(level = factor(c(E = "elementary", M = "middle", H = "secondary")[as.character(z$stype)], c("elementary", "middle", "secondary")), weight = round(z$pw, 4), existing = z$fpc, score = z$api00, before = z$api99, lunch = z$meals, english = z$ell, mobility = z$mobility, enroll = z$enroll, awards = yes(z$awards == "Yes")))
+# Salário mínimo: condados americanos que o aumentaram em 2004, 2006 ou 2007; 0 em quem não aumentou.
+data(mpdta, package = "did"); w <- mpdta[order(mpdta$countyreal, mpdta$year), ]
+save("minimum", data.frame(county = w$countyreal, year = as.integer(w$year), start = w$first.treat, lemp = round(w$lemp, 4), lpop = round(w$lpop, 4)))
+# Mapas: o chá de 300 franceses e a distância por estrada entre 21 cidades da Europa.
+data(tea, package = "FactoMineR")
+save("tea", data.frame(
+  kind = factor(c(black = "blacktea", "Earl Grey" = "earlgrey", green = "greentea")[as.character(tea$Tea)], c("blacktea", "earlgrey", "greentea")),
+  added = factor(c(alone = "plain", lemon = "lemon", milk = "milk", other = "otherthing")[as.character(tea$How)], c("lemon", "milk", "otherthing", "plain")),
+  sugar = yes(tea$sugar == "sugar"), format = factor(c("tea bag" = "bag", unpackaged = "loose", "tea bag+unpackaged" = "mixed")[as.character(tea$how)], c("bag", "loose", "mixed")),
+  place = factor(c("chain store+tea shop" = "bothshops", "chain store" = "chainstore", "tea shop" = "teashop")[as.character(tea$where)], c("bothshops", "chainstore", "teashop")),
+  often = factor(c("1 to 2/week" = "weekly1", "3 to 6/week" = "weekly3", "1/day" = "daily", "+2/day" = "twice")[as.character(tea$frequency)], c("weekly1", "weekly3", "daily", "twice")),
+  age = factor(c("15-24" = "15to24", "25-34" = "25to34", "35-44" = "35to44", "45-59" = "45to59", "+60" = "over60")[as.character(tea$age_Q)], c("15to24", "25to34", "35to44", "45to59", "over60")),
+  sex = factor(ifelse(tea$sex == "F", "female", "male"))))
+e <- as.matrix(eurodist); colnames(e) <- gsub("[^A-Za-z]", "", colnames(e))
+save("cities", data.frame(city = factor(colnames(e), colnames(e)), e))
+data(marks, package = "bnlearn")
+save("exams", data.frame(mechanics = marks$MECH, vectors = marks$VECT, algebra = marks$ALG, analysis = marks$ANL, statistics = marks$STAT))
+a <- mtcars
+save("cars", data.frame(model = rownames(a), kml = round(a$mpg * 0.425144, 2), cylinders = a$cyl, engine = round(a$disp * 0.0163871, 2), power = a$hp, axle = a$drat, weight = round(a$wt * 0.453592, 3), sprint = a$qsec, manual = yes(a$am == 1), gears = a$gear, carbs = a$carb))

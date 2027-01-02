@@ -18,6 +18,15 @@ const styleOf = (plot: ScatterPlot, i: number) => {
   return plot.distinct ? GROUPS[i % GROUPS.length] : LINES[i % LINES.length]
 }
 
+/** Os grupos dos pontos, na ordem em que aparecem. */
+const teams = (plot: ScatterPlot) => [...new Set(plot.points.flatMap((q) => (q.group ? [q.group] : [])))]
+const SHAPES = [(r: number) => `M${-r} 0a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`, (r: number) => `M${-r} ${-r}h${2 * r}v${2 * r}h${-2 * r}Z`, (r: number) => `M0 ${-1.25 * r}L${1.2 * r} ${r}H${-1.2 * r}Z`, (r: number) => `M0 ${-1.3 * r}L${1.3 * r} 0L0 ${1.3 * r}L${-1.3 * r} 0Z`, (r: number) => `M0 ${1.25 * r}L${1.2 * r} ${-r}H${-1.2 * r}Z`, (r: number) => `M${-1.3 * r} ${-0.5 * r}h${2.6 * r}v${r}h${-2.6 * r}Z`]
+/** Um ponto; com grupos, a cor e a forma dizem de qual ele é. */
+function Dot({ plot, q, x, y, r, faint, title }: { plot: ScatterPlot; q: { group?: string }; x: number; y: number; r: number; faint?: boolean; title?: string }) {
+  const k = q.group ? teams(plot).indexOf(q.group) : -1
+  if (k <= 0) return <circle cx={x} cy={y} r={r} fill={k < 0 ? reflective.stroke : GROUPS[0].color} fillOpacity={faint ? 0.45 : 1}>{title ? <title>{title}</title> : null}</circle>
+  return <path transform={`translate(${x} ${y})`} d={SHAPES[(Math.max(0, k) + Math.floor(Math.max(0, k) / GROUPS.length)) % SHAPES.length](r)} fill={k < 0 ? reflective.stroke : GROUPS[k % GROUPS.length].color} fillOpacity={faint ? 0.45 : 1}>{title ? <title>{title}</title> : null}</path>
+}
 /** O nome ao lado do ponto; o inteiro aparece ao passar o mouse. */
 const tag = (q: ScatterPlot['points'][number]) => brief(q.name!, 44)
 
@@ -27,12 +36,13 @@ export function Scatter({ plot, lang }: { plot: ScatterPlot; lang: Lang }) {
   const py = (y: number) => H - M.bottom - ((y - plot.yRange[0]) / (plot.yRange[1] - plot.yRange[0])) * (H - M.top - M.bottom)
   const [tx, ty] = [plot.whole ? ticks(plot.xRange).filter(Number.isInteger) : ticks(plot.xRange), ticks(plot.yRange)]
   const many = plot.points.length > 40
+  const grouped = teams(plot).length > 0
   // Cada rótulo ocupa o primeiro lugar livre em volta do ponto, sem sair do gráfico nem cobrir outro.
   type Spot = { x: number; y: number; w: number; h: number }
   const place = (named: ScatterPlot['points']) => {
     const taken: Spot[] = many ? [] : plot.points.map((q) => ({ x: px(q.x) - 6, y: py(q.y) - 6, w: 12, h: 12 }))
     let far = 0
-    const labels = named.map((q) => {
+    const labels = named.flatMap((q) => {
       const [x, y, w] = [px(q.x), py(q.y), tag(q).length * 6.1]
       const spots = [0, -15, 15, -29, 29, -43, 43].flatMap((d) => [
         { x: x + 9, y: y + d, d, anchor: 'start' as const, left: x + 9 }, { x: x - 9, y: y + d, d, anchor: 'end' as const, left: x - 9 - w },
@@ -43,15 +53,18 @@ export function Scatter({ plot, lang }: { plot: ScatterPlot; lang: Lang }) {
       const own = { x: x - 6, y: y - 6 }
       const free = (s: Spot) => !taken.some((k) => !(k.x === own.x && k.y === own.y) && s.x < k.x + k.w && k.x < s.x + s.w && s.y < k.y + k.h && k.y < s.y + s.h)
       const spot = spots.find((s) => inside(box(s)) && free(box(s)))
+      // Entre muitos pontos, ou em um mapa com grupos, um nome que cairia sobre outro só aparece ao passar o mouse.
+      if ((many || grouped) && !spot) return []
       const at = spot ?? spots.find((s) => inside(box(s))) ?? spots[0]
       far += spot ? Math.abs(at.d) : 200
       taken.push(box(at))
-      return { q, at }
+      return [{ q, at }]
     })
     return { labels, far }
   }
   // Com poucos nomes, vale a ordem que os deixa mais perto dos seus pontos.
-  const named = plot.points.filter((q) => q.name)
+  // Em um mapa com grupos, os mais longe do centro têm preferência: são os que mais dizem.
+  const named = plot.points.filter((q) => q.name).sort((a, b) => (grouped ? Math.hypot(b.x, b.y) - Math.hypot(a.x, a.y) : 0))
   const orders = (v: ScatterPlot['points']): ScatterPlot['points'][] => (v.length < 2 ? [v] : v.flatMap((q, i) => orders(v.filter((_, k) => k !== i)).map((o) => [q, ...o])))
   const { labels } = (named.length <= 5 ? orders(named) : [named]).map(place).reduce((best, o) => (o.far < best.far ? o : best))
   return (
@@ -75,7 +88,7 @@ export function Scatter({ plot, lang }: { plot: ScatterPlot; lang: Lang }) {
         </g>
       ) : null}
       {plot.cross?.y !== undefined && plot.zone ? <text x={W - M.right - 6} y={H - M.bottom - 8} textAnchor="end" fontSize="11" fill="#9a5b13">{plot.zone}</text> : null}
-      {plot.points.map((q, i) => <circle key={i} cx={px(q.x)} cy={py(q.y)} r={many ? 2.6 : 5} fill={reflective.stroke} fillOpacity={many ? 0.45 : 1}>{q.name ? <title>{`${q.name}: ${formatNumber(q.x, lang, 3)}; ${formatNumber(q.y, lang, 1)}`}</title> : null}</circle>)}
+      {plot.points.map((q, i) => <Dot key={i} plot={plot} q={q} x={px(q.x)} y={py(q.y)} r={many && !q.name ? 2.6 : many ? 3.4 : 5} faint={many && !q.name} title={q.name ? `${q.name}: ${formatNumber(q.x, lang, 3)}; ${formatNumber(q.y, lang, 1)}` : undefined} />)}
       {plot.lines?.map((l, i) => <polyline key={i} points={l.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="none" stroke={styleOf(plot, i).color} strokeWidth="2" strokeDasharray={styleOf(plot, i).dash} />)}
       {plot.lines?.flatMap((l, i) => (l.marks ?? []).map(([x, y], k) => <line key={`${i} ${k}`} x1={px(x)} x2={px(x)} y1={py(y) - 4} y2={py(y) + 4} stroke={styleOf(plot, i).color} strokeWidth="1.2" />))}
       {labels.map(({ q, at }, i) => (Math.abs(at.d) > 15 ? <line key={i} x1={px(q.x)} y1={py(q.y) + Math.sign(at.d) * 6} x2={at.x} y2={at.y - Math.sign(at.d) * 7} stroke={muted} strokeWidth="0.8" /> : null))}
@@ -103,9 +116,10 @@ export function ScatterChart({ plot }: { plot: ScatterPlot }) {
   return (
     <ChartFrame
       title={plot.title} size={[W, tall(plot)]} picture={() => scatterSvg(plot, lang)}
-      legend={plot.lines ? (
+      legend={plot.lines || teams(plot).length ? (
         <div className="legend">
-          {plot.lines.map((l, i) => l.name && <span key={l.name}><svg width="26" height="8" aria-hidden="true"><line x1="1" x2="25" y1="4" y2="4" stroke={styleOf(plot, i).color} strokeWidth="2" strokeDasharray={styleOf(plot, i).dash} /></svg>{l.name}</span>)}
+          {teams(plot).map((name) => <span key={name}><svg width="14" height="12" aria-hidden="true"><Dot plot={plot} q={{ group: name }} x={7} y={6} r={4.2} /></svg>{name}</span>)}
+          {plot.lines?.map((l, i) => l.name && <span key={l.name}><svg width="26" height="8" aria-hidden="true"><line x1="1" x2="25" y1="4" y2="4" stroke={styleOf(plot, i).color} strokeWidth="2" strokeDasharray={styleOf(plot, i).dash} /></svg>{l.name}</span>)}
         </div>
       ) : null}
     >
@@ -116,7 +130,8 @@ export function ScatterChart({ plot }: { plot: ScatterPlot }) {
 
 export function scatterSvg(plot: ScatterPlot, lang: Lang): { svg: string; width: number; height: number } {
   const names = (plot.lines ?? []).flatMap((l, i) => (l.name ? [{ name: l.name, style: styleOf(plot, i) }] : []))
-  const top = names.length * 17
+  const groups = teams(plot)
+  const top = (names.length + groups.length) * 17
   const height = tall(plot) + top
   const svg = renderToStaticMarkup(
     <svg xmlns="http://www.w3.org/2000/svg" width={W} height={height} viewBox={`0 0 ${W} ${height}`} fontFamily={sans}>
@@ -127,6 +142,7 @@ export function scatterSvg(plot: ScatterPlot, lang: Lang): { svg: string; width:
           <text x={M.left + 31} y={14 + 17 * i} fontSize="11" fill={ink}>{brief(name, 68)}</text>
         </g>
       ))}
+      {groups.map((name, i) => <g key={name}><Dot plot={plot} q={{ group: name }} x={M.left + 12} y={10 + 17 * (names.length + i)} r={4.2} /><text x={M.left + 31} y={14 + 17 * (names.length + i)} fontSize="11" fill={ink}>{brief(name, 68)}</text></g>)}
       <g transform={`translate(0 ${top})`}><Scatter plot={plot} lang={lang} /></g>
     </svg>,
   )

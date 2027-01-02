@@ -1,4 +1,6 @@
 import { ModelError } from '../core/model.ts'
+import { partsOf, sheetOf } from './rules.ts'
+import type { Asked, DataCompute, DataOptions } from './types.ts'
 
 /** Uma regressão penalizada pronta: coeficientes na unidade original. */
 export interface Path { lambda: number[]; /** Uma linha por λ; a primeira posição é a constante. */ b: Float64Array[] }
@@ -116,3 +118,54 @@ export function crossValidated(X: Float64Array[], y: Float64Array, binary: boole
   const best = error.reduce((a, v, k) => (v < error[a] ? k : a), 0)
   return { path, error, spread, best, lean: error.findIndex((v) => v <= error[best] + spread[best]) }
 }
+
+// ------------------------------------------------------------------ a janela
+/** `mix`: 1 escolhe uma entre as parecidas (lasso); 0,5 tende a manter as parecidas juntas (rede elástica). */
+export interface LassoOptions extends DataOptions { mix: '1' | '0.5'; size: 'lean' | 'best'; folds: number; seed: number }
+export interface Weighted { name: string; level?: string; reference?: string; /** Na unidade original. */ b: number; /** Por desvio-padrão da variável. */ std: number; other: number }
+export interface Lasso {
+  outcome: string; /** As duas respostas, quando o resultado é sim ou não. */ levels?: string[]
+  n: number; excluded: number; mix: '1' | '0.5'; size: 'lean' | 'best'; folds: number; seed: number
+  terms: Weighted[]; constant: number
+  steps: { lambda: number; kept: number; error: number; spread: number }[]
+  chosen: number; best: number; lean: number
+  /** Parte explicada em casos novos: da variação, ou do desvio em sim ou não. */
+  explained: number
+  /** Como cada coeficiente cresce quando a penalização afrouxa. */
+  paths: { name: string; points: [number, number][] }[]
+}
+export const lasso = {
+  total: () => 1,
+  chunk: () => new Float64Array(1),
+  finish(_spec, data, o: Asked<LassoOptions>): Lasso {
+    const s = sheetOf(data, o)
+    const n = s.y.length
+    if (s.k > 2) throw new ModelError('levels', s.outcome.name)
+    if (n < 20) throw new ModelError('tooFewRows', '')
+    const cols = s.x.flatMap((x, j): { name: string; level?: string; reference?: string; x: Float64Array }[] => {
+      const labels = s.levels[j]
+      if (!labels) return [{ name: s.names[j], x: Float64Array.from(x) }]
+      const seen = [...new Set(x)].sort((a, b) => a - b)
+      return seen.slice(1).map((v) => ({ name: s.names[j], level: labels[v], reference: labels[seen[0]], x: Float64Array.from(x, (c) => (c === v ? 1 : 0)) }))
+    }).filter((c) => c.x.some((v) => v !== c.x[0]))
+    if (cols.length < 2) throw new ModelError('variables', '')
+    const y = Float64Array.from(s.y)
+    const folds = Math.min(o.folds, n)
+    const r = crossValidated(cols.map((c) => c.x), y, s.k === 2, Number(o.mix), partsOf(n, folds, o.seed), folds)
+    const at = o.size === 'best' ? r.best : r.lean
+    const [b, other] = [r.path.b[at], r.path.b[at === r.best ? r.lean : r.best]]
+    const sd = cols.map((c) => { const m = mean(c.x); return Math.sqrt(mean(c.x.map((v) => (v - m) ** 2))) })
+    const my = mean(y)
+    const none = s.k ? -2 * (my * Math.log(my) + (1 - my) * Math.log(1 - my)) : mean(y.map((v) => (v - my) ** 2))
+    const name = (c: (typeof cols)[number]) => (c.level ? `${c.name}: ${c.level}` : c.name)
+    const strong = cols.map((_, j) => j).sort((a, c) => Math.abs(r.path.b.at(-1)![c + 1] * sd[c]) - Math.abs(r.path.b.at(-1)![a + 1] * sd[a]))
+    const shown = [...new Set([...strong.filter((j) => b[j + 1]), ...strong])].slice(0, 8)
+    return {
+      outcome: s.outcome.name, ...(s.yLevels ? { levels: s.yLevels } : {}), n, excluded: data[0].length - n, mix: o.mix, size: o.size, folds, seed: o.seed,
+      constant: b[0], terms: cols.map(({ x: _x, ...c }, j) => ({ ...c, b: b[j + 1], std: b[j + 1] * sd[j], other: other[j + 1] })),
+      steps: r.path.lambda.map((lambda, k) => ({ lambda, kept: r.path.b[k].reduce((a, v, j) => a + (j && v ? 1 : 0), 0), error: r.error[k], spread: r.spread[k] })),
+      chosen: at, best: r.best, lean: r.lean, explained: 1 - r.error[at] / none,
+      paths: shown.map((j) => ({ name: name(cols[j]), points: r.path.lambda.map((l, k): [number, number] => [-Math.log10(l), r.path.b[k][j + 1] * sd[j]]) })),
+    }
+  },
+} satisfies DataCompute<LassoOptions, Lasso>

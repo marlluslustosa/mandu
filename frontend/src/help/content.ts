@@ -630,6 +630,66 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Para aprender, abra o exemplo das mortes no trânsito: repare como o efeito do imposto sobre a cerveja muda quando cada estado é comparado só com o próprio passado.', en: 'To learn, open the traffic deaths example: notice how the effect of the beer tax changes when each state is compared only with its own past.' },
     ],
   },
+  risk: {
+    title: { pt: 'Risco e chance (epidemiologia)', en: 'Risk and odds (epidemiology)' },
+    intro: { pt: 'Compara dois grupos em algo que acontece ou não: adoecer, desistir, voltar à prisão.', en: 'Compares two groups on something that happens or not: falling ill, dropping out, returning to prison.' },
+    steps: [
+      { pt: 'Em Dados, clique em Fazer um teste e escolha “Quem foi exposto teve mais casos?”.', en: 'In Data, click Run a test and choose “Did those exposed have more cases?”.' },
+      { pt: 'Escolha a coluna dos dois grupos e a coluna do que pode acontecer. As duas precisam ter duas respostas.', en: 'Choose the column with the two groups and the column with what may happen. Both need two answers.' },
+      { pt: 'Se algo pode confundir a comparação, como a idade, ponha-o em “Comparar dentro de cada”.', en: 'If something may confound the comparison, such as age, put it in “Compare within each”.' },
+      { pt: 'Se o estudo partiu de casos e controles, leia só a razão de chances.', en: 'If the study started from cases and controls, read only the odds ratio.' },
+    ],
+  },
+  lasso: {
+    title: { pt: 'Escolher entre muitas variáveis (lasso)', en: 'Choosing among many variables (lasso)' },
+    intro: { pt: 'Para quando há explicações demais e é preciso ficar com poucas.', en: 'For when there are too many explanations and only a few should be kept.' },
+    steps: [
+      { pt: 'Em Dados, clique em Fazer um teste e escolha “Tenho variáveis demais. Quais valem a pena?”.', en: 'In Data, click Run a test and choose “I have too many variables. Which are worth it?”.' },
+      { pt: 'Marque o resultado e todas as explicações possíveis, só com o que se sabe antes dele.', en: 'Check the outcome and all the possible explanations, only with what is known before it.' },
+      { pt: 'No relatório, veja o que ficou, do mais importante para o menos.', en: 'In the report, see what was kept, from the most important to the least.' },
+      { pt: 'Não refaça uma regressão comum só com as que ficaram para tirar valores-p: eles sairiam otimistas.', en: 'Do not redo an ordinary regression with only those kept in order to get p-values: they would be optimistic.' },
+    ],
+  },
+  forest: {
+    title: { pt: 'Floresta aleatória, com explicação (SHAP)', en: 'Random forest, with explanation (SHAP)' },
+    intro: { pt: 'Para prever bem e mostrar o que pesou em cada previsão.', en: 'To predict well and show what weighed in each prediction.' },
+    steps: [
+      { pt: 'Em Dados, clique em Fazer um teste e escolha “Como prever bem e ainda entender o porquê?”.', en: 'In Data, click Run a test and choose “How to predict well and still understand why?”.' },
+      { pt: 'Marque o que quer prever, que pode ser um número ou categorias, e o que pode ajudar.', en: 'Check what you want to predict, which can be a number or categories, and what may help.' },
+      { pt: 'Veja primeiro se ela acerta mais que o palpite e que a regressão comum. Se não acerta, pare aí.', en: 'First see whether it is more accurate than a guess and than ordinary regression. If not, stop there.' },
+      { pt: 'Depois veja o que mais pesa, as curvas e as duas previsões explicadas.', en: 'Then see what weighs most, the curves and the two explained predictions.' },
+    ],
+  },
+  mapping: {
+    title: { pt: 'Mapa de respostas (correspondência)', en: 'Map of answers (correspondence)' },
+    intro: { pt: 'Transforma tabelas grandes em um mapa: o que fica perto se parece.', en: 'Turns large tables into a map: what is close is alike.' },
+    steps: [
+      { pt: 'Em Dados, clique em Fazer um teste e escolha “Que respostas costumam andar juntas?”.', en: 'In Data, click Run a test and choose “Which answers tend to go together?”.' },
+      { pt: 'Diga no alto o que vai para o mapa: respostas de várias perguntas, de duas, ou os próprios casos.', en: 'Say at the top what goes on the map: answers to several questions, to two, or the cases themselves.' },
+      { pt: 'No mapa, olhe quem está perto de quem. No centro ficam as respostas comuns a todos.', en: 'On the map, look at who is close to whom. In the center are the answers common to all.' },
+      { pt: 'Antes de interpretar um ponto, veja na tabela se o mapa o mostra bem.', en: 'Before interpreting a point, see in the table whether the map shows it well.' },
+    ],
+  },
+  arrows: {
+    title: { pt: 'Rede de causas (rede bayesiana)', en: 'Network of causes (Bayesian network)' },
+    intro: { pt: 'Procura nos dados quem depende de quem, sem você desenhar nada.', en: 'Looks in the data for who depends on whom, without you drawing anything.' },
+    steps: [
+      { pt: 'Em Dados, clique em Fazer um teste e escolha “Que variável depende de qual?”.', en: 'In Data, click Run a test and choose “Which variable depends on which?”.' },
+      { pt: 'Marque as variáveis. Diga também quais vêm antes de todas, como idade e sexo, e quais vêm depois.', en: 'Check the variables. Also say which come before all, such as age and sex, and which come after.' },
+      { pt: 'No desenho, a seta cheia tem sentido definido, e a linha tracejada pode ir para os dois lados.', en: 'In the drawing, the solid arrow has a defined direction, and the dashed line can go both ways.' },
+      { pt: 'Use o resultado para levantar hipóteses. Para testá-las, desenhe o modelo e use outros dados.', en: 'Use the result to raise hypotheses. To test them, draw the model and use other data.' },
+    ],
+  },
+  waves: {
+    title: { pt: 'Diferenças em diferenças, com datas diferentes', en: 'Difference in differences, with different dates' },
+    intro: { pt: 'Para medir o efeito de uma lei ou programa que começou em um ano em cada lugar.', en: 'To measure the effect of a law or program that started in a different year in each place.' },
+    steps: [
+      { pt: 'Deixe uma linha por lugar e por ano, com a coluna da data de entrada repetida em todas as linhas do lugar.', en: 'Keep one row per place and per year, with the column of the date of entry repeated in all the rows of the place.' },
+      { pt: 'Em Dados, clique em Fazer um teste e escolha “E se cada lugar entrou em uma data diferente?”.', en: 'In Data, click Run a test and choose “What if each place entered on a different date?”.' },
+      { pt: 'Quem nunca entrou fica com zero ou vazio na data.', en: 'Those who never entered have zero or blank in the date.' },
+      { pt: 'No gráfico, veja se antes da entrada os pontos ficam perto de zero. Só então interprete o que vem depois.', en: 'In the chart, see whether the points stay close to zero before the entry. Only then interpret what comes after.' },
+    ],
+  },
   survey: {
     title: { pt: 'Pesquisa com plano amostral', en: 'Survey with a sampling design' },
     intro: { pt: 'Para dados de pesquisas grandes, como a PNAD e a PNS, em que as pessoas foram sorteadas em etapas e cada uma representa muitas outras.', en: 'For data from large surveys, in which people were drawn in stages and each one represents many others.' },

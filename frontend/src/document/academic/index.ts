@@ -3,6 +3,7 @@ import type { DataAnalysisId, DataResultOf } from '../../stats/compute.ts'
 import { change, clusters, loglinear, neural, rules } from './classic.ts'
 import { special } from './special.ts'
 import { survey } from './survey.ts'
+import { arrows, forest, lasso, mapping, risk, waves } from './wide.ts'
 import { canonical, causal, did, discriminant, process, regression, roc, survival } from './effects.ts'
 import { agreement, careless, chart, compare, crosstab, describe, factor, inspect, reference, relate, reliability, repeated } from './general.ts'
 import { dif, dyads, growth, items, meta, multilevel, panel, series as smoothed, stability, surface, types } from './latent.ts'
@@ -17,7 +18,7 @@ export { ipma } from './model.ts'
 import { timeline } from './timeline.ts'
 const series: Writer<DataResultOf<'series'>> = (k, r, s) => ('kind' in r ? timeline(k, r, s) : smoothed(k, r, s))
 export const writers: { [K in DataAnalysisId]: Writer<DataResultOf<K>> } & { [K in AnalysisId]: Writer<ResultOf<K>> } = {
-  chart, describe, inspect, careless, reliability, factor, items, dif, compare, reference, crosstab, change, loglinear, discriminant, types, clusters, rules, neural, causal, multilevel, network, networks, relate, regression, special, survey, process, canonical, surface, dyads, repeated, did, growth, panel, stability, series, survival, agreement, roc, meta,
+  chart, describe, inspect, careless, reliability, factor, items, dif, compare, reference, crosstab, change, loglinear, discriminant, types, clusters, rules, neural, causal, multilevel, network, networks, relate, regression, special, survey, risk, lasso, forest, mapping, arrows, waves, process, canonical, surface, dyads, repeated, did, growth, panel, stability, series, survival, agreement, roc, meta,
   exactFit, simulation, nested, redundancy, cta, copula, pcm, pos, tree, fimix, curves, models, nca, qca, cbsem, plausibility, invariance, groups,
 }
 
@@ -41,7 +42,7 @@ export const titles: Record<DataAnalysisId | AnalysisId, [pt: string, en: string
   neural: ['Rede neural artificial', 'Artificial neural network'],
   discriminant: ['Análise discriminante linear', 'Linear discriminant analysis'],
   types: ['Análise de classes e perfis latentes', 'Latent class and profile analysis'],
-  causal: ['Pareamento por escore de propensão', 'Propensity score matching'],
+  causal: ['Análise por escore de propensão', 'Propensity score analysis'],
   multilevel: ['Modelo multinível', 'Multilevel model'],
   network: ['Análise de redes', 'Network analysis'],
   networks: ['Comparação de redes', 'Network comparison'],
@@ -49,6 +50,12 @@ export const titles: Record<DataAnalysisId | AnalysisId, [pt: string, en: string
   regression: ['Análise de regressão', 'Regression analysis'],
   special: ['Regressão para dados com estrutura especial', 'Regression for data with a special structure'],
   survey: ['Estimação com plano amostral complexo', 'Estimation with a complex sampling design'],
+  risk: ['Medidas de risco e de associação', 'Measures of risk and association'],
+  lasso: ['Regressão com penalização e seleção de variáveis', 'Penalized regression and variable selection'],
+  forest: ['Floresta aleatória', 'Random forest'],
+  mapping: ['Análise de correspondência e escalonamento multidimensional', 'Correspondence analysis and multidimensional scaling'],
+  arrows: ['Rede bayesiana', 'Bayesian network'],
+  waves: ['Diferenças em diferenças com adoção escalonada', 'Difference in differences with staggered adoption'],
   process: ['Análise de mediação e moderação', 'Mediation and moderation analysis'],
   canonical: ['Correlação canônica', 'Canonical correlation'],
   surface: ['Regressão polinomial e superfície de resposta', 'Polynomial regression and response surface'],

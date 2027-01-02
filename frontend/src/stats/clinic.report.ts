@@ -1,4 +1,5 @@
 import type { T } from '../i18n.ts'
+import type { Decision } from './decision.ts'
 import { ticks } from '../report/scale.ts'
 import type { ScatterPlot, Section } from '../report/types.ts'
 import type { Roc, Survival } from './clinic.ts'
@@ -6,7 +7,17 @@ import { durationAdvice, durationCriteria, durationPlot, durationScript, duratio
 import { list2r, text2r, tick } from './columns.ts'
 import { cases, from, mark, named, num, percent, perUnits, pvalue, range95, share } from './text.ts'
 
+/** Onde vale a pena decidir pela medida: benefício acima de agir com todos e de não agir com ninguém. */
+export function worth(d: Decision, k: number): [number, number] | null {
+  const good = d.cuts.filter((_, i) => d.curves[k].net[i] > Math.max(0, d.all[i]) + 1e-9)
+  return good.length ? [good[0], good.at(-1)!] : null
+}
+const CUTS = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
 export function rocSection(of: Roc, t: T): Section {
+  const d = of.decision
+  const top = d ? Math.max(...d.cuts.flatMap((c, i) => (c <= 0.9 ? d.curves.map((v) => v.net[i]) : [])), d.prevalence) : 0
+  const curveName = (c: Decision['curves'][number]) => (c.joint ? t('Todos juntos', 'All together') : c.name)
+  const where = d ? worth(d, d.curves.length - 1) : null
   const r = { ...of, positive: named(of.outcome, of.positive), negative: named(of.outcome, of.negative) }
   const best = [...r.curves].sort((a, b) => b.auc - a.auc)[0]
   const one = r.curves.length === 1
@@ -17,15 +28,23 @@ export function rocSection(of: Roc, t: T): Section {
       from('hosmer2013', t('Área sob a curva: 0,50 é o mesmo que sortear; a partir de 0,70 é aceitável; a partir de 0,80 é excelente.', 'Area under the curve: 0.50 is the same as drawing lots; from 0.70 it is acceptable; from 0.80 it is excellent.')),
       from('youden1950', t('Corte sugerido: o que soma mais acertos nos dois grupos (índice de Youden).', "Suggested cut-off: the one that adds up more hits in both groups (Youden's index).")),
       from('delong1988', t(!r.difference ? 'A faixa de 95% da área segue o método de DeLong.' : 'As faixas de 95% e a comparação entre as áreas seguem o método de DeLong.', !r.difference ? "The 95% range of the area follows DeLong's method." : "The 95% ranges and the comparison between the areas follow DeLong's method.")),
+      ...(d ? [from('vickers2006', t('Curva de decisão: o que se ganha agindo conforme a medida, contando o custo dos alarmes falsos. Só vale a pena acima das linhas de agir com todos e de não agir com ninguém.', 'Decision curve: what is gained by acting on the measure, counting the cost of false alarms. It is only worth it above the lines of acting on everyone and acting on no one.'))] : []),
     ],
     tables: [
       { title: t('Separa bem os grupos?', 'Does it separate the groups well?'), corner: t('Medida', 'Measure'), columns: [t('Área', 'Area'), ...range95(t), pvalue(t)], rows: r.curves.map((c) => ({ head: c.name, cells: [{ v: c.auc, strong: true, status: mark(c.auc >= 0.7) }, { v: c.low }, { v: c.high }, { v: c.p, p: true }] })), note: r.difference ? t(`Diferença entre as duas áreas: ${num(r.difference.value, t, 3)}, valor-p ${r.difference.p < 0.001 ? 'abaixo de 0,001' : num(r.difference.p, t, 3)}.`, `Difference between the two areas: ${num(r.difference.value, t, 3)}, p-value ${r.difference.p < 0.001 ? 'below 0.001' : num(r.difference.p, t, 3)}.`) : undefined },
       { title: t('Onde cortar?', 'Where to cut?'), corner: t('Medida', 'Measure'), columns: [t('Corte', 'Cut-off'), t('Sensibilidade', 'Sensitivity'), t('Especificidade', 'Specificity'), t('Acerto se passar', 'Right if it passes'), t('Acerto se não passar', 'Right if it does not')], rows: r.curves.map((c) => ({ head: c.name, cells: [{ v: `${c.inverted ? '≤' : '≥'} ${num(c.cut.value, t, 2)}`, strong: true }, { v: percent(c.cut.sensitivity, t, 1) }, { v: percent(c.cut.specificity, t, 1) }, { v: percent(c.cut.ppv, t, 1) }, { v: percent(c.cut.npv, t, 1) }] })), note: t(`Sensibilidade: dos que são “${r.positive}”, quantos o corte acha. Especificidade: dos que são “${r.negative}”, quantos o corte deixa de fora. As duas últimas colunas dependem de quantos casos de cada tipo há na amostra.`, `Sensitivity: of those who are “${r.positive}”, how many the cut-off finds. Specificity: of those who are “${r.negative}”, how many the cut-off leaves out. The last two columns depend on how many cases of each type are in the sample.`) },
+      ...(d ? [{
+        title: t('Vale a pena decidir por ela?', 'Is it worth deciding by it?'), corner: t('Agir a partir de que chance', 'Act from what chance'), columns: [...d.curves.map(curveName), t('Agir com todos', 'Act on everyone')],
+        rows: CUTS.map((c) => { const i = d.cuts.findIndex((v) => Math.abs(v - c) < 1e-9); const best = Math.max(0, d.all[i]); return { head: percent(c, t), cells: [...d.curves.map((v) => ({ v: 100 * v.net[i], digits: 1, strong: v.net[i] > best + 1e-9 })), { v: 100 * d.all[i], digits: 1 }] } }),
+        note: t(`Benefício líquido: acertos a cada 100 pessoas, já descontados os alarmes falsos. Agir com 10% quer dizer aceitar 9 alarmes falsos por acerto; com 50%, um. Não agir com ninguém vale zero. Em negrito, onde a medida ganha das duas saídas fáceis.`, `Net benefit: hits per 100 people, with false alarms already discounted. Acting at 10% means accepting 9 false alarms per hit; at 50%, one. Acting on no one is worth zero. In bold, where the measure beats the two easy ways out.`),
+      }] : []),
     ],
-    scatters: [{ title: t('Curva ROC: quanto mais perto do canto de cima, à esquerda, melhor', 'ROC curve: the closer to the top left corner, the better'), x: t('1 − especificidade', '1 − specificity'), y: t('Sensibilidade', 'Sensitivity'), points: [], distinct: true, lines: [...r.curves.map((c) => ({ name: c.name, points: c.points })), { name: t('Sorteio', 'Drawing lots'), points: [[0, 0], [1, 1]] }], xRange: [0, 1], yRange: [0, 1] }],
+    scatters: [{ title: t('Curva ROC: quanto mais perto do canto de cima, à esquerda, melhor', 'ROC curve: the closer to the top left corner, the better'), x: t('1 − especificidade', '1 − specificity'), y: t('Sensibilidade', 'Sensitivity'), points: [], distinct: true, lines: [...r.curves.map((c) => ({ name: c.name, points: c.points })), { name: t('Sorteio', 'Drawing lots'), points: [[0, 0], [1, 1]] }], xRange: [0, 1], yRange: [0, 1] },
+      ...(d ? [{ title: t('Curva de decisão: vale a pena onde a linha fica por cima', 'Decision curve: it is worth it where the line is on top'), x: t('Agir a partir de que chance', 'Act from what chance'), y: t('Benefício líquido', 'Net benefit'), points: [], distinct: true, zero: true, lines: [...d.curves.slice(-5).map((c) => ({ name: curveName(c), points: d.cuts.map((v, i): [number, number] => [v, Math.max(-0.05, c.net[i])]) })), { name: t('Agir com todos', 'Act on everyone'), points: d.cuts.flatMap((v, i): [number, number][] => (d.all[i] >= -0.05 ? [[v, d.all[i]]] : [])) }], xRange: [0, 1] as [number, number], yRange: [-0.05, top * 1.05] as [number, number] }] : [])],
     advice: [
       best.auc >= 0.7 ? t(`${best.name} separa os grupos com área de ${num(best.auc, t)}. Corte sugerido: ${best.inverted ? 'até' : 'a partir de'} ${num(best.cut.value, t)}.`, `${best.name} separates the groups with an area of ${num(best.auc, t)}. Suggested cut-off: ${best.inverted ? 'up to' : 'from'} ${num(best.cut.value, t)}.`) : t(`${best.name} separa pouco os grupos: área de ${num(best.auc, t)}. Não use um corte para decidir.`, `${best.name} barely separates the groups: area of ${num(best.auc, t)}. Do not use a cut-off to decide.`),
       ...(r.curves.some((c) => c.inverted) ? [t(`Em ${r.curves.filter((c) => c.inverted).map((c) => c.name).join(', ')}, são os valores baixos que apontam “${r.positive}”.`, `In ${r.curves.filter((c) => c.inverted).map((c) => c.name).join(', ')}, the low values point to “${r.positive}”.`)] : []),
+      ...(d ? [where ? t(`Decidir por ${d.curves.length > 1 ? 'todas as medidas juntas' : d.curves[0].name} compensa quando se aceita agir a partir de uma chance entre ${percent(where[0], t)} e ${percent(where[1], t)}. Escolha essa chance pelo custo de cada erro, e não pelos dados.`, `Deciding by ${d.curves.length > 1 ? 'all the measures together' : d.curves[0].name} pays off when one accepts acting from a chance between ${percent(where[0], t)} and ${percent(where[1], t)}. Choose that chance by the cost of each error, not by the data.`) : t('Em nenhuma situação decidir por esta medida ganha de tratar todos do mesmo jeito.', 'In no situation does deciding by this measure beat treating everyone the same way.')] : []),
       t('O corte foi escolhido nestes mesmos dados e parece melhor do que é. Confira-o em outra amostra. Se um tipo de erro custa mais caro, mude o corte.', 'The cut-off was chosen on these same data and looks better than it is. Check it in another sample. If one type of error costs more, change the cut-off.'),
     ],
   }
@@ -37,7 +56,11 @@ if (requireNamespace("pROC", quietly = TRUE)) {
 ${r.curves.map((c, i) => `  r${i + 1} <- pROC::roc(d[[1]], d[[${text2r(c.name)}]], levels = ${list2r([r.negative, r.positive])}, direction = "${c.inverted ? '>' : '<'}", quiet = TRUE)
   print(pROC::ci.auc(r${i + 1})); print(pROC::coords(r${i + 1}, "best", ret = c("threshold", "sensitivity", "specificity", "ppv", "npv")))`).join('\n')}
 ${r.difference ? '  print(pROC::roc.test(r1, r2, method = "delong"))\n' : ''}}
-`
+${r.decision ? `# ${t('Curva de decisão: benefício líquido em cada chance', 'Decision curve: net benefit at each chance')}
+y <- as.integer(d[[1]] == ${/^-?[\d.]+$/.test(r.positive) ? r.positive : text2r(r.positive)}); corte <- c(${CUTS.join(', ')})
+ganho <- function(p) sapply(corte, function(k) mean(p >= k & y == 1) - mean(p >= k & y == 0) * k / (1 - k))
+print(round(100 * cbind(corte = corte, ${r.decision.curves.map((c, i) => `m${i + 1} = ganho(fitted(glm(y ~ ., data = d[${list2r(c.joint ? r.curves.map((v) => v.name) : [c.name])}], family = binomial)))`).join(', ')}, todos = ganho(rep(1, length(y)))), 2))
+` : ''}`
 }
 
 /** Quantas pessoas ainda são acompanhadas em cada marca do eixo. */

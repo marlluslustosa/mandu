@@ -537,6 +537,61 @@ export function parse(line: string, d: Dataset | null, t: T, clock?: Clock | nul
     }
     case 'kap': if (has('wgt')) throw new Refusal(198, t('Para o kappa com pesos, use Concordância, no menu Estatísticas, e diga que as respostas têm ordem.', 'For the weighted kappa, use Agreement, in the Statistics menu, and say that the answers are ordered.')); return run('agreement', { raters: some(body, 2) }, { scale: 'category' })
     case 'roctab': case 'roccomp': { const c = some(body, 2); has('graph', 'summary', 'detail'); return run('roc', { outcome: [c[0]], tests: c.slice(1) }) }
+    case 'dca': { const c = some(body, 2); return run('roc', { outcome: [c[0]], tests: c.slice(1) }) }
+    case 'cs': case 'cc': case 'ir': {
+      const c = some(body, 2)
+      if (c.length !== (word.name === 'ir' ? 3 : 2)) throw usage()
+      const by = value('by')
+      has('or', 'exact', 'woolf')
+      return run('risk', { event: [c[0]], exposure: [c[1]], strata: by ? [one(by)] : [], time: c[2] ? [c[2]] : [] }, { target: 'last', side: 'last' })
+    }
+    case 'teffects': {
+      const m = shaped(body, /^(psmatch|ipw|aipw)\s*\((.+?)\)\s*\((.+?)\)$/)
+      if (!m) throw /^(ra|nnmatch|ipwra)\b/.test(body) ? new Refusal(198, t('O Mandu tem teffects ipw, aipw e psmatch.', 'Mandu has teffects ipw, aipw and psmatch.')) : usage()
+      has('ate')
+      if (m[1] !== 'psmatch' && o.has('atet')) throw new Refusal(198, t('O Mandu calcula o efeito em todos, e não só em quem participou. Apague o atet.', 'Mandu calculates the effect in everyone, not only in those who participated. Delete atet.'))
+      const [treated, ...x] = pieces(m[3]!)
+      const covariates = terms(x.join(' '), 'c').map((v) => v.name)
+      if (!covariates.length) throw usage()
+      const [y, ...own] = pieces(m[2]!)
+      if (own.length && terms(own.join(' '), 'c').some((v) => !covariates.includes(v.name))) notes.push(t('As mesmas características entram nas duas contas: as do segundo parêntese.', 'The same characteristics enter both calculations: those in the second parenthesis.'))
+      if (m[1] === 'psmatch') notes.push(t('Aqui cada caso entra em um par só, e o efeito é o de quem participou; no Stata, um caso pode se repetir, e o padrão é o efeito em todos.', 'Here each case enters a single pair, and the effect is that of those who participated; in Stata, a case may repeat, and the default is the effect in everyone.'))
+      return run('causal', { outcome: [one(y)], treatment: [one(treated)], covariates }, { how: m[1] === 'psmatch' ? 'pairs' : m[1] === 'ipw' ? 'ipw' : 'both', target: 'last' })
+    }
+    case 'csdid': {
+      const [y, ...x] = pieces(body)
+      if (x.length) throw new Refusal(198, t('O csdid daqui não leva outras explicações: escreva só o resultado.', 'The csdid here takes no other explanations: write only the outcome.'))
+      const way = value('method')
+      if (way && !/^(dripw|drimp|reg|stdipw|ipw)$/.test(way)) throw usage()
+      return run('waves', { outcome: [one(y)], unit: [one(value('ivar'))], time: [one(value('time'))], start: [one(value('gvar'))] }, { against: has('notyet') ? 'later' : 'never' })
+    }
+    case 'lasso': case 'elasticnet': {
+      const [kind, ...x] = pieces(body)
+      if (!/^(linear|logit)$/.test(kind ?? '')) throw usage()
+      const { y, predictors } = model(x.join(' '))
+      const two = count(y) === 2
+      if ((kind === 'logit') !== two) throw new Refusal(198, two ? t(`${y} tem duas respostas: use ${word.name} logit.`, `${y} has two answers: use ${word.name} logit.`) : t(`${y} não tem só duas respostas: use ${word.name} linear.`, `${y} does not have only two answers: use ${word.name} linear.`))
+      const pick = value('selection')
+      if (pick && !/^cv/.test(pick)) throw new Refusal(198, t('O Mandu escolhe por validação cruzada: selection(cv).', 'Mandu chooses by cross-validation: selection(cv).'))
+      const [folds, seed, alpha] = [value('folds'), value('rseed'), value('alpha', 'alphas')]
+      if (word.name === 'elasticnet' && Number(alpha ?? 0.5) !== 0.5) throw new Refusal(198, t('Na rede elástica, o Mandu usa alpha(.5).', 'In the elastic net, Mandu uses alpha(.5).'))
+      return run('lasso', { outcome: [y], predictors }, { mix: word.name === 'lasso' ? '1' : '0.5', size: /serule/.test(pick ?? '') ? 'lean' : 'best', ...(folds ? { folds: Number(folds) } : {}), ...(seed ? { seed: Number(seed) } : {}) })
+    }
+    case 'rforest': {
+      const { y, predictors } = model(body)
+      const [trees, least, seed] = [value('iterations', 'iter'), value('lsize'), value('seed')]
+      if (value('type') === 'class' && d.columns.some((c) => c.name === y && c.kind === 'number') && count(y) > 2) categorical.push(y)
+      return run('forest', { outcome: [y], predictors }, { ...(trees ? { trees: Number(trees) } : {}), ...(least ? { least: Number(least) } : {}), ...(seed ? { seed: Number(seed) } : {}) })
+    }
+    case 'ca': { const c = some(body, 2); if (c.length !== 2) throw usage(); return run('mapping', { pair: c }, { map: 'pair' }) }
+    case 'mca': return run('mapping', { items: some(body, 3) }, { map: 'many' })
+    case 'mds': {
+      const c = some(body, 2)
+      const [id, measure] = [value('id'), value('measure')]
+      if (measure && !/^(L2|L1|euclidean|manhattan|cityblock)$/i.test(measure)) throw new Refusal(198, t('O Mandu mede a distância em linha reta, measure(L2), ou somando as diferenças, measure(L1).', 'Mandu measures the distance in a straight line, measure(L2), or adding up the differences, measure(L1).'))
+      if (!has('std')) notes.push(t('O Mandu padroniza as colunas antes, como na opção std.', 'Mandu standardizes the columns first, as in the std option.'))
+      return run('mapping', { numbers: c, label: id ? [one(id)] : [] }, { map: 'cases', distance: /^(L1|manhattan|cityblock)$/i.test(measure ?? '') ? 'city' : 'euclid' })
+    }
     case 'mcc': { const c = some(body, 2); if (c.length !== 2) throw usage(); return run('change', { before: [c[0]], after: [c[1]] }) }
     case 'canon': { const m = shaped(body, /^\((.+?)\)\s*\((.+?)\)$/); if (!m) throw usage(); return run('canonical', { first: some(m[1]!, 2), second: some(m[2]!, 2) }) }
     case 'discrim': { const [kind, ...x] = pieces(body); if (kind !== 'lda') throw usage(); return run('discriminant', { group: [one(value('group', 'g'))], predictors: some(x.join(' '), 1) }) }
@@ -642,6 +697,12 @@ export function commandOf(id: DataAnalysisId, o: DataOptions, d: Dataset | null)
       if (o.ask === 'model') return say(`svy: ${two ? 'logit' : 'regress'} ${all('outcome')} ${model('predictors')}`)
       return two || y?.kind === 'text' ? say(`svy: tabulate ${all('group')}${r('group').length ? ' ' : ''}${all('outcome')}`) : say(`svy: mean ${all('outcome')}`, r('group').length ? `over(${all('group')})` : '')
     }
+    case 'risk': return o.target === 'first' || o.side === 'first' || (r('time').length && r('strata').length) ? null : r('time').length ? say(`ir ${all('event')} ${all('exposure')} ${all('time')}`) : say(`cs ${all('event')} ${all('exposure')}`, r('strata').length ? `by(${all('strata')})` : '')
+    case 'causal': return o.target === 'first' || (o.how ?? 'pairs') === 'pairs' ? null : say(`teffects ${o.how === 'ipw' ? `ipw (${all('outcome')})` : `aipw (${all('outcome')} ${model('covariates')})`} (${all('treatment')} ${model('covariates')})`)
+    case 'waves': return o.against === 'auto' ? null : say(`csdid ${all('outcome')}`, `ivar(${all('unit')}) time(${all('time')}) gvar(${all('start')})${o.against === 'never' ? '' : ' notyet'}`)
+    case 'lasso': return say(`${o.mix === '1' ? 'lasso' : 'elasticnet'} ${levels(r('outcome')[0]) === 2 ? 'logit' : 'linear'} ${all('outcome')} ${model('predictors')}`, `selection(cv${o.size === 'lean' ? ', serule' : ''}) folds(${String(o.folds)}) rseed(${String(o.seed)})`)
+    case 'forest': return say(`rforest ${all('outcome')} ${model('predictors')}`, `type(${levels(r('outcome')[0]) === 2 || o.categorical?.includes(r('outcome')[0]) || d?.columns.some((c) => c.name === r('outcome')[0] && c.kind === 'text') ? 'class' : 'reg'}) iterations(${String(o.trees)}) lsize(${String(o.least)}) seed(${String(o.seed)})`)
+    case 'mapping': return o.map === 'cases' ? (o.distance === 'ready' ? null : say(`mds ${all('numbers')}`, `${r('label').length ? `id(${all('label')}) ` : ''}std${o.distance === 'city' ? ' measure(L1)' : ''}`)) : say(`${o.map === 'pair' ? 'ca' : 'mca'} ${all(o.map === 'pair' ? 'pair' : 'items')}`)
     case 'multilevel': return o.split === 'yes' ? null : say(`mixed ${all('outcome')} ${model('predictors')}`.trim()).concat(` || ${all('group')}:${r('slopes').length ? ` ${all('slopes')}` : ''}, reml`)
     case 'series': {
       if (o.model === 'var') return o.change !== 'no' || !Number(o.lags) ? null : say(`var ${all('value')} ${all('others')}`, `lags(1/${Number(o.lags)})`)

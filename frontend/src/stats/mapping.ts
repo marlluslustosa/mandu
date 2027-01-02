@@ -51,8 +51,8 @@ export function classical(D: Float64Array, n: number): { values: number[]; at: n
   return { values, at: [0, 1].map((k) => { const s = facing(vectors[k]); return vectors[k].map((x) => s * x * Math.sqrt(Math.max(0, values[k]))) }) }
 }
 export const mapping = {
-  total: () => 0,
-  chunk: () => new Float64Array(0),
+  total: () => 1,
+  chunk: () => new Float64Array(1),
   finish(_spec, data, o: Asked<MappingOptions>): Mapping {
     const label = o.variables.findIndex((v) => v.role === 'label')
     const use = o.variables.map((_, i) => i).filter((i) => i !== label)

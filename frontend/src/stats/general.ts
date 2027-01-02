@@ -332,13 +332,14 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
     causal: {
       theme: 'groups', name: t('Pessoas parecidas (escore de propensão)', 'Similar people (propensity score)'),
       question: t('Participar fez diferença, comparando pessoas parecidas?', 'Did participating make a difference, comparing similar people?'),
-      lead: t('Para quando as pessoas não foram sorteadas. Forma pares parecidos, um que participou e outro que não, e compara o resultado.', 'For when people were not randomly assigned. Forms similar pairs, one who participated and one who did not, and compares the outcome.'),
+      lead: t('Para quando as pessoas não foram sorteadas. Deixa parecidos os que participaram e os que não, por pares ou por pesos, e compara o resultado.', 'For when people were not randomly assigned. Makes those who participated and those who did not alike, by pairs or by weights, and compares the outcome.'),
       roles: [
         { key: 'outcome', label: t('Resultado', 'Outcome'), hint: '', kind: 'number', min: 1, max: 1 },
         { key: 'treatment', label: t('Quem participou', 'Who participated'), hint: t('Coluna com duas respostas, como fez e não fez o curso.', 'Column with two answers, such as took and did not take the course.'), kind: 'category', min: 1, max: 1 },
         { key: 'covariates', label: t('Características para achar pessoas parecidas', 'Characteristics to find similar people'), hint: t('O que influencia tanto participar quanto o resultado, medido antes. Exemplo: idade, renda e nota anterior.', 'What influences both participating and the outcome, measured before. Example: age, income and previous grade.'), kind: 'any', min: 1, max: 20 },
       ],
-      defaults: { roles: {}, target: 'last' }, categories: ['covariates'], fields: [], choices: [joined],
+      defaults: { roles: {}, target: 'last', how: 'pairs' }, categories: ['covariates'], fields: [],
+      choices: [joined, { key: 'how', label: t('Como deixar os dois lados parecidos', 'How to make the two sides alike'), when: () => true, options: [{ value: 'pairs', label: t('Formar pares (fácil de explicar)', 'Form pairs (easy to explain)') }, { value: 'ipw', label: t('Dar pesos, e usar todos (IPW)', 'Give weights, and use everyone (IPW)') }, { value: 'both', label: t('Pesos e regressão: duplamente robusto (AIPW)', 'Weights and regression: doubly robust (AIPW)') }] }],
       plan: (o, d) => sides(o, d, [...(o.roles.outcome ?? []), ...(o.roles.covariates ?? [])], 10),
       title: (o) => t(`Pessoas parecidas: ${o.roles.outcome?.[0] ?? ''}`, `Similar people: ${o.roles.outcome?.[0] ?? ''}`),
       sections: (r) => [causalSection(r, t)], script: (r, _o, all) => causalScript(r, t, all),
@@ -346,7 +347,7 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
     did: {
       theme: 'time', name: t('Diferenças em diferenças', 'Difference in differences'),
       question: t('Quem participou mudou mais que os outros?', 'Did those who participated change more than the others?'),
-      lead: t('Compara a mudança de dois grupos no mesmo período, antes e depois de um curso, uma lei ou uma campanha.', 'Compares the change of two groups over the same period, before and after a course, a law or a campaign.'),
+      lead: t('Compara a mudança de dois grupos no mesmo período, antes e depois de um curso, uma lei ou uma campanha. Todos entraram na mesma data.', 'Compares the change of two groups over the same period, before and after a course, a law or a campaign. Everyone entered on the same date.'),
       roles: [
         { key: 'treatment', label: t('Quem participou', 'Who participated'), hint: t('Coluna com duas respostas.', 'Column with two answers.'), kind: 'category', min: 1, max: 1 },
         { key: 'before', label: t('A medida antes', 'The measure before'), hint: t('Uma coluna por momento, na ordem do tempo. Com duas ou mais, dá para conferir a comparação.', 'One column per moment, in time order. With two or more, the comparison can be checked.'), kind: 'number', min: 1, max: 8 },
@@ -732,7 +733,7 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
     roc: {
       theme: 'measure', name: t('Curva ROC', 'ROC curve'),
       question: t('A partir de que valor devo decidir?', 'From which value should I decide?'),
-      lead: t('Vê se um número, como uma pontuação, separa dois grupos, e sugere o corte.', 'Sees whether a number, such as a score, separates two groups, and suggests the cut-off.'),
+      lead: t('Vê se um número, como uma pontuação, separa dois grupos, sugere o corte e diz se vale a pena decidir por ele.', 'Sees whether a number, such as a score, separates two groups, suggests the cut-off and says whether it is worth deciding by it.'),
       roles: [
         { key: 'outcome', label: t('O que se quer descobrir (duas respostas)', 'What you want to find out (two answers)'), hint: t('Exemplo: comprou ou não.', 'Example: bought or not.'), kind: 'category', min: 1, max: 1 },
         { key: 'tests', label: t('Números que podem apontar', 'Numbers that may point to it'), hint: '', kind: 'number', min: 1, max: 5 },

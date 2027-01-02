@@ -37,8 +37,8 @@ const sheet = (t: T): Menu[] => [
     entries: [
       { label: t('Análise de poder', 'Power analysis'), entries: ['sample', 'model:simulation'] },
       { label: t('Meta-análise', 'Meta-analysis'), entries: ['data:meta'] },
-      { label: t('Estatísticas descritivas', 'Descriptive statistics'), entries: ['data:describe', 'data:inspect', 'data:crosstab', 'data:survey'] },
-      { label: t('Comparar médias', 'Compare means'), entries: ['data:compare', 'data:reference', 'data:repeated', 'data:did'] },
+      { label: t('Estatísticas descritivas', 'Descriptive statistics'), entries: ['data:describe', 'data:inspect', 'data:crosstab', 'data:risk', 'data:survey'] },
+      { label: t('Comparar médias', 'Compare means'), entries: ['data:compare', 'data:reference', 'data:repeated', 'data:did', 'data:waves'] },
       {
         label: t('Modelo linear geral', 'General linear model'),
         entries: [
@@ -48,11 +48,11 @@ const sheet = (t: T): Menu[] => [
       },
       { label: t('Modelos mistos', 'Mixed models'), entries: ['data:multilevel', 'data:growth', 'data:dyads'] },
       { label: t('Correlacionar', 'Correlate'), entries: ['data:relate', 'data:canonical'] },
-      { label: t('Regressão', 'Regression'), entries: ['data:regression', 'data:special', 'data:process', 'data:surface'] },
+      { label: t('Regressão', 'Regression'), entries: ['data:regression', 'data:special', 'data:process', 'data:surface', 'data:lasso'] },
       { label: t('Log-linear', 'Loglinear'), entries: ['data:loglinear'] },
       { label: t('Redes neurais', 'Neural networks'), entries: ['data:neural'] },
-      { label: t('Classificar', 'Classify'), entries: ['data:clusters', 'data:types', 'data:rules', 'data:discriminant', 'data:roc', 'data:causal'] },
-      { label: t('Redução de dimensão', 'Dimension reduction'), entries: ['data:factor'] },
+      { label: t('Classificar', 'Classify'), entries: ['data:clusters', 'data:types', 'data:rules', 'data:forest', 'data:discriminant', 'data:roc', 'data:causal'] },
+      { label: t('Redução de dimensão', 'Dimension reduction'), entries: ['data:factor', 'data:mapping'] },
       { label: t('Escala', 'Scale'), entries: ['data:reliability', 'data:agreement', 'data:items', 'data:dif', 'data:careless'] },
       {
         label: t('Testes não paramétricos', 'Nonparametric tests'),
@@ -65,7 +65,7 @@ const sheet = (t: T): Menu[] => [
       },
       { label: t('Previsão e tempo', 'Forecasting and time'), entries: ['data:series', 'data:panel', 'data:stability'] },
       { label: t('Sobrevivência', 'Survival'), entries: ['data:survival'] },
-      { label: t('Redes', 'Networks'), entries: ['data:network', 'data:networks'] },
+      { label: t('Redes', 'Networks'), entries: ['data:network', 'data:networks', 'data:arrows'] },
       '-',
       { label: t('Equações estruturais: montar', 'Structural equations: build'), entries: ['viewModel', 'fromData', 'modelText', 'organize', 'versions'] },
       { label: t('Equações estruturais: calcular', 'Structural equations: calculate'), entries: ['pls', 'bootstrap', 'predict', 'ipma', '-', ...modelAnalyses, '-', 'settings'] },
@@ -122,7 +122,7 @@ const command = (t: T): Menu[] => [
       {
         label: t('Modelos lineares e relacionados', 'Linear models and related'),
         entries: [
-          'data:regression', 'data:special', { label: t('ANOVA e ANCOVA…', 'ANOVA and ANCOVA…'), open: 'data:compare' }, 'data:process', 'data:surface', 'data:loglinear',
+          'data:regression', 'data:special', { label: t('ANOVA e ANCOVA…', 'ANOVA and ANCOVA…'), open: 'data:compare' }, 'data:process', 'data:surface', 'data:loglinear', 'data:lasso',
         ],
       },
       {
@@ -136,13 +136,14 @@ const command = (t: T): Menu[] => [
       { label: t('Causa e efeito misturados', 'Mixed cause and effect'), entries: [{ label: t('Variáveis instrumentais e seleção de Heckman…', 'Instrumental variables and Heckman selection…'), open: 'data:special' }] },
       { label: t('Dados longitudinais e séries', 'Longitudinal data and series'), entries: [{ label: t('Painel: efeitos fixos e aleatórios…', 'Panel: fixed and random effects…'), open: 'data:special' }, { label: t('Painel dinâmico: Arellano-Bond…', 'Dynamic panel: Arellano-Bond…'), open: 'data:special' }, 'data:panel', 'data:stability', 'data:series'] },
       { label: t('Sobrevivência', 'Survival analysis'), entries: ['data:survival'] },
-      { label: t('Efeitos de tratamento', 'Treatment effects'), entries: ['data:causal', 'data:did', { label: t('Regressão descontínua…', 'Regression discontinuity…'), open: 'data:special' }] },
+      { label: t('Epidemiologia', 'Epidemiology and related'), entries: ['data:risk'] },
+      { label: t('Efeitos de tratamento', 'Treatment effects'), entries: ['data:causal', 'data:did', 'data:waves', { label: t('Regressão descontínua…', 'Regression discontinuity…'), open: 'data:special' }] },
       { label: t('Pesquisas com plano amostral', 'Survey data analysis'), entries: ['data:survey'] },
       { label: t('Meta-análise', 'Meta-analysis'), entries: ['data:meta'] },
-      { label: t('Análise multivariada', 'Multivariate analysis'), entries: ['data:factor', 'data:canonical', 'data:discriminant', 'data:clusters', 'data:types'] },
+      { label: t('Análise multivariada', 'Multivariate analysis'), entries: ['data:factor', 'data:canonical', 'data:discriminant', 'data:clusters', 'data:types', 'data:mapping'] },
       { label: t('Escalas e itens (TRI)', 'Scales and items (IRT)'), entries: ['data:reliability', 'data:items', 'data:dif', 'data:agreement', 'data:careless'] },
-      { label: t('Árvores e redes neurais', 'Trees and neural networks'), entries: ['data:rules', 'data:neural'] },
-      { label: t('Redes psicológicas', 'Psychological networks'), entries: ['data:network', 'data:networks'] },
+      { label: t('Árvores e redes neurais', 'Trees and neural networks'), entries: ['data:rules', 'data:forest', 'data:neural'] },
+      { label: t('Redes psicológicas e de causas', 'Psychological and causal networks'), entries: ['data:network', 'data:networks', 'data:arrows'] },
       '-',
       { label: t('Equações estruturais: montar', 'Structural equations: build'), entries: ['viewModel', 'fromData', 'modelText', 'organize', 'versions'] },
       { label: t('Equações estruturais: calcular', 'Structural equations: calculate'), entries: ['pls', 'bootstrap', 'predict', 'ipma', '-', ...modelAnalyses, '-', 'settings'] },

@@ -66,7 +66,7 @@ export interface ScatterPlot {
   title: string
   x: string
   y: string
-  points: { x: number; y: number; name?: string }[]
+  points: { x: number; y: number; name?: string; /** Uma cor e uma forma por grupo. */ group?: string }[]
   lines?: { name: string; points: [number, number][]; /** Traços curtos sobre a linha: quem deixou de ser acompanhado ali. */ marks?: [number, number][] }[]
   /** Uma linha de números por grupo, debaixo das marcas do eixo horizontal. */
   under?: { title: string; rows: { name: string; values: number[] }[] }
@@ -89,7 +89,9 @@ export interface ScatterPlot {
 export interface GraphPlot {
   title: string
   nodes: { name: string; x: number; y: number; group: number }[]
-  edges: { a: number; b: number; v: number }[]
+  edges: { a: number; b: number; v: number; /** Com ponta em `b`; só nas redes dirigidas. */ arrow?: boolean }[]
+  /** As ligações têm sentido; as que não o têm definido ficam tracejadas e sem ponta. */
+  directed?: boolean
   /** O que a cor do nó mostra. */
   by?: string
   /** Nome das linhas de peso positivo e negativo, quando não é o da tela. */

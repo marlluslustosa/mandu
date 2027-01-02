@@ -337,6 +337,72 @@ export function dataIntro(id: DataAnalysisId, lang: Lang, c: Cite): Intro {
       R`Each person who participated was compared with another with a similar chance of participating, without repeating anyone, with a maximum distance of 0.2 standard deviations ${c(['austin2011'])}, in the same procedure as MatchIt ${c(['ho2011'])}. Balance was assessed by the standardized difference ${c(['austin2009'])}, and fragility to something unmeasured, by the robustness value ${c(['cinelli2020'])}.`,
       R`In the paper, it supports a conclusion about an effect more carefully than the simple difference of means.`,
     ]),
+    risk: () => intro(lang, () => [
+      'Risco e chance',
+      R`Este passo compara, entre expostos e não expostos, a ocorrência de algo.`,
+      R`A razão de riscos e a razão de chances vêm com intervalo de 95%. Quando há uma variável que pode confundir, as tabelas de cada estrato são combinadas pelo método de Mantel-Haenszel ${c(['mantel1959'])}. O valor E diz quão forte algo não medido precisaria ser para explicar sozinho o resultado ${c(['vanderweele2017'])}.`,
+      R`No trabalho, mostra o tamanho da associação de um modo que os leitores da saúde reconhecem.`,
+    ], () => [
+      'Risk and odds',
+      R`This step compares, between the exposed and the unexposed, the occurrence of something.`,
+      R`The risk ratio and the odds ratio come with a 95% interval. When there is a variable that may confound, the tables of each stratum are combined by the Mantel-Haenszel method ${c(['mantel1959'])}. The E-value tells how strong something not measured would need to be to explain the result on its own ${c(['vanderweele2017'])}.`,
+      R`In the paper, it shows the size of the association in a way that health readers recognize.`,
+    ]),
+    lasso: () => intro(lang, () => [
+      'Escolha de variáveis',
+      R`Este passo separa, entre muitas explicações possíveis, as que ajudam a prever casos novos.`,
+      R`O lasso encolhe os coeficientes e leva a zero os que pouco ajudam ${c(['tibshirani1996'])}, pelo mesmo algoritmo do pacote glmnet ${c(['friedman2010'])}. O quanto encolher foi decidido por validação cruzada.`,
+      R`No trabalho, evita escolher variáveis a olho ou pelo valor-p de cada uma.`,
+    ], () => [
+      'Choice of variables',
+      R`This step separates, among many possible explanations, those that help to predict new cases.`,
+      R`The lasso shrinks the coefficients and sets to zero those that help little ${c(['tibshirani1996'])}, by the same algorithm as the glmnet package ${c(['friedman2010'])}. How much to shrink was decided by cross-validation.`,
+      R`In the paper, it avoids choosing variables by eye or by the p-value of each one.`,
+    ]),
+    forest: () => intro(lang, () => [
+      'Floresta aleatória',
+      R`Este passo prevê o resultado com centenas de árvores de decisão.`,
+      R`Cada árvore usa uma parte sorteada dos casos e das variáveis, e é testada nos casos que não viu ${c(['breiman2001'])}. Os valores SHAP repartem cada previsão entre as variáveis ${c(['lundberg2020'])}.`,
+      R`No trabalho, mostra até onde os dados permitem prever e o que mais pesa nisso.`,
+    ], () => [
+      'Random forest',
+      R`This step predicts the outcome with hundreds of decision trees.`,
+      R`Each tree uses a randomly drawn part of the cases and of the variables, and is tested on the cases it did not see ${c(['breiman2001'])}. SHAP values split each prediction among the variables ${c(['lundberg2020'])}.`,
+      R`In the paper, it shows how far the data allow prediction and what weighs most in it.`,
+    ]),
+    mapping: () => intro(lang, () => [
+      'Mapa de semelhanças',
+      R`Este passo desenha um mapa em que o que fica perto se parece.`,
+      R`Para respostas, usa a análise de correspondência ${c(['greenacre2017'])}; para casos, o escalonamento multidimensional ${c(['torgerson1952'])}.`,
+      R`No trabalho, resume tabelas grandes em uma figura fácil de ler.`,
+    ], () => [
+      'Map of similarities',
+      R`This step draws a map in which what is close is alike.`,
+      R`For answers, it uses correspondence analysis ${c(['greenacre2017'])}; for cases, multidimensional scaling ${c(['torgerson1952'])}.`,
+      R`In the paper, it sums up large tables in a figure that is easy to read.`,
+    ]),
+    arrows: () => intro(lang, () => [
+      'Rede bayesiana',
+      R`Este passo procura nos dados quem depende de quem.`,
+      R`A busca põe, tira e vira setas enquanto o ajuste melhora ${c(['heckerman1995'])}, e a firmeza de cada seta vem de reamostragens ${c(['scutari2010'])}.`,
+      R`No trabalho, levanta hipóteses de causa para testar depois com outro modelo ou outros dados.`,
+    ], () => [
+      'Bayesian network',
+      R`This step looks in the data for who depends on whom.`,
+      R`The search adds, removes and turns arrows while the fit improves ${c(['heckerman1995'])}, and the firmness of each arrow comes from resamples ${c(['scutari2010'])}.`,
+      R`In the paper, it raises hypotheses of cause to be tested later with another model or other data.`,
+    ]),
+    waves: () => intro(lang, () => [
+      'Diferenças em diferenças com datas diferentes',
+      R`Este passo estima o efeito de algo que começou em datas diferentes para cada unidade.`,
+      R`Cada grupo de entrada é comparado com quem ainda não tinha entrado ${c(['callaway2021'])}, porque a conta com um efeito só mistura comparações que podem inverter o resultado ${c(['goodmanbacon2021'])}.`,
+      R`No trabalho, sustenta a avaliação de leis e programas implantados aos poucos.`,
+    ], () => [
+      'Difference in differences with different dates',
+      R`This step estimates the effect of something that started on different dates for each unit.`,
+      R`Each entry group is compared with those who had not entered yet ${c(['callaway2021'])}, because the calculation with a single effect mixes comparisons that can reverse the result ${c(['goodmanbacon2021'])}.`,
+      R`In the paper, it supports the evaluation of laws and programs rolled out little by little.`,
+    ]),
     did: () => intro(lang, () => [
       'Diferenças em diferenças',
       R`Este passo compara a mudança de quem participou com a de quem não participou.`,

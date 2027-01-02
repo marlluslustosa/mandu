@@ -1,6 +1,8 @@
 import { fUpperTail, studentCritical, studentTwoTailed } from '../core/distributions.ts'
 import { ModelError } from '../core/model.ts'
 import { fit, leastSquares } from './fit.ts'
+import { eValue } from './risk.ts'
+import { weighted } from './weighted.ts'
 import { complete, shownAs, type Asked, type DataCompute, type DataOptions, type Variable } from './types.ts'
 
 export interface Effect { b: number; se: number; df: number; p: number; low: number; high: number }
@@ -11,6 +13,8 @@ const sd = (v: ArrayLike<number>) => { const m = mean(v); let s = 0; for (let i 
 export interface CausalOptions extends DataOptions {
   /** Qual das duas respostas é a de quem participou. */
   target: 'last' | 'first'
+  /** Pares parecidos; peso do inverso da chance; ou peso e também um modelo do resultado. */
+  how?: 'pairs' | 'ipw' | 'both'
 }
 interface Control { name: string; level?: string; x: Float64Array; used: boolean }
 /** Características como números; categorias viram uma coluna por resposta, e a primeira fica de fora das contas. */
@@ -58,7 +62,13 @@ export interface Causal {
   /** Cinelli e Hazlett (2020): força que algo não medido precisaria ter. */
   hidden: { value: number; significant: number; benchmarks: { name: string; level?: string; treatment: number; outcome: number; left: number }[] }
   covariates: string[]
+  /** Quando a comparação é por pesos: `matched`, `means` e o que há depois em `balance` vêm deles, e valem para todos. */
+  weights?: { how: 'ipw' | 'both'; least: number; most: number; /** Quantos casos iguais dariam a mesma informação. */ worth: [treated: number, control: number] }
+  /** Valor E: força, em razão de riscos, que algo não medido precisaria ter dos dois lados. */
+  evalue: { value: number; edge: number }
 }
+/** Chance de participar tão perto de 0 ou de 1 que um caso só mandaria na conta. */
+const EDGE = 0.01
 /** Distância máxima entre os pares, em desvios-padrão do logito da chance de participar. */
 export const CALIPER = 0.2
 /** Pareamento 1 para 1, sem repetir, da maior chance para a menor; a mesma ordem do MatchIt. */
@@ -79,6 +89,13 @@ export function pairUp(score: Float64Array, treated: Uint8Array): [number, numbe
     free.splice(best, 1)
   }
   return out
+}
+/** VanderWeele e Ding (2017): em resultado de 0 e 1, pela razão de riscos; em número, pela diferença em desvios-padrão. */
+function hidden(e: Effect, y: Float64Array, base: number): { value: number; edge: number } {
+  const edge = e.p >= 0.05 ? null : e.b > 0 ? e.low : e.high
+  const binary = y.every((v) => v === 0 || v === 1)
+  const ratio = (v: number) => (binary ? Math.max(1e-6, base + v) / Math.max(1e-6, base) : Math.exp((0.91 * v) / sd(y)))
+  return { value: eValue(ratio(e.b)), edge: edge === null ? 1 : eValue(ratio(edge)) }
 }
 export const causal = {
   total: () => 1,
@@ -112,16 +129,28 @@ export const causal = {
     if (b.some((k, i) => i && Math.abs(k * sd(used[i - 1].x)) > 15)) throw new ModelError('separation', v[t0].name)
     // Pessoas com as mesmas características têm a mesma chance: o arredondamento da conta não pode separá-las.
     const score = Float64Array.from(rows, (_, r) => Math.round((b[0] + used.reduce((s, c, i) => s + b[i + 1] * c.x[r], 0)) * 1e8) / 1e8)
-    const pairs = pairUp(score, treated)
-    if (pairs.length < Math.max(8, used.length)) throw new ModelError('noPairs', v[t0].name)
+    const how = o.how ?? 'pairs'
+    const lift = how === 'pairs' ? null : weighted(how, used.map((c) => c.x), d, y)
+    if (lift?.score.some((p) => p < EDGE || p > 1 - EDGE)) throw new ModelError('edge', v[t0].name)
+    const pairs = lift ? [] : pairUp(score, treated)
+    if (!lift && pairs.length < Math.max(8, used.length)) throw new ModelError('noPairs', v[t0].name)
     const kept = pairs.flat()
     const part = (x: Float64Array) => Float64Array.from(kept, (r) => x[r])
     // Uma característica pode ficar igual em todos os pares: sai da conta.
     const varied = [part(one), part(d), ...used.map((c) => part(c.x)).filter((x) => x.some((k) => k !== x[0]))]
-    const close = leastSquares(varied, part(y))
+    const close = lift ? simple : leastSquares(varied, part(y))
     if (!close) throw new ModelError('singular', '')
     const cluster = Int32Array.from(kept, (_, i) => i >> 1)
     const side = (x: Float64Array, who: number, only?: number[]) => mean((only ?? rows.map((_, r) => r)).filter((r) => d[r] === who).map((r) => x[r]))
+    /** Média depois de parear ou de pesar. */
+    const after = (x: Float64Array, who: number) => {
+      if (!lift) return side(x, who, kept)
+      let [s, w] = [0, 0]
+      for (let r = 0; r < n; r++) if (d[r] === who) { s += lift.weights[r] * x[r]; w += lift.weights[r] }
+      return s / w
+    }
+    const main = lift ? { ...lift.effect, df: Infinity } : effect(close.b[1], robust(varied, close, 1, cluster), pairs.length - 1)
+    const means = lift ? { treated: lift.means[0], control: lift.means[1] } : { treated: side(y, 1, kept), control: side(y, 0, kept) }
     const df = n - X.length
     const classic = Math.sqrt(full.V[X.length + 1])
     const t = full.b[1] / classic
@@ -149,12 +178,13 @@ export const causal = {
         const own = Array.from(c.x).filter((_, r) => d[r])
         const binary = c.x.every((k) => k === 0 || k === 1)
         const s = (binary ? Math.sqrt(mean(own) * (1 - mean(own))) : sd(own)) || sd(c.x)
-        const [m1, before, after, m1after] = [side(c.x, 1), side(c.x, 0), side(c.x, 0, kept), side(c.x, 1, kept)]
-        return { name: c.name, ...(c.level ? { level: c.level } : {}), treated: m1, before, after, gapBefore: (m1 - before) / s, gapAfter: (m1after - after) / s }
+        const [m1, before, later, m1after] = [side(c.x, 1), side(c.x, 0), after(c.x, 0), after(c.x, 1)]
+        return { name: c.name, ...(c.level ? { level: c.level } : {}), treated: lift ? m1after : m1, before, after: later, gapBefore: (m1 - before) / s, gapAfter: (m1after - later) / s }
       }),
       raw: effect(simple.b[1], robust([one, d], simple, 1), n - 2), adjusted: effect(full.b[1], robust(X, full, 1), df),
-      matched: effect(close.b[1], robust(varied, close, 1, cluster), pairs.length - 1),
-      means: { treated: side(y, 1, kept), control: side(y, 0, kept) },
+      matched: main, means,
+      ...(lift && how !== 'pairs' ? { weights: { how, least: lift.weights.reduce((a, b2) => Math.min(a, b2), Infinity), most: lift.weights.reduce((a, b2) => Math.max(a, b2), 0), worth: [1, 0].map((who) => { const w = lift.weights.filter((_, r) => d[r] === who); return w.reduce((a, b2) => a + b2, 0) ** 2 / w.reduce((a, b2) => a + b2 * b2, 0) }) as [number, number] } } : {}),
+      evalue: hidden(main, y, means.control),
       hidden: { value: strength(f), significant: strength(strict), benchmarks },
     }
   },

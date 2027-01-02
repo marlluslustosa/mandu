@@ -280,6 +280,48 @@ export const concepts = {
   propensity: [
     'O escore de propensão, definido por [rosenbaum1983], é a probabilidade de exposição à condição estudada, dadas as covariáveis observadas. O pareamento por esse escore equilibra, em média, as covariáveis entre os grupos, mas não controla variáveis não observadas.',
     'The propensity score, defined by [rosenbaum1983], is the probability of exposure to the condition studied, given the observed covariates. Matching on this score balances, on average, the covariates between the groups but does not control for unobserved variables.'],
+  riskMeasures: [
+    'A razão de riscos compara a probabilidade do desfecho entre expostos e não expostos; a razão de chances faz o mesmo com as chances e é a única estimável em estudos de caso-controle. A diferença de riscos expressa a associação em termos absolutos {hosmer2013}.',
+    'The risk ratio compares the probability of the outcome between the exposed and the unexposed; the odds ratio does the same with the odds and is the only one that can be estimated in case-control studies. The risk difference expresses the association in absolute terms {hosmer2013}.'],
+  incidence: [
+    'Quando o tempo de acompanhamento difere entre os casos, o risco é complementado pela taxa de incidência, que divide o número de eventos pelo tempo total de observação. A razão de taxas compara expostos e não expostos.',
+    'When the follow-up time differs between cases, the risk is complemented by the incidence rate, which divides the number of events by the total observation time. The rate ratio compares the exposed and the unexposed.'],
+  mantel: [
+    'O método de [mantel1959] combina as associações observadas em cada estrato em uma estimativa única, controlando o confundimento pela variável de estratificação.',
+    'The method of [mantel1959] combines the associations observed in each stratum into a single estimate, controlling for confounding by the stratification variable.'],
+  evalue: [
+    'O valor E, proposto por [vanderweele2017], é a força mínima de associação, na escala da razão de riscos, que um confundidor não medido precisaria ter com a exposição e com o desfecho para explicar por completo a associação observada.',
+    'The E-value, proposed by [vanderweele2017], is the minimum strength of association, on the risk ratio scale, that an unmeasured confounder would need to have with both the exposure and the outcome to fully explain the observed association.'],
+  weighting: [
+    'A ponderação pelo inverso da probabilidade de exposição atribui a cada caso um peso que torna a distribuição das covariáveis semelhante entre os grupos, e estima o efeito médio em toda a população {austin2015}.',
+    'Inverse probability weighting assigns each case a weight that makes the distribution of the covariates similar between the groups, and estimates the average effect in the whole population {austin2015}.'],
+  doubly: [
+    'O estimador duplamente robusto combina a ponderação com um modelo de regressão do resultado e permanece consistente quando ao menos um dos dois modelos está corretamente especificado {robins1994}.',
+    'The doubly robust estimator combines weighting with a regression model for the outcome and remains consistent when at least one of the two models is correctly specified {robins1994}.'],
+  decisionCurve: [
+    'A análise de curva de decisão, proposta por [vickers2006], calcula o benefício líquido de agir conforme a medida, descontando os falsos positivos pelo peso implícito na probabilidade a partir da qual se age, e o compara com as estratégias de agir em todos os casos ou em nenhum.',
+    'Decision curve analysis, proposed by [vickers2006], computes the net benefit of acting according to the measure, discounting false positives by the weight implied by the probability from which one acts, and compares it with the strategies of acting on all cases or on none.'],
+  lasso: [
+    'O lasso, proposto por [tibshirani1996], acrescenta à regressão uma penalização que reduz os coeficientes e leva a zero os menos informativos, o que realiza a seleção de variáveis. A estimação seguiu o algoritmo de descida por coordenadas {friedman2010}.',
+    'The lasso, proposed by [tibshirani1996], adds to the regression a penalty that shrinks the coefficients and sets the least informative ones to zero, thereby performing variable selection. Estimation followed the coordinate descent algorithm {friedman2010}.'],
+  forest: [
+    'A floresta aleatória, proposta por [breiman2001], combina árvores de decisão construídas em reamostras dos casos, com um subconjunto de variáveis sorteado em cada divisão. Os casos que cada árvore não utilizou permitem estimar o desempenho em dados novos.',
+    'The random forest, proposed by [breiman2001], combines decision trees grown on resamples of the cases, with a subset of variables drawn at each split. The cases that each tree did not use allow the performance on new data to be estimated.'],
+  shap: [
+    'Os valores SHAP decompõem cada previsão em contribuições aditivas das variáveis, calculadas de forma exata para árvores pelo algoritmo de [lundberg2020].',
+    'SHAP values decompose each prediction into additive contributions of the variables, computed exactly for trees by the algorithm of [lundberg2020].'],
+  correspondence: [
+    'A análise de correspondência representa as categorias como pontos em um mapa de poucas dimensões, no qual a proximidade indica perfis semelhantes, e o centro, o perfil médio {greenacre2017}.',
+    'Correspondence analysis represents the categories as points on a map of few dimensions, in which proximity indicates similar profiles and the center indicates the average profile {greenacre2017}.'],
+  scaling: [
+    'O escalonamento multidimensional clássico, de [torgerson1952], representa os casos em poucas dimensões, de modo que as distâncias no mapa se aproximem das originais. O estresse mede a discrepância entre elas {kruskal1964}.',
+    'Classical multidimensional scaling, by [torgerson1952], represents the cases in few dimensions, so that the distances on the map approximate the original ones. Stress measures the discrepancy between them {kruskal1964}.'],
+  bayesnet: [
+    'A rede bayesiana representa as relações de dependência condicional entre variáveis por um grafo dirigido e sem ciclos, cuja estrutura pode ser estimada a partir dos dados por um critério de ajuste {heckerman1995}. A força de cada ligação foi avaliada por reamostragem, conforme [scutari2010].',
+    'The Bayesian network represents the conditional dependence relations between variables by a directed acyclic graph, whose structure can be estimated from the data by a fit criterion {heckerman1995}. The strength of each link was assessed by resampling, according to [scutari2010].'],
+  staggered: [
+    'Quando a intervenção ocorre em datas diferentes, o estimador convencional de efeitos fixos compara também unidades já expostas entre si e pode resultar enviesado {goodmanbacon2021}. O estimador de [callaway2021] calcula um efeito para cada coorte de entrada em cada período, sempre em relação a unidades ainda não expostas, e depois os agrega.',
+    'When the intervention occurs on different dates, the conventional fixed-effects estimator also compares already exposed units with each other and may be biased {goodmanbacon2021}. The estimator of [callaway2021] computes an effect for each entry cohort in each period, always relative to units not yet exposed, and then aggregates them.'],
   difference: [
     'O estimador de diferenças em diferenças compara a mudança média do grupo exposto com a do grupo de comparação. A sua validade depende do pressuposto de tendências paralelas, segundo o qual, na ausência da intervenção, os dois grupos teriam apresentado a mesma mudança {angrist2009}.',
     'The difference-in-differences estimator compares the mean change of the exposed group with that of the comparison group. Its validity depends on the parallel trends assumption, according to which, in the absence of the intervention, both groups would have shown the same change {angrist2009}.'],

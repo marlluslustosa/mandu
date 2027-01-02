@@ -1,5 +1,7 @@
 import { chiSquareUpper, fUpperTail } from '../core/distributions.ts'
-import { fCritical } from './relate.ts'
+import { ModelError } from '../core/model.ts'
+import { fCritical, fisher } from './relate.ts'
+import { complete, shownAs, type Asked, type DataCompute, type DataOptions } from './types.ts'
 
 const Z = 1.959963984540054
 export interface Range { value: number; low: number; high: number }
@@ -95,3 +97,52 @@ export function strataOf(name: string, all: { level: string; cells: Cells }[]): 
 }
 /** VanderWeele e Ding (2017): força mínima, em razão de riscos, de algo que não se mediu para explicar tudo. */
 export const eValue = (rr: number): number => { const r = rr < 1 ? 1 / rr : rr; return r + Math.sqrt(r * (r - 1)) }
+
+// ------------------------------------------------------------------ a janela
+/** `event` e `exposed`: qual das duas respostas de cada coluna é a que interessa. */
+export interface RiskOptions extends DataOptions { target: 'last' | 'first'; side: 'last' | 'first' }
+export interface Risk {
+  exposure: string; event: string; exposed: string; other: string; happened: string; not: string
+  cells: Cells; n: number; excluded: number
+  /** Com casas vazias, as razões não existem. */
+  odds: Range | null; risks: Risks | null
+  test: { stat: number; p: number; /** Casas com poucos casos: vale o teste exato. */ exact: boolean }
+  hidden: { value: number; /** Para a faixa passar a incluir o 1. */ edge: number } | null
+  strata: Strata | null
+  time?: string; rates: Rates | null
+}
+export const risk = {
+  total: () => 1,
+  chunk: () => new Float64Array(1),
+  finish(_spec, data, o: Asked<RiskOptions>): Risk {
+    const find = (role: string) => o.variables.findIndex((v) => v.role === role)
+    const [x, y, s, m] = ['exposure', 'event', 'strata', 'time'].map(find)
+    const rows = complete(data)
+    const pair = (i: number, which: 'last' | 'first'): [yes: number, no: number] => {
+      const seen = [...new Set(rows.map((r) => data[i][r]!))].sort((a, b) => a - b)
+      if (seen.length !== 2) throw new ModelError('levels', o.variables[i].name)
+      return which === 'first' ? [seen[0], seen[1]] : [seen[1], seen[0]]
+    }
+    const [X, Y] = [pair(x, o.side), pair(y, o.target)]
+    const count = (use: number[]): Cells => { const c: Cells = [0, 0, 0, 0]; for (const r of use) c[(data[x][r] === X[0] ? 0 : 2) + (data[y][r] === Y[0] ? 0 : 1)]++; return c }
+    const cells = count(rows)
+    const [a, b, c, d] = cells
+    const n = rows.length
+    const stat = (n * (a * d - b * c) ** 2) / ((a + b) * (c + d) * (a + c) * (b + d))
+    const exact = Math.min((a + b) * (a + c), (a + b) * (b + d), (c + d) * (a + c), (c + d) * (b + d)) / n < 5
+    const risks = risksOf(cells)
+    const levels = s < 0 ? [] : [...new Set(rows.map((r) => data[s][r]!))].sort((p, q) => p - q)
+    const sum = (k: number): [number, number] => X.map((v) => rows.reduce((t, r) => t + (data[x][r] === v ? data[k][r]! : 0), 0)) as [number, number]
+    if (m >= 0 && rows.some((r) => !(data[m][r]! > 0))) throw new ModelError('positiveTime', o.variables[m].name)
+    const edge = risks && (risks.ratio.low > 1 ? risks.ratio.low : risks.ratio.high < 1 ? risks.ratio.high : 1)
+    return {
+      exposure: o.variables[x].name, event: o.variables[y].name, exposed: shownAs(o.variables[x], X[0]), other: shownAs(o.variables[x], X[1]), happened: shownAs(o.variables[y], Y[0]), not: shownAs(o.variables[y], Y[1]),
+      cells, n, excluded: data[0].length - n, risks,
+      odds: a && b && c && d ? ranged(Math.log((a * d) / (b * c)), Math.sqrt(1 / a + 1 / b + 1 / c + 1 / d), Math.exp) : null,
+      test: { stat, p: exact ? fisher([[a, b], [c, d]]) : chiSquareUpper(stat, 1), exact },
+      hidden: risks ? { value: eValue(risks.ratio.value), edge: eValue(edge!) } : null,
+      strata: s < 0 ? null : strataOf(o.variables[s].name, levels.map((v) => ({ level: shownAs(o.variables[s], v), cells: count(rows.filter((r) => data[s][r] === v)) }))),
+      ...(m < 0 ? { rates: null } : { time: o.variables[m].name, rates: ratesOf([a, c], sum(m)) }),
+    }
+  },
+} satisfies DataCompute<RiskOptions, Risk>

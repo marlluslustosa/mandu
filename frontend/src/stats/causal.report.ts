@@ -17,20 +17,24 @@ export function causalSection(of: Causal, t: T): Section {
   const h = r.hidden
   const weak = r.adjusted.p < 0.05 && h.benchmarks.some((k) => Math.sign(k.left) !== Math.sign(r.adjusted.b))
   const share = r.pairs / r.n[0]
+  const w = r.weights
+  const e = r.evalue
   const gap = (v: number): Cell => ({ v, digits: 2, status: Math.abs(v) < 0.1 ? 'ok' : 'warn' })
   return {
     id: 'causal', group: 'data', title: t(`Pessoas parecidas: ${r.outcome}`, `Similar people: ${r.outcome}`),
-    lead: `${t(`Compara ${r.outcome} entre “${r.treated}” e “${r.control}” só com pessoas parecidas nas características escolhidas: ${r.pairs} pares.`, `Compares ${r.outcome} between “${r.treated}” and “${r.control}” only with people who are similar on the chosen characteristics: ${r.pairs} pairs.`)} ${cases(r.n[0] + r.n[1], r.excluded, t)}`,
+    lead: `${w ? t(`Compara ${r.outcome} entre “${r.treated}” e “${r.control}” dando peso maior a quem é raro no seu lado, até os dois ficarem parecidos.`, `Compares ${r.outcome} between “${r.treated}” and “${r.control}” giving more weight to those who are rare on their side, until the two become alike.`) : t(`Compara ${r.outcome} entre “${r.treated}” e “${r.control}” só com pessoas parecidas nas características escolhidas: ${r.pairs} pares.`, `Compares ${r.outcome} between “${r.treated}” and “${r.control}” only with people who are similar on the chosen characteristics: ${r.pairs} pairs.`)} ${cases(r.n[0] + r.n[1], r.excluded, t)}`,
     criteria: [
       from('austin2009', t('Diferença padronizada abaixo de 0,10: os dois lados estão parecidos naquela característica.', 'Standardized difference below 0.10: the two sides are alike on that characteristic.')),
-      from('austin2011', t('Só viram par pessoas com chance de participar bem próxima: até 0,2 desvio-padrão.', 'Only people with a very close chance of participating become a pair: up to 0.2 standard deviations.')),
+      w ? from('austin2015', t('Cada pessoa pesa o inverso da chance de estar no lado em que está. O efeito vale para todos, e não só para quem encontrou par.', 'Each person weighs the inverse of the chance of being on the side they are on. The effect holds for everyone, and not only for those who found a pair.')) : from('austin2011', t('Só viram par pessoas com chance de participar bem próxima: até 0,2 desvio-padrão.', 'Only people with a very close chance of participating become a pair: up to 0.2 standard deviations.')),
+      ...(w?.how === 'both' ? [from('robins1994', t('Duplamente robusto: junta os pesos com uma regressão do resultado. Basta um dos dois estar certo.', 'Doubly robust: joins the weights with a regression of the outcome. It is enough for one of the two to be right.'))] : []),
+      from('vanderweele2017', t('Valor E: a força que algo não medido precisaria ter, ligado aos dois lados, para explicar sozinho a diferença. Perto de 1, ela é frágil.', 'E-value: the strength that something not measured would need to have, linked to both sides, to explain the difference on its own. Close to 1, it is fragile.')),
       from('cinelli2020', t('Valor de robustez: quanto algo que você não mediu precisaria explicar, tanto da participação quanto do resultado, para zerar o efeito. Perto de zero, o resultado é frágil.', 'Robustness value: how much something you did not measure would need to explain, of both the participation and the outcome, to bring the effect to zero. Close to zero, the result is fragile.')),
     ],
     tables: [
       {
         title: t('A diferença se mantém entre pessoas parecidas?', 'Does the difference hold between similar people?'), corner: t('Comparação', 'Comparison'), columns: lineColumns(t),
-        rows: [{ head: t('Entre pessoas parecidas (pares)', 'Between similar people (pairs)'), cells: line(m, true) }, { head: t('Todos, descontando as características', 'Everyone, discounting the characteristics'), cells: line(r.adjusted) }, { head: t('Todos, sem descontar nada', 'Everyone, discounting nothing'), cells: line(r.raw) }],
-        note: t(`Diferença: ${r.outcome} em “${r.treated}” menos “${r.control}”. A primeira linha é a que se relata. Erros-padrão robustos. Quando várias pessoas têm a mesma chance de participar, outro programa pode formar outros pares.`, `Difference: ${r.outcome} in “${r.treated}” minus “${r.control}”. The first row is the one to report. Robust standard errors. When several people have the same chance of participating, another program may form other pairs.`),
+        rows: [{ head: !w ? t('Entre pessoas parecidas (pares)', 'Between similar people (pairs)') : w.how === 'ipw' ? t('Com pesos', 'With weights') : t('Com pesos e regressão (duplamente robusto)', 'With weights and regression (doubly robust)'), cells: line(m, true) }, { head: t('Todos, descontando as características', 'Everyone, discounting the characteristics'), cells: line(r.adjusted) }, { head: t('Todos, sem descontar nada', 'Everyone, discounting nothing'), cells: line(r.raw) }],
+        note: t(`Diferença: ${r.outcome} em “${r.treated}” menos “${r.control}”. A primeira linha é a que se relata. Erros-padrão robustos.${w ? '' : ' Quando várias pessoas têm a mesma chance de participar, outro programa pode formar outros pares.'}`, `Difference: ${r.outcome} in “${r.treated}” minus “${r.control}”. The first row is the one to report. Robust standard errors.${w ? '' : ' When several people have the same chance of participating, another program may form other pairs.'}`),
       },
       {
         title: t('Os dois lados ficaram parecidos?', 'Did the two sides become alike?'), corner: t('Característica', 'Characteristic'), columns: [t('Diferença antes', 'Difference before'), t('Diferença depois', 'Difference after'), t(`Média em “${r.treated}”`, `Mean in “${r.treated}”`), t(`Média em “${r.control}”, antes`, `Mean in “${r.control}”, before`), t(`Média em “${r.control}”, depois`, `Mean in “${r.control}”, after`)],
@@ -39,9 +43,13 @@ export function causalSection(of: Causal, t: T): Section {
       },
       {
         title: t('E se faltou medir alguma coisa?', 'What if something was not measured?'), corner: t('Medida', 'Measure'), columns: [t('Valor', 'Value')],
-        rows: [{ head: t('Valor de robustez: para zerar o efeito', 'Robustness value: to bring the effect to zero'), cells: [{ v: percent(h.value, t, 1) }] }, { head: t('Para o efeito deixar de ser significativo', 'For the effect to stop being significant'), cells: [{ v: h.significant ? percent(h.significant, t, 1) : t('já não é', 'already not') }] }],
-        note: t('Calculado na comparação com todos, descontando as características.', 'Computed in the comparison with everyone, discounting the characteristics.'),
+        rows: [{ head: t('Valor de robustez: para zerar o efeito', 'Robustness value: to bring the effect to zero'), cells: [{ v: percent(h.value, t, 1) }] }, { head: t('Para o efeito deixar de ser significativo', 'For the effect to stop being significant'), cells: [{ v: h.significant ? percent(h.significant, t, 1) : t('já não é', 'already not') }] }, { head: t('Valor E', 'E-value'), cells: [{ v: e.value, digits: 2 }] }, { head: t('Valor E para a faixa chegar ao zero', 'E-value for the range to reach zero'), cells: [{ v: e.edge, digits: 2 }] }],
+        note: t('O valor de robustez vem da comparação com todos, descontando as características. O valor E vem da primeira linha da tabela de diferenças: é quantas vezes algo não medido teria de multiplicar tanto a chance de participar quanto a de ter um resultado alto.', 'The robustness value comes from the comparison with everyone, discounting the characteristics. The E-value comes from the first row of the table of differences: it is how many times something not measured would have to multiply both the chance of participating and that of having a high outcome.'),
       },
+      ...(w ? [{
+        title: t('Os pesos estão sob controle?', 'Are the weights under control?'), corner: t('Medida', 'Measure'), columns: [t('Valor', 'Value')], rows: [{ head: t('Maior peso de uma pessoa', 'Largest weight of a person'), cells: [{ v: w.most, digits: 1, status: w.most < 20 ? 'ok' as const : 'warn' as const }] }, { head: t(`Casos que valem, em “${r.treated}” (${r.n[0]})`, `Effective cases, in “${r.treated}” (${r.n[0]})`), cells: [{ v: w.worth[0], digits: 0 }] }, { head: t(`Casos que valem, em “${r.control}” (${r.n[1]})`, `Effective cases, in “${r.control}” (${r.n[1]})`), cells: [{ v: w.worth[1], digits: 0 }] }],
+        note: t('Pesos desiguais gastam amostra: o número de casos que valem diz quantos iguais dariam a mesma certeza.', 'Unequal weights spend sample: the number of effective cases says how many equal ones would give the same certainty.'),
+      }] : []),
       ...(h.benchmarks.length ? [{
         title: t('E se fosse algo tão forte quanto uma característica medida?', 'What if it were as strong as a measured characteristic?'), corner: t('Tão forte quanto', 'As strong as'), columns: [t('O efeito cairia para', 'The effect would drop to'), t('Explica da participação', 'Explains of the participation'), t('Explica do resultado', 'Explains of the outcome')], detail: true,
         rows: h.benchmarks.map((k) => ({ head: label(k), cells: [{ v: Number.isFinite(k.left) ? k.left : null, strong: Math.sign(k.left) !== Math.sign(r.adjusted.b) }, { v: percent(k.treatment, t, 1) }, { v: percent(k.outcome, t, 1) }] as Cell[] })),
@@ -51,15 +59,31 @@ export function causalSection(of: Causal, t: T): Section {
     advice: [
       off.length ? t(`Ainda há diferença entre os lados em ${off.map(label).join(', ')}. O cálculo desconta o que sobrou, mas diga isso no trabalho.`, `There is still a difference between the sides on ${off.map(label).join(', ')}. The computation discounts what is left, but say so in the paper.`) : t('Os dois lados ficaram parecidos em todas as características.', 'The two sides became alike on all characteristics.'),
       sig ? t(`Entre pessoas parecidas, “${r.treated}” tem ${r.outcome} ${num(Math.abs(m.b), t)} ${m.b > 0 ? 'maior' : 'menor'}.`, `Between similar people, “${r.treated}” has ${r.outcome} ${num(Math.abs(m.b), t)} ${m.b > 0 ? 'higher' : 'lower'}.`) : t('Entre pessoas parecidas, não há evidência de diferença.', 'Between similar people, there is no evidence of a difference.'),
-      flips ? t('Sem parear, a conclusão seria outra: parte da diferença vinha de quem participou, e não da participação.', 'Without matching, the conclusion would be another: part of the difference came from who participated, not from the participation.') : '',
-      share < 0.8 ? t(`Só ${percent(share, t)} de “${r.treated}” encontrou par. O resultado vale para essas pessoas, e não para todas.`, `Only ${percent(share, t)} of “${r.treated}” found a pair. The result holds for these people, not for all of them.`) : '',
+      flips ? t(w ? 'Sem os pesos, a conclusão seria outra: parte da diferença vinha de quem participou, e não da participação.' : 'Sem parear, a conclusão seria outra: parte da diferença vinha de quem participou, e não da participação.', w ? 'Without the weights, the conclusion would be another: part of the difference came from who participated, not from the participation.' : 'Without matching, the conclusion would be another: part of the difference came from who participated, not from the participation.') : '',
+      w ? (w.most >= 20 ? t('Há pessoas com peso muito alto, e poucas delas mandam no resultado. Compare com a opção de formar pares.', 'There are people with very high weight, and a few of them drive the result. Compare with the option of forming pairs.') : '') : share < 0.8 ? t(`Só ${percent(share, t)} de “${r.treated}” encontrou par. O resultado vale para essas pessoas, e não para todas.`, `Only ${percent(share, t)} of “${r.treated}” found a pair. The result holds for these people, not for all of them.`) : '',
       weak ? t('O efeito mudaria de sinal se faltasse medir algo tão forte quanto uma das características. Trate-o como frágil.', 'The effect would change sign if something as strong as one of the characteristics had not been measured. Treat it as fragile.') : '',
       t('Isto só vale como causa se as características escolhidas são as que importam e vieram antes da participação.', 'This only stands as a cause if the chosen characteristics are the ones that matter and came before the participation.'),
     ].filter(Boolean),
   }
 }
 const cut = (r: { treatment: string; treated: string }) => `as.integer(as.character(d[[${text2r(r.treatment)}]]) == ${text2r(r.treated)})`
+function weightScript(r: Causal, t: T, all: string): string {
+  const right = r.covariates.map(tick).join(' + ')
+  const both = r.weights!.how === 'both'
+  const words = [...new Set(r.balance.filter((b) => b.level).map((b) => b.name))]
+  return `# ${t('Peso do inverso da chance de participar', 'Inverse probability weighting')}${both ? t(', com regressão do resultado (duplamente robusto)', ', with outcome regression (doubly robust)') : ''}
+d <- na.omit(${all}[${list2r([r.outcome, r.treatment, ...r.covariates])}])
+${words.map((v) => `d[[${text2r(v)}]] <- factor(d[[${text2r(v)}]])\n`).join('')}d$.p <- ${cut(r)}; y <- d[[${text2r(r.outcome)}]]
+e <- fitted(glm(.p ~ ${right}, d, family = binomial))
+w <- ifelse(d$.p == 1, 1 / e, 1 / (1 - e))
+${both ? `m1 <- predict(lm(${tick(r.outcome)} ~ ${right}, d, subset = .p == 1), d); m0 <- predict(lm(${tick(r.outcome)} ~ ${right}, d, subset = .p == 0), d)
+efeito <- mean(m1 + d$.p * w * (y - m1)) - mean(m0 + (1 - d$.p) * w * (y - m0))` : `efeito <- weighted.mean(y[d$.p == 1], w[d$.p == 1]) - weighted.mean(y[d$.p == 0], w[d$.p == 0])`}
+print(efeito); print(summary(w))
+# ${t('Erro-padrão pelas equações empilhadas, como no teffects do Stata; no R, install.packages("PSweight")', 'Standard error from the stacked equations, as in Stata teffects; in R, install.packages("PSweight")')}
+`
+}
 export function causalScript(r: Causal, t: T, all: string): string {
+  if (r.weights) return weightScript(r, t, all)
   const names = r.covariates
   const texts = [...new Set(r.balance.filter((b) => b.level).map((b) => b.name))]
   const right = names.map(tick).join(' + ')

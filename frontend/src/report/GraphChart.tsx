@@ -57,7 +57,21 @@ export function Graph({ plot, lang, onMove }: { plot: GraphPlot; lang: Lang; /**
       {[...plot.edges].sort((a, b) => Math.abs(a.v) - Math.abs(b.v)).map((e) => {
         const [a, b] = [plot.nodes[e.a], plot.nodes[e.b]]
         const s = Math.abs(e.v) / top
-        return <line key={`${e.a}-${e.b}`} x1={X(a.x)} y1={Y(a.y)} x2={X(b.x)} y2={Y(b.y)} stroke={e.v > 0 ? PLUS : MINUS} strokeWidth={0.6 + 7 * s} strokeOpacity={0.25 + 0.6 * s} strokeDasharray={e.v > 0 ? undefined : '6 4'} />
+        const plain = plot.directed ? !e.arrow : e.v < 0
+        const [x1, y1, x2, y2] = [X(a.x), Y(a.y), X(b.x), Y(b.y)]
+        const tone = { stroke: e.v > 0 ? PLUS : MINUS, strokeWidth: plot.directed ? 1 + 3 * s : 0.6 + 7 * s, strokeOpacity: 0.25 + 0.6 * s, strokeDasharray: plain ? '6 4' : undefined }
+        if (!e.arrow) return <line key={`${e.a}-${e.b}`} x1={x1} y1={y1} x2={x2} y2={y2} {...tone} />
+        // A linha para na borda do círculo, e a ponta fica ali.
+        const size = Math.hypot(x2 - x1, y2 - y1) || 1
+        const [ux, uy] = [(x2 - x1) / size, (y2 - y1) / size]
+        const [tx, ty] = [x2 - ux * (R + 2), y2 - uy * (R + 2)]
+        const [mx, my] = [tx - ux * 11, ty - uy * 11]
+        return (
+          <g key={`${e.a}-${e.b}`}>
+            <line x1={x1} y1={y1} x2={mx} y2={my} {...tone} />
+            <path d={`M${tx} ${ty}L${mx - uy * 5.5} ${my + ux * 5.5}L${mx + uy * 5.5} ${my - ux * 5.5}Z`} fill={PLUS} fillOpacity={0.35 + 0.65 * s} />
+          </g>
+        )
       })}
       {plot.nodes.map((n) => (
         <g key={n.name} {...hold(n)}>
@@ -66,8 +80,12 @@ export function Graph({ plot, lang, onMove }: { plot: GraphPlot; lang: Lang; /**
         </g>
       ))}
       <g fontSize="11" fill={muted}>
-        <line x1={PAD} x2={PAD + 26} y1={H - 12} y2={H - 12} stroke={PLUS} strokeWidth="4" /><text x={PAD + 32} y={H - 8}>{plot.signs?.[0] ?? t('sobem juntas', 'rise together')}</text>
-        <line x1={PAD + 144} x2={PAD + 170} y1={H - 12} y2={H - 12} stroke={MINUS} strokeWidth="4" strokeDasharray="6 4" /><text x={PAD + 176} y={H - 8}>{plot.signs?.[1] ?? t('uma sobe, a outra desce', 'one rises, the other falls')}</text>
+        {plot.directed ? <>
+          <line x1={PAD} x2={PAD + 18} y1={H - 12} y2={H - 12} stroke={PLUS} strokeWidth="3" /><path d={`M${PAD + 28} ${H - 12}l-10 -5v10Z`} fill={PLUS} /><text x={PAD + 34} y={H - 8}>{t('sentido definido', 'direction defined')}</text>
+          <line x1={PAD + 144} x2={PAD + 170} y1={H - 12} y2={H - 12} stroke={PLUS} strokeWidth="3" strokeDasharray="6 4" /><text x={PAD + 176} y={H - 8}>{t('sentido em aberto', 'direction left open')}</text>
+          <text x={W - PAD} y={H - 8} textAnchor="end">{t('mais grossa: mais firme', 'thicker: firmer')}</text>
+        </> : <><line x1={PAD} x2={PAD + 26} y1={H - 12} y2={H - 12} stroke={PLUS} strokeWidth="4" /><text x={PAD + 32} y={H - 8}>{plot.signs?.[0] ?? t('sobem juntas', 'rise together')}</text>
+        <line x1={PAD + 144} x2={PAD + 170} y1={H - 12} y2={H - 12} stroke={MINUS} strokeWidth="4" strokeDasharray="6 4" /><text x={PAD + 176} y={H - 8}>{plot.signs?.[1] ?? t('uma sobe, a outra desce', 'one rises, the other falls')}</text></>}
         {groups.length > 1 ? <text x={W - PAD} y={H - 8} textAnchor="end">{plot.by}</text> : null}
       </g>
     </>

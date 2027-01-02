@@ -2,6 +2,7 @@ import { chiSquareUpper, normalCdf } from '../core/distributions.ts'
 import { inverse } from '../core/linalg.ts'
 import { ModelError } from '../core/model.ts'
 import { fineGray, gray, incidence, proportional, type Share } from './competing.ts'
+import { decision, type Decision } from './decision.ts'
 import { durations, type Duration } from './duration.ts'
 import { ranks } from './ranks.ts'
 import { complete, shownAs, type Asked, type DataCompute, type DataOptions } from './types.ts'
@@ -16,7 +17,7 @@ export interface RocCurve {
   /** Corte que soma mais acertos nos dois grupos (Youden). */
   cut: { value: number; sensitivity: number; specificity: number; ppv: number; npv: number }
 }
-export interface Roc { outcome: string; positive: string; negative: string; sizes: [positive: number, negative: number]; excluded: number; curves: RocCurve[]; /** Diferença entre as duas primeiras curvas (DeLong). */ difference?: { value: number; p: number } }
+export interface Roc { /** O que se ganha agindo conforme cada medida. */ decision: Decision | null; outcome: string; positive: string; negative: string; sizes: [positive: number, negative: number]; excluded: number; curves: RocCurve[]; /** Diferença entre as duas primeiras curvas (DeLong). */ difference?: { value: number; p: number } }
 export const roc = {
   total: () => 1,
   chunk: () => new Float64Array(1),
@@ -53,7 +54,7 @@ export const roc = {
       return { name: o.variables[c].name, auc, se, low: Math.max(0, auc - Z * se), high: Math.min(1, auc + Z * se), p: se ? 2 * normalCdf(-Math.abs(auc - 0.5) / se) : 0, inverted, points, cut: { value: inverted ? -value : value, sensitivity: tpr, specificity: 1 - fpr, ppv: tp / (tp + fp), npv: (n - fp) / (n - fp + m - tp || 1) } }
     })
     const label = (v: number) => shownAs(o.variables[at], v)
-    const out: Roc = { outcome: o.variables[at].name, positive: label(seen[1]), negative: label(seen[0]), sizes: [m, n], excluded: data[0].length - rows.length, curves }
+    const out: Roc = { outcome: o.variables[at].name, positive: label(seen[1]), negative: label(seen[0]), sizes: [m, n], excluded: data[0].length - rows.length, curves, decision: decision(tests.map((c) => ({ name: o.variables[c].name, x: Float64Array.from(rows, (r) => data[c][r]!) })), Float64Array.from(rows, (r) => (data[at][r] === seen[1] ? 1 : 0))) }
     // O DeLong só compara curvas lidas no mesmo sentido.
     if (curves.length === 2 && curves[0].inverted === curves[1].inverted) {
       const d = curves[0].auc - curves[1].auc

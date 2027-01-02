@@ -79,7 +79,7 @@ export const guide: Record<DataAnalysisId | AnalysisId, Guide> = {
     limit: ['As classes são uma representação estatística dos dados e não comprovam a existência de grupos distintos na população. A sua denominação é interpretativa, e a solução requer replicação em outra amostra.', 'The classes are a statistical representation of the data and do not prove the existence of distinct groups in the population. Their naming is interpretative, and the solution requires replication in another sample.'],
   },
   causal: {
-    ask: ['O pareamento por escore de propensão estima a diferença no resultado entre indivíduos expostos e não expostos com distribuições semelhantes das covariáveis observadas.', 'Propensity score matching estimates the difference in the outcome between exposed and unexposed individuals with similar distributions of the observed covariates.'],
+    ask: ['A análise por escore de propensão estima a diferença no resultado entre indivíduos expostos e não expostos com distribuições semelhantes das covariáveis observadas.', 'Propensity score analysis estimates the difference in the outcome between exposed and unexposed individuals with similar distributions of the observed covariates.'],
     limit: ['A interpretação causal depende do pressuposto de ausência de confundimento por variáveis não observadas, que os dados não permitem verificar, e de que as covariáveis sejam anteriores à exposição.', 'A causal interpretation depends on the assumption of no confounding by unobserved variables, which the data cannot verify, and on the covariates preceding the exposure.'],
   },
   multilevel: {
@@ -129,6 +129,30 @@ export const guide: Record<DataAnalysisId | AnalysisId, Guide> = {
   repeated: {
     ask: ['A análise de medidas repetidas avalia a mudança das médias nos mesmos indivíduos em momentos ou condições diferentes.', 'Repeated measures analysis evaluates the change of the means in the same individuals across occasions or conditions.'],
     limit: ['Sem um grupo de comparação com alocação aleatória, a mudança não pode ser atribuída a uma causa específica, pois maturação, repetição da medida e eventos externos são explicações alternativas.', 'Without a randomly allocated comparison group, the change cannot be attributed to a specific cause, because maturation, repeated measurement and external events are alternative explanations.'],
+  },
+  risk: {
+    ask: ['As medidas de risco e de associação comparam a ocorrência de um desfecho entre expostos e não expostos.', 'Measures of risk and association compare the occurrence of an outcome between the exposed and the unexposed.'],
+    limit: ['A associação pode refletir confundimento por variáveis não incluídas, e o desenho do estudo determina que medidas são interpretáveis: em estudos de caso-controle, os riscos e a sua razão não o são.', 'The association may reflect confounding by variables not included, and the study design determines which measures are interpretable: in case-control studies, the risks and their ratio are not.'],
+  },
+  lasso: {
+    ask: ['A regressão com penalização seleciona, entre muitos preditores possíveis, os que contribuem para a previsão do resultado em casos novos.', 'Penalized regression selects, among many possible predictors, those that contribute to predicting the outcome in new cases.'],
+    limit: ['A seleção depende da amostra e da divisão sorteada, e, entre preditores correlacionados, a escolha de um pode ser arbitrária. A exclusão de uma variável não demonstra ausência de relação com o resultado.', 'The selection depends on the sample and on the random split, and, among correlated predictors, the choice of one may be arbitrary. The exclusion of a variable does not demonstrate the absence of a relationship with the outcome.'],
+  },
+  forest: {
+    ask: ['A floresta aleatória prevê um resultado a partir de relações que não precisam ser lineares nem aditivas, e quantifica a contribuição de cada variável.', 'The random forest predicts an outcome from relationships that need not be linear or additive, and quantifies the contribution of each variable.'],
+    limit: ['As contribuições descrevem o modelo, e não relações causais. Entre preditores correlacionados, a importância reparte-se entre eles. O desempenho foi estimado na mesma amostra, pelos casos não utilizados em cada árvore, e requer validação externa.', 'The contributions describe the model, not causal relationships. Among correlated predictors, the importance is shared between them. Performance was estimated in the same sample, from the cases not used in each tree, and requires external validation.'],
+  },
+  mapping: {
+    ask: ['A representação em mapa resume, em poucas dimensões, as semelhanças entre categorias de resposta ou entre casos.', 'The map representation summarizes, in few dimensions, the similarities between response categories or between cases.'],
+    limit: ['O mapa tem caráter descritivo: a proximidade não constitui teste de associação, e categorias pouco frequentes ou mal representadas nas duas dimensões não devem ser interpretadas.', 'The map is descriptive: proximity does not constitute a test of association, and infrequent categories or those poorly represented in the two dimensions should not be interpreted.'],
+  },
+  arrows: {
+    ask: ['A rede bayesiana estima, a partir dos dados, uma estrutura de dependências dirigidas entre as variáveis.', 'The Bayesian network estimates, from the data, a structure of directed dependencies between the variables.'],
+    limit: ['A interpretação causal das ligações exige a ausência de causas comuns não observadas, que os dados não permitem verificar. A estrutura tem caráter exploratório e deve ser confrontada com a teoria e com outras amostras.', 'The causal interpretation of the links requires the absence of unobserved common causes, which the data cannot verify. The structure is exploratory and should be confronted with theory and with other samples.'],
+  },
+  waves: {
+    ask: ['A análise de diferenças em diferenças com adoção escalonada estima o efeito de uma intervenção que alcançou as unidades em datas distintas.', 'Difference-in-differences analysis with staggered adoption estimates the effect of an intervention that reached the units on different dates.'],
+    limit: ['A interpretação causal supõe tendências paralelas na ausência da intervenção e a inexistência de antecipação. A não rejeição do teste nos períodos anteriores não demonstra o pressuposto.', 'The causal interpretation assumes parallel trends in the absence of the intervention and no anticipation. Failure to reject the test in the earlier periods does not demonstrate the assumption.'],
   },
   did: {
     ask: ['A análise de diferenças em diferenças estima o efeito de uma intervenção pela diferença entre as mudanças de dois grupos.', 'Difference-in-differences analysis estimates the effect of an intervention through the difference between the changes of two groups.'],
