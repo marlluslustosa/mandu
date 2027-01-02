@@ -1,4 +1,5 @@
 import type { T } from '../i18n.ts'
+import { blanksRule, helpersText } from './filled.report.ts'
 import { screenCite, type RefKey } from '../report/references.ts'
 import type { Cell, Criterion, Section, Status, Table } from '../report/types.ts'
 import { bayesCell, bayesRule, coef, num, percent, perUnits, share } from './text.ts'
@@ -64,7 +65,7 @@ export function regressionSection(r: Regression, t: T): Section {
       ...(pooled.test ? [line(t(`F (${pooled.test.df1}; ${num(pooled.test.df2, t, 0)})`, `F (${pooled.test.df1}, ${num(pooled.test.df2, t, 0)})`), { v: pooled.test.stat, digits: 2 }), line(t('Valor-p do modelo', 'Model p-value'), { v: pooled.test.p, p: true })] : []),
       ...(pooled.gain ? [line(t('Valor-p do que as variáveis acrescentam aos controles', 'P-value of what the variables add to the controls'), { v: pooled.gain.p, p: true })] : []),
     ],
-    note: t(`${pooled.n} casos. Respostas em branco preenchidas: ${pooled.blanks.map((x) => `${x.variable}, ${x.count} (${percent(x.count / pooled.n, t)})`).join('; ')}. Foram feitas ${pooled.copies} cópias dos dados, cada uma com um preenchimento sorteado, e os resultados foram reunidos.${pooled.failed ? ` Outras ${pooled.failed} não tiveram solução.` : ''}`, `${pooled.n} cases. Blank answers filled: ${pooled.blanks.map((x) => `${x.variable}, ${x.count} (${percent(x.count / pooled.n, t)})`).join('; ')}. ${pooled.copies} copies of the data were made, each with a drawn filling, and the results were combined.${pooled.failed ? ` Another ${pooled.failed} had no solution.` : ''}`),
+    note: t(`${pooled.n} casos. Respostas em branco preenchidas: ${pooled.blanks.map((x) => `${x.variable}, ${x.count} (${percent(x.count / pooled.n, t)})`).join('; ')}. Foram feitas ${pooled.copies} cópias dos dados, cada uma com um preenchimento sorteado, e os resultados foram reunidos.${pooled.failed ? ` Outras ${pooled.failed} não tiveram solução.` : ''}`, `${pooled.n} cases. Blank answers filled: ${pooled.blanks.map((x) => `${x.variable}, ${x.count} (${percent(x.count / pooled.n, t)})`).join('; ')}. ${pooled.copies} copies of the data were made, each with a drawn filling, and the results were combined.${pooled.failed ? ` Another ${pooled.failed} had no solution.` : ''}`) + (pooled.helpers ? helpersText(pooled.helpers, t) : ''),
   }] : []
   /** Variáveis cuja leitura muda entre preencher e tirar os casos. */
   const turned = pooled ? pooled.equations.flatMap((e, i) => e.terms.filter((x) => { const o = r.equations[i]?.terms.find((y) => y.variable === x.variable && y.level === x.level); return x.variable && o && (read(o).p < 0.05) !== (read(x).p < 0.05) })) : []
@@ -106,7 +107,7 @@ export function regressionSection(r: Regression, t: T): Section {
       : t(`O que explica ${r.outcome}, com o efeito de cada variável separado do das outras. Foi usada a ${familyName(r.family, t)}.`, `What explains ${r.outcome}, with the effect of each variable separated from the others. ${familyName(r.family, t).replace(/^./, (x) => x.toUpperCase())} was used.`),
     criteria: [
       { text: t('Valor-p abaixo de 0,05: dificilmente o efeito é só acaso.', 'P-value below 0.05: the effect is hardly just chance.'), source: '' },
-      ...(pooled ? [from('rubin1987', t('Imputação múltipla: cada resposta em branco é preenchida várias vezes com valores plausíveis, e a dúvida do preenchimento entra nos intervalos. Supõe que o motivo de faltar se explica pelas colunas usadas.', 'Multiple imputation: each blank answer is filled several times with plausible values, and the uncertainty of the filling enters the intervals. It assumes that the reason for the blanks is explained by the columns used.'))] : []),
+      ...(pooled ? [blanksRule(t)] : []),
       ...(r.errors === 'hc1' ? [from('hayes2007', t('Erros-padrão robustos (HC1), como você pediu: valem também quando a variação dos resíduos é desigual.', 'Robust standard errors (HC1), as you asked: they also hold when the spread of the residuals is unequal.'))] : uneven ? [from('hayes2007', t('A variação dos resíduos é desigual; por isso, os erros-padrão, os valores-p e os intervalos são os robustos (HC3).', 'The spread of the residuals is unequal; so the standard errors, the p-values and the intervals are the robust ones (HC3).'))] : []),
       ...(h ? [from('hosmer2013', t('Área sob a curva ROC a partir de 0,70: o modelo separa bem os dois grupos. Com 0,50, não separa nada.', 'Area under the ROC curve from 0.70: the model separates the two groups well. At 0.50, it separates nothing.'))] : []),
       ...(r.importance ? [from('azen2003', t('Importância de cada variável: o que ela acrescenta ao R², na média de todas as ordens de entrada (dominância geral).', 'Importance of each variable: what it adds to the R², on average over all orders of entry (general dominance).'))] : []),
@@ -160,8 +161,8 @@ function copiesScript(r: Regression, m: NonNullable<Regression['imputed']>, name
   const call = { linear: `lm(y ~ ${right})`, logistic: `glm(y ~ ${right}, family = binomial)`, poisson: `glm(y ~ ${right}, family = poisson)`, negbin: `MASS::glm.nb(y ~ ${right})`, ordinal: `MASS::polr(y ~ ${right}, Hess = TRUE)`, multinomial: `nnet::multinom(y ~ ${right}, trace = FALSE)` }[r.family]
   return `# ${t('Imputação múltipla; requer', 'Multiple imputation; requires')} install.packages(c("mice", "broom")). ${t('O sorteio é outro; os números mudam pouco.', 'The draw is different; the numbers change little.')}
 if (requireNamespace("mice", quietly = TRUE)) {
-  z <- setNames(${all}[${list2r([r.outcome, ...names])}], c("y", ${names.map((_, i) => `"x${i + 1}"`).join(', ')}))
-${r.levels ? `  z$y <- factor(z$y, levels = ${list2r(r.levels)}${r.family === 'ordinal' ? ', ordered = TRUE' : ''})\n` : ''}${categories.map(([v, ref]) => `  z$x${names.indexOf(v) + 1} <- relevel(factor(z$x${names.indexOf(v) + 1}), ref = ${text2r(ref)})\n`).join('')}  z <- mice::mice(z, m = ${m.copies + m.failed}, maxit = ${m.turns}, seed = ${m.seed}, printFlag = FALSE)
+  z <- setNames(${all}[${list2r([r.outcome, ...names, ...(m.helpers ?? [])])}], c("y", ${[...names.map((_, i) => `"x${i + 1}"`), ...(m.helpers ?? []).map((_, i) => `"z${i + 1}"`)].join(', ')}))
+${m.helpers ? '  z[] <- lapply(z, function(x) if (is.character(x)) factor(x) else x)\n' : ''}${r.levels ? `  z$y <- factor(z$y, levels = ${list2r(r.levels)}${r.family === 'ordinal' ? ', ordered = TRUE' : ''})\n` : ''}${categories.map(([v, ref]) => `  z$x${names.indexOf(v) + 1} <- relevel(factor(z$x${names.indexOf(v) + 1}), ref = ${text2r(ref)})\n`).join('')}  z <- mice::mice(z, m = ${m.copies + m.failed}, maxit = ${m.turns}, seed = ${m.seed}, printFlag = FALSE)
   try(print(summary(mice::pool(with(z, ${call})), conf.int = TRUE)))
 }
 `

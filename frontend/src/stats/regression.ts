@@ -10,7 +10,7 @@ import { COPIES, impute, joint, pool, TURNS } from './imputation.ts'
 import { dominance } from './importance.ts'
 import { dot, fit, inference, leastSquares, without, type Family } from './fit.ts'
 import { averageEffects, type Line } from './special.ts'
-import { complete, shownAs, type Asked, type DataCompute, type DataOptions } from './types.ts'
+import { complete, shownAs, trimmed, type Asked, type DataCompute, type DataOptions } from './types.ts'
 import { average, total as sum, weighing } from './weights.ts'
 
 export interface RegressionOptions extends DataOptions {
@@ -90,7 +90,7 @@ export interface Regression {
   }
   bootstrap?: { samples: number; failed: number; seed: number }
   /** O mesmo modelo com todos os casos, com as respostas em branco preenchidas várias vezes. O resto do resultado usa só quem respondeu tudo. */
-  imputed?: { copies: number; failed: number; turns: number; seed: number; n: number; blanks: { variable: string; count: number }[]; robust: boolean; equations: { level?: string; terms: Term[] }[]; r2: number; test?: { stat: number; df1: number; df2: number; p: number }; /** O que os preditores acrescentam aos controles. */ gain?: { stat: number; df1: number; df2: number; p: number } }
+  imputed?: { copies: number; failed: number; turns: number; seed: number; n: number; blanks: { variable: string; count: number }[]; /** Colunas que só ajudaram a preencher. */ helpers?: string[]; robust: boolean; equations: { level?: string; terms: Term[] }[]; r2: number; test?: { stat: number; df1: number; df2: number; p: number }; /** O que os preditores acrescentam aos controles. */ gain?: { stat: number; df1: number; df2: number; p: number } }
 }
 
 /** A leitura usa os erros-padrão robustos? */
@@ -210,15 +210,16 @@ function plan(data: EngineData, o: Asked<RegressionOptions>) {
   return { d, family, robust: !!f && (o.errors === 'hc1' || (o.errors !== 'usual' && !!spread && spread.p < 0.05)), size: family === 'ordinal' ? d.X.length - 1 + d.k - 1 : family === 'multinomial' ? d.X.length * (d.k - 1) : d.X.length }
 }
 /** Cada linha: coeficientes, covariância, padronizados e R². */
-function copies(data: EngineData, o: Asked<RegressionOptions>, from: number, to: number): Float64Array {
+function copies(whole: EngineData, asked: Asked<RegressionOptions>, from: number, to: number): Float64Array {
+  const { data, o } = trimmed(whole, asked)
   const p = plan(data, o)
   const { size, family } = p
   const width = size * (size + 2) + 1
   const out = new Float64Array((to - from + 1) * width).fill(NaN)
   for (let s = from; s <= to; s++) {
-    const full = impute(data, o.variables, new RRandom(o.seed + s))
-    if (!full) continue
-    const d = design(full, { ...o, at: undefined })
+    const all = impute(whole, asked.variables, new RRandom(o.seed + s))
+    if (!all) continue
+    const d = design(trimmed(all, asked).data, { ...o, at: undefined })
     if (d.X.length !== p.d.X.length || d.k !== p.d.k) continue
     const f = fit(family, d.X, d.y, d.k)
     if (!f) continue
@@ -239,9 +240,11 @@ function copies(data: EngineData, o: Asked<RegressionOptions>, from: number, to:
   }
   return out
 }
-function gathered(data: EngineData, o: Asked<RegressionOptions>, rows: Float64Array): Regression['imputed'] {
-  const blanks = data.flatMap((c, i) => { const count = c.filter((v) => v === null).length; return count ? [{ variable: o.variables[i].name, count }] : [] })
-  if (!blanks.length) return undefined
+function gathered(whole: EngineData, asked: Asked<RegressionOptions>, rows: Float64Array): Regression['imputed'] {
+  const { data, o } = trimmed(whole, asked)
+  const blanks = whole.flatMap((c, i) => { const count = c.filter((v) => v === null).length; return count ? [{ variable: asked.variables[i].name, count }] : [] })
+  if (!data.some((c) => c.includes(null))) return undefined
+  const helpers = asked.variables.filter((v) => v.role === 'helpers').map((v) => v.name)
   const { d, family, size, robust } = plan(data, o)
   const width = size * (size + 2) + 1
   const good = Array.from({ length: COPIES }, (_, s) => rows.subarray(s * width, (s + 1) * width)).filter((v) => Number.isFinite(v[0]))
@@ -263,15 +266,16 @@ function gathered(data: EngineData, o: Asked<RegressionOptions>, rows: Float64Ar
   // A média do R² é tirada na escala de Fisher, em que ele se distribui melhor.
   const mean = family === 'linear' ? Math.tanh(r2.reduce((s, v) => s + Math.atanh(Math.sqrt(Math.min(1 - 1e-12, v))), 0) / r2.length) ** 2 : r2.reduce((s, v) => s + v, 0) / r2.length
   return {
-    copies: good.length, failed: COPIES - good.length, turns: blanks.length > 1 ? TURNS : 1, seed: o.seed, n, blanks, robust, r2: mean, ...(test ? { test } : {}), ...(gain ? { gain } : {}),
+    copies: good.length, failed: COPIES - good.length, turns: blanks.length > 1 ? TURNS : 1, seed: o.seed, n, blanks, ...(helpers.length ? { helpers } : {}), robust, r2: mean, ...(test ? { test } : {}), ...(gain ? { gain } : {}),
     equations: family === 'multinomial' ? d.levels!.slice(1).map((level, c) => ({ level, terms: d.terms.map((x, i) => one(c * q + i, x)) })) : [{ terms: family === 'ordinal' ? slopes.map((x, i) => one(i, x)) : d.terms.map((x, i) => one(i, x)) }],
   }
 }
 
 export const regression = {
   total: (o) => (o.w ? 0 : several(o) ? COPIES : o.samples),
-  chunk(_spec, data, o, from, to) {
-    if (several(o)) return copies(data, o, from, to)
+  chunk(_spec, whole, asked, from, to) {
+    if (several(asked)) return copies(whole, asked, from, to)
+    const { data, o } = trimmed(whole, asked)
     const d = design(data, o)
     const { family } = settle(d)
     const size = fit(family, d.X, d.y, d.k)?.b.length
@@ -298,7 +302,8 @@ export const regression = {
     }
     return out
   },
-  finish(_spec, data, o, rows): Regression {
+  finish(_spec, whole, asked, rows): Regression {
+    const { data, o } = trimmed(whole, asked)
     const d = design(data, o)
     const { family, dispersion } = settle(d)
     const { w } = d
@@ -400,7 +405,7 @@ export const regression = {
     }
     const own = [...new Set(slopes.map((x) => x.variable!))]
     const margins = family === 'logistic' && !several(o) ? averageEffects(d.X, d.terms, full.b, full.V, 'logit', w) : undefined
-    const imputed = several(o) ? gathered(data, o, rows) : undefined
+    const imputed = several(o) ? gathered(whole, asked, rows) : undefined
     const shares = linear && !w && !imputed && own.length > 1 && own.length <= 10 ? dominance(d.X.slice(1), d.y, own.map((v) => slopes.flatMap((x, i) => (x.variable === v ? [i] : [])))) : null
     const names = (role: string) => o.variables.filter((v) => v.role === role).map((v) => v.name)
     return {

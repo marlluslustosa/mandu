@@ -207,7 +207,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
             </span>
           </p>
         ))}
-        {d.fields.some((f) => !f.always) || d.choices?.some((c) => !c.first && !c.when && !c.hidden?.(o, dataset)) || codes.length || splits.length || roles.some((r) => r.more) ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>
+        {d.fields.some((f) => !f.always && (f.when?.(o) ?? true)) || d.choices?.some((c) => !c.first && !c.when && !c.hidden?.(o, dataset)) || codes.length || splits.length || roles.some((r) => r.more) ? <details className="more"><summary>{t('Mais opções', 'More options')}</summary>
           {d.choices?.filter((c) => !c.first && !c.when && !c.hidden?.(o, dataset)).map(choice)}
           {roles.filter((r) => r.more).map(field)}
           {codes.length ? (
@@ -216,7 +216,7 @@ export function DataAnalysisDialog({ id, run }: { id: DataAnalysisId; run?: stri
               columns={codes} chosen={(categorical ?? []).filter((c) => codes.includes(c))} onChange={(categorical) => setO({ ...o, categorical })}
             />
           ) : null}
-          {d.fields.filter((f) => !f.always).map(number)}
+          {d.fields.filter((f) => !f.always && (f.when?.(o) ?? true)).map(number)}
           {split && split === dataset.split ? null : splitter}
         </details> : null}
       </div>

@@ -1,6 +1,7 @@
 import type { AnalysisId, ResultOf } from '../../analyses/compute.ts'
 import type { DataAnalysisId, DataResultOf } from '../../stats/compute.ts'
 import { change, clusters, loglinear, neural, rules } from './classic.ts'
+import { filledWriter } from './filled.ts'
 import { special } from './special.ts'
 import { survey } from './survey.ts'
 import { arrows, forest, lasso, mapping, risk, waves } from './wide.ts'
@@ -18,7 +19,7 @@ export { ipma } from './model.ts'
 import { timeline } from './timeline.ts'
 const series: Writer<DataResultOf<'series'>> = (k, r, s) => ('kind' in r ? timeline(k, r, s) : smoothed(k, r, s))
 export const writers: { [K in DataAnalysisId]: Writer<DataResultOf<K>> } & { [K in AnalysisId]: Writer<ResultOf<K>> } = {
-  chart, describe, inspect, careless, reliability, factor, items, dif, compare, reference, crosstab, change, loglinear, discriminant, types, clusters, rules, neural, causal, multilevel, network, networks, relate, regression, special, survey, risk, lasso, forest, mapping, arrows, waves, process, canonical, surface, dyads, repeated, did, growth, panel, stability, series, survival, agreement, roc, meta,
+  chart, describe, inspect, careless, reliability: filledWriter('reliability', reliability), factor, items, dif, compare: filledWriter('compare', compare), reference, crosstab: filledWriter('crosstab', crosstab), change, loglinear, discriminant, types, clusters, rules, neural, causal, multilevel, network, networks, relate: filledWriter('relate', relate), regression, special, survey, risk, lasso, forest, mapping, arrows, waves, process: filledWriter('process', process), canonical, surface, dyads, repeated: filledWriter('repeated', repeated), did, growth, panel, stability, series, survival, agreement, roc, meta,
   exactFit, simulation, nested, redundancy, cta, copula, pcm, pos, tree, fimix, curves, models, nca, qca, cbsem, plausibility, invariance, groups,
 }
 

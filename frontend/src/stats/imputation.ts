@@ -14,7 +14,7 @@ export const COPIES = 20
 export const TURNS = 10
 const DONORS = 5
 
-const normal = (r: RRandom) => normalQuantile(Math.min(1 - 1e-12, Math.max(1e-12, r.uniform())))
+export const normal = (r: RRandom) => normalQuantile(Math.min(1 - 1e-12, Math.max(1e-12, r.uniform())))
 /** Triangular inferior de V; nulo quando a matriz não tem raiz. */
 function root(V: Float64Array, q: number): Float64Array | null {
   const L = new Float64Array(q * q)
@@ -26,7 +26,7 @@ function root(V: Float64Array, q: number): Float64Array | null {
   return L
 }
 /** Um sorteio de coeficientes em volta da estimativa. */
-const around = (b: Float64Array, V: Float64Array, r: RRandom, scale = 1): Float64Array => {
+export const around = (b: Float64Array, V: Float64Array, r: RRandom, scale = 1): Float64Array => {
   const L = root(V, b.length)
   if (!L) return b
   const z = Array.from(b, () => normal(r))
@@ -123,11 +123,11 @@ export function pool(b: number[], v: number[], complete = Infinity): Pooled {
   const riv = extra / inside
   return { b: mean, ...inference(mean, Math.sqrt(total), df), df, lost: Number.isFinite(df) ? (riv + 2 / (df + 3)) / (riv + 1) : lambda }
 }
-/** Todos os coeficientes pedidos são zero? Teste D1, de Li, Raghunathan e Rubin. */
-export function joint(b: number[][], V: Float64Array[]): { stat: number; df1: number; df2: number; p: number } | null {
+/** Todos os coeficientes pedidos são zero? Teste D1, de Li, Raghunathan e Rubin; com `complete`, os graus de liberdade de Reiter (2007). */
+export function joint(b: number[][], V: ArrayLike<number>[], complete = Infinity): { stat: number; df1: number; df2: number; p: number } | null {
   const [m, k] = [b.length, b[0].length]
   const mean = b[0].map((_, i) => b.reduce((s, x) => s + x[i], 0) / m)
-  const U = V[0].map((_, i) => V.reduce((s, x) => s + x[i], 0) / m)
+  const U = Float64Array.from({ length: k * k }, (_, i) => V.reduce((s, x) => s + x[i], 0) / m)
   const W = inverse(U, k)
   if (!W) return null
   let spread = 0
@@ -135,6 +135,25 @@ export function joint(b: number[][], V: Float64Array[]): { stat: number; df1: nu
   const r = ((1 + 1 / m) * spread) / k
   const stat = mean.reduce((s, x, i) => s + mean.reduce((z, y, j) => z + x * W[i * k + j] * y, 0), 0) / (k * (1 + r))
   const a = k * (m - 1)
-  const df2 = r < 1e-10 ? 1e6 : a > 4 ? 4 + (a - 4) * (1 + (1 - 2 / a) / r) ** 2 : (a * (1 + 1 / k) * (1 + 1 / r) ** 2) / 2
+  const df2 = Number.isFinite(complete) && a > 4 ? reiter(r, a, complete) : r < 1e-10 ? 1e6 : a > 4 ? 4 + (a - 4) * (1 + (1 - 2 / a) / r) ** 2 : (a * (1 + 1 / k) * (1 + 1 / r) ** 2) / 2
+  return { stat, df1: k, df2, p: fUpperTail(stat, k, df2) }
+}
+function reiter(r: number, t: number, complete: number): number {
+  const a = (r * t) / (t - 2)
+  const own = ((complete + 1) / (complete + 3)) * complete
+  const [c0, c1, c2] = [1 / (t - 4), own - 2 * (1 + a), own - 4 * (1 + a)]
+  // Amostra pequena e muita perda: a aproximação deixa de existir, e vale a mais cautelosa.
+  if (!(c2 > 0)) return Math.max(1, own / (1 + a))
+  const z = 1 / c2 + c0 * ((a * a * c1) / ((1 + a) ** 2 * c2)) + c0 * ((8 * a * a * c1) / ((1 + a) * c2 * c2) + (4 * a * a) / ((1 + a) * c2)) + c0 * ((4 * a * a) / (c2 * c1) + (16 * a * a * c1) / c2 ** 3) + c0 * ((8 * a * a) / (c2 * c2))
+  return 4 + 1 / z
+}
+/** Junta qui-quadrados de cada cópia: regra D2, de Li, Meng, Raghunathan e Rubin. */
+export function merged(chi: number[], k: number): { stat: number; df1: number; df2: number; p: number } {
+  const m = chi.length
+  const roots = chi.map(Math.sqrt)
+  const mean = roots.reduce((s, x) => s + x, 0) / m
+  const r = (1 + 1 / m) * (roots.reduce((s, x) => s + (x - mean) ** 2, 0) / (m - 1))
+  const stat = Math.max(0, (chi.reduce((s, x) => s + x, 0) / m / k - ((m + 1) / (m - 1)) * r) / (1 + r))
+  const df2 = r < 1e-10 ? 1e6 : k ** (-3 / m) * (m - 1) * (1 + 1 / r) ** 2
   return { stat, df1: k, df2, p: fUpperTail(stat, k, df2) }
 }

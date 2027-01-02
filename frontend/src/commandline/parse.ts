@@ -644,6 +644,7 @@ function onlyOf(text: string, d: Dataset, t: T): Only {
 
 /** A análise como comando, para o histórico. Nulo quando o Stata não tem um comando igual. */
 export function commandOf(id: DataAnalysisId, o: DataOptions, d: Dataset | null): string | null {
+  if (o.blanks === 'multiple') return null
   const r = (key: string) => o.roles[key] ?? []
   const all = (key: string) => r(key).map(typed).join(' ')
   const levels = (name?: string) => { const c = d?.columns.find((x) => x.name === name); return c && d ? levelsOf(d, c).length : 0 }
@@ -665,7 +666,6 @@ export function commandOf(id: DataAnalysisId, o: DataOptions, d: Dataset | null)
     }
     case 'relate': return r('controls').length ? null : say(`${{ spearman: 'spearman', kendall: 'ktau' }[String(o.method)] ?? 'pwcorr'} ${all('columns')}`, o.method === 'pearson' ? 'sig' : '')
     case 'regression': {
-      if (o.blanks === 'multiple') return null
       const n = levels(r('outcome')[0])
       const text = d?.columns.some((c) => c.name === r('outcome')[0] && c.kind === 'text')
       const verb = o.type === 'count' ? 'poisson' : n === 2 ? 'logit' : o.type === 'ordinal' ? 'ologit' : o.type === 'multinomial' || text ? 'mlogit' : 'regress'

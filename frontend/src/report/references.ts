@@ -583,6 +583,11 @@ const list = {
     full: 'RUBIN, Donald B. **Multiple imputation for nonresponse in surveys**. New York: Wiley, 1987. DOI: 10.1002/9780470316696.',
     link: 'https://doi.org/10.1002/9780470316696',
   },
+  bartlett2015: {
+    names: ['Bartlett', 'Seaman', 'White', 'Carpenter'], year: 2015,
+    full: 'BARTLETT, Jonathan W.; SEAMAN, Shaun R.; WHITE, Ian R.; CARPENTER, James R. Multiple imputation of covariates by fully conditional specification: accommodating the substantive model. **Statistical Methods in Medical Research**, v. 24, n. 4, p. 462-487, 2015. DOI: 10.1177/0962280214521348.',
+    link: 'https://doi.org/10.1177/0962280214521348',
+  },
   buuren2011: {
     names: ['van Buuren', 'Groothuis-Oudshoorn'], year: 2011,
     full: 'VAN BUUREN, Stef; GROOTHUIS-OUDSHOORN, Karin. mice: multivariate imputation by chained equations in R. **Journal of Statistical Software**, v. 45, n. 3, p. 1-67, 2011. DOI: 10.18637/jss.v045.i03.',

@@ -16,6 +16,8 @@ import { inspectScript, inspectSection } from './inspect.report.ts'
 import { FEW_SCALES, carelessScript, carelessSection } from './careless.report.ts'
 import { LEAST_SCALES, scalesOf } from './careless.ts'
 import { processName, processScript, processSection } from './process.report.ts'
+import { fillIds, type FillId } from './filled.ts'
+import { filledScript, withFilled } from './filled.report.ts'
 import { familyName, regressionScript, regressionSection } from './regression.report.ts'
 import { familyOf, MAX_LEVELS } from './regression.ts'
 import { spssNotes } from './spss.ts'
@@ -82,7 +84,33 @@ export interface Definition<O, R> {
 }
 const seed = (t: T): NumberField => ({ key: 'seed', label: t('Semente aleatória', 'Random seed'), min: 1, max: 2e9, hint: t('A mesma semente repete exatamente o mesmo resultado.', 'The same seed reproduces exactly the same result.') })
 
+const blanksChoice = (id: DataAnalysisId, t: T): Choice => ({
+  key: 'blanks', label: t('Quem deixou resposta em branco', 'Those who left a blank answer'),
+  when: (o, d) => o.method !== 'kendall' && !weightFor(d, id) && blankRows(o, d) > 0,
+  hint: t('Preencher usa todos os casos e leva em conta a dúvida do preenchimento. Saem também os números sem preencher, para comparar.', 'Filling uses all the cases and takes the uncertainty of the filling into account. The numbers without filling also come out, to compare.'),
+  options: [{ value: 'drop', label: t('Fica de fora desta análise', 'Stays out of this analysis') }, { value: 'multiple', label: t('Preencher várias vezes (imputação múltipla)', 'Fill several times (multiple imputation)') }],
+})
+const helpersRole = (t: T): Role => ({
+  key: 'helpers', label: t('Outras colunas que ajudam a preencher', 'Other columns that help to fill'), hint: t('Não entram na análise. Marque as que têm relação com as respostas que faltam ou com o motivo de faltarem. Exemplo: idade e escolaridade.', 'They do not enter the analysis. Check those related to the missing answers or to the reason they are missing. Example: age and education.'),
+  kind: 'any', min: 0, max: 20, more: true, when: (o) => o.blanks === 'multiple' && o.method !== 'kendall',
+})
+/** A análise passa a oferecer o preenchimento das respostas em branco. */
+function filling<K extends FillId>(id: K, d: Definition<DataOptionsOf<K>, DataResultOf<K>>, t: T): typeof d {
+  const choice = blanksChoice(id, t)
+  if (id === 'relate') choice.options = [{ value: 'drop', label: t('Fica de fora só dos pares em que não respondeu', 'Stays out only of the pairs they did not answer') }, choice.options[1]]
+  return {
+    ...d, roles: [...d.roles, helpersRole(t)], defaults: { ...d.defaults, blanks: 'drop', seed: 123 }, choices: [...(d.choices ?? []), choice],
+    fields: [...d.fields.filter((f) => f.key !== 'seed'), { ...seed(t), ...(d.fields.some((f) => f.key === 'seed') ? {} : { when: (o: DataOptions) => o.blanks === 'multiple' && o.method !== 'kendall' }) }],
+    sections: (r) => withFilled(id, r, d.sections(r), t), script: (r, o, all) => d.script(r, o, all) + filledScript(id, r, o, t, all),
+  }
+}
+
 export function describeData(t: T): { [K in DataAnalysisId]: Definition<DataOptionsOf<K>, DataResultOf<K>> } {
+  const all = describeAll(t)
+  for (const id of fillIds) Object.assign(all, { [id]: filling(id, all[id] as never, t) })
+  return all
+}
+function describeAll(t: T): { [K in DataAnalysisId]: Definition<DataOptionsOf<K>, DataResultOf<K>> } {
   return {
     ...general(t),
     ...wide(t),
@@ -193,15 +221,11 @@ export function describeData(t: T): { [K in DataAnalysisId]: Definition<DataOpti
         { key: 'outcome', label: t('Resultado que você quer explicar', 'Outcome you want to explain'), hint: '', kind: 'any', min: 1, max: 1 },
         { key: 'predictors', label: t('O que pode explicá-lo', 'What may explain it'), hint: '', kind: 'any', min: 1, max: 40 },
         { key: 'controls', label: t('Controles', 'Controls'), hint: t('Entram antes, para mostrar o que as outras variáveis acrescentam a eles. Exemplo: idade e renda.', 'They enter first, to show what the other variables add to them. Example: age and income.'), kind: 'any', min: 0, max: 40, more: true },
+        helpersRole(t),
       ],
       defaults: { roles: {}, type: 'auto', blanks: 'drop', errors: 'auto', samples: 0, seed: 123 },
       categories: ['predictors', 'controls'],
-      choices: [{
-        key: 'blanks', label: t('Quem deixou resposta em branco', 'Those who left a blank answer'),
-        when: (o, d) => !weightFor(d, 'regression') && blankRows(o, d) > 0,
-        hint: t('Preencher usa todos os casos e leva em conta a dúvida do preenchimento. Saem também os números só com quem respondeu tudo, para comparar.', 'Filling uses all the cases and takes the uncertainty of the filling into account. The numbers with only those who answered everything also come out, to compare.'),
-        options: [{ value: 'drop', label: t('Fica de fora desta análise', 'Stays out of this analysis') }, { value: 'multiple', label: t('Preencher várias vezes (imputação múltipla)', 'Fill several times (multiple imputation)') }],
-      }, {
+      choices: [blanksChoice('regression', t), {
         key: 'errors', label: t('Erros-padrão', 'Standard errors'),
         hidden: (o, d) => o.type !== 'auto' || !!weightFor(d, 'regression') || d.columns.some((c) => c.name === o.roles.outcome?.[0] && (c.kind === 'text' || levelsOf(d, c).length === 2)),
         hint: t('Dizem o tamanho da dúvida sobre cada efeito. Os robustos valem também quando a variação é desigual.', 'They tell the size of the doubt about each effect. The robust ones also hold when the spread is unequal.'),

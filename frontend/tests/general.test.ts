@@ -42,9 +42,18 @@ const dataset: Dataset = {
     number('efeito', two.meta.y), number('erro', two.meta.v.map(Math.sqrt)),
     number('tempo', two.surv.data.time), number('status', two.surv.data.status), text('fim "x"', two.surv.data.status.map((v: number, i: number) => (v !== Math.max(...two.surv.data.status) ? 'ainda' : i % 3 ? 'saiu' : 'mudou'))), number('genero', two.surv.data.sex), number('idade', two.surv.data.age),
     text('nota A', d.comp_1.map((v) => (v === null ? null : Number(v) > 5 ? 'alta' : 'baixa'))), text('nota B', d.comp_2.map((v) => (v === null ? null : Number(v) > 5 ? 'alta' : 'baixa'))),
+    text('volta', d.comp_2.map((v, i) => (i % 8 === 3 ? null : Number(v) + (i % 3) > 6 ? 'voltaria' : 'não voltaria'))),
   ],
 }
 const cases: [DataAnalysisId, Record<string, string[]>, object?][] = [
+  ['compare', { outcomes: ['falta "1"', 'renda'], group: ['trio'], helpers: ['comp_1', 'sexo'] }, { blanks: 'multiple' }], ['compare', { outcomes: ['falta "1"'], group: ['sexo'], helpers: [] }, { blanks: 'multiple', test: 'classic' }],
+  ['compare', { outcomes: ['falta "1"'], group: ['trio'], second: ['sexo'], covariates: ['renda', 'cidade "A"'] }, { blanks: 'multiple' }],
+  ['repeated', { measures: ['falta "1"', 'renda', 'comp_2'], group: ['sexo'] }, { blanks: 'multiple' }], ['repeated', { measures: ['falta "1"', 'renda'] }, { blanks: 'multiple' }],
+  ['relate', { columns: ['falta "1"', 'renda', 'comp_2'], controls: ['like_1'], helpers: ['sexo'] }, { blanks: 'multiple' }], ['relate', { columns: ['falta "1"', 'renda'], controls: [] }, { blanks: 'multiple', method: 'spearman' }],
+  ['crosstab', { row: ['trio'], column: ['volta'], helpers: ['comp_1'] }, { blanks: 'multiple' }], ['crosstab', { row: ['sexo'], column: ['volta'] }, { blanks: 'multiple' }],
+  ['reliability', { items: ['falta "1"', 'renda', 'comp_2'] }, { blanks: 'multiple' }],
+  ['process', { outcome: ['cusa'], predictor: ['falta "1"'], mediators: ['renda', 'qual_1'], moderator: [], controls: ['trio'] }, { blanks: 'multiple', samples: 100 }], ['process', { outcome: ['cusa'], predictor: ['sexo'], mediators: ['renda'], moderator: ['falta "1"'], controls: [] }, { blanks: 'multiple', samples: 100, where: 'second' }],
+  ['process', { outcome: ['cusa'], predictor: ['renda'], mediators: [], moderator: ['falta "1"'], controls: [] }, { blanks: 'multiple' }], ['regression', { outcome: ['cusa'], predictors: ['falta "1"'], controls: [], helpers: ['comp_2', 'sexo'] }, { blanks: 'multiple' }],
   ['regression', { outcome: ['cusa'], predictors: ['comp_1', 'falta "1"', 'trio'], controls: ['like_1'] }, { blanks: 'multiple' }], ['regression', { outcome: ['nota A'], predictors: ['comp_2', 'falta "1"'], controls: [] }, { blanks: 'multiple' }],
   ['careless', { items: ['qual_1', 'qual_2', 'qual_3', 'csor_1', 'csor_2', 'csor_3', 'attr_1', 'attr_2', 'comp_1', 'comp_2'], check: [] }], ['careless', { items: ['qual_1', 'qual_2', 'qual_3', 'csor_1', 'csor_2', 'csor_3', 'attr_1', 'attr_2'], check: ['nota A'] }, { cut: 60 }], ['careless', { items: ['qual_1', 'qual_2', 'qual_3', 'csor_1', 'csor_2'], check: [] }],
   ['reliability', { items: ['qual_1', 'qual_2', 'qual_3'] }], ['reliability', { items: ['qual_1', 'qual_2'] }],
@@ -143,7 +152,7 @@ describe('análises estatísticas gerais, como o usuário as vê', () => {
       for (const r of runs) expect(dataDefinition(r.id as DataAnalysisId, t).plan?.(r.options, dataset)?.blocked, r.id).toBeFalsy()
     }
     if (process.env.GUARDA_R) writeFileSync(join(process.env.GUARDA_R, 'tela.txt'), dataReport(runs, dataset, (pt) => pt).sections.map((x) => [`## ${x.title}`, x.lead, ...x.tables.flatMap((y) => [`# ${y.title}`, ['', ...y.columns].join(' | '), ...y.rows.map((r) => [r.head, ...r.cells.map((c) => (typeof c.v === 'number' ? Number(c.v.toFixed(4)) : c.v ?? '–'))].join(' | ')), y.note ?? '']), ...(x.advice ?? []).map((a) => `* ${typeof a === 'string' ? a : JSON.stringify(a)}`)].join('\n')).join('\n\n'))
-    expect(new Set(runs.map((r) => r.id)).size).toBe(dataAnalysisIds.length - 2)
+    expect(new Set(runs.map((r) => r.id)).size).toBe(dataAnalysisIds.length - 1)
   })
   const blank = { title: '', author: '', institution: '', program: '', city: '', year: '2026' }
   const noModel = { input: null, estimate: null, failure: null, staleBootstrap: false, stalePrediction: false, bootstrap: null, prediction: null }

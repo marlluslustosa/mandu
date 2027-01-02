@@ -37,3 +37,10 @@ export interface DataCompute<O extends DataOptions, R> {
 /** Linhas sem ausente em nenhuma das colunas pedidas. */
 export const complete = (data: EngineData, columns = data.map((_, i) => i)): number[] =>
   Array.from({ length: data[0]?.length ?? 0 }, (_, r) => r).filter((r) => columns.every((c) => data[c][r] !== null))
+
+/** Tira as colunas que só ajudam a preencher. */
+export function trimmed<O extends DataOptions>(data: EngineData, o: Asked<O>): { data: EngineData; o: Asked<O> } {
+  if (!o.variables.some((v) => v.role === 'helpers')) return { data, o }
+  const kept = o.variables.flatMap((v, i) => (v.role === 'helpers' ? [] : [i]))
+  return { data: kept.map((i) => data[i]), o: { ...o, variables: kept.map((i) => o.variables[i]) } }
+}

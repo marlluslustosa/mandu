@@ -74,7 +74,7 @@ export interface Crosstab {
   v: number
   odds?: { value: number; low: number; high: number }
 }
-const pearsonChi = (N: number[][], R: number[], C: number[], n: number) => N.reduce((s, x, i) => s + x.reduce((q, v, j) => { const e = (R[i] * C[j]) / n; return q + (v - e) ** 2 / e }, 0), 0)
+export const pearsonChi = (N: number[][], R: number[], C: number[], n: number) => N.reduce((s, x, i) => s + x.reduce((q, v, j) => { const e = (R[i] * C[j]) / n; return q + (v - e) ** 2 / e }, 0), 0)
 /** Fisher bilateral em uma tabela 2 × 2: soma as tabelas tão ou mais raras que a observada. */
 export function fisher([[a, b], [c, d]]: number[][]): number {
   const [r, s, k] = [a + b, c + d, a + c]

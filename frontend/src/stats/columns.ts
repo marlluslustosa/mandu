@@ -12,9 +12,9 @@ export const levelsOf = (d: Dataset, c: Column): string[] => {
   return (c.kind === 'number' ? (seen as number[]).sort((a, b) => a - b) : (seen as string[]).sort((a, b) => a.localeCompare(b))).map(String)
 }
 
-/** Casos com alguma resposta em branco nas colunas escolhidas. */
+/** Casos com alguma resposta em branco nas colunas da análise; as que só ajudam a preencher não contam. */
 export function blankRows(o: DataOptions, d: Dataset): number {
-  const own = d.columns.filter((c) => Object.values(o.roles).some((v) => v.includes(c.name))).map((c) => valuesOf(d, c))
+  const own = d.columns.filter((c) => Object.entries(o.roles).some(([role, v]) => role !== 'helpers' && v.includes(c.name))).map((c) => valuesOf(d, c))
   let n = 0
   for (let r = 0; r < d.rows; r++) if (own.some((v) => v[r] === null)) n++
   return n

@@ -61,9 +61,11 @@ async function withWorkers<R>(n: number, spec: EngineSpec, data: EngineData, sig
   }
 }
 
-/** Divide as linhas 1..total entre os workers, em blocos de 50. */
+/** Divide as linhas 1..total entre os workers, em blocos de 50; poucas linhas pesadas, como as cópias preenchidas, também se dividem. */
+const blockOf = (total: number) => Math.min(50, Math.max(1, Math.ceil(total / (2 * coreCount()))))
 const inParts = (total: number, spec: EngineSpec, data: EngineData, signal: AbortSignal, onProgress: Progress, ask: (w: CoreWorker, from: number, to: number) => Promise<Float64Array>) =>
-  withWorkers(Math.min(coreCount(), Math.ceil(total / 50)), spec, data, signal, async (ws) => {
+  withWorkers(Math.min(coreCount(), Math.ceil(total / blockOf(total))), spec, data, signal, async (ws) => {
+    const block = blockOf(total)
     const parts = new Map<number, Float64Array>()
     let next = 1
     let done = 0
@@ -71,7 +73,7 @@ const inParts = (total: number, spec: EngineSpec, data: EngineData, signal: Abor
       ws.map(async (w) => {
         while (next <= total) {
           const from = next
-          const to = Math.min(total, from + 49)
+          const to = Math.min(total, from + block - 1)
           next = to + 1
           parts.set(from, await ask(w, from, to))
           done += to - from + 1

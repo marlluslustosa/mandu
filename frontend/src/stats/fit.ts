@@ -96,8 +96,8 @@ export function independent(X: Float64Array[]): number[] {
   X.forEach((x, i) => {
     const size = Math.sqrt(dot(x, x))
     if (!(size > 0)) return
-    let v = x.map((a) => a / size)
-    for (let turn = 0; turn < 2; turn++) for (const u of base) { const k = dot(u, v); v = v.map((a, r) => a - k * u[r]) }
+    const v = x.map((a) => a / size)
+    for (let turn = 0; turn < 2; turn++) for (const u of base) { const k = dot(u, v); if (k) for (let r = 0; r < v.length; r++) v[r] -= k * u[r] }
     const left = Math.sqrt(dot(v, v))
     if (left < 1e-7) return
     base.push(v.map((a) => a / left))

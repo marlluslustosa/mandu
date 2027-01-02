@@ -62,8 +62,8 @@ const avg = (v: ArrayLike<number>) => { let s = 0; for (let i = 0; i < v.length;
 const variance = (v: number[], m = avg(v)) => (v.length > 1 && v.every((x) => x === v[0]) ? 0 : v.reduce((s, x) => s + (x - m) ** 2, 0) / (v.length - 1))
 export const median = (v: number[]) => { const s = [...v].sort((a, b) => a - b); const h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2 }
 /** Um grupo resumido. É só disso que os testes de médias precisam, com ou sem pesos. */
-interface Moments { n: number; mean: number; v: number }
-const moments = (x: ArrayLike<number>, w?: Weights): Moments => { const mean = average(x, w); return { n: total(w, x.length), mean, v: varianceOf(x, w, mean) } }
+export interface Moments { n: number; mean: number; v: number }
+export const moments = (x: ArrayLike<number>, w?: Weights): Moments => { const mean = average(x, w); return { n: total(w, x.length), mean, v: varianceOf(x, w, mean) } }
 function describe(name: string, x: number[], w: number[] | undefined, g: Moments): GroupStat {
   const [mean, sd] = [g.mean, Math.sqrt(g.v)]
   const e = g.n > 1 ? (studentCritical(0.05, g.n - 1) * sd) / Math.sqrt(g.n) : NaN
@@ -72,7 +72,7 @@ function describe(name: string, x: number[], w: number[] | undefined, g: Moments
 }
 /** t de Welch, com d de Cohen pelo desvio-padrão combinado. */
 export const welch = (a: number[], b: number[]) => welchOf(moments(a), moments(b))
-function welchOf(a: Moments, b: Moments) {
+export function welchOf(a: Moments, b: Moments) {
   const [e1, e2] = [a.v / a.n, b.v / b.n]
   const se = Math.sqrt(e1 + e2)
   const df = (e1 + e2) ** 2 / (e1 ** 2 / (a.n - 1) + e2 ** 2 / (b.n - 1))
@@ -82,7 +82,7 @@ function welchOf(a: Moments, b: Moments) {
   return { diff, stat: diff / se, df, p: studentTwoTailed(diff / se, df), low: diff - q, high: diff + q, effect: diff / pooled, student: diff / (pooled * Math.sqrt(1 / a.n + 1 / b.n)) }
 }
 const overall = (g: Moments[]) => { const n = g.reduce((s, x) => s + x.n, 0); return { n, mean: g.reduce((s, x) => s + x.n * x.mean, 0) / n } }
-function classicAnova(g: Moments[]): Anova {
+export function classicAnova(g: Moments[]): Anova {
   const all = overall(g)
   const between = g.reduce((s, x) => s + x.n * (x.mean - all.mean) ** 2, 0)
   const within = g.reduce((s, x) => s + x.v * (x.n - 1), 0)
@@ -90,7 +90,7 @@ function classicAnova(g: Moments[]): Anova {
   const stat = between / df1 / (within / df2)
   return { between, within, df1, df2, stat, p: fUpperTail(stat, df1, df2) }
 }
-function welchAnova(g: Moments[]) {
+export function welchAnova(g: Moments[]) {
   const k = g.length
   const w = g.map((x) => x.n / x.v)
   const W = w.reduce((a, b) => a + b, 0)
@@ -139,7 +139,7 @@ function adjust(raw: Omit<Pair, 'holm'>[], g: Moments[], c: Anova, post: Exclude
   return out
 }
 
-const dummies = (codes: number[], k: number): Float64Array[] => Array.from({ length: k - 1 }, (_, j) => Float64Array.from(codes, (c) => (c === j + 1 ? 1 : 0)))
+export const dummies = (codes: number[], k: number): Float64Array[] => Array.from({ length: k - 1 }, (_, j) => Float64Array.from(codes, (c) => (c === j + 1 ? 1 : 0)))
 /** Cada termo testado depois dos outros (tipo II), com o erro do modelo completo. */
 function linearTerms(y: Float64Array, parts: { name: string; X: Float64Array[]; inside?: number[] }[], w?: Weights): { terms: FTest[]; r2: number; full: NonNullable<ReturnType<typeof leastSquares>> } | null {
   const one = new Float64Array(y.length).fill(1)

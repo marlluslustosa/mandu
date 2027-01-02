@@ -277,6 +277,7 @@ export const help: Record<string, HelpTopic> = {
     steps: [
       { pt: 'Em Dados, clique em Fazer um teste e escolha “Posso somar estas perguntas?”.', en: 'In Data, click Run a test and choose “Can I add these questions together?”.' },
       { pt: 'Marque só as perguntas de um conceito. Para cada escala, faça uma análise.', en: 'Check only the questions of one concept. For each scale, run one analysis.' },
+      { pt: 'Se houver respostas em branco nessas colunas, a janela oferece preencher várias vezes (imputação múltipla). O relatório mostra os resultados com e sem o preenchimento.', en: 'If there are blank answers in these columns, the window offers to fill them several times (multiple imputation). The report shows the results with and without the filling.' },
       { pt: 'Leia o ômega: de 0,70 a 0,95 está bom. Se uma pergunta for no sentido contrário, inverta a escala em Preparar os dados.', en: 'Read omega: from 0.70 to 0.95 is good. If a question goes in the opposite direction, reverse the scale in Prepare the data.' },
     ],
   },
@@ -296,6 +297,7 @@ export const help: Record<string, HelpTopic> = {
     steps: [
       { pt: 'Em Dados, clique em Fazer um teste e escolha “Os grupos são diferentes?”.', en: 'In Data, click Run a test and choose “Are the groups different?”.' },
       { pt: 'Marque o que comparar e escolha a coluna dos grupos. A janela diz qual teste será usado.', en: 'Check what to compare and choose the column of the groups. The window tells which test will be used.' },
+      { pt: 'Se houver respostas em branco nessas colunas, a janela oferece preencher várias vezes (imputação múltipla). O relatório mostra os resultados com e sem o preenchimento.', en: 'If there are blank answers in these columns, the window offers to fill them several times (multiple imputation). The report shows the results with and without the filling.' },
       { pt: 'Leia o tamanho do efeito junto com o valor-p: uma diferença pode ser certa e pequena.', en: 'Read the effect size together with the p-value: a difference may be certain and small.' },
       { pt: 'Para comparar os caminhos do modelo entre grupos, use Comparar grupos, no menu Calcular.', en: 'To compare the paths of the model between groups, use Compare groups, in the Calculate menu.' },
     ],
@@ -306,6 +308,7 @@ export const help: Record<string, HelpTopic> = {
     steps: [
       { pt: 'Deixe cada momento em uma coluna, com uma pessoa por linha.', en: 'Keep each moment in a column, with one person per row.' },
       { pt: 'Em Dados, clique em Fazer um teste e escolha “As mesmas pessoas mudaram?”. Marque as colunas na ordem do tempo.', en: 'In Data, click Run a test and choose “Did the same people change?”. Check the columns in time order.' },
+      { pt: 'Se houver respostas em branco nessas colunas, a janela oferece preencher várias vezes (imputação múltipla). O relatório mostra os resultados com e sem o preenchimento.', en: 'If there are blank answers in these columns, the window offers to fill them several times (multiple imputation). The report shows the results with and without the filling.' },
       { pt: 'Se há um grupo de comparação, escolha-o. A linha “Um grupo mudou mais que o outro?” é a que responde se algo funcionou.', en: 'If there is a comparison group, choose it. The row “Did one group change more than the other?” is the one that answers whether something worked.' },
     ],
   },
@@ -324,6 +327,7 @@ export const help: Record<string, HelpTopic> = {
     steps: [
       { pt: 'Em Dados, clique em Fazer um teste e escolha “As respostas mudam conforme o grupo?”.', en: 'In Data, click Run a test and choose “Do the answers change with the group?”.' },
       { pt: 'Ponha os grupos nas linhas e as respostas nas colunas.', en: 'Put the groups in the rows and the answers in the columns.' },
+      { pt: 'Se houver respostas em branco nessas colunas, a janela oferece preencher várias vezes (imputação múltipla). O relatório mostra os resultados com e sem o preenchimento.', en: 'If there are blank answers in these columns, the window offers to fill them several times (multiple imputation). The report shows the results with and without the filling.' },
       { pt: 'Leia as porcentagens de cada linha. O negrito mostra o que aparece mais do que o acaso faria.', en: 'Read the percentages of each row. Bold shows what appears more than chance would make it.' },
     ],
   },
@@ -387,6 +391,7 @@ export const help: Record<string, HelpTopic> = {
     steps: [
       { pt: 'Em Dados, clique em Fazer um teste e escolha “Quais colunas andam juntas?”.', en: 'In Data, click Run a test and choose “Which columns move together?”.' },
       { pt: 'Marque as colunas. Em Mais opções, dá para trocar para Spearman ou descontar outras variáveis.', en: 'Check the columns. In More options, you can change to Spearman or discount other variables.' },
+      { pt: 'Se houver respostas em branco nessas colunas, a janela oferece preencher várias vezes (imputação múltipla). O relatório mostra os resultados com e sem o preenchimento.', en: 'If there are blank answers in these columns, the window offers to fill them several times (multiple imputation). The report shows the results with and without the filling.' },
       { pt: 'Na matriz, o negrito marca as relações que dificilmente são acaso.', en: 'In the matrix, bold marks the relationships that are hardly chance.' },
     ],
   },
@@ -707,6 +712,7 @@ export const help: Record<string, HelpTopic> = {
     steps: [
       { pt: 'Em Dados, clique em Fazer um teste e escolha “Por que caminho, ou para quem, X afeta Y?”.', en: 'In Data, click Run a test and choose “Through which path, or for whom, does X affect Y?”.' },
       { pt: 'Escolha a causa e o resultado. Depois marque os mediadores, o moderador ou os dois. A janela escreve o caminho que será calculado.', en: 'Choose the cause and the outcome. Then check the mediators, the moderator or both. The window writes the path that will be calculated.' },
+      { pt: 'Se houver respostas em branco nessas colunas, a janela oferece preencher várias vezes (imputação múltipla). O relatório mostra os resultados com e sem o preenchimento.', en: 'If there are blank answers in these columns, the window offers to fill them several times (multiple imputation). The report shows the results with and without the filling.' },
       { pt: 'No efeito indireto, veja se a faixa de 95% deixa o zero de fora. Na moderação, leia o efeito em cada nível e o gráfico.', en: 'In the indirect effect, see whether the 95% range leaves zero out. In moderation, read the effect at each level and the chart.' },
       { pt: 'Se o conceito tem vários itens, prefira desenhar o modelo: ele desconta o erro de medida.', en: 'If the concept has several items, prefer drawing the model: it discounts measurement error.' },
     ],
