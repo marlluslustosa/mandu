@@ -17,7 +17,7 @@ const joins: [RegExp, string][] = [
 ]
 export function normalize(text: string): string {
   // “Valor E” é uma medida; “qual valor é bom”, não. Só o acento e o que vem antes as separam.
-  let s = text.replace(/(?<!\b(?:qual|que|cada|um)\s)\bvalor[- ]e(?=\s*$|\s*[?.,;]|\s+(?:de \d|é |e |para |alto|baixo))/gi, 'evalue')
+  let s = text.replace(/(\b(?:qual|que|cada|um)\s+)?\bvalor[- ]e(?=\s*$|\s*[?.,;]|\s+(?:de \d|é |e |para |alto|baixo))/gi, (all: string, before?: string) => (before ? all : 'evalue'))
   for (const [a, b] of swaps) s = s.replace(a, b)
   s = ` ${s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()} `
   for (const [a, b] of joins) s = s.replace(a, b)
