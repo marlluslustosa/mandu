@@ -89,14 +89,14 @@ Cada aula conta uma história do dia a dia, mostra o recurso em dois exemplos da
 | 69 | [Prever com uma rede neural](69-neural-rede-neural.md) | [Predict with a neural network](en/69-neural-neural-network.md) | `neural` | 4:09 | 4:08 |
 | 70 | [Ver se outro modelo explicaria melhor](70-plausibility-outro-modelo-explicaria-melhor.md) | [See whether another model would explain better](en/70-plausibility-would-another-model-explain-better.md) | `plausibility` | 4:33 | 4:23 |
 | 71 | [Refazer o estudo de outra pessoa](71-replica-refazer-um-estudo.md) | [Redo another person’s study](en/71-replica-redo-a-study.md) | `replica` | 3:56 | 3:53 |
-| 72 | [Comparar o risco de dois grupos](72-risk-risco-e-chance.md) | [Compare the risk of two groups](en/72-risk-risk-and-odds.md) | `risk` |  |  |
-| 73 | [Analisar uma pesquisa nacional](73-survey-plano-amostral.md) | [Analyze a national survey](en/73-survey-sampling-design.md) | `survey` |  |  |
-| 74 | [Quando a regressão comum não serve](74-special-regressao-casos-especiais.md) | [When ordinary regression does not fit](en/74-special-regression-special-cases.md) | `special` |  |  |
-| 75 | [Quando cada um entrou em uma data](75-waves-datas-diferentes.md) | [When each one joined on a different date](en/75-waves-different-dates.md) | `waves` |  |  |
-| 76 | [Ficar só com o que importa](76-lasso-escolher-variaveis.md) | [Keep only what matters](en/76-lasso-choose-variables.md) | `lasso` |  |  |
-| 77 | [Muitas árvores acertam mais do que uma](77-forest-floresta-aleatoria.md) | [Many trees do better than one](en/77-forest-random-forest.md) | `forest` |  |  |
-| 78 | [Ver as respostas em um mapa](78-mapping-mapa-de-respostas.md) | [See the answers on a map](en/78-mapping-map-of-answers.md) | `mapping` |  |  |
-| 79 | [Deixar os dados sugerirem as setas](79-arrows-rede-de-causas.md) | [Let the data suggest the arrows](en/79-arrows-network-of-causes.md) | `arrows` |  |  |
+| 72 | [Comparar o risco de dois grupos](72-risk-risco-e-chance.md) | [Compare the risk of two groups](en/72-risk-risk-and-odds.md) | `risk` |  | 3:46 |
+| 73 | [Analisar uma pesquisa nacional](73-survey-plano-amostral.md) | [Analyze a national survey](en/73-survey-sampling-design.md) | `survey` |  | 3:24 |
+| 74 | [Quando a regressão comum não serve](74-special-regressao-casos-especiais.md) | [When ordinary regression does not fit](en/74-special-regression-special-cases.md) | `special` |  | 3:33 |
+| 75 | [Quando cada um entrou em uma data](75-waves-datas-diferentes.md) | [When each one joined on a different date](en/75-waves-different-dates.md) | `waves` |  | 3:27 |
+| 76 | [Ficar só com o que importa](76-lasso-escolher-variaveis.md) | [Keep only what matters](en/76-lasso-choose-variables.md) | `lasso` |  | 3:23 |
+| 77 | [Muitas árvores acertam mais do que uma](77-forest-floresta-aleatoria.md) | [Many trees do better than one](en/77-forest-random-forest.md) | `forest` |  | 3:20 |
+| 78 | [Ver as respostas em um mapa](78-mapping-mapa-de-respostas.md) | [See the answers on a map](en/78-mapping-map-of-answers.md) | `mapping` |  | 3:05 |
+| 79 | [Deixar os dados sugerirem as setas](79-arrows-rede-de-causas.md) | [Let the data suggest the arrows](en/79-arrows-network-of-causes.md) | `arrows` |  | 3:28 |
 <!-- fim das aulas -->
 
 As falas, os cliques e os cartões de cada aula ficam em um arquivo só, `gravacao/aulas/NN-chave.mjs`, nos dois idiomas. Os `.md` são gerados a partir dele. O formato está em [gravacao/aulas/README.md](gravacao/aulas/README.md).

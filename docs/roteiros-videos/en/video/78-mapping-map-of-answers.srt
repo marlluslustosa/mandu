@@ -1,0 +1,243 @@
+1
+00:00:00,300 --> 00:00:02,630
+You made a questionnaire with only check boxes.
+
+2
+00:00:03,130 --> 00:00:04,770
+No number to take an average of.
+
+3
+00:00:05,270 --> 00:00:08,790
+Which tea the person drinks, whether they add sugar, where they buy it.
+
+4
+00:00:09,290 --> 00:00:12,150
+Crossing them two by two would give dozens of tables.
+
+5
+00:00:12,650 --> 00:00:14,140
+Can we see everything at once?
+
+6
+00:00:15,445 --> 00:00:18,105
+Correspondence analysis puts each answer on a map.
+
+7
+00:00:18,605 --> 00:00:20,735
+Those that tend to come together are close.
+
+8
+00:00:21,235 --> 00:00:23,895
+In the center are the answers that almost everyone gives.
+
+9
+00:00:24,395 --> 00:00:26,365
+At the edges, those that mark a group.
+
+10
+00:00:26,865 --> 00:00:31,424
+It is widely used in qualitative research, because it shows profiles without needing
+
+11
+00:00:31,424 --> 00:00:32,455
+scores or averages.
+
+12
+00:00:33,665 --> 00:00:37,911
+Use it with several categorical questions, as in a questionnaire or in interviews
+
+13
+00:00:37,911 --> 00:00:38,645
+already coded.
+
+14
+00:00:39,145 --> 00:00:43,741
+It also works to put the cases on the map, such as cities or brands, and see who is
+
+15
+00:00:43,741 --> 00:00:44,295
+like whom.
+
+16
+00:00:44,795 --> 00:00:48,595
+If the answers are scores from 1 to 5, prefer factor analysis.
+
+17
+00:00:49,795 --> 00:00:51,245
+I open the tea example.
+
+18
+00:00:51,755 --> 00:00:53,235
+There are 300 people.
+
+19
+00:00:53,735 --> 00:00:56,155
+I want to put the answers to several questions on the map.
+
+20
+00:00:56,655 --> 00:00:59,185
+And I check seven of them, all categorical.
+
+21
+00:00:59,685 --> 00:01:00,255
+Start.
+
+22
+00:01:01,456 --> 00:01:02,376
+This is the map.
+
+23
+00:01:02,876 --> 00:01:05,996
+Each color is a question, and each point is an answer.
+
+24
+00:01:06,496 --> 00:01:09,336
+Look for points close to one another and far from the center.
+
+25
+00:01:09,836 --> 00:01:11,846
+Loose leaf and tea shop are together.
+
+26
+00:01:12,346 --> 00:01:16,386
+There is a profile: those who appreciate tea buy it loose, in a special shop.
+
+27
+00:01:16,886 --> 00:01:18,966
+You saw that without making a single table.
+
+28
+00:01:20,168 --> 00:01:23,738
+A flat map is a summary, and every summary loses something.
+
+29
+00:01:24,238 --> 00:01:27,578
+This one shows 52.8% of what there is to show.
+
+30
+00:01:28,078 --> 00:01:30,728
+It is a good summary, but it is half of the story.
+
+31
+00:01:31,228 --> 00:01:35,528
+The first dimension, across, shows 35.1% on its own.
+
+32
+00:01:36,028 --> 00:01:39,248
+It is the strongest difference between people, so start with it.
+
+33
+00:01:40,454 --> 00:01:41,914
+So look at the last column.
+
+34
+00:01:42,414 --> 00:01:45,324
+Tea shop has 62% of its profile on the map.
+
+35
+00:01:45,824 --> 00:01:46,794
+You can interpret it.
+
+36
+00:01:47,294 --> 00:01:48,934
+But milk has only 2%.
+
+37
+00:01:49,434 --> 00:01:51,274
+Its place on the map means nothing.
+
+38
+00:01:51,774 --> 00:01:55,642
+The tool already makes this list for you, with the names of the points it is better
+
+39
+00:01:55,642 --> 00:01:56,434
+not to interpret.
+
+40
+00:01:57,636 --> 00:02:00,226
+Second example, to understand the idea.
+
+41
+00:02:00,726 --> 00:02:05,317
+I gave the tool only the road distances between 21 cities, without saying where they
+
+42
+00:02:05,317 --> 00:02:05,536
+are.
+
+43
+00:02:06,036 --> 00:02:07,106
+It redrew Europe.
+
+44
+00:02:07,606 --> 00:02:12,226
+Stockholm at the top, Athens at the bottom, Lisbon and Madrid on one side.
+
+45
+00:02:12,726 --> 00:02:14,736
+With brands or people it is the same.
+
+46
+00:02:15,236 --> 00:02:18,636
+But the axes have no name, and the map may come out rotated.
+
+47
+00:02:19,136 --> 00:02:20,666
+What counts is the distance.
+
+48
+00:02:21,875 --> 00:02:25,885
+In the paper, say which questions were included and how many people answered.
+
+49
+00:02:26,385 --> 00:02:29,135
+Show the map, and how much each dimension shows.
+
+50
+00:02:29,635 --> 00:02:31,695
+And interpret only the well shown points.
+
+51
+00:02:32,899 --> 00:02:37,349
+The most common mistake is interpreting all the points, even those the map barely
+
+52
+00:02:37,349 --> 00:02:37,679
+shows.
+
+53
+00:02:38,179 --> 00:02:41,489
+Another is thinking that being close means one thing causes the other.
+
+54
+00:02:42,694 --> 00:02:43,854
+Now it is your turn.
+
+55
+00:02:44,354 --> 00:02:47,304
+Pause the video and try it, with the same example.
+
+56
+00:02:47,804 --> 00:02:50,584
+In the tea example, remove age from the questions.
+
+57
+00:02:51,084 --> 00:02:53,024
+Is loose leaf still close to tea shop?
+
+58
+00:02:54,331 --> 00:02:55,091
+To remember.
+
+59
+00:02:55,591 --> 00:02:57,991
+Close on the map, they tend to come together.
+
+60
+00:02:58,491 --> 00:03:00,611
+In the center, what is common to all.
+
+61
+00:03:01,111 --> 00:03:04,371
+And before interpreting, check whether the point is well shown.

@@ -1,0 +1,251 @@
+1
+00:00:00,300 --> 00:00:03,050
+A new law rarely starts on the same day everywhere.
+
+2
+00:00:03,550 --> 00:00:09,100
+One place adopts it in 2004, another in 2006, another in 2007.
+
+3
+00:00:09,600 --> 00:00:12,320
+The same happens with programs in schools and companies.
+
+4
+00:00:12,820 --> 00:00:14,630
+How do we know if it made a difference?
+
+5
+00:00:15,931 --> 00:00:20,381
+In video 59, everyone joined together, and the calculation was simple.
+
+6
+00:00:20,881 --> 00:00:23,131
+With different dates, a problem appears.
+
+7
+00:00:23,631 --> 00:00:27,610
+The usual calculation sometimes uses those who joined early as the comparison for
+
+8
+00:00:27,610 --> 00:00:28,691
+those who joined late.
+
+9
+00:00:29,201 --> 00:00:31,591
+But those who joined early have already changed.
+
+10
+00:00:32,091 --> 00:00:35,221
+The result may come out wrong, even with the opposite sign.
+
+11
+00:00:35,721 --> 00:00:38,701
+The way out is to compare only with those who have not joined yet.
+
+12
+00:00:39,901 --> 00:00:43,331
+Use it when each city, school or company joined on its own date.
+
+13
+00:00:43,831 --> 00:00:47,551
+You need measures before and after joining, and someone to compare with.
+
+14
+00:00:48,051 --> 00:00:51,861
+If everyone joined on the same date, the window in video 59 is enough.
+
+15
+00:00:53,061 --> 00:00:54,911
+I open the minimum wage example.
+
+16
+00:00:55,411 --> 00:00:58,731
+The outcome is the employment of teenagers in each American county.
+
+17
+00:00:59,231 --> 00:01:03,471
+I say who repeats, the county, and the time of each measure, the year.
+
+18
+00:01:03,971 --> 00:01:06,361
+And the column with the year in which each one joined.
+
+19
+00:01:06,861 --> 00:01:07,431
+Start.
+
+20
+00:01:08,642 --> 00:01:12,032
+Overall, the effect is -0.031.
+
+21
+00:01:12,532 --> 00:01:16,592
+Employment is on a log scale, and that means a drop of about three percent.
+
+22
+00:01:17,092 --> 00:01:19,442
+The p-value is 0.013.
+
+23
+00:01:19,942 --> 00:01:21,472
+It is hardly chance alone.
+
+24
+00:01:21,972 --> 00:01:26,582
+Those who joined in 2004 fell more: -0.080.
+
+25
+00:01:27,082 --> 00:01:30,742
+In the other two groups, on their own, there is no evidence of a drop.
+
+26
+00:01:31,946 --> 00:01:34,056
+This chart is the heart of the analysis.
+
+27
+00:01:34,556 --> 00:01:36,356
+Zero is the moment of joining.
+
+28
+00:01:36,856 --> 00:01:38,166
+On the left, before.
+
+29
+00:01:38,666 --> 00:01:39,976
+On the right, after.
+
+30
+00:01:40,476 --> 00:01:44,646
+In the year of joining, the drop is small: -0.020.
+
+31
+00:01:45,146 --> 00:01:48,446
+Two years later, it reaches -0.137.
+
+32
+00:01:48,946 --> 00:01:50,946
+A law may take time to show its effect.
+
+33
+00:01:52,148 --> 00:01:53,168
+And the left side?
+
+34
+00:01:53,768 --> 00:01:55,998
+Before joining, the effect should be zero.
+
+35
+00:01:56,498 --> 00:01:59,248
+If it is not, the groups were already drifting apart.
+
+36
+00:01:59,748 --> 00:02:01,708
+The test joins all the moments before.
+
+37
+00:02:02,208 --> 00:02:04,408
+The p-value is 0.168.
+
+38
+00:02:04,908 --> 00:02:06,958
+There is no sign that they were drifting apart.
+
+39
+00:02:07,458 --> 00:02:10,228
+This supports the comparison, but does not prove it.
+
+40
+00:02:10,728 --> 00:02:11,958
+Look at the chart too.
+
+41
+00:02:13,163 --> 00:02:17,508
+Second example: did the drinking age of 21 reduce the traffic deaths of young
+
+42
+00:02:17,508 --> 00:02:17,903
+people?
+
+43
+00:02:18,503 --> 00:02:25,043
+The effect is 0.206, with a range from -0.461 to 0.874.
+
+44
+00:02:25,543 --> 00:02:26,713
+It crosses zero.
+
+45
+00:02:27,213 --> 00:02:29,413
+It is not proof that the law does not work.
+
+46
+00:02:29,913 --> 00:02:33,153
+There are only 18 states, divided into small groups.
+
+47
+00:02:33,653 --> 00:02:38,033
+The report itself warns: with so few, we cannot even test the before.
+
+48
+00:02:39,238 --> 00:02:43,398
+In the paper, say how many joined on each date, and with whom they were compared.
+
+49
+00:02:43,898 --> 00:02:46,988
+Give the average effect, with the 95% range.
+
+50
+00:02:47,488 --> 00:02:48,348
+And show the chart.
+
+51
+00:02:48,848 --> 00:02:50,148
+Reviewers will look for it.
+
+52
+00:02:51,352 --> 00:02:55,602
+The most common mistake is using the single effect calculation and not checking.
+
+53
+00:02:56,102 --> 00:02:57,952
+The report shows both side by side.
+
+54
+00:02:58,452 --> 00:03:00,112
+Another is not looking at before.
+
+55
+00:03:00,612 --> 00:03:03,292
+Without it, no one knows if the difference was already there.
+
+56
+00:03:04,498 --> 00:03:05,658
+Now it is your turn.
+
+57
+00:03:06,158 --> 00:03:09,108
+Pause the video and try it, with the same example.
+
+58
+00:03:09,608 --> 00:03:13,808
+In the minimum wage example, ask to compare only with those who never joined.
+
+59
+00:03:14,308 --> 00:03:15,968
+Does the effect change much?
+
+60
+00:03:17,278 --> 00:03:18,038
+To remember.
+
+61
+00:03:18,538 --> 00:03:20,468
+Compare with those who have not joined yet.
+
+62
+00:03:20,968 --> 00:03:23,628
+Before joining, the points should be close to zero.
+
+63
+00:03:24,128 --> 00:03:26,018
+And the effect may change over time.

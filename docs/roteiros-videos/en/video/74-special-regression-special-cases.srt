@@ -1,0 +1,251 @@
+1
+00:00:00,300 --> 00:00:02,920
+Ordinary regression assumes well-behaved data.
+
+2
+00:00:03,420 --> 00:00:04,740
+Often, they are not.
+
+3
+00:00:05,240 --> 00:00:08,240
+There are too many zeros, as with published articles.
+
+4
+00:00:08,740 --> 00:00:12,490
+There is a rule that decides who receives, such as a cutoff score.
+
+5
+00:00:12,990 --> 00:00:15,280
+Or the same person appears several times.
+
+6
+00:00:16,481 --> 00:00:18,811
+This window brings these situations together.
+
+7
+00:00:19,311 --> 00:00:23,425
+It works for counts with too many zeros and for answers stuck at the minimum or the
+
+8
+00:00:23,425 --> 00:00:23,821
+maximum.
+
+9
+00:00:24,321 --> 00:00:27,931
+For people who repeat, classes, or cases that come in pairs.
+
+10
+00:00:28,431 --> 00:00:32,673
+And for when a cutoff decides who receives, or when the person chooses among
+
+11
+00:00:32,673 --> 00:00:34,291
+options, such as bus and car.
+
+12
+00:00:35,492 --> 00:00:39,682
+First example: how many articles each person published during the PhD.
+
+13
+00:00:40,192 --> 00:00:41,372
+Many published none.
+
+14
+00:00:41,872 --> 00:00:45,602
+The window starts with a simple question: what is special about your data?
+
+15
+00:00:46,202 --> 00:00:48,172
+You do not need to know the name of the method.
+
+16
+00:00:48,672 --> 00:00:52,262
+Depending on the answer, it asks only for the columns it needs.
+
+17
+00:00:52,772 --> 00:00:53,342
+Start.
+
+18
+00:00:54,543 --> 00:00:56,693
+The model separates two kinds of zero.
+
+19
+00:00:57,193 --> 00:01:00,113
+Those who would never publish, and those who simply have not yet.
+
+20
+00:01:00,623 --> 00:01:02,393
+That is why there are two tables.
+
+21
+00:01:02,893 --> 00:01:04,463
+The first explains the amount.
+
+22
+00:01:04,963 --> 00:01:10,143
+Each young child multiplies the count by 0.859, that is, it goes down.
+
+23
+00:01:10,643 --> 00:01:12,813
+The second explains who never publishes.
+
+24
+00:01:13,313 --> 00:01:18,293
+An advisor who publishes more reduces those odds: a ratio of 0.414.
+
+25
+00:01:19,497 --> 00:01:22,187
+There were 275 people with no article.
+
+26
+00:01:22,687 --> 00:01:26,897
+The simplest model, Poisson, expected only 191.
+
+27
+00:01:27,397 --> 00:01:31,397
+The tool compares four models by the AIC, and the lowest wins.
+
+28
+00:01:31,897 --> 00:01:35,337
+Here, 3126.0.
+
+29
+00:01:36,541 --> 00:01:38,481
+Now, another situation.
+
+30
+00:01:38,981 --> 00:01:43,601
+A rule with a cutoff: those who pass receive, and those who do not, do not.
+
+31
+00:01:44,101 --> 00:01:47,431
+Those who just made it and those who almost did are very much alike.
+
+32
+00:01:47,941 --> 00:01:48,951
+It was almost luck.
+
+33
+00:01:49,451 --> 00:01:53,686
+So, if the outcome jumps right at the cutoff, that jump is the effect of having
+
+34
+00:01:53,686 --> 00:01:54,061
+passed.
+
+35
+00:01:55,267 --> 00:01:58,217
+In the US Senate, does winning today help to win later?
+
+36
+00:01:58,817 --> 00:02:02,177
+The cutoff is a lead of zero: above it, the party won.
+
+37
+00:02:02,677 --> 00:02:09,437
+The jump is 7.415 points in the next election, with a range from 4.095 to 10.919.
+
+38
+00:02:09,937 --> 00:02:13,697
+The tool also checks what should not jump, and whether anyone chose the side.
+
+39
+00:02:14,197 --> 00:02:15,507
+Both checks passed.
+
+40
+00:02:16,007 --> 00:02:16,947
+But be careful.
+
+41
+00:02:17,447 --> 00:02:20,927
+The effect holds for those near the cutoff, and not for everyone.
+
+42
+00:02:22,133 --> 00:02:25,993
+Third example: 50 children, examined in several weeks.
+
+43
+00:02:26,493 --> 00:02:28,543
+Does the medicine reduce the bacteria?
+
+44
+00:02:29,143 --> 00:02:34,743
+If each exam counted as a new child, the p-value of the medicine would be 0.019.
+
+45
+00:02:35,243 --> 00:02:36,523
+It looks like a finding.
+
+46
+00:02:37,023 --> 00:02:41,543
+Taking into account that it is the same child, it becomes 0.063.
+
+47
+00:02:42,043 --> 00:02:43,353
+The evidence goes away.
+
+48
+00:02:44,555 --> 00:02:47,505
+In the paper, first say what is special about the data.
+
+49
+00:02:48,005 --> 00:02:49,805
+That is what justifies the method.
+
+50
+00:02:50,305 --> 00:02:53,045
+Then, the name of the model, which is in the report.
+
+51
+00:02:53,545 --> 00:02:56,315
+And the checks, such as what should not jump at the cutoff.
+
+52
+00:02:57,515 --> 00:03:01,523
+The most dangerous mistake is trying several models and keeping the one with the
+
+53
+00:03:01,523 --> 00:03:02,275
+lowest p-value.
+
+54
+00:03:02,775 --> 00:03:04,295
+Choose by the shape of the data.
+
+55
+00:03:04,795 --> 00:03:07,685
+Another is counting each measure as if it were another person.
+
+56
+00:03:08,887 --> 00:03:10,047
+Now it is your turn.
+
+57
+00:03:10,547 --> 00:03:13,497
+Pause the video and try it, with the same example.
+
+58
+00:03:13,997 --> 00:03:17,427
+In the articles example, remove young children from the list.
+
+59
+00:03:17,927 --> 00:03:20,417
+Does the model with excess zeros still win?
+
+60
+00:03:21,727 --> 00:03:22,487
+To remember.
+
+61
+00:03:22,987 --> 00:03:26,187
+Start with the shape of the data, and not with the name of the method.
+
+62
+00:03:26,687 --> 00:03:29,587
+When there is a cutoff, compare those on both sides of it.
+
+63
+00:03:30,087 --> 00:03:31,967
+And who repeats is not someone new.
