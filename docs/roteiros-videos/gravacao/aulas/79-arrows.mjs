@@ -1,0 +1,91 @@
+import { abre, desenho as d, enganos, guardar, relatar, usar } from '../cartoes.mjs'
+export default {
+  titulo: ['Deixar os dados sugerirem as setas', 'Let the data suggest the arrows'],
+  arquivo: ['rede-de-causas', 'network-of-causes'],
+  exemplos: ['Passageiros do Titanic (n = 1.046) e provas de cinco matérias (n = 88)', 'Titanic passengers (n = 1,046) and exams in five subjects (n = 88)'],
+  receitas: ['data:arrows titanic', 'data:arrows exams'],
+  antes: ['Vídeo 22', 'Video 22'],
+  objetivo: ['Procurar nos dados um esquema de setas entre as variáveis, ver que ligações são firmes e usar o desenho como hipótese, não como prova.', 'Look in the data for a scheme of arrows between the variables, see which links are firm and use the drawing as a hypothesis, not as proof.'],
+  prepara: async () => {},
+  cenas: [
+    { nome: ['E se você ainda não tem um modelo?', 'What if you do not have a model yet?'], tela: ['cartão com a pergunta.', 'card with the question.'],
+      cartao: abre(['E se você ainda não tem um modelo?', 'What if you do not have a model yet?'], ['Sexo, idade, classe e sobrevivência no Titanic', 'Sex, age, class and survival on the Titanic'], ['O que leva a quê?', 'What leads to what?']),
+      falas: [
+        ['Nos primeiros vídeos, você desenhava as setas, e a ferramenta fazia a conta.', 'In the first videos, you drew the arrows, and the tool did the calculation.'],
+        ['Mas e se você ainda não sabe que desenho fazer? Tome o Titanic: sexo, idade, classe e sobrevivência.', 'But what if you do not know which drawing to make yet? Take the Titanic: sex, age, class and survival.', (t) => t.revela(1)],
+        ['O que leva a quê? A rede bayesiana tenta descobrir sozinha.', 'What leads to what? The Bayesian network tries to find out on its own.', (t) => t.revela(2)],
+      ] },
+    { nome: ['Ligação direta ou por meio de outra', 'A direct link or one through another'], tela: ['cartão: chuva, chão molhado e tombo.', 'card: rain, wet floor and fall.'],
+      cartao: (t) => d(t.L('Direto ou pelo caminho?', 'Direct or along the way?'), 900, 320, `${d.el(140, 150, 105, t.L('chuva', 'rain'))}${d.el(450, 150, 125, t.L('chão molhado', 'wet floor'))}${d.el(760, 150, 105, t.L('tombo', 'fall'))}<g data-p="1">${d.seta(247, 150, 320, 150)}${d.seta(577, 150, 650, 150)}</g><g data-p="2"><path d="M180 92Q450 -20 715 92" fill="none" stroke="#a33" stroke-width="4" stroke-dasharray="10 8"/><text x="450" y="290" text-anchor="middle" font-size="27">${t.L('Com o chão já conhecido, a chuva não informa mais nada', 'Once the floor is known, the rain tells nothing more')}</text></g>`),
+      falas: [
+        ['A ideia é simples. Quando chove, o chão molha, e há mais tombos.', 'The idea is simple. When it rains, the floor gets wet, and there are more falls.', (t) => t.revela(1)],
+        ['Chuva e tombo andam juntos. Mas, se você já sabe que o chão está molhado, saber da chuva não ajuda mais.', 'Rain and falls go together. But if you already know the floor is wet, knowing about the rain no longer helps.', (t) => t.revela(2)],
+        ['A rede procura isso: o que se liga direto, e o que só se liga por meio de outra coisa.', 'The network looks for that: what is linked directly, and what is linked only through something else.'],
+      ] },
+    usar([
+      ['Levantar <strong>hipóteses</strong>, antes do modelo', 'Raising <strong>hypotheses</strong>, before the model', 'Use para levantar hipóteses, antes de desenhar o seu modelo.', 'Use it to raise hypotheses, before drawing your model.'],
+      ['Variáveis que são <strong>notas de escalas</strong>', 'Variables that are <strong>scale scores</strong>', 'Funciona melhor com notas de escalas do que com perguntas soltas.', 'It works better with scale scores than with single questions.'],
+      ['Já tem teoria: <strong>desenhe o modelo</strong>', 'You have a theory: <strong>draw the model</strong>', 'Se você já tem uma teoria, desenhe o modelo e teste.', 'If you already have a theory, draw the model and test it.'],
+    ]),
+    { nome: ['Abrir o exemplo', 'Open the example'], tela: ['exemplo do Titanic; o que vem antes e o que vem depois.', 'Titanic example; what comes before and what comes after.'],
+      falas: [
+        ['Abro o exemplo do Titanic. Aqui você pode ajudar com o que já sabe.', 'I open the Titanic example. Here you can help with what you already know.', (t) => t.receita('data:arrows titanic')],
+        ['O sexo vem antes de tudo. Nada no navio muda o sexo de alguém.', 'Sex comes before everything. Nothing on the ship changes someone’s sex.', (t) => t.aponta(t.campo(1))],
+        ['E sobreviver vem depois de tudo. Com isso, a busca não perde tempo com setas absurdas. Iniciar.', 'And surviving comes after everything. With that, the search wastes no time with absurd arrows. Start.', async (t) => { await t.aponta(t.campo(2)); await t.seg(3); await t.inicia() }],
+      ] },
+    { nome: ['A rede', 'The network'], tela: ['o desenho da rede.', 'the drawing of the network.'], segue: true,
+      falas: [
+        ['Este é o desenho que a ferramenta achou. Do sexo e da classe saem setas para a sobrevivência.', 'This is the drawing the tool found. Arrows go from sex and class to survival.', (t) => t.aponta(t.fig(0))],
+        ['A idade só se liga à classe. Gente mais velha viajava mais na primeira.', 'Age is linked only to class. Older people traveled more in first class.'],
+        ['Cuidado: isso não quer dizer que a idade não importou. A ferramenta juntou as idades em três faixas, e as crianças pequenas se misturaram com os jovens.', 'Careful: this does not mean that age did not matter. The tool grouped the ages into three bands, and small children were mixed with young people.', (t) => t.conselho(1)],
+      ] },
+    { nome: ['As setas são firmes?', 'Are the arrows firm?'], tela: ['tabela Que ligações apareceram?', 'Which links appeared? table.'], segue: true,
+      falas: [
+        ['Dá para confiar? A ferramenta refaz a busca 200 vezes, cada vez com outros casos, e conta quantas vezes a seta volta.', 'Can we trust it? The tool repeats the search 200 times, each time with other cases, and counts how many times the arrow comes back.', (t) => t.criterio(1)],
+        ['Da classe para a sobrevivência, ela voltou em 100%. É firme.', 'From class to survival, it came back in 100%. It is firm.', (t) => t.ve([0, 1, 1])],
+        ['Do sexo para a classe, em 88%. Ainda é firme. Abaixo de 50%, não interprete.', 'From sex to class, in 88%. Still firm. Below 50%, do not interpret it.', (t) => t.ve([0, 3, 1])],
+      ] },
+    { nome: ['Abrir uma seta', 'Open an arrow'], tela: ['tabela Sobreviveu, conforme Classe e Sexo.', 'Survived, by Class and Sex table.'], segue: true,
+      falas: [
+        ['Você pode abrir cada círculo e ver as porcentagens. Abro a sobrevivência.', 'You can open each circle and see the percentages. I open survival.', (t) => t.dobra(2)],
+        ['Mulher da 1ª classe: 96% sobreviveram.', 'Woman in 1st class: 96% survived.', (t) => t.ve([3, 0, 2])],
+        ['Homem da 3ª classe: 17%.', 'Man in 3rd class: 17%.', (t) => t.ve([3, 5, 2])],
+        ['Por isso a rede precisa das duas setas. Uma só não contaria essa história.', 'That is why the network needs both arrows. One alone would not tell this story.'],
+      ] },
+    { nome: ['Quando o sentido fica em aberto', 'When the direction stays open'], tela: ['relatório das provas de cinco matérias.', 'five subjects report.'], segue: true,
+      falas: [
+        ['Segundo exemplo: as notas de 88 alunos em cinco matérias. Desta vez, não dei nenhuma pista.', 'Second example: the scores of 88 students in five subjects. This time, I gave no hint.', (t) => t.outra('data:arrows exams')],
+        ['A álgebra fica no centro, ligada às outras quatro.', 'Algebra is in the center, linked to the other four.', (t) => t.aponta(t.fig(0))],
+        ['Mas veja a ligação entre álgebra e análise. Ela é firme, só que aparece em um sentido em 52% das vezes. É cara ou coroa.', 'But look at the link between algebra and analysis. It is firm, but it appears in one direction 52% of the time. It is heads or tails.', (t) => t.ve([0, 0, 2])],
+        ['Os dados mostram que há ligação, mas não dizem quem vem antes. Isso, só você e a teoria podem dizer.', 'The data show that there is a link, but do not say which comes first. That, only you and the theory can say.', (t) => t.conselho(1)],
+      ] },
+    { nome: ['Seta não é prova', 'An arrow is not proof'], tela: ['último item de O que fazer.', 'last item in What to do.'], segue: true,
+      falas: [
+        ['E o aviso mais importante. O nome é rede de causas, mas ela não prova causa.', 'And the most important warning. The name is network of causes, but it does not prove cause.', (t) => t.conselho(2)],
+        ['Algo que não está na planilha pode ligar duas variáveis. Leve o desenho para a próxima pesquisa, como hipótese.', 'Something that is not in the spreadsheet may link two variables. Take the drawing to your next study, as a hypothesis.'],
+      ] },
+    relatar([
+      ['Que a busca foi <strong>exploratória</strong>', 'That the search was <strong>exploratory</strong>', 'No artigo, diga que a busca foi exploratória, e qual nota guiou a escolha, o BIC.', 'In the paper, say that the search was exploratory, and which score guided the choice, the BIC.'],
+      ['O que você <strong>impôs</strong>: antes e depois', 'What you <strong>imposed</strong>: before and after', 'Conte o que você impôs, como o que vem antes e o que vem depois.', 'Tell what you imposed, such as what comes before and what comes after.'],
+      ['A <strong>força</strong> de cada ligação', 'The <strong>strength</strong> of each link', 'E a força de cada ligação.', 'And the strength of each link.'],
+    ]),
+    enganos([
+      ['Escrever que a rede <strong>provou</strong> a causa', 'Writing that the network <strong>proved</strong> the cause', 'O erro mais grave é escrever que a rede provou a causa.', 'The most serious mistake is writing that the network proved the cause.'],
+      ['Achar e testar nos <strong>mesmos dados</strong>', 'Finding and testing on the <strong>same data</strong>', 'Outro é achar o modelo aqui e testar nos mesmos dados. Ele vai passar sempre.', 'Another is finding the model here and testing it on the same data. It will always pass.'],
+    ]),
+    guardar([
+      ['A rede sugere, <strong>você decide</strong>', 'The network suggests, <strong>you decide</strong>', 'Para guardar. A rede sugere, e você decide.', 'To remember. The network suggests, and you decide.'],
+      ['Ligação firme: volta em <strong>quase todas</strong>', 'Firm link: it comes back in <strong>almost all</strong>', 'Ligação firme é a que volta em quase todas as repetições.', 'A firm link is one that comes back in almost all repetitions.'],
+      ['O sentido pode ficar <strong>em aberto</strong>', 'The direction may stay <strong>open</strong>', 'E o sentido da seta pode ficar em aberto.', 'And the direction of the arrow may stay open.'],
+    ]),
+  ],
+  fora: {},
+  artigo: ['De modo exploratório, buscamos a estrutura de uma rede bayesiana por subida de encosta com o critério BIC (n = 1.046), com o sexo antes das demais variáveis e a sobrevivência depois. Em 200 reamostragens, as setas da classe e do sexo para a sobrevivência apareceram em 100% das vezes. A rede serve para gerar hipóteses, e não para provar causas.', 'In an exploratory way, we searched for the structure of a Bayesian network by hill climbing with the BIC score (n = 1,046), with sex before the other variables and survival after them. In 200 resamples, the arrows from class and sex to survival appeared 100% of the time. The network serves to generate hypotheses, and not to prove causes.'],
+  erros: [
+    ['Escrever que a rede provou que uma coisa causa a outra.', 'Writing that the network proved that one thing causes the other.'],
+    ['Interpretar o sentido de uma ligação que ficou em aberto.', 'Interpreting the direction of a link that stayed open.'],
+    ['Testar o modelo nos mesmos dados que sugeriram o desenho.', 'Testing the model on the same data that suggested the drawing.'],
+    ['Não contar o que foi imposto antes da busca.', 'Not telling what was imposed before the search.'],
+  ],
+  exercicio: ['No exemplo das provas, diga que a mecânica vem antes de todas. Quantas setas ganham sentido?', 'In the exams example, say that mechanics comes before all the others. How many arrows gain a direction?'],
+}
