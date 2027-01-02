@@ -42,7 +42,7 @@ Página inicial aberta, sem projeto. As opções da janela ficam como vêm, com 
 **Tela:** cartão com as situações de uso.
 
 **Fala:**
-> Use quando há dois grupos e algo que acontece ou não, como adoecer, abandonar o curso ou pedir demissão.
+> Use quando há dois grupos e algo que acontece ou não, como adoecer, pedir demissão ou abandonar o curso.
 > E quando você quer comparar pessoas parecidas em uma característica, como a faixa de idade.
 > Se as explicações são muitas, o caminho é a regressão.
 

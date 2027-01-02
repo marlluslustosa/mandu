@@ -25,7 +25,7 @@ export default {
         ['Quando o problema é raro, as duas quase empatam. Quando é comum, a chance exagera.', 'When the problem is rare, the two are almost equal. When it is common, odds exaggerate.'],
       ] },
     usar([
-      ['<strong>Dois grupos</strong> e algo que acontece ou não', '<strong>Two groups</strong> and something that happens or not', 'Use quando há dois grupos e algo que acontece ou não, como adoecer, abandonar o curso ou pedir demissão.', 'Use it when there are two groups and something that happens or not, such as falling ill, dropping out or quitting a job.'],
+      ['<strong>Dois grupos</strong> e algo que acontece ou não', '<strong>Two groups</strong> and something that happens or not', 'Use quando há dois grupos e algo que acontece ou não, como adoecer, pedir demissão ou abandonar o curso.', 'Use it when there are two groups and something that happens or not, such as falling ill, dropping out or quitting a job.'],
       ['Algo que pode <strong>confundir</strong>, como a idade', 'Something that may <strong>confound</strong>, such as age', 'E quando você quer comparar pessoas parecidas em uma característica, como a faixa de idade.', 'And when you want to compare people who are alike in one trait, such as the age group.'],
       ['Muitas explicações juntas: <strong>Regressão</strong>', 'Many explanations together: <strong>Regression</strong>', 'Se as explicações são muitas, o caminho é a regressão.', 'If there are many explanations, the way is regression.'],
     ]),
