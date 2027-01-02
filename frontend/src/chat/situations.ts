@@ -328,6 +328,15 @@ quantilica:quando | quero explicar a mediana e não a média | o efeito só em q
 heckman:quando | só tenho salário de quem trabalha | só vejo o resultado de quem compareceu | o resultado só existe para uma parte das pessoas | quem entrou na amostra é diferente de quem ficou de fora
 componentes:quando | quero montar um índice com várias colunas | juntar vários indicadores em um índice | reduzir muitas colunas a poucas | resumir várias variáveis em uma
 stata:oque | uso stata | sei usar o stata e quero fazer aqui | digitar comandos como no stata | abrir arquivo dta do stata
+planoamostral:fazer | usar os microdados de uma pesquisa do governo | a planilha tem coluna de peso estrato e conglomerado | a amostra foi sorteada por bairros e domicílios | quero falar da população do país inteiro
+risco:fazer | quem foi exposto teve mais casos | fumantes adoecem mais | quantas vezes mais chance de adoecer | quantas pessoas preciso tratar para evitar um caso
+lasso:fazer | tenho variáveis demais e não sei quais deixar | mais variáveis do que pessoas | o computador escolher as variáveis para mim
+floresta:fazer | prever bem sem me preocupar com o formato da relação | juntar muitas árvores de decisão
+correspondencia:fazer | ver em um mapa que respostas se parecem | desenhar gostos e perfis em um mapa
+escalonamento:fazer | desenhar um mapa a partir de distâncias | ver quem se parece com quem em um mapa
+redecausas:fazer | descobrir a ordem das causas sem ter um modelo | deixar os dados dizerem o que influencia o quê
+datasdiferentes:fazer | a lei começou em cada cidade em um ano | os lugares entraram no programa aos poucos
+curvadecisao:fazer | compensa usar este teste para tratar as pessoas | o teste ajuda mesmo a decidir
 `,
   en: `
 importar:oque | what should my spreadsheet look like | how do I organize my spreadsheet | what format does the spreadsheet need
@@ -671,5 +680,14 @@ quantilica:quando | I want to explain the median and not the mean | the effect o
 heckman:quando | I only have wages for those who work | the outcome only exists for some people | those in the sample differ from those left out
 componentes:quando | I want to build an index from several columns | reduce many columns to a few | sum up several variables in one
 stata:oque | I use stata | I know stata and want to do it here | type commands like in stata | open a stata dta file
+planoamostral:fazer | use microdata from a government survey | the spreadsheet has weight stratum and cluster columns | the sample was drawn by neighborhoods and households | i want to talk about the population of the whole country
+risco:fazer | those exposed had more cases | do smokers get sicker | how many times more likely to fall ill | how many people do i need to treat to avoid one case
+lasso:fazer | too many variables and do not know which to keep | more variables than people | let the computer choose the variables for me
+floresta:fazer | predict well without worrying about the shape of the relation | put together many decision trees
+correspondencia:fazer | see on a map which answers are alike | draw tastes and profiles on a map
+escalonamento:fazer | draw a map from distances | see who resembles whom on a map
+redecausas:fazer | find the order of causes without having a model | let the data say what influences what
+datasdiferentes:fazer | the law started in each city in a different year | the places entered the program little by little
+curvadecisao:fazer | does it pay to use this test to treat people | does the test really help to decide
 `,
 }

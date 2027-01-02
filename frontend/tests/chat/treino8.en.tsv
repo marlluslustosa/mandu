@@ -122,3 +122,93 @@ granger:fazer	how do I see whether one series helps predict another
 granger:ler	how do I read the granger test
 granger:quando	when do I use a var model
 granger:fazer	I want to know whether interest rates move unemployment months later
+planoamostral:oque	what is a complex sample
+planoamostral:oque	what are strata and clusters
+planoamostral:oque	what is the design effect
+planoamostral:fazer	how do i use survey data with strata and weights
+planoamostral:fazer	estimate the population mean from a national survey
+planoamostral:fazer	how do i declare strata and clusters
+planoamostral:ler	what does a deff of 2 mean
+planoamostral:quando	when do i need to use the survey design
+risco:oque	what is relative risk
+risco:oque	what is a risk ratio
+risco:oque	what is the number needed to treat
+risco:fazer	how do i calculate the relative risk
+risco:fazer	did the exposed get sicker
+risco:fazer	odds ratio of a case control study
+risco:fazer	compare incidence between vaccinated and unvaccinated
+risco:ler	what does a risk ratio of 1.6 mean
+risco:ler	how do i read mantel haenszel
+risco:quando	when do i use relative risk or odds ratio
+valore:oque	what is the e value
+valore:ler	is an e value of 2.6 good
+valore:ler	how do i interpret the e value
+valore:fazer	what if i forgot to measure an important factor
+valore:fazer	could something unmeasured explain the result
+lasso:oque	what is the lasso
+lasso:oque	what is the elastic net
+lasso:oque	what is regularization
+lasso:fazer	i have 40 variables and few cases
+lasso:fazer	how do i choose the variables of the model
+lasso:fazer	i want to run stepwise
+lasso:fazer	which variables should i keep in the regression
+lasso:ler	why does the lasso have no p value
+lasso:ler	how do i read the lasso result
+lasso:quando	lasso or stepwise
+floresta:oque	what is a random forest
+floresta:oque	explain machine learning to me
+floresta:fazer	how do i run a random forest
+floresta:fazer	i want to predict who will drop out with machine learning
+floresta:ler	how do i know whether the forest was right
+floresta:ler	how do i read the random forest
+floresta:quando	random forest or regression
+floresta:quando	when to use a random forest
+shap:oque	what is shap
+shap:oque	what are shap values
+shap:ler	how do i interpret shap
+shap:ler	what does a negative shap mean
+shap:fazer	how do i explain the prediction of the model
+shap:fazer	which variable weighed most in the prediction
+correspondencia:oque	what is correspondence analysis
+correspondencia:oque	what is mca
+correspondencia:fazer	i want a map of the answers like bourdieu
+correspondencia:fazer	see which answers go together
+correspondencia:fazer	how do i run multiple correspondence
+correspondencia:ler	how do i read the correspondence map
+correspondencia:ler	what does a point in the center of the map mean
+correspondencia:quando	when to use correspondence analysis
+escalonamento:oque	what is multidimensional scaling
+escalonamento:oque	what is mds
+escalonamento:fazer	i have a table of distances and want a map
+escalonamento:fazer	see which countries are alike on a map
+escalonamento:corte	what stress is acceptable in mds
+escalonamento:ler	how do i read the map of cases
+redecausas:oque	what is a bayesian network
+redecausas:oque	what is a dag
+redecausas:fazer	i want to find out what causes what in the data
+redecausas:fazer	can mandu draw the arrows by itself
+redecausas:fazer	how do i run a bayesian network
+redecausas:ler	what does a dashed line in the network of causes mean
+redecausas:ler	does the bayesian network prove causes
+redecausas:corte	what strength is firm in the bayesian network
+datasdiferentes:oque	what is staggered difference in differences
+datasdiferentes:oque	what is an event study
+datasdiferentes:fazer	each state adopted the law in a different year
+datasdiferentes:fazer	the program started on different dates in each city
+datasdiferentes:fazer	the schools entered the project in different years
+datasdiferentes:ler	how do i read the event study chart
+datasdiferentes:ler	what does an effect before entry mean
+datasdiferentes:quando	when to use callaway and sant anna
+pesospropensao:oque	what is ipw
+pesospropensao:oque	what is doubly robust
+pesospropensao:fazer	how do i use weights instead of pairs
+pesospropensao:fazer	inverse probability weighting
+pesospropensao:corte	what weight is too high in ipw
+pesospropensao:quando	ipw or matching
+curvadecisao:oque	what is a decision curve
+curvadecisao:oque	what is net benefit
+curvadecisao:fazer	is it worth using this test to decide
+curvadecisao:fazer	how do i run a decision curve analysis
+curvadecisao:ler	how do i read the decision curve
+curvadecisao:ler	what does a negative net benefit mean
+curvadecisao:quando	decision curve or roc curve

@@ -132,3 +132,96 @@ granger:fazer	como vejo se uma série ajuda a prever outra
 granger:ler	como leio o teste de granger
 granger:quando	quando uso um modelo var
 granger:fazer	quero saber se os juros mexem no desemprego meses depois
+planoamostral:oque	o que é amostra complexa
+planoamostral:oque	o que são estratos e conglomerados
+planoamostral:oque	o que é efeito do plano
+planoamostral:fazer	quero usar os microdados do ibge com o peso
+planoamostral:fazer	como calculo a média da população com a pnad
+planoamostral:fazer	minha planilha tem uma coluna de peso da pesquisa nacional
+planoamostral:fazer	como declaro estrato e conglomerado
+planoamostral:ler	deff de 2 quer dizer o quê
+planoamostral:ler	como interpreto o efeito do plano
+planoamostral:quando	quando preciso usar os pesos da pesquisa
+risco:oque	o que é risco relativo
+risco:oque	o que é razão de riscos
+risco:oque	o que é nnt
+risco:fazer	como calculo o risco relativo
+risco:fazer	quem foi exposto adoeceu mais
+risco:fazer	calcular o odds ratio de um estudo caso controle
+risco:fazer	comparar a incidência entre vacinados e não vacinados
+risco:ler	risco relativo de 1,6 quer dizer o quê
+risco:ler	como leio o mantel haenszel
+risco:quando	quando uso risco relativo ou razão de chances
+valore:oque	o que é o valor e
+valore:oque	o que é e value
+valore:ler	como interpreto o valor e
+valore:fazer	e se eu esqueci de medir um fator importante
+valore:fazer	algo que não medi pode explicar o resultado
+lasso:oque	o que é lasso
+lasso:oque	o que é rede elástica
+lasso:oque	o que é regularização
+lasso:fazer	tenho 40 variáveis e poucos casos
+lasso:fazer	como escolho as variáveis do modelo
+lasso:fazer	quero fazer stepwise
+lasso:fazer	quais variáveis devo manter na regressão
+lasso:ler	por que o lasso não tem valor p
+lasso:ler	como leio o resultado do lasso
+lasso:quando	lasso ou stepwise
+floresta:oque	o que é floresta aleatória
+floresta:oque	o que é random forest
+floresta:oque	explica o aprendizado de máquina
+floresta:fazer	como faço um random forest
+floresta:fazer	quero prever quem vai desistir com machine learning
+floresta:ler	como sei se a floresta acertou
+floresta:ler	como leio a floresta aleatória
+floresta:quando	floresta aleatória ou regressão
+floresta:quando	quando usar random forest
+shap:oque	o que é shap
+shap:oque	o que são valores shap
+shap:ler	como interpreto o shap
+shap:ler	shap negativo quer dizer o quê
+shap:fazer	como explico a previsão do modelo
+shap:fazer	qual variável mais pesou na previsão
+correspondencia:oque	o que é análise de correspondência
+correspondencia:oque	o que é acm
+correspondencia:fazer	quero um mapa das respostas como o do bourdieu
+correspondencia:fazer	ver que respostas andam juntas
+correspondencia:fazer	como faço correspondência múltipla
+correspondencia:ler	como leio o mapa de correspondência
+correspondencia:ler	o que quer dizer um ponto no centro do mapa
+correspondencia:quando	quando usar análise de correspondência
+escalonamento:oque	o que é escalonamento multidimensional
+escalonamento:oque	o que é mds
+escalonamento:fazer	tenho uma tabela de distâncias e quero um mapa
+escalonamento:fazer	quero ver que países se parecem em um mapa
+escalonamento:corte	qual estresse é aceitável no mds
+escalonamento:ler	como leio o mapa de casos
+redecausas:oque	o que é uma rede bayesiana
+redecausas:oque	o que é um dag
+redecausas:fazer	quero descobrir quem causa quem nos dados
+redecausas:fazer	o mandu desenha as setas sozinho
+redecausas:fazer	como faço uma rede bayesiana
+redecausas:ler	o que quer dizer linha tracejada na rede de causas
+redecausas:ler	a rede bayesiana prova causa
+redecausas:corte	que força é firme na rede bayesiana
+datasdiferentes:oque	o que é did escalonado
+datasdiferentes:oque	o que é estudo de evento
+datasdiferentes:fazer	cada estado adotou a lei em um ano
+datasdiferentes:fazer	o programa começou em datas diferentes em cada cidade
+datasdiferentes:fazer	as escolas entraram no projeto em anos diferentes
+datasdiferentes:ler	como leio o gráfico de estudo de evento
+datasdiferentes:ler	o que quer dizer efeito antes da entrada
+datasdiferentes:quando	quando usar callaway e sant anna
+pesospropensao:oque	o que é ipw
+pesospropensao:oque	o que é duplamente robusto
+pesospropensao:fazer	como uso pesos em vez de pares
+pesospropensao:fazer	ponderar pelo inverso da probabilidade
+pesospropensao:corte	que peso é alto demais no ipw
+pesospropensao:quando	ipw ou pareamento
+curvadecisao:oque	o que é curva de decisão
+curvadecisao:oque	o que é benefício líquido
+curvadecisao:fazer	vale a pena usar este exame para decidir
+curvadecisao:fazer	como faço uma análise de curva de decisão
+curvadecisao:ler	como leio a curva de decisão
+curvadecisao:ler	benefício líquido negativo quer dizer o quê
+curvadecisao:quando	curva de decisão ou curva roc

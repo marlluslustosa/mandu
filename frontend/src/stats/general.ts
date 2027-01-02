@@ -420,7 +420,7 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
     crosstab: {
       theme: 'groups', name: t('Tabela cruzada', 'Cross-tabulation'),
       question: t('As respostas mudam conforme o grupo?', 'Do the answers change with the group?'),
-      lead: t('Cruza duas colunas de categorias, como região e produto preferido, e vê se estão ligadas.', 'Crosses two columns of categories, such as region and preferred product, and sees whether they are linked.'),
+      lead: t('Cruza duas colunas de categorias, como região e produto preferido, e vê se estão ligadas. Para risco e razão de chances, use Risco e chance.', 'Crosses two columns of categories, such as region and preferred product, and sees whether they are linked. For risk and odds ratio, use Risk and odds.'),
       roles: [
         { key: 'row', label: t('Grupos (linhas)', 'Groups (rows)'), hint: '', kind: 'category', min: 1, max: 1 },
         { key: 'column', label: t('Respostas (colunas)', 'Answers (columns)'), hint: '', kind: 'category', min: 1, max: 1 },
@@ -495,7 +495,7 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
     rules: {
       theme: 'relations', name: t('Árvore de decisão', 'Decision tree'),
       question: t('Que perguntas separam um resultado do outro?', 'Which questions separate one outcome from another?'),
-      lead: t('Monta uma árvore de perguntas de sim ou não que leva a cada resultado, com regras fáceis de ler.', 'Builds a tree of yes or no questions that leads to each outcome, with rules that are easy to read.'),
+      lead: t('Monta uma árvore de perguntas de sim ou não que leva a cada resultado, com regras fáceis de ler. Para acertar mais, use a Floresta aleatória.', 'Builds a tree of yes or no questions that leads to each outcome, with rules that are easy to read. For more accuracy, use the Random forest.'),
       roles: predicting, defaults: { roles: {}, least: 7, folds: 10, size: 'safe', seed: 123 }, categories: ['outcome', 'predictors'],
       fields: [
         { key: 'least', label: t('Menor número de casos em uma ponta', 'Smallest number of cases in an end'), min: 2, max: 500, step: 1, hint: t('Pontas maiores dão regras mais firmes.', 'Larger ends give firmer rules.') },
