@@ -131,7 +131,7 @@ Página inicial aberta, sem projeto. As opções da janela ficam como vêm, com 
 **Fala:**
 > Para guardar. São muitas árvores, com um voto cada.
 > O SHAP abre a conta de cada previsão.
-> E, se empatar com a regressão, fique com o mais simples.
+> Se empatar com a regressão, fique com o mais simples.
 
 ## Como escrever no artigo
 

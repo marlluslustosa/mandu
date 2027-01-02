@@ -76,7 +76,7 @@ export default {
     guardar([
       ['Muitas árvores, <strong>um voto</strong> cada', 'Many trees, <strong>one vote</strong> each', 'Para guardar. São muitas árvores, com um voto cada.', 'To remember. There are many trees, with one vote each.'],
       ['O SHAP <strong>abre a conta</strong>', 'SHAP <strong>opens the calculation</strong>', 'O SHAP abre a conta de cada previsão.', 'SHAP opens up the calculation of each prediction.'],
-      ['Empatou? Fique com o <strong>mais simples</strong>', 'A tie? Keep the <strong>simplest</strong>', 'E, se empatar com a regressão, fique com o mais simples.', 'And, if it ties with regression, keep the simplest.'],
+      ['Empatou? Fique com o <strong>mais simples</strong>', 'A tie? Keep the <strong>simplest</strong>', 'Se empatar com a regressão, fique com o mais simples.', 'And, if it ties with regression, keep the simplest.'],
     ]),
   ],
   fora: { 68: 'número de outro vídeo' },
