@@ -1,0 +1,255 @@
+1
+00:00:00,300 --> 00:00:04,260
+As grandes pesquisas, como as do IBGE, não entrevistam todo mundo.
+
+2
+00:00:04,860 --> 00:00:06,910
+Elas sorteiam algumas pessoas.
+
+3
+00:00:07,510 --> 00:00:11,840
+Neste exemplo, 7846 pessoas respondem por um país.
+
+4
+00:00:12,440 --> 00:00:14,970
+Como falar do país inteiro com base em tão poucas?
+
+5
+00:00:16,371 --> 00:00:18,231
+O sorteio costuma ter etapas.
+
+6
+00:00:18,831 --> 00:00:22,881
+Primeiro, divide-se o país em partes, e cada parte tem o seu sorteio.
+
+7
+00:00:23,481 --> 00:00:24,801
+Cada parte é um estrato.
+
+8
+00:00:25,401 --> 00:00:28,861
+Dentro dele, sorteiam-se bairros, e só depois pessoas.
+
+9
+00:00:29,461 --> 00:00:30,891
+O bairro é o conglomerado.
+
+10
+00:00:31,491 --> 00:00:35,641
+E o peso diz quantas pessoas da população cada entrevistado representa.
+
+11
+00:00:36,241 --> 00:00:37,391
+Vizinhos se parecem.
+
+12
+00:00:37,991 --> 00:00:41,881
+Por isso, cem vizinhos informam menos do que cem pessoas espalhadas.
+
+13
+00:00:43,181 --> 00:00:46,651
+Use em pesquisas oficiais, que trazem uma coluna de peso.
+
+14
+00:00:47,251 --> 00:00:49,131
+O dicionário da pesquisa diz qual é.
+
+15
+00:00:49,731 --> 00:00:53,571
+E também se você mesmo sorteou escolas e entrevistou os alunos.
+
+16
+00:00:54,171 --> 00:00:57,531
+Já em um questionário divulgado pela internet, não houve sorteio.
+
+17
+00:00:58,131 --> 00:00:59,991
+Esta janela não conserta isso.
+
+18
+00:01:01,291 --> 00:01:03,321
+Abro o exemplo da pesquisa de saúde.
+
+19
+00:01:03,921 --> 00:01:06,991
+Quero saber quantos têm colesterol alto em cada faixa de idade.
+
+20
+00:01:07,591 --> 00:01:10,451
+Aqui entram o peso, o estrato e o conglomerado.
+
+21
+00:01:11,051 --> 00:01:12,771
+Cada um é uma coluna da planilha.
+
+22
+00:01:13,371 --> 00:01:14,021
+Iniciar.
+
+23
+00:01:15,472 --> 00:01:21,242
+Dos 40 aos 59 anos, 17,8% da população tem colesterol alto.
+
+24
+00:01:21,842 --> 00:01:25,022
+Até os 19 anos, só 0,9%.
+
+25
+00:01:25,622 --> 00:01:28,412
+A faixa de 95% mostra a margem de erro.
+
+26
+00:01:29,012 --> 00:01:33,422
+Aqui, de 15,6% a 20,3%.
+
+27
+00:01:34,022 --> 00:01:36,652
+E o teste confirma que as idades são diferentes.
+
+28
+00:01:37,955 --> 00:01:42,360
+Esta tabela compara a conta certa com a conta comum, aquela de qualquer programa que
+
+29
+00:01:42,360 --> 00:01:44,195
+trata todos como sorteados um a um.
+
+30
+00:01:44,795 --> 00:01:47,285
+E se eu ignorasse o desenho do sorteio?
+
+31
+00:01:47,985 --> 00:01:50,235
+Veja dos 20 aos 39 anos.
+
+32
+00:01:50,835 --> 00:01:54,775
+A conta comum daria um erro-padrão de 0,63%.
+
+33
+00:01:55,375 --> 00:01:58,125
+O verdadeiro é 0,91%.
+
+34
+00:01:58,725 --> 00:02:00,985
+Você pareceria ter mais certeza do que tem.
+
+35
+00:02:01,585 --> 00:02:03,635
+E poderia ver diferença onde não há.
+
+36
+00:02:04,940 --> 00:02:06,450
+Esta coluna resume isso.
+
+37
+00:02:07,050 --> 00:02:10,180
+Nesta faixa, o efeito do plano é 2,16.
+
+38
+00:02:10,780 --> 00:02:15,036
+Quer dizer que as pessoas entrevistadas ali valem por menos da metade, se comparadas
+
+39
+00:02:15,036 --> 00:02:16,100
+a um sorteio simples.
+
+40
+00:02:16,700 --> 00:02:18,930
+Perto de 1, o plano quase não pesa.
+
+41
+00:02:19,530 --> 00:02:22,500
+Acima de 2, ignorar o plano é um erro sério.
+
+42
+00:02:23,809 --> 00:02:28,349
+Segundo exemplo: 200 escolas, sorteadas em separado por nível de ensino.
+
+43
+00:02:28,949 --> 00:02:32,099
+Aqui não há conglomerado, porque a própria escola foi sorteada.
+
+44
+00:02:32,699 --> 00:02:38,199
+Nos anos iniciais do ensino fundamental, a nota média é 674,43.
+
+45
+00:02:38,799 --> 00:02:40,889
+Nos outros dois níveis, ela é menor.
+
+46
+00:02:41,489 --> 00:02:44,039
+E o efeito do plano é 0,98.
+
+47
+00:02:44,639 --> 00:02:46,689
+Praticamente igual a um sorteio simples.
+
+48
+00:02:47,289 --> 00:02:49,589
+Você só descobre isso fazendo a conta certa.
+
+49
+00:02:50,189 --> 00:02:51,559
+Então, faça sempre.
+
+50
+00:02:52,860 --> 00:02:57,220
+No artigo, diga que colunas de peso, estrato e conglomerado você usou.
+
+51
+00:02:57,820 --> 00:03:01,200
+Conte quantas pessoas responderam e que população elas representam.
+
+52
+00:03:01,800 --> 00:03:05,290
+E dê cada estimativa com a sua faixa de 95%.
+
+53
+00:03:06,594 --> 00:03:08,634
+O erro mais comum é usar só o peso.
+
+54
+00:03:09,234 --> 00:03:11,444
+Ele corrige o valor, mas não a certeza.
+
+55
+00:03:12,044 --> 00:03:14,754
+Outro é apagar linhas para ficar só com um grupo.
+
+56
+00:03:15,354 --> 00:03:17,804
+Use o campo de comparar, e deixe a planilha inteira.
+
+57
+00:03:19,111 --> 00:03:20,111
+Agora é com você.
+
+58
+00:03:20,711 --> 00:03:23,311
+Pause o vídeo e experimente, com o mesmo exemplo.
+
+59
+00:03:23,911 --> 00:03:27,101
+No exemplo da saúde, troque a faixa de idade pelo sexo.
+
+60
+00:03:27,701 --> 00:03:29,371
+Homens e mulheres são diferentes?
+
+61
+00:03:30,773 --> 00:03:31,453
+Para guardar.
+
+62
+00:03:32,053 --> 00:03:33,303
+O peso corrige o valor.
+
+63
+00:03:33,903 --> 00:03:36,453
+O estrato e o conglomerado corrigem a certeza.
+
+64
+00:03:37,053 --> 00:03:39,443
+E os três estão no dicionário da pesquisa.
