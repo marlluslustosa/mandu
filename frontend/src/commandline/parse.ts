@@ -8,12 +8,15 @@ import { elsewhere, findWindow, findWord, windows } from './words.ts'
 export interface Clock { time: string; event: string }
 /** O que o `xtset` guarda. */
 export interface Panel { group: string; time?: string }
+/** O que o `svyset` guarda. */
+export interface Design { weight?: string; strata?: string; cluster?: string; population?: string }
 export type Plan =
   /** `by` repete em cada grupo; `notes` diz em que o cálculo difere do Stata ou o que foi deixado de lado. */
   | { do: 'run'; id: DataAnalysisId; options: DataOptions; notes: string[]; by?: string }
   | { do: 'open'; id: (typeof windows)[keyof typeof windows][0] }
   | { do: 'clock'; clock: Clock }
   | { do: 'panel'; panel: Panel }
+  | { do: 'design'; design: Design }
   /** Um modelo escrito no estilo do lavaan, para desenhar e calcular. */
   | { do: 'model'; text: string }
 
@@ -90,7 +93,7 @@ function options(s: string): Map<string, string> {
 }
 
 /** Lê uma linha no jeito do Stata. Lança `Refusal` quando não entende ou quando daria outro cálculo. */
-export function parse(line: string, d: Dataset | null, t: T, clock?: Clock | null, panel?: Panel | null): Plan {
+export function parse(line: string, d: Dataset | null, t: T, clock?: Clock | null, panel?: Panel | null, design?: Design | null): Plan {
   let s = line.trim().replace(/^\.\s+/, '').replace(/\s*\/\/.*$/, '')
   const notes: string[] = []
   let byWord: string | undefined
@@ -117,6 +120,8 @@ export function parse(line: string, d: Dataset | null, t: T, clock?: Clock | nul
   const [head, ...rest] = cut(s.slice(verb.length).trim(), /,/)
   const o = options(rest.join(' '))
   let body = head
+  let weighted: string | undefined
+  if (word.name === 'svyset') body = body.replace(/\[\s*p(?:w|weight)\s*=\s*([^\]]+)\]/, (_, x: string) => { weighted = x.trim(); return '' }).trim()
   if (/\[\s*(?:[fapi]w|[fapi]weight|weight)\s*=/.test(body)) throw new Refusal(101, t('O peso vale para todas as análises: escolha a coluna em Dados, Ponderar casos.', 'The weight applies to all analyses: choose the column in Data, Weight cases.'))
   if (/(^|\s)in\s+[\d-]+\s*(\/\s*\S+)?$/.test(body)) throw new Refusal(198, t('Para usar só uma parte das linhas, use Dados, Selecionar casos.', 'To use only part of the rows, use Data, Select cases.'))
   let only: Only | undefined
@@ -198,6 +203,36 @@ export function parse(line: string, d: Dataset | null, t: T, clock?: Clock | nul
       const c = some(body, 1)
       if (c.length > 2) throw usage()
       return { do: 'panel', panel: { group: c[0], ...(c[1] ? { time: c[1] } : {}) } }
+    }
+    case 'svyset': {
+      if (/\|\|/.test(body)) throw new Refusal(198, t('O Mandu usa só o primeiro estágio do sorteio: apague o que vem depois do ||.', 'Mandu uses only the first stage of the draw: delete what comes after the ||.'))
+      const unit = /^(_n)?$/.test(body) ? undefined : one(body)
+      const [strata, population] = [value('strata', 'str'), value('fpc')]
+      has('vce'); has('singleunit')
+      const design = { ...(weighted ? { weight: one(weighted) } : {}), ...(strata ? { strata: one(strata) } : {}), ...(unit ? { cluster: unit } : {}), ...(population ? { population: one(population) } : {}) }
+      if (!design.weight && !design.strata && !design.cluster) throw usage()
+      return { do: 'design', design }
+    }
+    case 'svy': {
+      if (!design) throw new Refusal(119, t('Diga antes como a amostra foi sorteada: svyset conglomerado [pweight=peso], strata(estrato)', 'First say how the sample was drawn: svyset cluster [pweight=weight], strata(stratum)'))
+      const [, command, text] = /^:\s*([a-z]+)\s+(.*)$/s.exec(body) ?? []
+      if (!command) throw usage()
+      const plan = Object.fromEntries((['weight', 'strata', 'cluster', 'population'] as const).flatMap((k) => (design[k] ? [[k, [design[k]]]] : [])))
+      const own = (group: string[], y: string, predictors?: string[]) => run('survey', { outcome: [y], ...(predictors ? { predictors } : { group }), ...plan }, { ask: predictors ? 'model' : 'mean' })
+      if (/^(mean|prop(ortion)?)$/.test(command)) {
+        const by = value('over')
+        return own(by ? [one(by)] : [], one(text))
+      }
+      if (/^ta(b(u(l(a(t(e)?)?)?)?)?)?$/.test(command)) { const c = some(text, 1); if (c.length > 2) throw usage(); return own(c[1] ? [c[0]] : [], c[1] ?? c[0]) }
+      if (/^(reg(r(e(ss?)?)?)?|logit|logis(t(i(c)?)?)?)$/.test(command)) {
+        const { y, predictors } = model(text)
+        if (!predictors.length) throw usage()
+        if (!/^reg/.test(command) && count(y) !== 2) throw new Refusal(198, t(`${y} tem ${count(y)} respostas, e o ${command} pede duas.`, `${y} has ${count(y)} answers, and ${command} asks for two.`))
+        if (/^reg/.test(command) && count(y) === 2) notes.push(t(`${y} tem duas respostas, e por isso o Mandu usa a regressão logística.`, `${y} has two answers, so Mandu uses logistic regression.`))
+        has('or')
+        return own([], y, predictors)
+      }
+      throw new Refusal(198, t('Depois de svy, o Mandu aceita mean, proportion, tabulate, regress, logit e logistic.', 'After svy, Mandu accepts mean, proportion, tabulate, regress, logit and logistic.'))
     }
     case 'xtreg': {
       if (!panel) throw new Refusal(459, t('Diga antes quem se repete e em que momento: xtset pessoa ano', 'First say who repeats and at which moment: xtset person year'))
@@ -600,6 +635,12 @@ export function commandOf(id: DataAnalysisId, o: DataOptions, d: Dataset | null)
         case 'cutoff': return say(`rdrobust ${all('outcome')} ${all('running')}`, `c(${String(o.cut)})${r('treated').length ? ` fuzzy(${all('treated')})` : ''}`)
         default: return say(`heckman ${y}`, `select(${model('select', 'predictors')})`)
       }
+    }
+    case 'survey': {
+      const y = d?.columns.find((c) => c.name === r('outcome')[0])
+      const two = levels(y?.name) === 2
+      if (o.ask === 'model') return say(`svy: ${two ? 'logit' : 'regress'} ${all('outcome')} ${model('predictors')}`)
+      return two || y?.kind === 'text' ? say(`svy: tabulate ${all('group')}${r('group').length ? ' ' : ''}${all('outcome')}`) : say(`svy: mean ${all('outcome')}`, r('group').length ? `over(${all('group')})` : '')
     }
     case 'multilevel': return o.split === 'yes' ? null : say(`mixed ${all('outcome')} ${model('predictors')}`.trim()).concat(` || ${all('group')}:${r('slopes').length ? ` ${all('slopes')}` : ''}, reml`)
     case 'series': {

@@ -630,6 +630,17 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Para aprender, abra o exemplo das mortes no trânsito: repare como o efeito do imposto sobre a cerveja muda quando cada estado é comparado só com o próprio passado.', en: 'To learn, open the traffic deaths example: notice how the effect of the beer tax changes when each state is compared only with its own past.' },
     ],
   },
+  survey: {
+    title: { pt: 'Pesquisa com plano amostral', en: 'Survey with a sampling design' },
+    intro: { pt: 'Para dados de pesquisas grandes, como a PNAD e a PNS, em que as pessoas foram sorteadas em etapas e cada uma representa muitas outras.', en: 'For data from large surveys, in which people were drawn in stages and each one represents many others.' },
+    steps: [
+      { pt: 'Em Dados, clique em Fazer um teste e escolha “E se a amostra foi sorteada em etapas, como as do IBGE?”.', en: 'In Data, click Run a test and choose “What if the sample was drawn in stages, like official surveys?”.' },
+      { pt: 'Procure no dicionário da pesquisa o nome das colunas do peso, do estrato e do conglomerado (UPA).', en: 'Look in the survey dictionary for the names of the weight, stratum and cluster (PSU) columns.' },
+      { pt: 'Escolha o que quer medir. Um número dá a média; categorias dão a parte de cada resposta. Se quiser, compare grupos.', en: 'Choose what you want to measure. A number gives the mean; categories give the share of each answer. If you want, compare groups.' },
+      { pt: 'Para saber o que explica o resultado, troque no alto para a regressão.', en: 'To find out what explains the outcome, switch to the regression at the top.' },
+      { pt: 'No relatório, veja a tabela “O que o plano mudou?”: ela mostra o erro que se cometeria sem os pesos e sem o sorteio em etapas.', en: 'In the report, see the table “What did the design change?”: it shows the error one would make without the weights and the staged draw.' },
+    ],
+  },
   process: {
     title: { pt: 'Mediação e moderação, sem modelo', en: 'Mediation and moderation, without a model' },
     intro: { pt: 'Para saber por que caminho, ou para quem, uma variável afeta outra, usando só as colunas dos dados. É o que o PROCESS faz no SPSS.', en: 'To find out through which path, or for whom, one variable affects another, using only the columns of the data. It is what PROCESS does in SPSS.' },

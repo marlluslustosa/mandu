@@ -19,6 +19,7 @@ import { processName, processScript, processSection } from './process.report.ts'
 import { familyName, regressionScript, regressionSection } from './regression.report.ts'
 import { familyOf, MAX_LEVELS } from './regression.ts'
 import { spssNotes } from './spss.ts'
+import { wide } from './wide.ts'
 import type { DataOptions } from './types.ts'
 
 /** Um lugar que a janela pede para preencher com colunas dos dados. */
@@ -84,6 +85,7 @@ const seed = (t: T): NumberField => ({ key: 'seed', label: t('Semente aleatória
 export function describeData(t: T): { [K in DataAnalysisId]: Definition<DataOptionsOf<K>, DataResultOf<K>> } {
   return {
     ...general(t),
+    ...wide(t),
     describe: {
       theme: 'prepare',
       name: t('Descritivas', 'Descriptives'),

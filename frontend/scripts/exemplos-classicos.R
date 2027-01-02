@@ -45,3 +45,9 @@ e <- as.data.frame(EuStockMarkets)[1:900, ]
 save("markets", data.frame(day = seq_len(nrow(e)), germany = e$DAX, switzerland = e$SMI, france = e$CAC, uk = e$FTSE))
 data("USMacroG", package = "AER"); q <- as.data.frame(USMacroG)
 save("economy", data.frame(quarter = sprintf("%d-%d", floor(time(USMacroG)), cycle(USMacroG)), gdp = q$gdp, consumption = q$consumption, invest = q$invest, unemp = q$unemp, inflation = round(q$inflation, 2), tbill = q$tbill))
+# Pesquisa de saúde com sorteio em etapas: dois ou três conglomerados em cada estrato, com pesos.
+data(nhanes, package = "survey"); h <- nhanes
+save("health", data.frame(stratum = h$SDMVSTRA, cluster = h$SDMVPSU, weight = round(h$WTMEC2YR), cholesterol = yes(h$HI_CHOL == 1), age = factor(c("upto19", "20to39", "40to59", "over60")[as.integer(h$agecat)], c("upto19", "20to39", "40to59", "over60")), sex = factor(ifelse(h$RIAGENDR == 2, "female", "male")), race = factor(c("hispanic", "white", "black", "other")[h$race], c("black", "white", "hispanic", "other"))))
+# Escolas da Califórnia, sorteadas em separado entre as de cada nível. Existiam 4421, 1018 e 755.
+data(api, package = "survey"); z <- apistrat
+save("schools", data.frame(level = factor(c(E = "elementary", M = "middle", H = "secondary")[as.character(z$stype)], c("elementary", "middle", "secondary")), weight = round(z$pw, 4), existing = z$fpc, score = z$api00, before = z$api99, lunch = z$meals, english = z$ell, mobility = z$mobility, enroll = z$enroll, awards = yes(z$awards == "Yes")))

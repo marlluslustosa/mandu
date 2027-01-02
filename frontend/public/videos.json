@@ -294,5 +294,9 @@
   "special": {
     "pt": { "title": "Regressão quando os dados têm algo de especial", "url": "", "duration": "" },
     "en": { "title": "Regression when the data have something special", "url": "", "duration": "" }
+  },
+  "survey": {
+    "pt": { "title": "Pesquisa com plano amostral", "url": "", "duration": "" },
+    "en": { "title": "Survey with a sampling design", "url": "", "duration": "" }
   }
 }

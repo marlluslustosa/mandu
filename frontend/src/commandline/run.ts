@@ -8,7 +8,7 @@ import { useUi } from '../state/ui.ts'
 import { levelsOf } from '../stats/columns.ts'
 import { dataDefinition, fits, rolesFor } from '../stats/index.ts'
 import { splitColumns, weightFor } from '../stats/scope.ts'
-import { parse, Refusal, type Clock, type Panel, type Plan } from './parse.ts'
+import { parse, Refusal, type Clock, type Design, type Panel, type Plan } from './parse.ts'
 
 export interface Said { kind: 'ok' | 'note' | 'error'; text: string }
 
@@ -32,6 +32,16 @@ function panelOf(): Panel | null {
   return panel && [panel.group, panel.time].every((n) => !n || project.dataset?.columns.some((c) => c.name === n)) ? panel : null
 }
 
+/** E para o `svyset`. */
+const designs = new Map<string, Design>()
+function designOf(): Design | null {
+  const { project } = useProject.getState()
+  if (!project) return null
+  const last = project.dataRuns?.filter((r) => r.id === 'survey').at(-1)?.options.roles
+  const design = designs.get(project.id) ?? (last ? { weight: last.weight?.[0], strata: last.strata?.[0], cluster: last.cluster?.[0], population: last.population?.[0] } : null)
+  return design && Object.values(design).every((n) => !n || project.dataset?.columns.some((c) => c.name === n)) ? design : null
+}
+
 /** Roda uma linha. `open` abre as telas e janelas, que são comandos dos menus. */
 export async function runLine(line: string, open: (id: Extract<Plan, { do: 'open' }>['id']) => void): Promise<Said> {
   const t = translator(useLangStore.getState().lang)
@@ -40,7 +50,7 @@ export async function runLine(line: string, open: (id: Extract<Plan, { do: 'open
   const d = project?.dataset ?? null
   try {
     if (useAnalysis.getState().job) throw new Refusal(1, t('Espere a análise atual terminar.', 'Wait for the current analysis to finish.'))
-    const plan = parse(line, d, t, clockOf(), panelOf())
+    const plan = parse(line, d, t, clockOf(), panelOf(), designOf())
     if (plan.do === 'open') { open(plan.id); return { kind: 'ok', text: '' } }
     if (plan.do === 'clock') {
       clocks.set(project!.id, plan.clock)
@@ -50,6 +60,12 @@ export async function runLine(line: string, open: (id: Extract<Plan, { do: 'open
       panels.set(project!.id, plan.panel)
       const { group, time } = plan.panel
       return { kind: 'ok', text: t(`Quem se repete: ${group}.${time ? ` Momento: ${time}.` : ''} Agora use xtreg.`, `Who repeats: ${group}.${time ? ` Moment: ${time}.` : ''} Now use xtreg.`) }
+    }
+    if (plan.do === 'design') {
+      designs.set(project!.id, plan.design)
+      const { weight, strata, cluster, population } = plan.design
+      const said = [weight && t(`peso ${weight}`, `weight ${weight}`), strata && t(`estrato ${strata}`, `stratum ${strata}`), cluster && t(`conglomerado ${cluster}`, `cluster ${cluster}`), population && t(`população ${population}`, `population ${population}`)].filter(Boolean).join(', ')
+      return { kind: 'ok', text: t(`Plano da amostra: ${said}. Agora use svy: mean, svy: tabulate, svy: regress ou svy: logit.`, `Sampling design: ${said}. Now use svy: mean, svy: tabulate, svy: regress or svy: logit.`) }
     }
     if (plan.do === 'model') {
       const before = currentModel()!

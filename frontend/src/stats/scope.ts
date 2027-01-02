@@ -10,7 +10,7 @@ const WEIGHTED: ReadonlySet<string> = new Set(['describe', 'chart', 'reference',
 /** Olham linha por linha, ou já têm um peso próprio: repetir as linhas inventaria pessoas iguais. */
 const BY_ROW: ReadonlySet<string> = new Set(['inspect', 'careless', 'types', 'clusters', 'text', 'meta', 'neural', 'series', 'causal', 'network', 'networks', 'multilevel', 'growth', 'dyads', 'special'])
 /** Ligam o resultado a cada linha da base, ou não são sobre pessoas. */
-const WHOLE: ReadonlySet<string> = new Set(['inspect', 'careless', 'types', 'clusters', 'meta'])
+const WHOLE: ReadonlySet<string> = new Set(['inspect', 'careless', 'types', 'clusters', 'meta', 'survey'])
 const MOST_ROWS = 300000
 /** Quantos grupos cabem em uma análise repetida. */
 export const MOST_GROUPS = 12
@@ -34,7 +34,7 @@ export const weightColumns = (d: Dataset): string[] => d.columns.filter((c) => {
 
 /** Como esta análise usa o peso escolhido para os dados. */
 export function weightFor(d: Dataset, id: string): WeightOption | undefined {
-  if (!d.weight || !d.columns.some((c) => c.name === d.weight!.column) || id === 'meta') return undefined
+  if (!d.weight || !d.columns.some((c) => c.name === d.weight!.column) || id === 'meta' || id === 'survey') return undefined
   const { column, kind } = d.weight
   if (WEIGHTED.has(id)) return { column, kind }
   const w = weights(d, column)

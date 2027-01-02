@@ -85,6 +85,18 @@ describe('linha de comando', () => {
     expect(refuse('var nota idade, lags(3)')).toBe(198)
     expect(refuse('vargranger')).toBe(199)
   })
+  it('svy pede o svyset, que guarda o plano da amostra', () => {
+    expect(refuse('svy: mean nota')).toBe(119)
+    expect(parse('svyset turma [pweight=idade], strata(grupo)', d, t)).toEqual({ do: 'design', design: { weight: 'idade', strata: 'grupo', cluster: 'turma' } })
+    expect(parse('svyset _n [pw=idade]', d, t)).toEqual({ do: 'design', design: { weight: 'idade' } })
+    const plan = { weight: 'idade', cluster: 'turma' }
+    for (const [line, options] of [
+      ['svy: mean nota, over(sexo)', { ask: 'mean', roles: { outcome: ['nota'], group: ['sexo'], weight: ['idade'], cluster: ['turma'] } }],
+      ['svy: regress nota q1 i.sexo', { ask: 'model', roles: { outcome: ['nota'], predictors: ['q1', 'sexo'] } }],
+      ['svy: tabulate sexo passou', { ask: 'mean', roles: { outcome: ['passou'], group: ['sexo'] } }],
+      ['svy: logit passou nota', { ask: 'model' }],
+    ] as const) { const r = parse(line, d, t, null, null, plan) as Run; expect(r.options, line).toMatchObject(options); expect(commandOf('survey', r.options, d)).toBe(line) }
+  })
   it('xtreg pede o xtset, e o momento tem lugar próprio', () => {
     expect(refuse('xtreg nota idade, fe')).toBe(459)
     expect(parse('xtset turma grupo', d, t)).toEqual({ do: 'panel', panel: { group: 'turma', time: 'grupo' } })
@@ -104,7 +116,7 @@ describe('linha de comando', () => {
     expect(run('ivregress 2sls nota idade (q1 = q2 i.grupo)').options).toMatchObject({ categorical: ['grupo'], roles: { endogenous: ['q1'], instruments: ['q2', 'grupo'], controls: ['idade'] } })
     expect(refuse('ivregress gmm nota (q1 = q2)')).toBe(198)
     expect(run('pca q1 q2 q3').options).toMatchObject({ extraction: 'pca', rotation: 'none' })
-    for (const s of ['margins', 'hausman', 'svy: mean nota']) expect(refuse(s), s).toBe(199)
+    for (const s of ['margins', 'hausman']) expect(refuse(s), s).toBe(199)
   })
   it('nomes com parênteses, entre aspas, não atrapalham', () => {
     const d2 = { ...d, columns: d.columns.map((c) => (c.name === 'Renda familiar' ? { ...c, name: 'Renda (mil)' } : c)) }

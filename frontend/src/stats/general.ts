@@ -37,8 +37,9 @@ import { methodName, methodShort, specialScript, specialSection } from './specia
 import { timelineScript, timelineSection } from './timeline.report.ts'
 import { seriesScript, seriesSection } from './series.report.ts'
 import type { DataOptions } from './types.ts'
+import type { WideId } from './wide.ts'
 
-type Own = Exclude<DataAnalysisId, 'describe' | 'chart' | 'inspect' | 'careless' | 'regression' | 'process'>
+type Own = Exclude<DataAnalysisId, 'describe' | 'chart' | 'inspect' | 'careless' | 'regression' | 'process' | WideId>
 /** Casos completos nas colunas, dentro de um grupo quando pedido. */
 const whole = (d: Dataset, names: string[], only?: { name: string; value: string }) => {
   const cols = [...names, ...(only ? [only.name] : [])].map((n) => valuesOf(d, d.columns.find((c) => c.name === n)!))

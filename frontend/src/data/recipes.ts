@@ -246,6 +246,11 @@ export const recipes: Record<Key, Recipe[]> = {
     r('professors', 'Em quantos por cento o salário muda com o cargo e a área?', 'By what percentage does the salary change with rank and field?', { outcome: ['salary'], predictors: ['rank', 'field', 'service', 'sex'] }, { options: { method: 'positive' } }),
     r('firms', 'Quem empregou mais num ano emprega mais no seguinte?', 'Do those who employed more one year employ more the next?', { outcome: ['lemp'], predictors: ['lwage', 'lcapital', 'loutput'], group: ['firm'], moment: ['year'] }, { options: { method: 'dynamic' } }),
   ],
+  'data:survey': [
+    r('health', 'Que parte da população tem colesterol alto, em cada faixa de idade?', 'What share of the population has high cholesterol, in each age group?', { outcome: ['cholesterol'], group: ['age'], weight: ['weight'], strata: ['stratum'], cluster: ['cluster'] }, { options: { ask: 'mean' } }),
+    r('schools', 'Qual é a nota média das escolas do estado inteiro?', 'What is the mean score of the schools of the entire state?', { outcome: ['score'], group: ['level'], weight: ['weight'], strata: ['level'], population: ['existing'] }, { options: { ask: 'mean' } }),
+    r('health', 'Idade e sexo explicam o colesterol alto na população?', 'Do age and sex explain high cholesterol in the population?', { outcome: ['cholesterol'], predictors: ['age', 'sex'], weight: ['weight'], strata: ['stratum'], cluster: ['cluster'] }, { options: { ask: 'model' } }),
+  ],
   'data:process': [
     r('protest', 'Protestar agrada por parecer a reação adequada? E para quem?', 'Is protesting liked because it seems appropriate? And for whom?', { predictor: ['prot2'], outcome: ['liking'], mediators: ['respappr'], moderator: ['sexism'], controls: [] }),
     r('jobs', 'O curso reduz a depressão por dar confiança para buscar emprego?', 'Does the course reduce depression by giving confidence to look for a job?', { predictor: ['treat'], outcome: ['depress2'], mediators: ['job_seek'], moderator: [], controls: ['depress1', 'econ_hard', 'age', 'sex'] }),

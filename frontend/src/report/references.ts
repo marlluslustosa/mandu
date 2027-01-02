@@ -478,6 +478,21 @@ const list = {
     full: 'SIMS, Christopher A. Macroeconomics and reality. **Econometrica**, v. 48, n. 1, p. 1-48, 1980. DOI: 10.2307/1912017.',
     link: 'https://doi.org/10.2307/1912017',
   },
+  binder1983: {
+    names: ['Binder'], year: 1983,
+    full: 'BINDER, David A. On the variances of asymptotically normal estimators from complex surveys. **International Statistical Review**, v. 51, n. 3, p. 279-292, 1983. DOI: 10.2307/1402588.',
+    link: 'https://doi.org/10.2307/1402588',
+  },
+  rao1984: {
+    names: ['Rao', 'Scott'], year: 1984,
+    full: 'RAO, J. N. K.; SCOTT, A. J. On chi-squared tests for multiway contingency tables with cell proportions estimated from survey data. **The Annals of Statistics**, v. 12, n. 1, p. 46-60, 1984. DOI: 10.1214/aos/1176346391.',
+    link: 'https://doi.org/10.1214/aos/1176346391',
+  },
+  lumley2004: {
+    names: ['Lumley'], year: 2004,
+    full: 'LUMLEY, Thomas. Analysis of complex survey samples. **Journal of Statistical Software**, v. 9, n. 8, p. 1-19, 2004. DOI: 10.18637/jss.v009.i08.',
+    link: 'https://doi.org/10.18637/jss.v009.i08',
+  },
   kaplan1958: {
     names: ['Kaplan', 'Meier'], year: 1958,
     full: 'KAPLAN, E. L.; MEIER, Paul. Nonparametric estimation from incomplete observations. **Journal of the American Statistical Association**, v. 53, n. 282, p. 457-481, 1958. DOI: 10.1080/01621459.1958.10501452.',

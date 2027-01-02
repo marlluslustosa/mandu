@@ -37,6 +37,12 @@ export function sentence(id: DataAnalysisId, o: DataOptions, t: T): string {
     case 'networks': return t(`se as ligações entre as ${n('items')} perguntas são diferentes nos dois grupos de ${q('group')}.`, `whether the links between the ${n('items')} questions differ in the two groups of ${q('group')}.`)
     case 'relate': return n('columns') === 2 ? t(`se, quando ${own('columns')[0]} sobe, ${own('columns')[1]} sobe ou desce junto${less('controls')}.`, `whether, when ${own('columns')[0]} goes up, ${own('columns')[1]} goes up or down with it${less('controls')}.`) : t(`quais destas colunas sobem ou descem juntas: ${q('columns')}${less('controls')}.`, `which of these columns go up or down together: ${q('columns')}${less('controls')}.`)
     case 'regression': return t(`o quanto ${q('predictors')} ${n('predictors') > 1 ? 'explicam' : 'explica'} ${q('outcome')}${less('controls')}.`, `how much ${q('predictors')} ${n('predictors') > 1 ? 'explain' : 'explains'} ${q('outcome')}${less('controls')}.`)
+    case 'survey': {
+      const by = [has('weight') && t(`o peso de ${q('weight')}`, `the weight of ${q('weight')}`), has('strata') && t(`os estratos de ${q('strata')}`, `the strata of ${q('strata')}`), has('cluster') && t(`os conglomerados de ${q('cluster')}`, `the clusters of ${q('cluster')}`)].filter((v): v is string => !!v)
+      const plan = by.length ? t(`, com ${by.length > 1 ? `${by.slice(0, -1).join(', ')} e ${by.at(-1)}` : by[0]}`, `, with ${by.length > 1 ? `${by.slice(0, -1).join(', ')} and ${by.at(-1)}` : by[0]}`) : ''
+      return o.ask === 'model' ? t(`o quanto ${q('predictors')} ${n('predictors') > 1 ? 'explicam' : 'explica'} ${q('outcome')} na população${plan}.`, `how much ${q('predictors')} ${n('predictors') > 1 ? 'explain' : 'explains'} ${q('outcome')} in the population${plan}.`)
+        : t(`como ${q('outcome')} é na população${has('group') ? `, em cada grupo de ${q('group')}` : ''}${plan}.`, `what ${q('outcome')} is like in the population${has('group') ? `, in each group of ${q('group')}` : ''}${plan}.`)
+    }
     case 'special': {
       const more = n('predictors') > 1
       const y = q('outcome')

@@ -86,6 +86,8 @@ const cases: [DataAnalysisId, Record<string, string[]>, object?][] = [
   ['survival', { time: ['tempo'], event: ['status'], group: ['cidade "A"'], covariates: [] }],
   ['series', { value: ['ar'] }, { period: 12 }], ['series', { value: ['efeito'] }],
   ['series', { value: ['ar'] }, { model: 'arima', period: 12, scale: 'log', order: 'own', p: 1, d: 1, q: 0 }], ['series', { value: ['ar'] }, { model: 'garch' }], ['series', { value: ['ar'], others: ['ar 2'] }, { model: 'var' }],
+  ['survey', { outcome: ['cusa'], weight: ['renda'], strata: ['sexo'], cluster: ['turma'] }], ['survey', { outcome: ['cidade "A"'], group: ['sexo'], weight: ['renda'], cluster: ['turma'] }], ['survey', { outcome: ['cusa'], group: ['sexo'], weight: ['renda'] }],
+  ['survey', { outcome: ['cusa'], predictors: ['comp_1', 'sexo'], cluster: ['turma'] }, { ask: 'model' }], ['survey', { outcome: ['nota A'], predictors: ['comp_2'], weight: ['renda'], strata: ['sexo'] }, { ask: 'model' }],
   ['survival', { time: ['tempo'], event: ['status'], group: ['genero'], covariates: ['idade'] }, { form: 'auto' }], ['survival', { time: ['tempo'], event: ['status'], group: [], covariates: ['idade'] }, { form: 'gompertz' }],
   ['meta', { effect: ['efeito'], precision: ['erro'], study: [] }], ['meta', { effect: ['r'], precision: ['pessoas'], study: ['estudo'] }, { kind: 'r' }],
   ['special', { outcome: ['cusa'], predictors: ['comp_1', 'like_1'], group: ['lugar'], time: ['ano'] }, { method: 'panel' }], ['special', { outcome: ['cusa'], predictors: ['comp_1', 'cidade "A"'], group: ['turma'], time: [] }, { method: 'panel', errors: 'usual' }],

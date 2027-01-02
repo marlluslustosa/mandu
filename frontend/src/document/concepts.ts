@@ -337,6 +337,10 @@ export const concepts = {
   unitRoot: [
     'A estacionariedade foi avaliada por dois testes de hipóteses opostas: o de [dickey1979], cuja hipótese nula é a presença de raiz unitária, e o de [kwiatkowski1992], cuja hipótese nula é a estacionariedade.',
     'Stationarity was evaluated by two tests with opposite hypotheses: that of [dickey1979], whose null hypothesis is the presence of a unit root, and that of [kwiatkowski1992], whose null hypothesis is stationarity.'],
+  complexSurvey: [
+    'Em amostras com estratos, conglomerados e probabilidades desiguais de seleção, as observações não são independentes nem igualmente representativas. [binder1983] propôs estimar a variância pela linearização de Taylor, a partir da variação entre as unidades primárias de cada estrato, abordagem adotada nas rotinas de [lumley2004].',
+    'In samples with strata, clusters and unequal selection probabilities, the observations are neither independent nor equally representative. [binder1983] proposed estimating the variance by Taylor linearization, from the variation between the primary units of each stratum, an approach adopted in the routines of [lumley2004].',
+  ],
   garch: [
     'O modelo de [bollerslev1986] descreve a variância condicional da série em função do choque mais recente (α) e da variância anterior (β), e generaliza a proposta de [engle1982].',
     'The model of [bollerslev1986] describes the conditional variance of the series as a function of the most recent shock (α) and of the previous variance (β), and generalizes the proposal of [engle1982].'],

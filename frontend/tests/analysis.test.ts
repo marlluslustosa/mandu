@@ -117,7 +117,7 @@ describe('relatório de análise por regras', () => {
     }
   })
   it('todo conceito tem fonte cadastrada, dois idiomas e uso; nenhum dá ordens', () => {
-    const written = ['kit', 'pls', 'general', 'classic', 'effects', 'special', 'rare', 'duration', 'timeline', 'latent', 'network', 'model'].map((v) => readFileSync(new URL(`../src/document/academic/${v}.ts`, import.meta.url), 'utf8')).join('\n')
+    const written = ['kit', 'pls', 'general', 'classic', 'effects', 'special', 'survey', 'rare', 'duration', 'timeline', 'latent', 'network', 'model'].map((v) => readFileSync(new URL(`../src/document/academic/${v}.ts`, import.meta.url), 'utf8')).join('\n')
     expect(Object.keys(concepts).filter((id) => !written.includes(`'${id}'`))).toEqual([])
     for (const [id, [pt, en]] of Object.entries(concepts)) {
       const keys = (v: string) => [...v.matchAll(/[[{]([a-z]+\d{4}[a-z]?)/g)].map((m) => m[1]).sort()

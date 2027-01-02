@@ -436,6 +436,17 @@ export function dataIntro(id: DataAnalysisId, lang: Lang, c: Cite): Intro {
       R`The method follows what is particular about the data: fixed and random effects, with the Hausman test, for repeated measures ${c(['hausman1978', 'wooldridge2010'])}; errors by group for grouped cases ${c(['cameron2015'])}; instrumental variables when cause and effect mix ${c(['staiger1997'])}; probit for yes or no ${c(['bliss1934'])}; tobit for answers stuck at the limit ${c(['tobin1958'])}; quantiles for the ends ${c(['koenker1978'])}; and selection when the outcome only exists for some ${c(['heckman1979'])}.`,
       R`In the paper, it shows that the method was chosen by the design of the data, not by habit.`,
     ]),
+    survey: () => intro(lang, () => [
+      'Pesquisa com plano amostral',
+      R`Este passo descreve a população, e não só quem respondeu, respeitando o modo como a amostra foi sorteada.`,
+      R`Os pesos corrigem a representação de cada caso. O erro-padrão vem da linearização de Taylor, pela variação entre as unidades sorteadas em cada estrato ${c(['binder1983', 'lumley2004'])}. A comparação de categorias usa a correção de Rao e Scott ${c(['rao1984'])}.`,
+      R`No trabalho, permite falar da população com a margem de erro correta.`,
+    ], () => [
+      'Survey with a sampling design',
+      R`This step describes the population, and not only those who answered, respecting the way the sample was drawn.`,
+      R`The weights correct the representation of each case. The standard error comes from Taylor linearization, by the variation between the sampled units in each stratum ${c(['binder1983', 'lumley2004'])}. The comparison of categories uses the Rao and Scott correction ${c(['rao1984'])}.`,
+      R`In the paper, it allows speaking of the population with the right margin of error.`,
+    ]),
     regression: () => intro(lang, () => [
       'Regressão',
       R`Este passo mede quanto cada variável explica um resultado, com o efeito das outras já descontado.`,
