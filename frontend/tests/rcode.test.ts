@@ -109,17 +109,17 @@ describe('código R gerado', () => {
     const r = cbsem.finish(input.spec, input.data, { samples: 0, seed: 1 }, new Float64Array())
     const n = input.data[0].length
     const o = { column: 'g', a: '1', b: '2', member: Array.from({ length: n }, (_, i) => (i % 2 ? 2 : 1)) } as never
+    const grouped: Dataset = { ...dataset, columns: [...dataset.columns, { name: 'g', kind: 'number', values: Array.from({ length: n }, (_, i) => (i % 2 ? 2 : 1)) }] }
+    const source = { dataset: grouped, model: plain, models: [plain], settings: defaultSettings }
     const steps = kind !== 'simples' ? null : invariance.finish(input.spec, input.data, o)
     const dir = mkdtempSync(join(tmpdir(), 'mandu-r-'))
     try {
-      const code = rScript(input, { modelName: 'm', bootstrap: { samples: 10, seed: 7, alpha: 0.05, tails: 2 } as BootstrapSummary, analyses: { cbsem: r, ...(steps ? { invariance: steps } : {}) } }, (pt) => pt)
-      // O trecho da invariância sai comentado, à espera da coluna de grupo; aqui ele roda como o usuário o rodaria.
-      const ready = code.replace(/^# (niveis <- |print\(lapply\(niveis)/gm, (_all, x: string) => (x.startsWith('niveis') ? `dados$grupo <- rep(1:2, length.out = nrow(dados))\n${x}` : x))
+      const code = rScript(input, { modelName: 'm', bootstrap: { samples: 10, seed: 7, alpha: 0.05, tails: 2 } as BootstrapSummary, analyses: { cbsem: r, ...(steps ? { invariance: steps } : {}) }, source }, (pt) => pt)
       writeFileSync(join(dir, 'dados.csv'), rData(input))
-      writeFileSync(join(dir, 'm.R'), `${ready}
+      writeFileSync(join(dir, 'm.R'), `${code}
 cat("F:", format(as.numeric(fitMeasures(cb, c("cfi.robust", "rmsea.robust", "srmr_bentler_nomean"))), digits = 10), "\\n")
 z <- ${moderated ? 'transform(parameterEstimates(cb), est.std = est)' : 'standardizedSolution(cb)'}; cat("C:", format(z$est.std[z$op == "~"], digits = 10), "\\n")
-${steps ? 'for (e in niveis) cat("I:", format(as.numeric(fitMeasures(cfa(fatores, dados, estimator = "MLR", group = "grupo", group.equal = e), c("cfi.robust", "rmsea.robust"))), digits = 10), "\\n")' : ''}`)
+${steps ? 'for (e in passos) cat("I:", format(as.numeric(fitMeasures(e, c("cfi.robust", "rmsea.robust"))), digits = 10), "\\n")' : ''}`)
       const run = spawnSync('Rscript', ['m.R'], { cwd: dir, encoding: 'utf8' })
       expect(run.status, run.stderr).toBe(0)
       const lines = (key: string) => [...run.stdout.matchAll(new RegExp(`^${key}: (.*)$`, 'gm'))].map((m) => m[1].trim().split(/\s+/).map(Number))

@@ -1,4 +1,5 @@
 import type { T } from '../i18n.ts'
+import { slowNote } from '../report/slow.ts'
 import { chartName, chartScript, chartSection } from './chart.report.ts'
 import { kindsFor, MOST_COLORS, type ChartKind } from './chart.ts'
 import type { NumberField } from '../analyses/index.ts'
@@ -369,7 +370,7 @@ export function runScript(id: DataAnalysisId, value: unknown, o: DataOptions, d:
 export function dataScript(runs: DataRun[], d: Dataset, t: T): string {
   const { object, file } = allName(t)
   const parts = runs.filter((r) => isDataAnalysis(r.id) && r.key === dataKey(d, r.id, r.options)).map((r) => runScript(r.id as DataAnalysisId, r.value, r.options, d, t))
-  return parts.length ? `# ${t('Análises só com os dados. Deixe o arquivo na mesma pasta deste script.', 'Analyses with the data only. Keep the file in the same folder as this script.')}
+  return parts.length ? `${slowNote(parts.join('\n'), t)}# ${t('Análises só com os dados. Deixe o arquivo na mesma pasta deste script.', 'Analyses with the data only. Keep the file in the same folder as this script.')}
 ${object} <- read.csv("${file}", check.names = FALSE, na.strings = "")
 
 ${parts.join('\n')}` : ''

@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
+import { slowIn } from '../report/slow.ts'
 import { create } from 'zustand'
 import { record } from '../audit/record.ts'
 import { translator, useLangStore } from '../i18n.ts'
@@ -30,7 +31,7 @@ export const isScript = (name: string) => /\.r$/i.test(name) || isNote(name)
 const utf8 = (b: Uint8Array) => { try { return new TextDecoder('utf-8', { fatal: true }).decode(b) } catch { return new TextDecoder('latin1').decode(b) } }
 
 /** Pergunta antes de baixar pacotes. */
-export interface Ask { get: string[]; /** Quantos o código não pediu, mas os outros precisam. */ extra?: number; missing: string[]; github: boolean; failed?: boolean; answer(go: boolean): void }
+export interface Ask { get: string[]; /** Quantos o código não pediu, mas os outros precisam. */ extra?: number; missing: string[]; github: boolean; failed?: boolean; /** Contas que demoram muito no navegador. */ slow?: string[]; answer(go: boolean): void }
 interface Studio {
   place: string
   ready: 'off' | 'opening' | 'on' | 'failed'
@@ -342,26 +343,26 @@ export const clearPlots = () => { fresh = true; set({ plots: [], plot: -1 }) }
 
 // ------------------------------------------------------------------- pacotes
 /** Garante os pacotes de que o código precisa. Devolve falso se a pessoa desistiu. */
-export async function ensure(names: string[], github = false): Promise<boolean> {
+export async function ensure(names: string[], github = false, slow: string[] = []): Promise<boolean> {
   const t = tr()
   const have = new Set(get().packages.map((p) => p.name))
   const wanted = names.filter((n) => !have.has(n))
-  if (!wanted.length && !github) return true
+  if (!wanted.length && !github && !slow.length) return true
   let todo: { get: string[]; missing: string[] }
   try {
     set({ busy: t('Procurando os pacotes…', 'Looking for the packages…') })
     todo = wanted.length ? await r.plan(wanted) : { get: [], missing: [] }
   } catch {
     set({ busy: null })
-    const go = await new Promise<boolean>((answer) => set({ ask: { get: [], missing: wanted, github, failed: true, answer } }))
+    const go = await new Promise<boolean>((answer) => set({ ask: { get: [], missing: wanted, github, slow, failed: true, answer } }))
     set({ ask: null })
     return go
   }
   set({ busy: null })
   // O que a pessoa já aceitou antes volta sem perguntar.
-  const known = !github && !todo.missing.length && wanted.every((n) => get().wanted.includes(n))
+  const known = !github && !slow.length && !todo.missing.length && wanted.every((n) => get().wanted.includes(n))
   if (!known) {
-    const go = await new Promise<boolean>((answer) => set({ ask: { ...todo, extra: todo.get.filter((n) => !wanted.includes(n)).length, github, answer } }))
+    const go = await new Promise<boolean>((answer) => set({ ask: { ...todo, extra: todo.get.filter((n) => !wanted.includes(n)).length, github, slow, answer } }))
     set({ ask: null })
     if (!go) return false
   }
@@ -476,6 +477,8 @@ export async function render(name: string): Promise<number> {
   }, codeOnly(source).replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim())
   return line
 }
+/** Códigos demorados que a pessoa já aceitou rodar. */
+const accepted = new Set<string>()
 /** Roda o código: confere os pacotes, mostra cada comando com a resposta e atualiza as outras áreas. */
 export async function run(code: string, whole = false, how = () => execute(code), full = code): Promise<boolean> {
   const t = tr()
@@ -483,7 +486,10 @@ export async function run(code: string, whole = false, how = () => execute(code)
   const before = get().lines.at(-1)?.id ?? 0
   let fine = false
   try {
-    if (!(await ensure(packagesIn(code), fromGithub(code)))) return false
+    // Uma vez por código: quem já decidiu rodar não precisa responder de novo.
+    const slow = accepted.has(code) ? [] : slowIn(code, t)
+    if (!(await ensure(packagesIn(code), fromGithub(code), slow))) return false
+    accepted.add(code)
     const places = placesIn(full)
     if (places.length) say('plain', t(`O código procura ${places.length === 1 ? 'um arquivo em uma pasta' : 'arquivos em pastas'} do seu computador (${places[0]}), e o navegador não a enxerga. Envie o arquivo em Arquivos e use só o nome dele.`, `The code looks for ${places.length === 1 ? 'a file in a folder' : 'files in folders'} on your computer (${places[0]}), which the browser cannot see. Upload the file in Files and use only its name.`))
     set({ busy: t('Executando…', 'Running…') })

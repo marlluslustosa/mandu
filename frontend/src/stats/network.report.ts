@@ -85,9 +85,10 @@ ${r.kind === 'ising'
   print(round(rede$graph, 3))
   print(qgraph::centrality(rede$graph)[c("OutDegree", "OutExpectedInfluence", "Closeness", "Betweenness")])
   if (requireNamespace("igraph", quietly = TRUE)) print(igraph::cluster_walktrap(igraph::graph_from_adjacency_matrix(abs(rede$graph), "undirected", weighted = TRUE, diag = FALSE)))
-  # ${t('Precisão e estabilidade: demora alguns minutos; tire o # para rodar', 'Accuracy and stability: takes a few minutes; remove the # to run')}
-  # b1 <- bootnet::bootnet(rede, nBoots = ${r.samples}); plot(b1)
-  # b2 <- bootnet::bootnet(rede, nBoots = ${r.samples}, type = "case", statistics = c("strength", "expectedInfluence", "edge")); print(bootnet::corStability(b2))
+  # ${t('Precisão e estabilidade: demora alguns minutos', 'Accuracy and stability: takes a few minutes')}${r.samples > 50 ? `. ${t(`Com 50 sorteios, é só uma ideia; o Mandu usou ${r.samples}`, `With 50 draws, it is only an idea; Mandu used ${r.samples}`)}` : ''}
+  set.seed(1)
+  b1 <- bootnet::bootnet(rede, nBoots = ${Math.min(50, r.samples)}, verbose = FALSE); print(plot(b1))
+  b2 <- bootnet::bootnet(rede, nBoots = ${Math.min(50, r.samples)}, type = "case", statistics = c("strength", "expectedInfluence", "edge"), verbose = FALSE); print(bootnet::corStability(b2))
 }
 `
 }

@@ -10,7 +10,8 @@ import { rModelSchema } from '../model/fromR.ts'
 import { bringModel } from '../model/bring.ts'
 import { engineLabel } from '../report/names.ts'
 import type { EngineInput } from '../model/toEngine.ts'
-import { rData, rObjects, rScript, safeNames } from '../report/rcode.ts'
+import { rData, rObjects, rScript, sourceOf, safeNames } from '../report/rcode.ts'
+import { listed, slowIn } from '../report/slow.ts'
 import { comparable, engines, explain, useAnalysis, useResults } from '../state/analysis.ts'
 import { allData } from '../stats/columns.ts'
 import { allName, dataScript } from '../stats/index.ts'
@@ -19,6 +20,20 @@ import { useUi } from '../state/ui.ts'
 import { download } from '../ui/files.ts'
 import { preparedNote } from '../data/prepare.ts'
 import { Modal } from '../ui/Modal.tsx'
+
+/** Aviso de que o código demora no navegador, com o caminho para o R do computador. */
+function Slow({ code }: { code: string }) {
+  const { t } = useT()
+  const set = useUi((s) => s.set)
+  const slow = useMemo(() => slowIn(code, t), [code, t])
+  if (!slow.length) return null
+  return (
+    <p className="notice warning">
+      {t(`Demora muito no navegador: ${listed(slow, t)}. Rode no R instalado no seu computador.`, `Very slow in the browser: ${listed(slow, t)}. Run it in the R installed on your computer.`)}{' '}
+      <button className="link" onClick={() => set({ dialog: { id: 'local' } })}>{t('Usar o R do meu computador', 'Use the R on my computer')}</button>
+    </p>
+  )
+}
 
 export function RCode() {
   const { t } = useT()
@@ -29,9 +44,9 @@ export function RCode() {
   const runs = useProject((s) => s.project!.dataRuns)
   const free = useMemo(() => (dataset && runs ? dataScript(runs, dataset, t) : ''), [dataset, runs, t])
   const code = useMemo(() => {
-    const script = [input ? rScript(input, { modelName: model.name, bootstrap, prediction, analyses }, t) : '', free].filter(Boolean).join('\n')
+    const script = [input ? rScript(input, { modelName: model.name, bootstrap, prediction, analyses, source: sourceOf(useProject.getState().project!, model) }, t) : '', free].filter(Boolean).join('\n')
     return script && preparedNote(dataset, t) + script
-  }, [dataset, input, model.name, bootstrap, prediction, analyses, free, t])
+  }, [dataset, input, model, bootstrap, prediction, analyses, free, t])
   return (
     <Modal
       wide title={t('Código R', 'R code')}
@@ -57,6 +72,7 @@ export function RCode() {
         </>
       }
     >
+      <Slow code={code} />
       {code ? <pre className="code">{code}</pre> : <p>{t('Complete o modelo para gerar o código.', 'Complete the model to generate the code.')}</p>}
     </Modal>
   )
@@ -131,6 +147,7 @@ export function RConsole() {
         className="code-input" value={code} spellCheck={false} aria-label={t('Código R', 'R code')} onChange={(e) => setCode(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !busy) { e.preventDefault(); void run() } }}
       />
+      {local ? null : <Slow code={code} />}
       <p className="hint">{t('Ctrl+Enter executa.', 'Ctrl+Enter runs the code.')} {local ? t('O código roda no R do seu computador, com acesso aos seus arquivos.', 'The code runs in the R on your computer, with access to your files.') : t('O código roda isolado dentro do navegador.', 'The code runs isolated inside the browser.')}</p>
       {found?.success ? (
         <p className="notice ok">

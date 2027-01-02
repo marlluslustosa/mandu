@@ -19,7 +19,7 @@ import { buildReport } from './build.ts'
 import { replicaSection } from '../replica/report.ts'
 import { reportFacts } from './facts.ts'
 import { figureSvg, sectionFigures, toPng } from './figure.tsx'
-import { rData, rObjects, rScript } from './rcode.ts'
+import { rData, rObjects, rScript, sourceOf } from './rcode.ts'
 import { cellText, escapeHtml, tableHtml } from './render.ts'
 import type { Section } from './types.ts'
 
@@ -62,7 +62,7 @@ function projectJson(): string {
       const labels = diagramLabels(active ? results : none, { edge: ui.edgeLabel, node: ui.nodeLabel, item: ui.itemLabel }, lang)
       return {
         model: model.name,
-        script: input ? rScript(input, { modelName: model.name, bootstrap: active ? results.bootstrap : null, prediction: active ? results.prediction : null, analyses: active ? results.analyses : undefined }, t) : null,
+        script: input ? rScript(input, { modelName: model.name, bootstrap: active ? results.bootstrap : null, prediction: active ? results.prediction : null, analyses: active ? results.analyses : undefined, source: sourceOf(project, model) }, t) : null,
         svg: model.constructs.length ? figureSvg(model, labels, input).svg : null,
       }
     } catch {
@@ -239,7 +239,7 @@ export async function exportReplication(): Promise<void> {
   const o = rObjects(t)
   const { input } = results
   const free = project.dataset && project.dataRuns?.length ? dataScript(project.dataRuns, project.dataset, t) : ''
-  const code = preparedNote(project.dataset, t) + [input ? rScript(input, { modelName: model.name, bootstrap: results.bootstrap, prediction: results.prediction, analyses: results.analyses }, t) : '', free].filter(Boolean).join('\n')
+  const code = preparedNote(project.dataset, t) + [input ? rScript(input, { modelName: model.name, bootstrap: results.bootstrap, prediction: results.prediction, analyses: results.analyses, source: sourceOf(project, model) }, t) : '', free].filter(Boolean).join('\n')
   const file = `${name} - ${t('replicação', 'replication')}.zip`
   record({ kind: 'file', what: 'replication', name: file })
   const [tables, script, page, session] = [t('resultados.json', 'results.json'), o.scriptFile, t('relatorio.html', 'report.html'), t('versoes-do-r.txt', 'r-versions.txt')]

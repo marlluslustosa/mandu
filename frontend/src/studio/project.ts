@@ -1,5 +1,5 @@
 import { translator, useLangStore } from '../i18n.ts'
-import { rData, rObjects, rScript } from '../report/rcode.ts'
+import { rData, rObjects, rScript, sourceOf } from '../report/rcode.ts'
 import { currentResults } from '../state/analysis.ts'
 import { currentModel, useProject } from '../state/project.ts'
 import { allData } from '../stats/columns.ts'
@@ -14,7 +14,7 @@ export function bootOf(): { files: { name: string; text: string }[]; script: { n
   const { input, bootstrap, prediction, analyses } = currentResults()
   const { file } = allName(t)
   const { data, dataFile } = rObjects(t)
-  const code = [input && model ? rScript(input, { modelName: model.name, bootstrap, prediction, analyses }, t) : '', project.dataRuns ? dataScript(project.dataRuns, project.dataset, t) : ''].filter(Boolean).join('\n')
+  const code = [input && model ? rScript(input, { modelName: model.name, bootstrap, prediction, analyses, source: sourceOf(project, model) }, t) : '', project.dataRuns ? dataScript(project.dataRuns, project.dataset, t) : ''].filter(Boolean).join('\n')
   return {
     files: [{ name: file, text: allData(project.dataset) }, ...(input ? [{ name: dataFile, text: rData(input) }] : [])],
     script: code ? { name: t('analises.R', 'analyses.R'), text: code } : null,

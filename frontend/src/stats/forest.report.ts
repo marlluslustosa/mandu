@@ -1,6 +1,6 @@
 import type { T } from '../i18n.ts'
 import type { BarPlot, ScatterPlot, Section } from '../report/types.ts'
-import { list2r } from './columns.ts'
+import { list2r, text2r } from './columns.ts'
 import type { Forest } from './forest.ts'
 import { cases, from, num, percent } from './text.ts'
 
@@ -65,9 +65,22 @@ export function forestScript(r: Forest, t: T, all: string): string {
 if (requireNamespace("ranger", quietly = TRUE)) local({
 d <- na.omit(${all}[${list2r([r.outcome, ...r.names])}])
 ${words.length ? `for (v in ${list2r(words)}) d[[v]] <- factor(d[[v]])\n` : ''}# ${t('O sorteio do R é outro: os números ficam perto, mas não iguais.', 'R draws differently: the numbers are close, but not the same.')}
-m <- ranger::ranger(x = d[-1], y = d[[1]], num.trees = ${r.trees}, min.bucket = ${r.least}, min.node.size = ${2 * r.least}, importance = "permutation", seed = ${r.seed})
+m <- ranger::ranger(x = d[-1], y = d[[1]], num.trees = ${r.trees}, mtry = min(${r.tries}, ncol(d) - 1), min.bucket = ${r.least}, min.node.size = ${2 * r.least}, importance = "permutation", seed = ${r.seed})
 print(m); print(sort(ranger::importance(m), decreasing = TRUE))
-# ${t('Explicação de cada previsão (SHAP); requer', 'Explanation of each prediction (SHAP); requires')} install.packages(c("treeshap", "shapviz"))
+# ${t('Explicação de cada previsão (SHAP); requer', 'Explanation of each prediction (SHAP); requires')} install.packages("treeshap")
+${r.levels ? `# ${t('Explica a chance de', 'Explains the chance of')} ${text2r(r.about!)}
+` : ''}if (requireNamespace("treeshap", quietly = TRUE)) {
+  ${r.levels ? `${t('alvo', 'target')} <- as.numeric(d[[1]] == (if (${text2r(r.about!)} %in% levels(d[[1]])) ${text2r(r.about!)} else levels(d[[1]])[${r.levels.indexOf(r.about!) + 1}]))` : `${t('alvo', 'target')} <- d[[1]]`}
+  # ${t('Cada categoria vira uma coluna de 0 e 1; no fim, elas se somam na variável de onde vieram', 'Each category becomes a column of 0 and 1; in the end, they add up in the variable they came from')}
+  ${t('partes', 'parts')} <- lapply(d[-1], function(v) if (is.factor(v)) { l <- levels(v); sapply(if (length(l) == 2) l[2] else l, function(k) as.numeric(v == k)) } else cbind(as.numeric(v)))
+  x <- as.data.frame(do.call(cbind, ${t('partes', 'parts')})); names(x) <- paste0("x", seq_along(x))
+  ${t('origem', 'source')} <- rep(names(d)[-1], sapply(${t('partes', 'parts')}, ncol))
+  f <- ranger::ranger(x = x, y = ${t('alvo', 'target')}, num.trees = ${r.trees}, mtry = ${r.tries}, min.bucket = ${r.least}, min.node.size = ${2 * r.least}, seed = ${r.seed})
+  phi <- treeshap::treeshap(treeshap::ranger.unify(f, x), x, verbose = FALSE)$shaps
+  shap <- sapply(names(d)[-1], function(v) rowSums(phi[, ${t('origem', 'source')} == v, drop = FALSE]))
+  print(sort(colMeans(abs(shap)), decreasing = TRUE))  # ${t('SHAP médio', 'mean SHAP')}
+  print(head(shap))                                    # ${t('uma linha por caso', 'one row per case')}
+}
 })
 `
 }

@@ -7,7 +7,8 @@ import { openExample } from '../src/data/examples.ts'
 import { exampleOf, prefill } from '../src/data/prefill.ts'
 import type { Key, Recipe } from '../src/data/recipes.ts'
 import { translator } from '../src/i18n.ts'
-import { toEngine } from '../src/model/toEngine.ts'
+import type { Project } from '../src/state/project.ts'
+import { toEngine, type EngineInput } from '../src/model/toEngine.ts'
 import { gather, levelsOf } from '../src/stats/columns.ts'
 import { anyCompute, type DataAnalysisId } from '../src/stats/compute.ts'
 import { dataDefinition, fits, rolesFor } from '../src/stats/index.ts'
@@ -18,7 +19,7 @@ vi.stubGlobal('document', { baseURI: 'http://teste/' })
 vi.stubGlobal('fetch', async (u: URL) => new Response(readFileSync(new URL(`../public${u.pathname}`, import.meta.url))))
 
 interface Runner { total(o: unknown): number; chunk(s: unknown, d: unknown, o: unknown, a: number, b: number): Float64Array; finish(s: unknown, d: unknown, o: unknown, r: Float64Array): unknown }
-export interface Done { problems: string[]; sections: Section[]; value: unknown }
+export interface Done { problems: string[]; sections: Section[]; value: unknown; /** O que a conta usou, para gerar o código R. */ project?: Project; options?: Record<string, unknown>; input?: EngineInput }
 
 /** Abre o exemplo e faz a análise como a janela faria, com poucas repetições. */
 export async function follow(key: Key, recipe: Recipe, lang: 'pt' | 'en'): Promise<Done> {
@@ -48,10 +49,11 @@ export async function follow(key: Key, recipe: Recipe, lang: 'pt' | 'en'): Promi
     const full = { ...quick, variables }
     const total = f.total(full)
     const value = f.finish(null, data, full, total ? f.chunk(null, data, full, 1, total) : new Float64Array())
-    return { problems, sections: d.sections(value), value }
+    return { problems, sections: d.sections(value), value, project, options: full }
   }
   const model = project.models.find((m) => m.id === project.activeModel)!
-  const { spec, data, label } = toEngine(model, dataset, project.settings)
+  const input = toEngine(model, dataset, project.settings)
+  const { spec, data, label } = input
   if (!spec.paths.length) return { problems: ['modelo sem caminhos'], sections: [], value: null }
   if (!analysisIds.includes(id as AnalysisId)) return { problems, sections: [], value: spec.constructs.length }
   const d = definitionOf(id as AnalysisId, t)
@@ -59,7 +61,7 @@ export async function follow(key: Key, recipe: Recipe, lang: 'pt' | 'en'): Promi
   const f = computeOf(id as AnalysisId) as unknown as Runner
   const full = completeOptions(id as AnalysisId, { ...o, ...(Number(o.samples) > 0 ? { samples: id === 'fimix' || id === 'pos' || id === 'pcm' || id === 'models' ? 2 : 20 } : {}) }, dataset, model, project.models, project.settings)
   const value = f.finish(spec, data, full, f.chunk(spec, data, full, 1, f.total(full)))
-  return { problems, sections: d.sections(value as never, (x) => label[x] ?? x), value }
+  return { problems, sections: d.sections(value as never, (x) => label[x] ?? x), value, project, options: full, input }
 }
 /** Todos os números de um resultado, na ordem. */
 export const numbers = (v: unknown): number[] =>

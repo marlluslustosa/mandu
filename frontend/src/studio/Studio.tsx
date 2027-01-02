@@ -16,6 +16,7 @@ import { Progress } from './Progress.tsx'
 import { keepSteps, Steps, stepsWanted } from './Steps.tsx'
 import type { Made } from './note.ts'
 import { bytes, clearConsole, clearPlots, closeTab, ensure, isNote, isScript, newNote, newScript, openStudio, openTab, putFile, remember, removeFile, render, renameFile, restart, run, save, show, text, upload, useStudio, type Side } from './store.ts'
+import { listed } from '../report/slow.ts'
 import { broken, tested } from './tested.ts'
 import './studio.css'
 
@@ -250,7 +251,7 @@ function Packages() {
       </form>
       <table className="st-list"><caption>{t('Instalados', 'Installed')}</caption><tbody>{packages.map((p) => <tr key={p.name}><th scope="row">{p.name}</th><td>{p.version}</td></tr>)}</tbody></table>
       {!packages.length ? <p className="hint">{t('Só os que já vêm com o R. Ao rodar um código, os que faltam são oferecidos.', 'Only those that come with R. When you run a code, the missing ones are offered.')}</p> : null}
-      {ready !== 'failed' ? <><h3>{t('Testados nesta tela', 'Tested on this screen')}</h3><p className="st-chips">{tested.map((n) => <button key={n} className="button small" disabled={!idle || have.has(n)} onClick={() => void ensure([n])}>{n}</button>)}</p><p className="hint">{t(`Ainda não funcionam no navegador: ${broken.join(', ')}. O Mandu tem essas análises prontas em Dados (teoria de resposta ao item) e em Calcular (condições necessárias).`, `Not working in the browser yet: ${broken.join(', ')}. Mandu has these analyses ready in Data (item response theory) and in Calculate (necessary conditions).`)}</p></> : null}
+      {ready !== 'failed' ? <><h3>{t('Testados nesta tela', 'Tested on this screen')}</h3><p className="st-chips">{tested.map((n) => <button key={n} className="button small" disabled={!idle || have.has(n)} onClick={() => void ensure([n])}>{n}</button>)}</p><p className="hint">{t(`Ainda não funcionam no navegador: ${broken.join(', ')}. O Mandu tem essas análises prontas em Dados (teoria de resposta ao item e floresta aleatória) e em Calcular (condições necessárias).`, `Not working in the browser yet: ${broken.join(', ')}. Mandu has these analyses ready in Data (item response theory and random forest) and in Calculate (necessary conditions).`)}</p></> : null}
       <p className="hint">{t('Os pacotes vêm do repositório público do projeto webR (repo.r-wasm.org). Só o nome do pacote sai do seu computador; os dados, não.', 'The packages come from the public repository of the webR project (repo.r-wasm.org). Only the package name leaves your computer; the data do not.')}</p>
     </div>
   )
@@ -328,8 +329,9 @@ function AskPackages() {
   if (!ask) return null
   const n = ask.get.length
   return (
-    <dialog ref={box} className="st-ask" onCancel={(e) => { e.preventDefault(); ask.answer(false) }} aria-label={t('Pacotes do código', 'Packages in the code')}>
-      <h2>{ask.failed ? t('Não foi possível procurar os pacotes', 'The packages could not be looked up') : n ? t(`Este código usa pacotes. Baixar ${n === 1 ? 'agora' : `os ${n} agora`}?`, `This code uses packages. Download ${n === 1 ? 'it' : `all ${n}`} now?`) : t('Este código usa algo que não funciona no navegador', 'This code uses something that does not work in the browser')}</h2>
+    <dialog ref={box} className="st-ask" onCancel={(e) => { e.preventDefault(); ask.answer(false) }} aria-label={t('Antes de rodar', 'Before running')}>
+      <h2>{ask.failed ? t('Não foi possível procurar os pacotes', 'The packages could not be looked up') : n ? t(`Este código usa pacotes. Baixar ${n === 1 ? 'agora' : `os ${n} agora`}?`, `This code uses packages. Download ${n === 1 ? 'it' : `all ${n}`} now?`) : ask.missing.length || ask.github ? t('Este código usa algo que não funciona no navegador', 'This code uses something that does not work in the browser') : t('Este código demora no navegador', 'This code is slow in the browser')}</h2>
+      {ask.slow?.length ? <div className="notice warning"><p>{t(`Demora muito no navegador: ${listed(ask.slow, t)}.`, `Very slow in the browser: ${listed(ask.slow, t)}.`)}</p><p>{t('O R instalado no seu computador termina bem antes. Baixe o script e rode nele, ou abra o Mandu ligado ao seu R.', 'The R installed on your computer finishes much sooner. Download the script and run it there, or open Mandu connected to your R.')}</p><p><button className="button small" onClick={() => { ask.answer(false); useUi.getState().set({ dialog: { id: 'local' } }) }}>{t('Usar o R do meu computador', 'Use the R on my computer')}</button></p></div> : null}
       {ask.failed ? <p>{t(`A lista de pacotes não respondeu. Verifique a internet e tente de novo. O código precisa de: ${ask.missing.join(', ')}.`, `The package list did not answer. Check the internet and try again. The code needs: ${ask.missing.join(', ')}.`)}</p> : null}
       {n ? <><p>{ask.get.join(', ')}</p><p className="hint">{ask.extra ? `${t('A lista inclui os pacotes de que eles dependem.', 'The list includes the packages they depend on.')} ` : ''}{t('Fica tudo guardado neste navegador.', 'Everything is kept in this browser.')}</p></> : null}
       {!ask.failed && ask.missing.length ? <p className="notice">{t(`Não ${ask.missing.length === 1 ? 'existe' : 'existem'} para o navegador: ${ask.missing.join(', ')}. O que depender ${ask.missing.length === 1 ? 'dele' : 'deles'} vai dar erro.`, `Not available for the browser: ${ask.missing.join(', ')}. Whatever depends on ${ask.missing.length === 1 ? 'it' : 'them'} will give an error.`)} <button className="link" onClick={() => { ask.answer(false); useUi.getState().set({ dialog: { id: 'local' } }) }}>{t('Usar o R do meu computador', 'Use the R on my computer')}</button></p> : null}

@@ -107,17 +107,19 @@ X <- X[, colSums(is.na(X)) == 0]; Y <- Y[, colnames(X)]
 # ${t('Importância encontrada pelo Mandu; com custom.v = NULL, o pacote procura a sua', 'Importance found by Mandu; with custom.v = NULL, the package looks for its own')}
 v <- c(${r.traits.map((x) => Number(x.weight.toPrecision(6))).join(', ')})` : `X <- Y[antes, ]; v <- apply(X, 1, var) # ${t('compara o resultado em todos os momentos de antes, na própria escala', 'compares the outcome in all the periods before, on its own scale')}`}
 mistura <- function(lugar, outros, v) { sink(tempfile()); on.exit(sink())
-  s <- Synth::synth(X1 = X[, lugar, drop = FALSE], X0 = X[, outros], Z1 = Y[antes, lugar, drop = FALSE], Z0 = Y[antes, outros], custom.v = v, Margin.ipop = 1e-6, Sigf.ipop = 7)
+  conta <- function(margem, casas) Synth::synth(X1 = X[, lugar, drop = FALSE], X0 = X[, outros], Z1 = Y[antes, lugar, drop = FALSE], Z0 = Y[antes, outros], custom.v = v, Margin.ipop = margem, Sigf.ipop = casas)
+  # ${t('Com muita precisão, a conta do pacote às vezes não fecha; aí vale a precisão padrão dele', 'With too much precision, the calculation of the package sometimes fails; then its default precision is used')}
+  s <- tryCatch(conta(1e-6, 7), error = function(e) conta(0.0005, 5))
   w <- as.numeric(s$solution.w); names(w) <- outros; w }
 outros <- setdiff(colnames(Y), alvo); w <- mistura(alvo, outros, v)
 dif <- Y[, alvo] - Y[, outros] %*% w
 print(round(sort(w[w > 0.0005], decreasing = TRUE), 4))
 print(c(${t('diferenca_media', 'mean_difference')} = mean(dif[!antes]), ${t('erro_antes', 'error_before')} = sqrt(mean(dif[antes]^2))))
 matplot(momentos, cbind(Y[, alvo], Y[, outros] %*% w), type = "l", lty = 1:2, col = 1:2, xlab = ${text2r(r.time)}, ylab = ${text2r(r.outcome)}); abline(v = inicio, lty = 3)
-${r.placebos.length ? `# ${t('A mesma conta em cada um dos outros lugares', 'The same calculation in each of the other places')}${own ? ` (${t('tire o # para rodar: o pacote procura a importância em cada um e demora vários minutos', 'remove the # to run: the package looks for the importance in each one and takes several minutes')})` : ''}
-${own ? '# ' : ''}razao <- function(g) sqrt(mean(g[!antes]^2) / mean(g[antes]^2))
-${own ? '# ' : ''}r <- sapply(outros, function(k) { o <- setdiff(outros, k); razao(Y[, k] - Y[, o] %*% mistura(k, o, ${own ? 'NULL' : 'apply(X[, c(k, o)], 1, var)'})) })
-${own ? '# ' : ''}print(c(${t('posicao', 'position')} = 1 + sum(r >= razao(dif)), p = (1 + sum(r >= razao(dif))) / (1 + length(r))))
+${r.placebos.length ? `# ${t('A mesma conta em cada um dos outros lugares', 'The same calculation in each of the other places')}${own ? `. ${t('Aqui, com a importância achada acima; com NULL no lugar de v, o pacote procura uma para cada lugar, como o Mandu faz, e demora vários minutos', 'Here, with the importance found above; with NULL instead of v, the package looks for one for each place, as Mandu does, and takes several minutes')}` : ''}
+razao <- function(g) sqrt(mean(g[!antes]^2) / mean(g[antes]^2))
+r <- sapply(outros, function(k) { o <- setdiff(outros, k); razao(Y[, k] - Y[, o] %*% mistura(k, o, ${own ? 'v' : 'apply(X[, c(k, o)], 1, var)'})) })
+print(c(${t('posicao', 'position')} = 1 + sum(r >= razao(dif)), p = (1 + sum(r >= razao(dif))) / (1 + length(r))))
 ` : ''}})
 `
 }

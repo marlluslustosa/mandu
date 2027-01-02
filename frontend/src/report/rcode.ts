@@ -1,4 +1,7 @@
 import type { T } from '../i18n.ts'
+import type { ExactFit } from '../analyses/exactFit.ts'
+import type { Invariance } from '../analyses/invariance.ts'
+import type { Models } from '../analyses/models.ts'
 import type { Copula } from '../analyses/copula.ts'
 import type { Cta } from '../analyses/cta.ts'
 import type { Curves } from '../analyses/curves.ts'
@@ -18,34 +21,11 @@ import type { Redundancy } from '../analyses/redundancy.ts'
 import type { Prediction } from '../contract/engine.ts'
 import type { EngineInput } from '../model/toEngine.ts'
 import type { BootstrapSummary } from '../state/project.ts'
-
-/** Palavras que o R guarda para si. “NA” é também a sigla de afeto negativo. */
-const RESERVED = /^(if|else|repeat|while|function|for|next|break|in|TRUE|FALSE|NULL|Inf|NaN|NA|NA_(integer|real|complex|character)_)$/
-/** Nome seguro no R e no seminr: letras sem acento, números, ponto e sublinhado. */
-export function safeNames(names: string[], taken: Set<string> = new Set()): string[] {
-  return names.map((n) => {
-    const plain = n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9_.]+/g, '_').replace(/^_+|_+$/g, '')
-    const base = /^[A-Za-z]/.test(plain) && !RESERVED.test(plain) ? plain : `v_${plain}`
-    let out = base
-    for (let i = 2; taken.has(out.toLowerCase()); i++) out = `${base}_${i}`
-    taken.add(out.toLowerCase())
-    return out
-  })
-}
-
-interface Names {
-  item: Map<string, string>
-  construct: Map<string, string>
-}
-function rNames(input: EngineInput): Names {
-  const { spec, label } = input
-  const cs = [...spec.constructs, ...(spec.dimensions ?? [])].map((c) => c.id)
-  const constructs = safeNames(cs.map((id) => label[id]))
-  // Item e constructo com o mesmo nome confundem o seminr; por isso `taken` é exato aqui.
-  const used = new Set<string>()
-  const items = safeNames(spec.indicators.map((id) => label[id]), used).map((n) => (constructs.includes(n) ? `${n}_item` : n))
-  return { construct: new Map(cs.map((id, i) => [id, constructs[i]])), item: new Map(spec.indicators.map((id, i) => [id, items[i]])) }
-}
+import { contextOf, exactScript, groupsScript, invarianceScript, modelsScript, nestedScript, posScript, predictScript, redundancyScript, sampleScript, simulationScript, treeScript, type Source } from './rextra.ts'
+import { slowNote } from './slow.ts'
+import { drawing, rNames, rObjects } from './rnames.ts'
+export { sourceOf } from './rextra.ts'
+export { rObjects, safeNames } from './rnames.ts'
 
 /** Colunas usadas pelo modelo, com os nomes do script e ausentes como célula vazia. */
 export function rData(input: EngineInput): string {
@@ -58,40 +38,14 @@ export function rData(input: EngineInput): string {
   return lines.join('\n') + '\n'
 }
 
-/** Nomes dos objetos e arquivos do código R, no idioma da interface. */
-export const rObjects = (t: T) => ({
-  data: t('dados', 'mydata'),
-  model: t('modelo', 'model'),
-  measurement: t('mensuracao', 'measurement'),
-  structure: t('estrutura', 'structure'),
-  summary: t('resumo', 'results'),
-  dataFile: t('dados.csv', 'mydata.csv'),
-  scriptFile: t('modelo.R', 'model.R'),
-})
-
-/** O grupo de cada linha vai no próprio script: a coluna que os separa não está no CSV. */
-function compared(g: Groups, casewise: boolean, r: ReturnType<typeof rObjects>, t: T): string {
-  const name = t('grupo', 'group')
-  const wrap = (v: number[]) => v.join(', ').replace(/(.{1,90}), /g, '$1,\n    ')
-  return `
-# ${t('Comparação de grupos', 'Group comparison')}: ${g.column.replace(/[\r\n]+/g, ' ')}, ${t('grupo', 'group')} 1 = ${g.a.name.replace(/[\r\n]+/g, ' ')}, ${t('grupo', 'group')} 2 = ${g.b.name.replace(/[\r\n]+/g, ' ')}
-${name} <- rep(
-  c(${wrap(g.runs.map((x) => x[0]))}),
-  times = c(${wrap(g.runs.map((x) => x[1]))})
-)
-${casewise ? `${name} <- ${name}[as.integer(rownames(${r.data}))]\n` : ''}${t('juntos', 'both')} <- rerun(${r.model}, data = ${r.data}[${name} > 0, ])
-${t('comparacao', 'comparison')} <- estimate_pls_mga(${t('juntos', 'both')}, ${name}[${name} > 0] == 1, nboot = ${g.samples + g.failed}, seed = ${g.seed})
-print(${t('comparacao', 'comparison')})
-`
-}
-
-type Options = Parameters<typeof rScript>[1]
+type Options = Parameters<typeof seminrScript>[1]
 /** O que o relatório traz além da estimação: sempre o que sai do próprio modelo e, das análises, só as já feitas. */
 function followUps(input: EngineInput, o: Options, itemsOf: (construct: string) => string, name: (id: string) => string, r: ReturnType<typeof rObjects>, t: T): string {
   const { spec } = input
   const item = (id: string) => rNames(input).item.get(id)!
   const q = (id: string) => `"${name(id)}"`
   const out: string[] = []
+  const x = contextOf(input, o.source, t)
   const scores = t('escores', 'scores')
   const nca = o.analyses?.nca as Nca | undefined
   const curves = o.analyses?.curves as Curves | undefined
@@ -118,12 +72,15 @@ print(t(sapply(${t('nivel', 'level')}, function(v) {
   e <- bootstrap$boot_paths[${q(i.iv)}, ${q(to)}, ] + v * bootstrap$boot_paths[${q(i.id)}, ${q(to)}, ]
   c(${t('nivel', 'level')} = v, quantile(e, c(0.025, 0.5, 0.975)))
 })))`)
+  if (o.prediction && !spec.consistent && !spec.dimensions)
+    out.push(predictScript(x, o.prediction))
   if (o.prediction?.cvpat && !spec.consistent && !spec.dimensions)
     out.push(`# CVPAT (${t('requer', 'requires')} install.packages("seminrExtras"))
 print(seminrExtras::assess_cvpat(${r.model}, seed = ${o.prediction.seed}, technique = ${o.prediction.technique === 'direct' ? 'predict_DA' : 'predict_EA'}, noFolds = ${o.prediction.folds}, reps = ${o.prediction.reps}, cores = 1))`)
-  if (o.analyses?.models && !spec.consistent)
-    out.push(`# ${t('Comparar modelos: rode o script de cada um e use', 'To compare models: run the script of each one and use')}
-#   seminrExtras::assess_cvpat_compare(${t('modelo_1, modelo_2', 'model_1, model_2')}, noFolds = 10, reps = 10)`)
+  const exact = o.analyses?.exactFit as ExactFit | undefined
+  if (exact) out.push(exactScript(x, exact))
+  const against = o.analyses?.models as Models | undefined
+  if (against) out.push(modelsScript(x, against))
   if (curves?.paths.length)
     out.push(`# ${t('Relações em curva: um termo ao quadrado por vez', 'Curved relationships: one squared term at a time')}
 for (p in list(${curves.paths.map((p) => `c(${q(p.from)}, ${q(p.to)})`).join(', ')})) {
@@ -137,29 +94,11 @@ for (p in list(${curves.paths.map((p) => `c(${q(p.from)}, ${q(p.to)})`).join(', 
   cat(p, m$path_coef[${t('quadrado', 'squared')}, p[2]], "sd", sd(b), "\\n")
 }`)
   const formative = o.analyses?.redundancy as Redundancy | undefined
-  if (formative) {
-    out.push(`# ${t('Análise de redundância: ponha em dados$global a coluna', 'Redundancy analysis: put in mydata$global the column')} ${JSON.stringify(formative.column)} ${t('e rode', 'and run')}
-#   m <- estimate_pls(${r.data}, constructs(composite("F", c(${itemsOf(formative.construct)}), weights = mode_B), composite("G", single_item("global"))), relationships(paths("F", "G")))
-#   print(m$path_coef)`)
-  }
+  if (formative) out.push(redundancyScript(x, formative))
   const inside = o.analyses?.nested as Nested | undefined
-  if (inside) out.push(`# ${t('Pessoas dentro de grupos: ponha em dados$grupo a coluna', 'People within groups: put in mydata$group the column')} ${JSON.stringify(inside.column)} ${t('e rode (requer', 'and run (requires')} install.packages("lmerTest"))
-#   e <- data.frame(${r.model}$construct_scores, ${t('grupo', 'group')} = ${r.data}$${t('grupo', 'group')}, check.names = FALSE)
-${[...new Set(spec.paths.map(([, b]) => b))].map((b) => `#   print(summary(lmerTest::lmer(\`${name(b)}\` ~ ${spec.paths.filter(([, x]) => x === b).map(([a]) => `\`${name(a)}\``).join(' + ')} + (1 | ${t('grupo', 'group')}), e)))`).join('\n')}`)
+  if (inside) out.push(nestedScript(x, inside))
   const sim = o.analyses?.simulation as Simulation | undefined
-  if (sim) out.push(`# ${t('Simulação de poder: pesquisas sorteadas dos dados, cada uma com bootstrapping', 'Power simulation: studies drawn from the data, each one with bootstrapping')}
-${t('simula', 'simulate')} <- function(n, ${t('pesquisas', 'studies')} = ${sim.samples}, nboot = 100) {
-  x <- ${t('sapply(seq_len(pesquisas)', 'sapply(seq_len(studies)')}, function(i) {
-    set.seed(${sim.seed} + i)
-    d <- ${r.data}[sample(nrow(${r.data}), n, replace = TRUE), ]
-    b <- suppressMessages(rerun(${r.model}, data = d))$path_coef
-    s <- replicate(nboot, suppressMessages(rerun(${r.model}, data = d[sample(n, n, replace = TRUE), ]))$path_coef)
-    abs(b) > qt(0.975, n - 1) * apply(s, 1:2, sd)
-  }, simplify = "array")
-  apply(x, 1:2, mean)
-}
-# ${t('Leva muitos minutos por tamanho; tire o # para rodar', 'Takes many minutes per size; remove the # to run')}${sim.strength < 100 ? t(' (usa os caminhos como foram encontrados)', ' (uses the paths as they were found)') : ''}
-# print(${t('simula', 'simulate')}(${sim.n}))`)
+  if (sim) out.push(simulationScript(x, sim))
   const cop = o.analyses?.copula as Copula | undefined
   if (cop) out.push(`# ${t('Endogeneidade: cópula gaussiana com a função acumulada ajustada, uma origem por vez', 'Endogeneity: Gaussian copula with the adjusted cumulative function, one source at a time')}
 ${scores} <- as.data.frame(${r.model}$construct_scores)
@@ -189,9 +128,7 @@ print(cbind(${t('coeficiente', 'coefficient')} = hausman(${scores}), t = hausman
     out.push(`# FIMIX-PLS (${t('requer', 'requires')} install.packages("seminrExtras")). ${t('O MDL5 do pacote usa outra penalidade.', 'The MDL5 of the package uses another penalty.')}
 print(seminrExtras::assess_fimix_compare(${r.model}, K_range = 2:5, nstart = ${fim.samples}, seed = ${fim.seed})$fit_table)`)
   const seg = o.analyses?.pos as Pos | undefined
-  if (seg && !spec.consistent && !spec.dimensions && !spec.interactions.length)
-    out.push(`# PLS-POS: ${t('no R, pode levar horas; por isso, só uma partida e com limite de trocas', 'in R, it may take hours; so, a single start and a limit of moves')}
-# print(seminrExtras::assess_pos(${r.model}, K = ${seg.segments.length}, nstart = 1, max_iter = 100, seed = ${seg.seed + 1}))`)
+  if (seg) out.push(posScript(x, seg))
   if (o.analyses?.cta && !spec.dimensions)
     out.push(`# ${t('Reflexivo ou formativo', 'Reflective or formative')}: CTA-PLS (${t('requer', 'requires')} install.packages("seminrExtras"))
 print(seminrExtras::assess_cta(${r.model}, nboot = ${(o.analyses.cta as Cta).samples}, seed = ${(o.analyses.cta as Cta).seed}))`)
@@ -222,11 +159,11 @@ for (y in c("Y", "~Y")) {
 }`)
   }
   const factor = o.analyses?.cbsem as Cbsem | undefined
-  if (factor || o.analyses?.invariance) {
+  if (factor) {
     const drawing = t('fatores', 'factors')
     const measured = [...spec.constructs, ...(spec.dimensions ?? [])].map((c) => `${name(c.id)} =~ ${itemsOf(c.id).replace(/"/g, '').replace(/, /g, ' + ')}`)
     const F = (id: string) => (spec.interactions.some((x) => x.id === id) ? `mod${spec.interactions.findIndex((x) => x.id === id) + 1}` : name(id))
-    const products = factor ? spec.interactions.map((x) => ({ id: F(x.id), items: factor.full.coefficients.filter((c) => c.kind === 'load' && c.from === x.id).map((c) => c.to) })) : []
+    const products = spec.interactions.map((x) => ({ id: F(x.id), items: factor.full.coefficients.filter((c) => c.kind === 'load' && c.from === x.id).map((c) => c.to) }))
     const column = new Map(products.flatMap((x, i) => x.items.map((k, j) => [k, `prod${i + 1}_${j + 1}`] as const)))
     const single = new Set(spec.constructs.filter((c) => c.items.length === 1).map((c) => c.items[0]))
     const extra = [...products.map((x) => `${x.id} =~ ${x.items.map((k) => column.get(k)).join(' + ')}`), ...sharedErrors(products.map((x) => x.items), single).map(([a, b]) => `${column.get(a)} ~~ ${column.get(b)}`)]
@@ -239,7 +176,7 @@ library(lavaan)
 ${drawing} <- "
 ${measured.join('\n')}
 "
-${factor ? `cb <- sem(paste(${drawing}, "
+cb <- sem(paste(${drawing}, "
 ${extra.map((x) => `${x}\n`).join('')}${[...new Set(spec.paths.map(([, y]) => y))].map((y) => `${F(y)} ~ ${spec.paths.filter(([, k]) => k === y).map(([a]) => F(a)).join(' + ')}`).join('\n')}
 "), data = ${r.data}, estimator = "MLR")
 print(fitMeasures(cb, c("chisq.scaled", "df", "pvalue.scaled", "cfi.robust", "tli.robust", "rmsea.robust", "srmr_bentler_nomean")))
@@ -250,10 +187,7 @@ print(head(modindices(cb, sort. = TRUE), 10))
 # ${t('modelo', 'model')} <- parTable(cb); ${t('modelo', 'model')}[c("est", "se", "start")] <- NULL
 # summary(blavaan::bsem(${t('modelo', 'model')}, data = ${r.data}))
 # ${t('Árvore de SEM: acha os grupos em que os parâmetros mudam; requer', 'SEM tree: finds the groups in which the parameters change; requires')} install.packages("semtree")
-# plot(semtree::semtree(cb, data = ${t('dados_com_as_colunas_dos_grupos', 'data_with_the_group_columns')}))
-` : ''}${o.analyses?.invariance ? `# ${t('Invariância: junte a dados a coluna que separa os grupos e troque o nome abaixo', 'Invariance: add to mydata the column that splits the groups and change the name below')}
-# ${t('niveis', 'levels')} <- list(NULL, "loadings", c("loadings", "intercepts"), c("loadings", "intercepts", "residuals"))
-# print(lapply(${t('niveis', 'levels')}, function(e) fitMeasures(cfa(${drawing}, ${r.data}, estimator = "MLR", group = "${t('grupo', 'group')}", group.equal = e), c("cfi.robust", "rmsea.robust"))))` : ''}`)
+# plot(semtree::semtree(cb, data = ${t('dados_com_as_colunas_dos_grupos', 'data_with_the_group_columns')}))`)
   }
   const near = o.analyses?.plausibility as Plausibility | undefined
   if (near) {
@@ -269,17 +203,18 @@ ${drawing.join('\n')}
 }`)
   }
   const tree = o.analyses?.tree as Tree | undefined
-  if (tree && !spec.consistent && !spec.dimensions && !spec.interactions.length)
-    out.push(`# ${t('Árvore de grupos', 'Group tree')}: PATHMOX (${t('requer', 'requires')} install.packages("genpathmox")). ${t('As colunas que descrevem as pessoas não estão em dados.csv: monte com elas o objeto grupos, com uma coluna factor() para cada uma, e rode as linhas abaixo. A ferramenta corrige o valor-p pelo número de divisões testadas; o pacote, não.', 'The columns that describe the people are not in mydata.csv: build with them the object groups, with one factor() column each, and run the lines below. The tool corrects the p-value by the number of splits tested; the package does not.')}
-# ${t('desenho', 'drawing')} <- "${[...new Set(spec.paths.map(([, y]) => y))].map((y) => `${name(y)} ~ ${spec.paths.filter(([, k]) => k === y).map(([a]) => name(a)).join(' + ')}`).join('; ')}; ${spec.constructs.map((c) => `${name(c.id)} ${c.mode === 'B' && c.items.length > 1 ? '<~' : '=~'} ${itemsOf(c.id).replace(/"/g, '').replace(/, /g, ' + ')}`).join('; ')}"
-# genpathmox::pls.pathmox(gsub("; ", "\\n", ${t('desenho', 'drawing')}), ${r.data}, ${t('grupos', 'groups')}, .consistent = FALSE, .alpha = 0.05, .deep = ${tree.depth}, .size_candidate = ${tree.least})`)
+  if (tree) out.push(treeScript(x, tree))
+  const same = o.analyses?.invariance as Invariance | undefined
+  if (same) out.push(invarianceScript(x, same))
+  if (groups) out.push(groupsScript(x, groups))
   if (nca)
     out.push(`# ${t('Condições necessárias', 'Necessary conditions')} (${t('requer', 'requires')} install.packages("NCA")). ${t('O teste demora alguns minutos.', 'The test takes a few minutes.')}
 library(NCA)
 ${scores} <- as.data.frame(${r.model}$construct_scores)
 for (p in list(${nca.pairs.filter((p) => p.direct).map((p) => `c(${q(p.from)}, ${q(p.to)})`).join(', ')}))
   nca_output(nca_analysis(${scores}, p[1], p[2], ceilings = c("ce_fdh", "cr_fdh"), test.rep = 1000), plots = FALSE)`)
-  return `${out.map((x) => `\n${x}\n`).join('')}${groups ? compared(groups, spec.missing === 'casewise', r, t) : ''}`
+  out.push(sampleScript(x))
+  return out.filter(Boolean).map((text) => `\n${text}\n`).join('')
 }
 
 /** Os tipos de estimação que o seminr não tem saem como código do pacote cSEM. */
@@ -331,32 +266,20 @@ print(${r.model}$Estimates$R2)
 }
 
 /** Script seminr equivalente ao desenho. Roda sozinho, com o CSV de `rData` na mesma pasta. */
-export function rScript(input: EngineInput, o: { modelName: string; bootstrap: BootstrapSummary | null; prediction?: Prediction | null; analyses?: Partial<Record<string, unknown>>; /** Reamostras quando ainda não houve bootstrapping. */ nboot?: number }, t: T): string {
+export function rScript(input: EngineInput, o: Parameters<typeof seminrScript>[1], t: T): string {
+  const code = seminrScript(input, o, t)
+  return slowNote(code, t) + code
+}
+function seminrScript(input: EngineInput, o: { modelName: string; bootstrap: BootstrapSummary | null; prediction?: Prediction | null; analyses?: Partial<Record<string, unknown>>; source?: Source; /** Reamostras quando ainda não houve bootstrapping. */ nboot?: number }, t: T): string {
   if ((input.spec.method && input.spec.method !== 'sum') || input.spec.correlations) return csemScript(input, o.modelName, o.bootstrap, t)
   const { spec, label } = input
-  const { item, construct } = rNames(input)
+  const names = rNames(input)
+  const { item, construct } = names
   const q = (s: string) => `"${s}"`
-  const vec = (v: string[]) => (v.length === 1 ? q(v[0]) : `c(${v.map(q).join(', ')})`)
   const comment = (s: string) => s.replace(/[\r\n]+/g, ' ')
-  const term = new Map(spec.interactions.map((i) => [i.id, `${construct.get(i.iv)}*${construct.get(i.moderator)}`]))
-  const name = (id: string) => construct.get(id) ?? term.get(id)!
   const sum = spec.method === 'sum'
   const bare = sum && !!spec.dimensions
-  const measures = [
-    ...[...(spec.dimensions ?? []), ...spec.constructs].map((c) => {
-      if (construct.has(c.items[0])) return `  higher_composite(${q(construct.get(c.id)!)}, c(${c.items.map((i) => q(construct.get(i)!)).join(', ')}), method = two_stage, weights = ${sum ? 'unit_weights' : c.mode === 'B' ? 'mode_B' : 'mode_A'})`
-      const items = c.items.map((i) => item.get(i)!)
-      const what = items.length === 1 ? `single_item(${q(items[0])})` : `c(${items.map(q).join(', ')})`
-      // reflective() faz o seminr aplicar o PLS consistente.
-      if (spec.consistent && c.mode === 'A' && items.length > 1) return `  reflective(${q(construct.get(c.id)!)}, ${what})`
-      return `  composite(${q(construct.get(c.id)!)}, ${what}, weights = ${sum && items.length > 1 ? 'unit_weights' : c.mode === 'B' && items.length > 1 ? 'mode_B' : 'mode_A'})`
-    }),
-    ...spec.interactions.map((i) => `  interaction_term(iv = ${q(construct.get(i.iv)!)}, moderator = ${q(construct.get(i.moderator)!)}, method = two_stage)`),
-  ]
-  // Um `paths()` por origem, na ordem do desenho.
-  const targets = new Map<string, string[]>()
-  for (const [a, b] of spec.paths) targets.set(a, [...(targets.get(a) ?? []), b])
-  const paths = [...targets].map(([a, bs]) => `  paths(from = ${q(name(a))}, to = ${vec(bs.map(name))})`)
+  const { measures, paths, name } = drawing(spec, names)
   const renamed = [
     ...[...spec.constructs, ...(spec.dimensions ?? [])].filter((c) => construct.get(c.id) !== label[c.id]).map((c) => `#   ${construct.get(c.id)} = ${comment(label[c.id])}`),
     ...spec.indicators.filter((i) => item.get(i) !== label[i]).map((i) => `#   ${item.get(i)} = ${comment(label[i])}`),
