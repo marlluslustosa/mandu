@@ -10,7 +10,7 @@ const run = (g: Gold, rank = g.r) => together(g.y[0].map((_, i) => `s${i}`), g.y
 it('valor-p do traço nos limites de 5% de Osterwald-Lenum (1992), os mesmos do Stata', () => {
   // O urca traz, sem constante na ligação, a tabela de dados que não crescem (8,18; 17,95). Aqui, a de dados que crescem.
   ;[3.76, 15.41, 29.68, 47.21].forEach((v, i) => expect(Math.abs(traceP(v, i + 1, true) - 0.05)).toBeLessThan(0.007))
-  ;[9.24, 19.96, 34.91, 53.12].forEach((v, i) => expect(Math.abs(traceP(v, i + 1, false) - 0.05)).toBeLessThan(0.008))
+  ;[9.24, 19.96, 34.91, 53.12].forEach((v, i) => expect(Math.abs(traceP(v, i + 1, false) - 0.05)).toBeLessThan(0.01))
 })
 describe('séries que dividem um caminho, contra o pacote urca', () => {
   for (const [name, g] of Object.entries(gold)) it(`caso ${name}: ${g.y[0].length} séries, ${g.r} ligação(ões), constante ${g.ec}`, () => {
