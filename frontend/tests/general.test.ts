@@ -94,7 +94,7 @@ const cases: [DataAnalysisId, Record<string, string[]>, object?][] = [
   ['survival', { time: ['tempo'], event: ['fim "x"'], group: ['genero'], covariates: ['idade'] }],
   ['survival', { time: ['tempo'], event: ['status'], group: ['cidade "A"'], covariates: [] }],
   ['series', { value: ['ar'] }, { period: 12 }], ['series', { value: ['efeito'] }],
-  ['series', { value: ['ar'] }, { model: 'arima', period: 12, scale: 'log', order: 'own', p: 1, d: 1, q: 0 }], ['series', { value: ['ar'] }, { model: 'garch' }], ['series', { value: ['ar'], others: ['ar 2'] }, { model: 'var' }],
+  ['series', { value: ['ar'] }, { model: 'arima', period: 12, scale: 'log', order: 'own', p: 1, d: 1, q: 0 }], ['series', { value: ['ar'] }, { model: 'garch' }], ['series', { value: ['ar'], others: ['ar 2'] }, { model: 'var' }], ['series', { value: ['ar'], others: ['ar 2'] }, { model: 'vec' }], ['series', { value: ['ar'], others: ['ar 2'] }, { model: 'vec', rank: 1, drift: 'no', lags: 1, scale: 'log' }],
   ['survey', { outcome: ['cusa'], weight: ['renda'], strata: ['sexo'], cluster: ['turma'] }], ['survey', { outcome: ['cidade "A"'], group: ['sexo'], weight: ['renda'], cluster: ['turma'] }], ['survey', { outcome: ['cusa'], group: ['sexo'], weight: ['renda'] }],
   ['survey', { outcome: ['cusa'], predictors: ['comp_1', 'sexo'], cluster: ['turma'] }, { ask: 'model' }], ['survey', { outcome: ['nota A'], predictors: ['comp_2'], weight: ['renda'], strata: ['sexo'] }, { ask: 'model' }],
   ['causal', { outcome: ['cusa'], treatment: ['sexo'], covariates: ['comp_1', 'cidade "A"', 'like_1'] }, { how: 'ipw' }], ['causal', { outcome: ['cusa'], treatment: ['sexo'], covariates: ['comp_1', 'like_1'] }, { how: 'both', target: 'first' }],

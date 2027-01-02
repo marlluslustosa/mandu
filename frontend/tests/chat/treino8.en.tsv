@@ -220,3 +220,12 @@ controlesintetico:ler	how do i read the synthetic control chart
 controlesintetico:quando	when to use synthetic control
 controlesintetico:corte	how do i know if the synthetic control is good
 controlesintetico:relatar	how do i write up the synthetic control in the paper
+vec:oque	what is cointegration
+vec:oque	what is a vec model
+vec:fazer	how do i see whether two series move together in the long run
+vec:fazer	i want to know whether prices in two cities become alike again
+vec:fazer	how do i run the johansen test
+vec:ler	how do i read the trace test
+vec:quando	when to use vec instead of var
+vec:corte	how do i know if the series are cointegrated
+vec:relatar	how do i write up cointegration in the paper

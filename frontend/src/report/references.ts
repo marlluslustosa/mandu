@@ -473,6 +473,21 @@ const list = {
     full: 'GRANGER, C. W. J. Investigating causal relations by econometric models and cross-spectral methods. **Econometrica**, v. 37, n. 3, p. 424-438, 1969. DOI: 10.2307/1912791.',
     link: 'https://doi.org/10.2307/1912791',
   },
+  engle1987: {
+    names: ['Engle', 'Granger'], year: 1987,
+    full: 'ENGLE, Robert F.; GRANGER, C. W. J. Co-integration and error correction: representation, estimation, and testing. **Econometrica**, v. 55, n. 2, p. 251-276, 1987. DOI: 10.2307/1913236.',
+    link: 'https://doi.org/10.2307/1913236',
+  },
+  johansen1991: {
+    names: ['Johansen'], year: 1991,
+    full: 'JOHANSEN, Søren. Estimation and hypothesis testing of cointegration vectors in Gaussian vector autoregressive models. **Econometrica**, v. 59, n. 6, p. 1551-1580, 1991. DOI: 10.2307/2938278.',
+    link: 'https://doi.org/10.2307/2938278',
+  },
+  doornik1998: {
+    names: ['Doornik'], year: 1998,
+    full: 'DOORNIK, Jurgen A. Approximations to the asymptotic distributions of cointegration tests. **Journal of Economic Surveys**, v. 12, n. 5, p. 573-593, 1998. DOI: 10.1111/1467-6419.00068.',
+    link: 'https://doi.org/10.1111/1467-6419.00068',
+  },
   sims1980: {
     names: ['Sims'], year: 1980,
     full: 'SIMS, Christopher A. Macroeconomics and reality. **Econometrica**, v. 48, n. 1, p. 1-48, 1980. DOI: 10.2307/1912017.',

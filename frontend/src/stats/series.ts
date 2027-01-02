@@ -3,6 +3,7 @@ import { ModelError } from '../core/model.ts'
 import { median } from './compare.ts'
 import { kendall } from './ranks.ts'
 import { arima, garch, vector, type Arima, type Garch, type Var } from './timeline.ts'
+import { together, type Vec } from './together.ts'
 import type { Asked, DataCompute, DataOptions } from './types.ts'
 
 export interface SeriesOptions extends DataOptions {
@@ -10,12 +11,15 @@ export interface SeriesOptions extends DataOptions {
   period: number
   ahead: number
   /** Ausente em projetos antigos: suavização. */
-  model?: 'smooth' | 'arima' | 'garch' | 'var'
+  model?: 'smooth' | 'arima' | 'garch' | 'var' | 'vec'
   scale?: 'level' | 'log'
   order?: 'auto' | 'own'
   p?: number; d?: number; q?: number; P?: number; D?: number; Q?: number
   change?: 'auto' | 'yes' | 'no'
   lags?: number
+  /** Só no VEC: as séries crescem ou caem com o tempo; e quantas ligações usar, 0 para o teste decidir. */
+  drift?: 'yes' | 'no'
+  rank?: number
 }
 export interface Series {
   name: string; n: number; period: number
@@ -84,8 +88,8 @@ export function minimize(f: (x: number[]) => number, start: number[], near = 1e-
 export const series = {
   total: () => 1,
   chunk: () => new Float64Array(1),
-  finish(_spec, data, o: Asked<SeriesOptions>): Series | Arima | Garch | Var {
-    if (o.model === 'var') {
+  finish(_spec, data, o: Asked<SeriesOptions>): Series | Arima | Garch | Var | Vec {
+    if (o.model === 'var' || o.model === 'vec') {
       if (data.length < 2) throw new ModelError('variables', '')
       const own = Array.from(data[0], (_, r) => r).filter((r) => data.every((c) => c[r] !== null))
       // As linhas do meio não podem faltar em nenhuma das séries.
@@ -93,6 +97,7 @@ export const series = {
       if (own.length < 20) throw new ModelError('tooFewRows', '')
       const still = data.findIndex((c) => own.every((r) => c[r] === c[own[0]]))
       if (still >= 0) throw new ModelError('zeroVariance', o.variables[still].name)
+      if (o.model === 'vec') return together(o.variables.map((v) => v.name), data.map((c) => own.map((r) => c[r]!)), o.ahead, { lags: o.lags ?? 0, drift: o.drift !== 'no', log: o.scale === 'log', rank: o.rank ?? 0 })
       return vector(o.variables.map((v) => v.name), data.map((c) => own.map((r) => c[r]!)), o.ahead, { change: o.change ?? 'auto', lags: o.lags ?? 0, seed: 123 })
     }
     const column = data[0]
@@ -138,4 +143,4 @@ export const series = {
       left: { stat, df: lag, p: chiSquareUpper(stat, lag) }, forecast,
     }
   },
-} satisfies DataCompute<SeriesOptions, Series | Arima | Garch | Var>
+} satisfies DataCompute<SeriesOptions, Series | Arima | Garch | Var | Vec>

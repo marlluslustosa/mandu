@@ -1,9 +1,11 @@
 import { garchName, orderName, pText, termOf, type Timeline } from '../../stats/timeline.report.ts'
+import { pathText, turns } from '../../stats/together.report.ts'
+import type { Vec } from '../../stats/together.ts'
 import type { Line } from './kit.ts'
 import type { Writer } from './writer.ts'
 
-/** ARIMA, GARCH e VAR, no tom do documento. */
-export const timeline: Writer<Timeline> = (k, r, s) => {
+/** ARIMA, GARCH, VAR e VEC, no tom do documento. */
+export const timeline: Writer<Timeline | Vec> = (k, r, s) => {
   const { t, n, f, say, see, list, tab, stat, pct, ref, explain } = k
   const pi = [t('Previsão', 'Forecast'), t('IP 95% (inferior)', '95% PI (lower)'), t('IP 95% (superior)', '95% PI (upper)')]
   const note = t('IP: intervalo de previsão.', 'PI: prediction interval.')
@@ -31,6 +33,32 @@ export const timeline: Writer<Timeline> = (k, r, s) => {
     tab(`${s.key}#coef`, t(`Modelo GARCH(1,1) de ${r.name}`, `GARCH(1,1) model of ${r.name}`), t('Parâmetro', 'Parameter'), [t('Coeficiente', 'Coefficient'), t('EP', 'SE'), t('Valor-p', 'p-value')], r.terms.map((x): Line => [/\((.*)\)/.exec(garchName(x.id, t))?.[1] ?? 'μ', { v: x.b, strong: x.p !== null && x.p < 0.05 }, x.se, { p: x.p }]), se)
     tab(`${s.key}#1`, t('Volatilidade condicional prevista', 'Predicted conditional volatility'), t('Observação', 'Observation'), [t('Desvio-padrão', 'Standard deviation')], r.ahead.map((v, i): Line => [String(r.n + i + 1), v]))
     k.figs(s.section, s.key, () => t(`${r.name}: série analisada e limites de ±1,96 desvio-padrão condicional`, `${r.name}: analyzed series and limits of ±1.96 conditional standard deviations`), { [t('Oscilação típica', 'Typical fluctuation')]: t('±1,96 desvio-padrão condicional', '±1.96 conditional standard deviations') })
+    return
+  }
+  if (r.kind === 'vec') {
+    const m = r.model
+    const rel = (c: number) => k.count(c, t('relação de cointegração', 'cointegrating relationship'), t('relações de cointegração', 'cointegrating relationships'))
+    say(explain('errorCorrection'))
+    say(t(`O sistema inclui ${list(r.names)}, em ${n(r.n)} observações${r.log ? ', em logaritmo natural' : ''} (KPSS em nível: ${list(r.levels.map((x) => `${x.name}, p ${pText(x.kpss, t).replace(/^(\d)/, '= $1')}`))}).`, `The system includes ${list(r.names)}, over ${n(r.n)} observations${r.log ? ', in natural logarithms' : ''} (KPSS in levels: ${list(r.levels.map((x) => `${x.name}, p ${pText(x.kpss, t).replace(/^(\d)/, '= $1')}`))}).`),
+      t(`${r.auto ? 'O critério de Akaike indicou' : 'Adotaram-se'} ${k.count(r.lags, 'defasagem', 'defasagens')} para as séries em nível. ${r.drift ? 'A constante não foi restringida, o que admite tendência linear nas séries.' : 'A constante foi restrita à relação de longo prazo, sem tendência linear nas séries.'}`, `${r.auto ? 'The Akaike criterion indicated' : 'The model used'} ${k.count(r.lags, 'lag', 'lags')} for the series in levels. ${r.drift ? 'The constant was unrestricted, which allows for a linear trend in the series.' : 'The constant was restricted to the long-run relationship, with no linear trend in the series.'}`))
+    say(t(`O teste do traço ${r.found === r.names.length ? 'indicou posto completo, o que sugere séries estacionárias' : r.found ? `indicou ${rel(r.found)}` : 'não indicou cointegração'} (${see(`${s.key}#1`)}).`, `The trace test ${r.found === r.names.length ? 'indicated full rank, which suggests stationary series' : r.found ? `indicated ${rel(r.found)}` : 'did not indicate cointegration'} (${see(`${s.key}#1`)}).`), !m ? t('Por isso, o modelo de correção de erros não foi estimado.', 'For this reason, the error correction model was not estimated.') : r.rank !== r.found ? t(`O modelo foi estimado com ${rel(r.rank)}, por escolha do pesquisador.`, `The model was estimated with ${rel(r.rank)}, by the researcher’s choice.`) : '')
+    tab(`${s.key}#1`, t('Teste do traço de Johansen', 'Johansen trace test'), t('Hipótese nula', 'Null hypothesis'), [t('Autovalor', 'Eigenvalue'), t('Estatística do traço', 'Trace statistic'), t('Valor-p', 'p-value')], r.trace.map((x): Line => [x.rank ? `r ≤ ${x.rank}` : 'r = 0', x.eigen, { v: x.stat, digits: 2, strong: x.p < 0.05 }, { p: x.p }]), t('r: número de relações de cointegração.', 'r: number of cointegrating relationships.'))
+    if (m) {
+      const [on, off] = [m.pulls.filter((x) => turns(x) === 'back'), m.pulls.filter((x) => turns(x) === 'away')]
+      const speed = (x: (typeof on)[number]) => `${x.name} (α = ${f(x.b)}; ${k.pv(x.p)})`
+      say(t(`A relação de longo prazo estimada foi ${m.links.map((_, j) => pathText(r, j, t)).join('; ')}.`, `The estimated long-run relationship was ${m.links.map((_, j) => pathText(r, j, t)).join('; ')}.`),
+        on.length ? t(`${on.length > 1 ? 'Ajustaram-se' : 'Ajustou-se'} ao desvio do equilíbrio ${list(on.map(speed))}.`, `The adjustment to the deviation from equilibrium came from ${list(on.map(speed))}.`) : t('Nenhum coeficiente de ajustamento foi, isoladamente, significativo na direção do equilíbrio.', 'No adjustment coefficient was individually significant in the direction of equilibrium.'),
+        off.length ? t(`${list(off.map(speed))} moveu-se na direção contrária.`, `${list(off.map(speed))} moved in the opposite direction.`) : '',
+        t(`O teste de Ljung-Box nos resíduos resultou em ${m.left.map((x) => `${x.name}: ${stat.chi(x.stat, x.df, x.p)}`).join('; ')}. Os coeficientes constam ${see('@', `${s.key}#coef`)}, e as previsões, ${see('@', `${s.key}#2`)}.`, `The Ljung-Box test on the residuals yielded ${m.left.map((x) => `${x.name}: ${stat.chi(x.stat, x.df, x.p)}`).join('; ')}. The coefficients are in ${see(`${s.key}#coef`)}, and the forecasts in ${see(`${s.key}#2`)}.`))
+      const tag = (j: number) => (r.rank > 1 ? ` ${j + 1}` : '')
+      tab(`${s.key}#coef`, t('Modelo vetorial de correção de erros', 'Vector error correction model'), t('Termo', 'Term'), ['B', t('EP', 'SE'), t('Valor-p', 'p-value')], [
+        ...m.links.flatMap((l, j) => [...l.terms.map((x): Line => [`β${tag(j)}: ${x.name}`, { v: x.b, strong: x.p !== null && x.p < 0.05 }, x.se, { p: x.p }]), [`β${tag(j)}: ${t('constante', 'constant')}`, l.constant, l.constantSe, { p: null }] as Line]),
+        ...m.pulls.map((x): Line => [`α${tag(x.link)}: Δ${x.name}`, { v: x.b, strong: x.p < 0.05 }, x.se, { p: x.p }]),
+        ...m.short.flatMap((e) => e.terms.map((x): Line => [`Δ${e.name} ← ${x.name ? `Δ${x.name} (t − ${x.lag})` : t('constante', 'constant')}`, { v: x.b, strong: !!x.lag && x.p < 0.05 }, x.se, { p: x.p }])),
+      ], t('EP: erro-padrão; β: relação de longo prazo, normalizada; α: velocidade de ajustamento.', 'SE: standard error; β: normalized long-run relationship; α: adjustment speed.'))
+      tab(`${s.key}#2`, t('Previsões do sistema', 'Forecasts of the system'), t('Série e passo', 'Series and step'), pi, m.forecast.flatMap((x) => x.values.map((v, h): Line => [`${x.name}, +${h + 1}`, { v: v.value, digits: 2 }, { v: v.low, digits: 2 }, { v: v.high, digits: 2 }])), note)
+    }
+    k.figs(s.section, s.key, (_, own) => own.replace(/^(Ligação \d+: d|D)istância até o caminho comum$/, 'Desvio em relação ao equilíbrio de longo prazo').replace(/^(Link \d+: d|D)istance to the common path$/, 'Deviation from the long-run equilibrium').replace(/o caminho comum$/, 'valor de equilíbrio de longo prazo').replace(/the common path$/, 'long-run equilibrium value').replace(/^As séries, começando todas em 100$/, 'Séries em número-índice (primeira observação = 100)').replace(/^The series, all starting at 100$/, 'Index numbers of the series (first observation = 100)'))
     return
   }
   const F = (x: (typeof r.causes)[number]) => t(`${x.from} para ${x.to} (${stat.F(x.F, x.df1, x.df2, x.p)})`, `${x.from} to ${x.to} (${stat.F(x.F, x.df1, x.df2, x.p)})`)

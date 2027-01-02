@@ -47,6 +47,9 @@ e <- as.data.frame(EuStockMarkets)[1:900, ]
 save("markets", data.frame(day = seq_len(nrow(e)), germany = e$DAX, switzerland = e$SMI, france = e$CAC, uk = e$FTSE))
 data("USMacroG", package = "AER"); q <- as.data.frame(USMacroG)
 save("economy", data.frame(quarter = sprintf("%d-%d", floor(time(USMacroG)), cycle(USMacroG)), gdp = q$gdp, consumption = q$consumption, invest = q$invest, unemp = q$unemp, inflation = round(q$inflation, 2), tbill = q$tbill))
+# Juros dos títulos do governo americano: a média de cada trimestre, do 2º de 1953 ao 3º de 1999.
+data(tcm, package = "tseries"); j <- aggregate(tcm, 4, mean)
+save("rates", data.frame(quarter = sprintf("%d-%d", floor(time(j) + 1e-6), cycle(j)), y1 = round(j[, "tcm1y"], 3), y3 = round(j[, "tcm3y"], 3), y5 = round(j[, "tcm5y"], 3), y10 = round(j[, "tcm10y"], 3)))
 # Pesquisa de saúde com sorteio em etapas: dois ou três conglomerados em cada estrato, com pesos.
 data(nhanes, package = "survey"); h <- nhanes
 save("health", data.frame(stratum = h$SDMVSTRA, cluster = h$SDMVPSU, weight = round(h$WTMEC2YR), cholesterol = yes(h$HI_CHOL == 1), age = factor(c("upto19", "20to39", "40to59", "over60")[as.integer(h$agecat)], c("upto19", "20to39", "40to59", "over60")), sex = factor(ifelse(h$RIAGENDR == 2, "female", "male")), race = factor(c("hispanic", "white", "black", "other")[h$race], c("black", "white", "hispanic", "other"))))

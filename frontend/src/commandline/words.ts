@@ -59,6 +59,8 @@ export const words: Word[] = [
   w('arima', undefined, 'arima y, arima(1,1,1) sarima(0,1,1,12)', 'arima y, arima(1,1,1) sarima(0,1,1,12)', 'Previsão pelos valores anteriores', 'Forecast from the previous values'),
   w('arch', undefined, 'arch y, arch(1) garch(1)', 'arch y, arch(1) garch(1)', 'Épocas calmas e agitadas (GARCH)', 'Calm and turbulent periods (GARCH)'),
   w('var', undefined, 'var y1 y2, lags(1/2)', 'var y1 y2, lags(1/2)', 'Se uma série ajuda a prever outra (Granger)', 'Whether one series helps predict another (Granger)'),
+  w('vec', undefined, 'vec y1 y2, lags(2) rank(1)', 'vec y1 y2, lags(2) rank(1)', 'Se as séries andam juntas a longo prazo, e qual delas volta', 'Whether the series move together in the long run, and which one returns'),
+  w('vecrank', undefined, 'vecrank y1 y2, lags(2)', 'vecrank y1 y2, lags(2)', 'O teste de Johansen: quantas ligações há entre as séries', 'The Johansen test: how many links there are between the series'),
   w('dfuller', undefined, 'dfuller y', 'dfuller y', 'Se a série muda de nível, dentro do ARIMA', 'Whether the series changes level, within ARIMA'),
   w('sts', undefined, 'sts test grupo   ·   sts graph', 'sts test group   ·   sts graph', 'Kaplan-Meier e log-rank, depois do stset', 'Kaplan-Meier and log-rank, after stset'),
   w('alpha', undefined, 'alpha colunas', 'alpha columns', 'Alfa de Cronbach e confiabilidade', 'Cronbach’s alpha and reliability'),
@@ -105,7 +107,6 @@ export const elsewhere: Record<string, Text> = {
   sdtest: { pt: 'A comparação das variações já vem no relatório do ttest e do oneway.', en: 'The comparison of variances already comes in the ttest and oneway reports.' },
   prtest: { pt: 'Para comparar proporções, use tabulate ou cs: o relatório traz a diferença com a faixa de 95%.', en: 'To compare proportions, use tabulate or cs: the report brings the difference with the 95% range.' },
   hotelling: { pt: 'Use discrim lda: com dois grupos, o teste do relatório é o de Hotelling.', en: 'Use discrim lda: with two groups, the test in the report is Hotelling’s.' },
-  vec: { pt: 'O modelo de correção de erros ainda não existe no Mandu. Para séries que se influenciam, use var.', en: 'The error correction model does not exist in Mandu yet. For series that influence each other, use var.' },
   do: { pt: 'Copie as linhas do seu do-file e cole aqui: o Mandu roda uma por uma.', en: 'Copy the lines of your do-file and paste them here: Mandu runs them one by one.' },
   ssc: { pt: 'Não há pacotes do Stata aqui. Para pacotes do R, use a tela RStudio-like, no menu R.', en: 'There are no Stata packages here. For R packages, use the RStudio-like screen, in the R menu.' },
 }

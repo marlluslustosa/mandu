@@ -235,3 +235,13 @@ controlesintetico:ler	como leio o gráfico do controle sintético
 controlesintetico:quando	quando usar controle sintético
 controlesintetico:corte	como sei se o controle sintético ficou bom
 controlesintetico:relatar	como escrevo o controle sintético no artigo
+vec:oque	o que é cointegração
+vec:oque	o que é um modelo vec
+vec:oque	para que serve a correção de erros
+vec:fazer	como vejo se duas séries andam juntas a longo prazo
+vec:fazer	quero saber se os preços nas duas cidades voltam a ficar parecidos
+vec:fazer	como faço o teste de johansen
+vec:ler	como leio o teste do traço
+vec:quando	quando uso vec em vez de var
+vec:corte	como sei se as séries são cointegradas
+vec:relatar	como escrevo a cointegração no artigo

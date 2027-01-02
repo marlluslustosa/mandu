@@ -74,8 +74,8 @@ export function partial(r: number[]): number[] {
   }
   return out
 }
-const diff = (x: number[], lag = 1) => x.slice(lag).map((v, i) => v - x[i])
-const ljung = (e: number[], lag: number, used: number) => { const r = acfOf(e, lag); const stat = e.length * (e.length + 2) * r.reduce((s, a, i) => s + (a * a) / (e.length - i - 1), 0); const df = Math.max(1, lag - used); return { stat, df, p: chiSquareUpper(stat, df) } }
+export const diff = (x: number[], lag = 1) => x.slice(lag).map((v, i) => v - x[i])
+export const ljung = (e: number[], lag: number, used: number) => { const r = acfOf(e, lag); const stat = e.length * (e.length + 2) * r.reduce((s, a, i) => s + (a * a) / (e.length - i - 1), 0); const df = Math.max(1, lag - used); return { stat, df, p: chiSquareUpper(stat, df) } }
 
 // ------------------------------------------------------------------ ARIMA
 export interface Order { p: number; d: number; q: number; P: number; D: number; Q: number }
@@ -368,7 +368,7 @@ export interface Var {
   forecast: { name: string; values: { value: number; low: number; high: number }[] }[]
   stable: boolean
 }
-function solveVar(Y: number[][], p: number, skip = p) {
+export function solveVar(Y: number[][], p: number, skip = p) {
   const [k, n] = [Y.length, Y[0].length]
   const at = Array.from({ length: n - skip }, (_, i) => i + skip)
   const X = [ones(at.length), ...Array.from({ length: p }, (_, l) => Y.map((y) => Float64Array.from(at, (t) => y[t - l - 1]))).flat()]
@@ -379,9 +379,9 @@ function solveVar(Y: number[][], p: number, skip = p) {
   const S = Array.from({ length: k }, (_, i) => Array.from({ length: k }, (_, j) => m[i].e.reduce((s, v, t) => s + v * m[j].e[t], 0)))
   return { X, m, df, S, T: at.length, at }
 }
-const chol = (S: number[][]): number[][] => { const k = S.length; const L = S.map(() => new Array<number>(k).fill(0)); for (let i = 0; i < k; i++) for (let j = 0; j <= i; j++) { let s = S[i][j]; for (let q = 0; q < j; q++) s -= L[i][q] * L[j][q]; L[i][j] = i === j ? Math.sqrt(Math.max(s, 0)) : L[j][j] ? s / L[j][j] : 0 } return L }
+export const chol = (S: number[][]): number[][] => { const k = S.length; const L = S.map(() => new Array<number>(k).fill(0)); for (let i = 0; i < k; i++) for (let j = 0; j <= i; j++) { let s = S[i][j]; for (let q = 0; q < j; q++) s -= L[i][q] * L[j][q]; L[i][j] = i === j ? Math.sqrt(Math.max(s, 0)) : L[j][j] ? s / L[j][j] : 0 } return L }
 /** Matrizes de médias móveis: o que um choque de hoje deixa em cada momento seguinte. */
-function echoes(B: number[][], k: number, p: number, h: number): number[][][] {
+export function echoes(B: number[][], k: number, p: number, h: number): number[][][] {
   const out: number[][][] = [Array.from({ length: k }, (_, i) => Array.from({ length: k }, (_, j) => +(i === j)))]
   for (let t = 1; t <= h; t++) out.push(Array.from({ length: k }, (_, i) => Array.from({ length: k }, (_, j) => { let s = 0; for (let l = 1; l <= Math.min(p, t); l++) for (let q = 0; q < k; q++) s += B[i][1 + (l - 1) * k + q] * out[t - l][q][j]; return s })))
   return out
@@ -447,4 +447,4 @@ export function vector(names: string[], raw: number[][], ahead: number, o: { cha
     forecast, stable: big.every((r) => r.every((v) => Math.abs(v) < 0.5)),
   }
 }
-const sum2 = (a: number[], S: number[][]) => a.reduce((s, x, i) => s + a.reduce((z, y, j) => z + x * y * S[i][j], 0), 0)
+export const sum2 = (a: number[], S: number[][]) => a.reduce((s, x, i) => s + a.reduce((z, y, j) => z + x * y * S[i][j], 0), 0)

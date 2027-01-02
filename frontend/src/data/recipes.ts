@@ -342,6 +342,8 @@ export const recipes: Record<Key, Recipe[]> = {
     r('air', 'Qual é o modelo ARIMA dos passageiros de avião?', 'What is the ARIMA model of airline passengers?', { value: ['value'] }, { options: { model: 'arima', scale: 'log', period: 12, ahead: 12 } }),
     r('markets', 'A bolsa da Alemanha tem épocas calmas e agitadas?', 'Does the German stock market have calm and turbulent periods?', { value: ['germany'] }, { options: { model: 'garch', ahead: 10 } }),
     r('economy', 'O consumo muda antes do investimento, ou o contrário?', 'Does consumption change before investment, or the other way around?', { value: ['consumption'], others: ['invest'] }, { options: { model: 'var', ahead: 8 } }),
+    r('rates', 'Os juros curtos e longos andam juntos? Quem volta quando se afastam?', 'Do short and long interest rates move together? Which one returns when they part?', { value: ['y1'], others: ['y10'] }, { options: { model: 'vec', drift: 'no', ahead: 8 } }),
+    r('markets', 'As bolsas da Alemanha e da França andam presas uma à outra?', 'Are the German and French stock markets tied to each other?', { value: ['germany'], others: ['france'] }, { options: { model: 'vec', drift: 'yes', scale: 'log', ahead: 10 } }),
     r('co2', 'Quanto CO₂ esperar nos próximos 12 meses?', 'How much CO₂ to expect in the next 12 months?', { value: ['value'] }, { options: { period: 12, ahead: 12 } }),
   ],
   'data:survival': [

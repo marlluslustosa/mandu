@@ -75,6 +75,8 @@ describe('linha de comando', () => {
     for (const [line, options, back] of [
       ['arima nota, arima(1,1,1) sarima(0,1,1,12)', { model: 'arima', order: 'own', p: 1, Q: 1, period: 12 }, 'arima nota, arima(1,1,1) sarima(0,1,1,12)'],
       ['arch nota, arch(1) garch(1)', { model: 'garch', change: 'no' }, 'arch nota, arch(1) garch(1)'],
+      ['vec nota idade, lags(2) rank(1)', { model: 'vec', lags: 2, rank: 1, drift: 'yes' }, 'vec nota idade, lags(2) rank(1)'],
+      ['vecrank nota idade, trend(rconstant) lags(3)', { model: 'vec', lags: 3, rank: 0, drift: 'no' }, 'vecrank nota idade, trend(rconstant) lags(3)'],
       ['var nota idade, lags(1/2)', { model: 'var', lags: 2, roles: { others: ['idade'] } }, 'var nota idade, lags(1/2)'],
     ] as const) { const r = run(line); expect(r.options, line).toMatchObject(options); expect(commandOf('series', r.options, d)).toBe(back) }
     const timed = parse('streg nota, dist(weibull)', d, t, { time: 'idade', event: 'passou' }) as Run

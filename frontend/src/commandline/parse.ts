@@ -512,6 +512,16 @@ export function parse(line: string, d: Dataset | null, t: T, clock?: Clock | nul
       if (!lags || (o.get('lags') ?? '1/2').replace(/^1$/, '1/1').indexOf('/') < 0) throw new Refusal(198, t('Escreva as defasagens desde a primeira: lags(1/2).', 'Write the lags from the first one: lags(1/2).'))
       return run('series', { value: [c[0]], others: c.slice(1) }, { model: 'var', change: 'no', lags: Number(lags[1]) })
     }
+    case 'vec':
+    case 'vecrank': {
+      const c = some(body, 2)
+      if (c.length > 5) throw new Refusal(198, t('O Mandu aceita de duas a cinco séries.', 'Mandu accepts from two to five series.'))
+      const [lags, trend, rank] = [Number(value('lags') ?? 2), value('trend') ?? 'constant', word.name === 'vec' ? Number(value('rank') ?? 1) : 0]
+      if (!/^r?c(onstant)?$/.test(trend)) throw new Refusal(198, t('O Mandu calcula trend(constant) e trend(rconstant).', 'Mandu calculates trend(constant) and trend(rconstant).'))
+      if (!(lags >= 1 && lags <= 8)) throw new Refusal(198, t('As defasagens vão de 1 a 8.', 'The lags go from 1 to 8.'))
+      if (word.name === 'vec' && !(rank >= 1 && rank < c.length)) throw new Refusal(198, t(`Com ${c.length} séries, rank() vai de 1 a ${c.length - 1}.`, `With ${c.length} series, rank() goes from 1 to ${c.length - 1}.`))
+      return run('series', { value: [c[0]], others: c.slice(1) }, { model: 'vec', drift: trend.startsWith('r') ? 'no' : 'yes', scale: 'level', lags, rank })
+    }
     case 'sts': {
       const [what, ...x] = pieces(body)
       const by = value('by')
@@ -723,6 +733,7 @@ export function commandOf(id: DataAnalysisId, o: DataOptions, d: Dataset | null)
     case 'multilevel': return o.split === 'yes' ? null : say(`mixed ${all('outcome')} ${model('predictors')}`.trim()).concat(` || ${all('group')}:${r('slopes').length ? ` ${all('slopes')}` : ''}, reml`)
     case 'series': {
       if (o.model === 'var') return o.change !== 'no' || !Number(o.lags) ? null : say(`var ${all('value')} ${all('others')}`, `lags(1/${Number(o.lags)})`)
+      if (o.model === 'vec') return o.scale === 'log' || !Number(o.lags) ? null : say(`${Number(o.rank) ? 'vec' : 'vecrank'} ${all('value')} ${all('others')}`, `${o.drift === 'no' ? 'trend(rconstant) ' : ''}lags(${Number(o.lags)})${Number(o.rank) ? ` rank(${Number(o.rank)})` : ''}`)
       if (o.model === 'garch') return o.change !== 'no' ? null : say(`arch ${all('value')}`, 'arch(1) garch(1)')
       if (o.model !== 'arima' || o.order !== 'own' || o.scale === 'log') return null
       const s = Number(o.period) > 1 ? ` sarima(${[o.P, o.D, o.Q, o.period].join(',')})` : ''

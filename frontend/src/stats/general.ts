@@ -35,6 +35,7 @@ import { agreementScript, agreementSection, crosstabScript, crosstabSection, rel
 import { methods, type Method } from './special.ts'
 import { methodName, methodShort, specialScript, specialSection } from './special.report.ts'
 import { timelineScript, timelineSection } from './timeline.report.ts'
+import { togetherScript, togetherSection } from './together.report.ts'
 import { seriesScript, seriesSection } from './series.report.ts'
 import type { DataOptions } from './types.ts'
 import type { WideId } from './wide.ts'
@@ -69,6 +70,8 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
     if (l.length !== 2) return { text: t(`${name} tem ${l.length} respostas diferentes, e aqui precisa ter duas. Junte as categorias em Preparar os dados.`, `${name} has ${l.length} different answers, and here it needs two. Merge the categories in Prepare the data.`), blocked: true }
     return { text: t(`Será procurado “${naming(d, name)(o.target === 'first' ? l[0] : l[1])}” em ${name}.`, `“${naming(d, name)(o.target === 'first' ? l[0] : l[1])}” in ${name} will be looked for.`) }
   }
+  /** Análises de séries que pedem mais de uma coluna. */
+  const pair = (o: Record<string, unknown>) => o.model === 'var' || o.model === 'vec'
   /** As respostas da coluna do acontecimento, quando são três ou mais. */
   const ends = (o: DataOptions, d: Dataset) => { const c = d.columns.find((x) => x.name === o.roles.event?.[0]); const l = c ? shownLevels(d, c) : []; return l.length > 2 && l.length <= 12 ? l : null }
   const picked = (o: DataOptions, d: Dataset) => endings(ends(o, d)!, o as SurvivalOptions)
@@ -785,13 +788,16 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
       question: t('O que esperar dos próximos meses?', 'What to expect in the coming months?'),
       lead: t('Lê uma coluna em ordem de tempo, vê se sobe ou desce e faz uma previsão.', 'Reads a column in time order, sees whether it goes up or down and makes a forecast.'),
       roles: [{ key: 'value', label: t('Coluna, com uma linha por momento', 'Column, with one row per moment'), hint: t('As linhas precisam estar da mais antiga à mais nova.', 'The rows must go from oldest to newest.'), kind: 'number', min: 1, max: 1 },
-        { key: 'others', label: t('As outras séries', 'The other series'), hint: t('Medidas nos mesmos momentos.', 'Measured at the same moments.'), kind: 'number', min: 1, max: 4, when: (o) => o.model === 'var' }],
-      defaults: { roles: {}, model: 'smooth', period: 0, ahead: 6, scale: 'level', order: 'auto', p: 1, d: 1, q: 1, P: 0, D: 0, Q: 0, change: 'auto', lags: 0 },
+        { key: 'others', label: t('As outras séries', 'The other series'), hint: t('Medidas nos mesmos momentos.', 'Measured at the same moments.'), kind: 'number', min: 1, max: 4, when: (o) => pair(o) }],
+      defaults: { roles: {}, model: 'smooth', period: 0, ahead: 6, scale: 'level', order: 'auto', p: 1, d: 1, q: 1, P: 0, D: 0, Q: 0, change: 'auto', lags: 0, drift: 'yes', rank: 0 },
       choices: [{
         key: 'model', first: true, label: t('O que você quer saber da série?', 'What do you want to know about the series?'),
-        options: [{ value: 'smooth', label: t('A tendência e uma previsão simples (Holt-Winters)', 'The trend and a simple forecast (Holt-Winters)') }, { value: 'arima', label: t('Previsão pelos valores anteriores (ARIMA)', 'Forecast from the previous values (ARIMA)') }, { value: 'garch', label: t('Épocas calmas e agitadas (GARCH)', 'Calm and turbulent periods (GARCH)') }, { value: 'var', label: t('Se uma série ajuda a prever outra (VAR, Granger)', 'Whether one series helps predict another (VAR, Granger)') }],
+        options: [{ value: 'smooth', label: t('A tendência e uma previsão simples (Holt-Winters)', 'The trend and a simple forecast (Holt-Winters)') }, { value: 'arima', label: t('Previsão pelos valores anteriores (ARIMA)', 'Forecast from the previous values (ARIMA)') }, { value: 'garch', label: t('Épocas calmas e agitadas (GARCH)', 'Calm and turbulent periods (GARCH)') }, { value: 'var', label: t('Se uma série ajuda a prever outra (VAR, Granger)', 'Whether one series helps predict another (VAR, Granger)') }, { value: 'vec', label: t('Se as séries andam juntas a longo prazo (VEC)', 'Whether the series move together in the long run (VEC)') }],
       }, {
-        key: 'scale', label: t('O sobe e desce cresce junto com o valor?', 'Do the ups and downs grow along with the value?'), when: (o) => o.model === 'arima', hidden: (o) => o.model !== 'arima',
+        key: 'drift', label: t('As séries crescem ou caem ao longo do tempo?', 'Do the series grow or fall over time?'), when: (o) => o.model === 'vec', hidden: (o) => o.model !== 'vec',
+        options: [{ value: 'yes', label: t('Sim, como preços, renda ou população', 'Yes, such as prices, income or population') }, { value: 'no', label: t('Não, sobem e descem, como juros ou desemprego', 'No, they go up and down, such as interest rates or unemployment') }],
+      }, {
+        key: 'scale', label: t('O sobe e desce cresce junto com o valor?', 'Do the ups and downs grow along with the value?'), when: (o) => o.model === 'arima' || o.model === 'vec', hidden: (o) => o.model !== 'arima' && o.model !== 'vec',
         hint: t('Em dinheiro ou passageiros, costuma crescer. Aí a conta usa o logaritmo, e a previsão volta à unidade dos dados.', 'In money or passengers, they usually do. Then the calculation uses the logarithm, and the forecast returns to the unit of the data.'),
         options: [{ value: 'level', label: t('Não: usar os valores como estão', 'No: use the values as they are') }, { value: 'log', label: t('Sim: usar o logaritmo', 'Yes: use the logarithm') }],
       }, {
@@ -801,9 +807,10 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
         key: 'change', label: t('O que entra na conta', 'What enters the calculation'), hidden: (o) => o.model !== 'garch' && o.model !== 'var',
         options: [{ value: 'auto', label: t('Escolher pelos dados (recomendado)', 'Choose from the data (recommended)') }, { value: 'yes', label: t('A mudança de um momento ao outro', 'The change from one moment to the next') }, { value: 'no', label: t('Os valores como estão', 'The values as they are') }],
       }],
-      fields: [{ key: 'period', when: (o) => o.model !== 'garch' && o.model !== 'var', label: t('Quantos momentos tem um ciclo', 'How many moments a cycle has'), min: 0, max: 60, hint: t('12 para meses em um ano, 4 para trimestres, 7 para dias da semana. 0 se não há estações.', '12 for months in a year, 4 for quarters, 7 for days of the week. 0 if there are no seasons.') }, { key: 'ahead', label: t('Quantos momentos prever', 'How many moments to forecast'), min: 1, max: 36, hint: t('Quanto mais longe, menos certeza.', 'The farther, the less certainty.') },
+      fields: [{ key: 'period', when: (o) => o.model !== 'garch' && !pair(o), label: t('Quantos momentos tem um ciclo', 'How many moments a cycle has'), min: 0, max: 60, hint: t('12 para meses em um ano, 4 para trimestres, 7 para dias da semana. 0 se não há estações.', '12 for months in a year, 4 for quarters, 7 for days of the week. 0 if there are no seasons.') }, { key: 'ahead', label: t('Quantos momentos prever', 'How many moments to forecast'), min: 1, max: 36, hint: t('Quanto mais longe, menos certeza.', 'The farther, the less certainty.') },
         ...([['p', t('p: quantos valores anteriores', 'p: how many previous values'), 5], ['d', t('d: quantas vezes usar a mudança', 'd: how many times to use the change'), 2], ['q', t('q: quantos erros anteriores', 'q: how many previous errors'), 5], ['P', t('P: valores de ciclos anteriores', 'P: values of previous cycles'), 2], ['D', t('D: mudança entre ciclos', 'D: change between cycles'), 1], ['Q', t('Q: erros de ciclos anteriores', 'Q: errors of previous cycles'), 2]] as const).map(([key, label, max]) => ({ key, label, hint: '', min: 0, max, when: (o: DataOptions) => o.model === 'arima' && o.order === 'own' && (key === key.toLowerCase() || Number(o.period) > 1) })),
-        { key: 'lags', label: t('Quantos momentos olhar para trás', 'How many moments to look back'), min: 0, max: 8, hint: t('0: escolher pelos dados.', '0: choose from the data.'), when: (o) => o.model === 'var' }],
+        { key: 'lags', label: t('Quantos momentos olhar para trás', 'How many moments to look back'), min: 0, max: 8, hint: t('0: escolher pelos dados.', '0: choose from the data.'), when: (o) => pair(o) },
+        { key: 'rank', label: t('Quantas ligações usar', 'How many links to use'), min: 0, max: 4, hint: t('0: o teste decide.', '0: the test decides.'), when: (o) => o.model === 'vec' }],
       plan(o, d) {
         const c = d.columns.find((x) => x.name === o.roles.value?.[0])
         if (!c) return null
@@ -812,9 +819,9 @@ export function general(t: T): { [K in Own]: Definition<DataOptionsOf<K>, DataRe
       },
       title: (o) => {
         const v = o.roles.value?.[0] ?? ''
-        return o.model === 'arima' ? `ARIMA: ${v}` : o.model === 'garch' ? t(`Volatilidade: ${v}`, `Volatility: ${v}`) : o.model === 'var' ? t(`Séries que se influenciam: ${[v, ...(o.roles.others ?? [])].join(', ')}`, `Series that influence each other: ${[v, ...(o.roles.others ?? [])].join(', ')}`) : t(`Série no tempo: ${v}`, `Time series: ${v}`)
+        return o.model === 'arima' ? `ARIMA: ${v}` : o.model === 'garch' ? t(`Volatilidade: ${v}`, `Volatility: ${v}`) : o.model === 'vec' ? t(`Séries que andam juntas: ${[v, ...(o.roles.others ?? [])].join(', ')}`, `Series that move together: ${[v, ...(o.roles.others ?? [])].join(', ')}`) : o.model === 'var' ? t(`Séries que se influenciam: ${[v, ...(o.roles.others ?? [])].join(', ')}`, `Series that influence each other: ${[v, ...(o.roles.others ?? [])].join(', ')}`) : t(`Série no tempo: ${v}`, `Time series: ${v}`)
       },
-      sections: (r) => ['kind' in r ? timelineSection(r, t) : seriesSection(r, t)], script: (r, _o, all) => ('kind' in r ? timelineScript(r, t, all) : seriesScript(r, t, all)),
+      sections: (r) => ['kind' in r ? (r.kind === 'vec' ? togetherSection(r, t) : timelineSection(r, t)) : seriesSection(r, t)], script: (r, _o, all) => ('kind' in r ? (r.kind === 'vec' ? togetherScript(r, t, all) : timelineScript(r, t, all)) : seriesScript(r, t, all)),
     },
     meta: {
       theme: 'measure', name: t('Meta-análise', 'Meta-analysis'),

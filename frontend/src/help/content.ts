@@ -440,7 +440,7 @@ export const help: Record<string, HelpTopic> = {
       { pt: 'Deixe uma linha por momento, da mais antiga à mais nova, sem falhas no meio.', en: 'Keep one row per moment, from oldest to newest, without gaps in the middle.' },
       { pt: 'Em Dados, clique em Fazer um teste e escolha “O que esperar dos próximos meses?”.', en: 'In Data, click Run a test and choose “What to expect in the coming months?”.' },
       { pt: 'Se há estações, abra Mais opções e informe o ciclo: 12 para meses, 4 para trimestres.', en: 'If there are seasons, open More options and give the cycle: 12 for months, 4 for quarters.' },
-      { pt: 'No alto da janela, escolha a pergunta: uma previsão simples, a previsão pelos valores anteriores (ARIMA), as épocas calmas e agitadas (GARCH) ou se uma série ajuda a prever outra (VAR).', en: 'At the top of the window, choose the question: a simple forecast, the forecast from the previous values (ARIMA), the calm and turbulent periods (GARCH) or whether one series helps predict another (VAR).' },
+      { pt: 'No alto da janela, escolha a pergunta: uma previsão simples, a previsão pelos valores anteriores (ARIMA), as épocas calmas e agitadas (GARCH), se uma série ajuda a prever outra (VAR) ou se as séries andam juntas a longo prazo (VEC).', en: 'At the top of the window, choose the question: a simple forecast, the forecast from the previous values (ARIMA), the calm and turbulent periods (GARCH), whether one series helps predict another (VAR) or whether the series move together in the long run (VEC).' },
       { pt: 'Confie na previsão só se ela errar menos do que repetir o valor anterior.', en: 'Trust the forecast only if it errs less than repeating the previous value.' },
     ],
   },
