@@ -1,0 +1,251 @@
+1
+00:00:00,300 --> 00:00:03,580
+Uma lei nova raramente começa no mesmo dia em todo lugar.
+
+2
+00:00:04,180 --> 00:00:09,010
+Um lugar adota em 2004, outro em 2006, outro em 2007.
+
+3
+00:00:09,610 --> 00:00:12,570
+O mesmo acontece com programas em escolas e empresas.
+
+4
+00:00:13,170 --> 00:00:14,630
+Como saber se fez diferença?
+
+5
+00:00:16,031 --> 00:00:20,411
+No vídeo 59, todos entravam juntos, e a conta era simples.
+
+6
+00:00:21,011 --> 00:00:23,331
+Com datas diferentes, aparece um problema.
+
+7
+00:00:23,931 --> 00:00:28,332
+A conta comum usa, às vezes, quem entrou cedo como comparação para quem entrou
+
+8
+00:00:28,332 --> 00:00:28,671
+tarde.
+
+9
+00:00:29,271 --> 00:00:30,751
+Mas quem entrou cedo já mudou.
+
+10
+00:00:31,351 --> 00:00:34,551
+O resultado pode sair errado, até com o sinal trocado.
+
+11
+00:00:35,151 --> 00:00:37,511
+A saída é comparar só com quem ainda não entrou.
+
+12
+00:00:38,811 --> 00:00:42,751
+Use quando cada cidade, escola ou empresa entrou em uma data.
+
+13
+00:00:43,351 --> 00:00:47,641
+Você precisa de medidas antes e depois da entrada, e de alguém para comparar.
+
+14
+00:00:48,241 --> 00:00:52,111
+Se todos entraram na mesma data, a janela do vídeo 59 basta.
+
+15
+00:00:53,411 --> 00:00:55,031
+Abro o exemplo do salário mínimo.
+
+16
+00:00:55,631 --> 00:00:59,221
+O resultado é o emprego de adolescentes em cada condado americano.
+
+17
+00:00:59,821 --> 00:01:03,881
+Digo quem se repete, o condado, e o momento de cada medida, o ano.
+
+18
+00:01:04,481 --> 00:01:06,721
+E a coluna com o ano em que cada um entrou.
+
+19
+00:01:07,321 --> 00:01:07,971
+Iniciar.
+
+20
+00:01:09,272 --> 00:01:12,322
+No conjunto, o efeito é -0,031.
+
+21
+00:01:12,922 --> 00:01:16,972
+O emprego está em logaritmo, e isso dá uma queda de cerca de três por cento.
+
+22
+00:01:17,572 --> 00:01:20,092
+O valor-p é 0,013.
+
+23
+00:01:20,692 --> 00:01:22,032
+Dificilmente é só acaso.
+
+24
+00:01:22,632 --> 00:01:27,112
+Quem entrou em 2004 caiu mais: -0,080.
+
+25
+00:01:27,712 --> 00:01:31,472
+Nos outros dois grupos, sozinhos, não há evidência de queda.
+
+26
+00:01:32,782 --> 00:01:34,852
+Este gráfico é o coração da análise.
+
+27
+00:01:35,452 --> 00:01:37,392
+O zero é o momento da entrada.
+
+28
+00:01:37,992 --> 00:01:39,542
+À esquerda, o antes.
+
+29
+00:01:40,142 --> 00:01:41,752
+À direita, o depois.
+
+30
+00:01:42,352 --> 00:01:46,672
+No ano da entrada, a queda é pequena: -0,020.
+
+31
+00:01:47,272 --> 00:01:50,542
+Dois anos depois, chega a -0,137.
+
+32
+00:01:51,142 --> 00:01:53,292
+Uma lei pode demorar a mostrar o efeito.
+
+33
+00:01:54,595 --> 00:01:55,655
+E o lado esquerdo?
+
+34
+00:01:56,355 --> 00:01:58,755
+Antes da entrada, o efeito deveria ser zero.
+
+35
+00:01:59,355 --> 00:02:02,125
+Se não for, os grupos já andavam separados.
+
+36
+00:02:02,725 --> 00:02:05,145
+O teste junta todos os momentos de antes.
+
+37
+00:02:05,745 --> 00:02:08,425
+O valor-p é 0,168.
+
+38
+00:02:09,025 --> 00:02:11,115
+Não há sinal de que andassem separados.
+
+39
+00:02:11,715 --> 00:02:13,895
+Isso apoia a comparação, mas não prova.
+
+40
+00:02:14,495 --> 00:02:15,475
+Olhe também o gráfico.
+
+41
+00:02:16,779 --> 00:02:21,555
+Segundo exemplo: proibir a bebida antes dos 21 anos reduziu as mortes de jovens no
+
+42
+00:02:21,555 --> 00:02:22,079
+trânsito?
+
+43
+00:02:22,779 --> 00:02:30,009
+O efeito é 0,206, com faixa de -0,461 a 0,874.
+
+44
+00:02:30,609 --> 00:02:31,749
+Ela passa pelo zero.
+
+45
+00:02:32,349 --> 00:02:34,269
+Não é prova de que a lei não funciona.
+
+46
+00:02:34,869 --> 00:02:37,729
+São só 18 estados, divididos em grupos pequenos.
+
+47
+00:02:38,329 --> 00:02:42,589
+O próprio relatório avisa: com tão poucos, não dá nem para testar o antes.
+
+48
+00:02:43,891 --> 00:02:47,911
+No artigo, diga quantos entraram em cada data, e com quem foram comparados.
+
+49
+00:02:48,511 --> 00:02:51,651
+Dê o efeito médio, com a faixa de 95%.
+
+50
+00:02:52,251 --> 00:02:53,251
+E mostre o gráfico.
+
+51
+00:02:53,851 --> 00:02:55,931
+Quem avalia o seu trabalho vai procurar por ele.
+
+52
+00:02:57,236 --> 00:03:00,686
+O erro mais comum é usar a conta de um efeito só e não conferir.
+
+53
+00:03:01,286 --> 00:03:03,316
+O relatório mostra as duas lado a lado.
+
+54
+00:03:03,916 --> 00:03:05,606
+Outro é não olhar o antes.
+
+55
+00:03:06,206 --> 00:03:09,126
+Sem ele, ninguém sabe se a diferença já existia.
+
+56
+00:03:10,433 --> 00:03:11,433
+Agora é com você.
+
+57
+00:03:12,033 --> 00:03:14,633
+Pause o vídeo e experimente, com o mesmo exemplo.
+
+58
+00:03:15,233 --> 00:03:18,833
+No exemplo do salário mínimo, peça para comparar só com quem nunca entrou.
+
+59
+00:03:19,433 --> 00:03:20,643
+O efeito muda muito?
+
+60
+00:03:22,052 --> 00:03:22,732
+Para guardar.
+
+61
+00:03:23,332 --> 00:03:24,972
+Compare com quem ainda não entrou.
+
+62
+00:03:25,572 --> 00:03:28,452
+Antes da entrada, os pontos devem ficar perto do zero.
+
+63
+00:03:29,052 --> 00:03:30,772
+E o efeito pode mudar com o tempo.
